@@ -86,14 +86,13 @@ function ReviewDetails({ review, photoReadiness }) {
 function PackageDetails({ review, status, recorded, photoReadiness }) {
   const { plan } = review, photoNotes = plan.photoPlan && photoReadiness && photoCaptureTimeSchemaWarning(photoReadiness) ? 1 : 0;
   return <>
-    <p className="delivery-package-line"><strong data-export-filename="">{plan.filename}</strong>
+    <p className="delivery-package-line"><strong data-export-filename="" data-downloaded-filename={status === 'done' ? '' : undefined}>{plan.filename}</strong>
       <span className="text-gmi-text-muted" data-export-package-facts> · {deliveryPackageFacts(plan).join(' · ')}</span></p>
     <p className="delivery-review-status" data-review-status>{deliveryReviewStatus(plan, photoNotes)}</p>
     <section className="delivery-inventory" aria-label="Innhold i leveransen"><h4>Innhold i leveransen</h4>
       <DeliveryInventory plan={plan} />
-      <p>Leveranserapporten lastes ned separat. Den legges ikke i ZIP-filen.</p>
+      <p>Leveranserapporten lastes ned separat.{plan.mode !== 'gmi-only' && ' Den legges ikke i ZIP-filen.'}</p>
     </section>
-    {status === 'done' && <p role="status">Nedlastingen er startet: <strong data-downloaded-filename>{plan.filename}</strong>. Nettleseren håndterer lagringen.</p>}
     {status === 'done' && plan.gmiFingerprint && <p className="photo-export-hint">SHA-256 for revidert GMI: <code data-downloaded-fingerprint>{plan.gmiFingerprint.replace(/^sha256:/, '')}</code></p>}
     {status === 'done' && !recorded && <p role="status">Rettingene er endret eller ikke lenger tilgjengelige. De er fortsatt merket som ikke lastet ned.</p>}
   </>;

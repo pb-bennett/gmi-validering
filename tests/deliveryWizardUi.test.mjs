@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { mkdtemp, mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -18,6 +19,10 @@ const dialog = 'document.querySelector(".delivery-wizard[open]")';
 const workspace = 'document.querySelector(".gmi-edit-workspace")';
 const inspector = 'document.querySelector(".gmi-edit-inspector .gmi-edit-editor")';
 const section = 'document.querySelector(".photo-delivery-section")';
+const zipFolder = `${dialog}.querySelector('[data-package-path=""] > .delivery-folder')`;
+const attachmentsFolder = `${dialog}.querySelector('[data-package-path="Attachments"] > .delivery-folder')`;
+const laptopViewports = [[1280, 720], [1366, 768]];
+const setViewport = (browser, width, height) => browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
 const click = (browser, label, scope = dialog) => clickSourceControl(browser, label, scope);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const setValue = (browser, selector, value) => browser.evaluate(`(() => { const input = ${selector};
@@ -79,6 +84,85 @@ const screenshot = async (browser, name) => {
     await writeFile(path.join(shots, `${name}${size ? `-${size[0]}x${size[1]}` : ''}.png`), Buffer.from(data, 'base64'));
   }
 };
+
+const expanded = (browser, folder) => browser.evaluate(`${folder}?.getAttribute('aria-expanded') ?? null`);
+async function assertZipTree(browser, mode, fileCount) {
+  const pressEnter = async () => {
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  };
+  const expectDefault = async () => {
+    assert.equal(await expanded(browser, zipFolder), 'true');
+    assert.equal(await expanded(browser, attachmentsFolder), 'false');
+  };
+  await expectDefault();
+  for (const [width, height] of laptopViewports) {
+    await setViewport(browser, width, height);
+    const hierarchy = await browser.evaluate(`(() => {
+      const zip = ${zipFolder};
+      const children = [...zip.nextElementSibling.children].map((row) => {
+        const control = row.firstElementChild;
+        return [control.getBoundingClientRect().left - zip.getBoundingClientRect().left, row.dataset.packagePath];
+      });
+      return { label: zip.innerText, filename: ${dialog}.querySelector('[data-export-filename]').innerText, children };
+    })()`);
+    assert.equal(hierarchy.label, `${hierarchy.filename} (${fileCount} filer)`);
+    assert.deepEqual(hierarchy.children.map(([indent, file]) => [indent, file.split('.').at(-1)]),
+      mode === 'photos-only' ? [[16, 'gml'], [16, 'Attachments']] : [[16, 'gmi'], [16, 'gml'], [16, 'Attachments']]);
+    await screenshot(browser, `s1-${mode}-default-${width}x${height}`);
+    await browser.evaluate(`${attachmentsFolder}.focus()`);
+    await pressKey(browser, ' ', { code: 'Space', keyCode: 32 });
+    assert.equal(await expanded(browser, attachmentsFolder), 'true');
+    assert.equal(await expanded(browser, zipFolder), 'true');
+    await screenshot(browser, `s1-${mode}-expanded-${width}x${height}`);
+    await pressEnter();
+    await expectDefault();
+
+    await browser.evaluate(`${zipFolder}.focus()`);
+    await pressKey(browser, ' ', { code: 'Space', keyCode: 32 });
+    assert.equal(await expanded(browser, zipFolder), 'false');
+    assert.equal(await expanded(browser, attachmentsFolder), null);
+    await pressEnter();
+    await expectDefault();
+
+    await click(browser, 'Utvid alle');
+    assert.equal(await expanded(browser, attachmentsFolder), 'true');
+    await click(browser, 'Lukk alle');
+    assert.equal(await expanded(browser, zipFolder), 'false');
+    assert.equal(await expanded(browser, attachmentsFolder), null);
+    await screenshot(browser, `s1-${mode}-closed-${width}x${height}`);
+    await browser.evaluate(`${zipFolder}.click()`);
+    await expectDefault();
+    await click(browser, 'Lukk alle');
+    await click(browser, 'Utvid alle');
+    assert.equal(await expanded(browser, zipFolder), 'true');
+    assert.equal(await expanded(browser, attachmentsFolder), 'true');
+    await browser.evaluate(`${attachmentsFolder}.click()`);
+    await expectDefault();
+  }
+}
+
+async function assertDownloadConfirmation(browser, mode, filename, gmiBytes) {
+  for (const [width, height] of laptopViewports) {
+    await setViewport(browser, width, height);
+    const confirmation = await browser.evaluate(`(() => {
+      const body = ${dialog}.querySelector('[data-export-step="package"]');
+      const headings = [...body.querySelectorAll('[aria-live], [role="status"], [role="alert"]')];
+      const filename = body.querySelector('[data-export-filename][data-downloaded-filename]');
+      const outside = body.cloneNode(true);
+      outside.querySelector('[data-package-contents]').remove();
+      return { live: headings.map((heading) => [heading.tagName, heading.getAttribute('aria-live'), heading.textContent.trim()]),
+        mentions: body.textContent.split('Nedlastingen er startet').length - 1,
+        filename: filename?.textContent, filenameMentions: filename ? outside.textContent.split(filename.textContent).length - 1 : 0,
+        fingerprint: body.querySelector('[data-downloaded-fingerprint]')?.textContent ?? null };
+    })()`);
+    assert.deepEqual(confirmation, {
+      live: [['H3', 'polite', 'Nedlastingen er startet']], mentions: 1, filename, filenameMentions: 1,
+      fingerprint: gmiBytes ? createHash('sha256').update(gmiBytes).digest('hex') : null,
+    });
+    await screenshot(browser, `s1-${mode}-done-${width}x${height}`);
+  }
+}
 
 test('filename editor: live sources, checkboxes, manual choices, reset, limits and synthetic export/reimport cycles',
   { skip: !chromePath || !app, timeout: 240000 }, async () => {
@@ -660,7 +744,8 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         await screenshot(browser, 'a4-kontroll-photos-only');
         await click(browser, 'Neste'); await assertPackageOnly(browser);
         assert.equal(await browser.evaluate(`${dialog}.querySelector('.delivery-tree input[type=checkbox]').checked`), false);
-        assert.equal(await browser.evaluate(`${dialog}.querySelector('.delivery-folder').getAttribute('aria-expanded')`), 'false');
+        assert.equal(await browser.evaluate(`getComputedStyle(${dialog}.querySelector('.delivery-tree input[type=checkbox]')).accentColor`), 'rgb(0, 117, 149)');
+        await assertZipTree(browser, 'photos-only', 2);
         await screenshot(browser, 'polish-tree-collapsed');
         await click(browser, 'Utvid alle');
         await browser.waitFor(`${dialog}.querySelector('[data-package-path="Attachments/shared.jpg"]')`);
@@ -688,11 +773,11 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         await browser.evaluate('HTMLImageElement.prototype.decode=window.__polishDecode');
         await click(browser, 'Lukk alle'); await click(browser, 'Utvid alle');
         await browser.waitFor(`${dialog}.querySelector('.delivery-thumbnail img')?.naturalWidth > 0`);
-        await browser.evaluate(`${dialog}.querySelector('.delivery-folder').scrollIntoView({block:'center'});${dialog}.querySelector('.delivery-folder').focus()`);
-        assert.equal(await browser.evaluate('document.activeElement.classList.contains("delivery-folder")'), true);
+        await browser.evaluate(`${attachmentsFolder}.scrollIntoView({block:'center'});${attachmentsFolder}.focus()`);
+        assert.equal(await browser.evaluate(`document.activeElement === ${attachmentsFolder}`), true);
         await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' });
         await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
-        await browser.waitFor(`${dialog}.querySelector('.delivery-folder').getAttribute('aria-expanded') === 'false'`);
+        await browser.waitFor(`${attachmentsFolder}.getAttribute('aria-expanded') === 'false'`);
         await screenshot(browser, 'polish-tree-keyboard-focus');
         const output = await downloaded(browser, directory, 'Last ned ZIP');
         const entries = unzipSync(output.bytes), gml = Object.keys(entries).find((name) => name.endsWith('.gml'));
@@ -713,6 +798,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         assert.equal(await currentStep(browser), '2. Kontroll');
         await screenshot(browser, 'm10-split-review-1366x768');
         await click(browser, 'Neste');
+        await assertZipTree(browser, 'split', 3);
         const output = await downloaded(browser, directory, 'Last ned ZIP');
         const entries = unzipSync(output.bytes), gmi = Object.keys(entries).find((name) => name.endsWith('.gmi'));
         const xml = strFromU8(entries[Object.keys(entries).find((name) => name.endsWith('.gml'))]);
@@ -768,7 +854,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         await screenshot(browser, 'a4-kontroll-combined');
         await click(browser, 'Neste'); await assertPackageOnly(browser);
         assert.match(await browser.evaluate(`${dialog}.querySelector('[data-export-zip]').dataset.exportZip`), /M10/);
-        assert.equal(await browser.evaluate(`${dialog}.querySelector('.delivery-folder').getAttribute('aria-expanded')`), 'false', 'the package tree starts collapsed');
+        await assertZipTree(browser, 'combined', 3);
         await screenshot(browser, 'a4-pakke-combined');
         await click(browser, 'Utvid alle');
         await browser.evaluate(`${dialog}.querySelector('.delivery-tree input[type=checkbox]').click()`);
@@ -836,6 +922,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         const entries = unzipSync(output.bytes), gmi = Object.keys(entries).find((name) => name.endsWith('.gmi'));
         assert.equal(strFromU8(entries[gmi]), strFromU8(original).replace('h:1(link:"Attachments\\shared.jpg") ', '').replace('Punkt 1', 'M10 corrected'));
         assert.equal(Object.keys(entries).length, 3); assert(!Object.keys(entries).some((name) => /rapport|manifest/.test(name)));
+        await assertDownloadConfirmation(browser, 'combined', output.name, entries[gmi]);
         // DD1: the loaded files themselves keep unload guarded, so the Rettinger-specific release after the combined
         // handoff is covered by the gmiEditSessions unit tests rather than this unload probe.
         assert.equal(await browser.evaluate(`(() => {const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;})()`), true, 'loaded files still guard unload (DD1)');
@@ -844,6 +931,19 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
 
       await t.test('GMI-only keeps both links and includes the exact corrected field', async () => {
         await choose(browser, 'gmi-only'); await pack(browser);
+        for (const [width, height] of laptopViewports) {
+          await setViewport(browser, width, height);
+          const inventory = await browser.evaluate(`(() => {
+            const tree = ${dialog}.querySelector('[data-package-contents]');
+            return { files: [...tree.querySelectorAll(':scope > ul > li')].map((row) => row.dataset.packagePath),
+              filename: ${dialog}.querySelector('[data-export-filename]').textContent,
+              controls: tree.querySelectorAll('button, input').length, lists: tree.querySelectorAll('ul').length,
+              report: tree.nextElementSibling.textContent };
+          })()`);
+          assert.deepEqual(inventory, { files: [inventory.filename], filename: inventory.filename, controls: 0, lists: 1,
+            report: 'Leveranserapporten lastes ned separat.' });
+          await screenshot(browser, `s1-gmi-only-default-${width}x${height}`);
+        }
         await screenshot(browser, 'a4-pakke-gmi-only');
         await click(browser, 'Tilbake'); assert.equal(await currentStep(browser), '2. Kontroll');
         // Batch 1B.4B (deliberate update): the dated import-test hint is retired.
@@ -853,6 +953,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         const output = await downloaded(browser, directory, 'Last ned GMI');
         assert.match(output.name, /\.gmi$/);
         assert.equal(strFromU8(output.bytes), strFromU8(original).replace('Punkt 1', 'M10 corrected'));
+        await assertDownloadConfirmation(browser, 'gmi-only', output.name, output.bytes);
         await back(browser);
       });
 

@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Locally derived, bounded previews of verified package bytes. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FileIcon, FolderIcon, FileZipIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CaretRightIcon, FileIcon, FolderIcon, FileZipIcon } from '@phosphor-icons/react';
 import { deliveryInventory } from '@/lib/delivery/deliveryInventory.mjs';
 import { readDeliveryAttachment } from '@/lib/delivery/deliveryPlan.mjs';
 import { createPhotoThumbnail } from '@/lib/photos/imagePreview.mjs';
@@ -40,22 +40,39 @@ function Preview({ plan, attachment }) {
 
 export default function DeliveryInventory({ plan }) {
   const { root, folders } = useMemo(() => deliveryInventory(plan), [plan]);
+  const hasZip = plan.mode !== 'gmi-only';
   const [closed, setClosed] = useState(() => new Set(folders));
   const [thumbnails, setThumbnails] = useState(false);
-  const render = (nodes) => <ul>{nodes.map((node) => <li key={node.path} data-package-path={node.path}>
-    {node.children ? <><button type="button" className="gmi-focus-ring delivery-folder" aria-expanded={!closed.has(node.path)} onClick={() => setClosed((previous) => {
-      const next = new Set(previous); if (next.has(node.path)) next.delete(node.path); else next.add(node.path); return next;
-    })}><span aria-hidden="true">{closed.has(node.path) ? '▸' : '▾'}</span><FolderIcon weight="regular" aria-hidden="true" />{node.name}/ <small>({node.count} {node.count === 1 ? 'fil' : 'filer'})</small></button>
-      {!closed.has(node.path) && render(node.children)}</>
-      : <div className="delivery-file"><FileIcon aria-hidden="true" />{thumbnails && node.attachment && <Preview plan={plan} attachment={node.attachment} />}
+  const render = (nodes) => <ul>{nodes.map((node) => {
+    const expanded = !closed.has(node.path);
+    const CaretIcon = expanded ? CaretDownIcon : CaretRightIcon;
+    const isRoot = node === root;
+    const FolderTypeIcon = isRoot ? FileZipIcon : FolderIcon;
+    return <li key={node.path} data-package-path={node.path}>
+      {node.children ? <>
+        <button type="button" className="gmi-compact-button gmi-focus-ring delivery-folder" aria-expanded={expanded} onClick={() => setClosed((previous) => {
+          const next = new Set(previous);
+          if (next.has(node.path)) next.delete(node.path);
+          else next.add(node.path);
+          return next;
+        })}>
+          <CaretIcon size={12} weight="regular" aria-hidden="true" />
+          <FolderTypeIcon size={16} weight="regular" aria-hidden="true" />
+          <span>{isRoot ? <strong>{node.name}</strong> : `${node.name}/`} <small>({node.count} {node.count === 1 ? 'fil' : 'filer'})</small></span>
+        </button>
+        {expanded && render(node.children)}
+      </> : <div className="delivery-file"><FileIcon aria-hidden="true" />{thumbnails && node.attachment && <Preview plan={plan} attachment={node.attachment} />}
         {/* Filename and destination pill form one inline group: a long name wraps and the pill follows its last line. */}
         <span className="delivery-file-label"><span className="delivery-file-name">{node.name}</span>
           {node.destination && <>{' '}<span className="delivery-destination" data-destination={node.destination} aria-label={`Referert fra ${node.destination}`}>{node.destination}</span></>}</span></div>}
-  </li>)}</ul>;
+    </li>;
+  })}</ul>;
   return <div data-package-contents className="delivery-tree">
-    <div className="delivery-tree-controls"><button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set())}>Utvid alle</button>
-      <button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set(folders))}>Lukk alle</button>
-      {plan.attachments.length > 0 && <label><input type="checkbox" checked={thumbnails} onChange={(event) => setThumbnails(event.target.checked)} /> Vis miniatyrbilder</label>}</div>
-    {plan.mode === 'gmi-only' ? render(root.children) : <><p className="delivery-file"><FileZipIcon aria-hidden="true" /><strong>{root.name}</strong></p>{render(root.children)}</>}
+    {(hasZip || plan.attachments.length > 0) && <div className="delivery-tree-controls">
+      {hasZip && <><button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set())}>Utvid alle</button>
+        <button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set([root.path, ...folders]))}>Lukk alle</button></>}
+      {plan.attachments.length > 0 && <label><input type="checkbox" className="accent-gmi-interactive" checked={thumbnails} onChange={(event) => setThumbnails(event.target.checked)} /> Vis miniatyrbilder</label>}
+    </div>}
+    {render(hasZip ? [root] : root.children)}
   </div>;
 }
