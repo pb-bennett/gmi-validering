@@ -6,6 +6,7 @@ import {
   APP_RELEASES,
   CURRENT_APP_RELEASE,
   CURRENT_APP_VERSION,
+  DRAFT_APP_RELEASE_2_0,
   LATEST_ANNOUNCED_RELEASE,
 } from '../src/data/appReleases.mjs';
 
@@ -99,4 +100,18 @@ test('catalog and package metadata agree on the application version', async () =
   assert.equal(packageJson.version, CURRENT_APP_VERSION);
   assert.equal(packageLock.version, CURRENT_APP_VERSION);
   assert.equal(packageLock.packages[''].version, CURRENT_APP_VERSION);
+});
+
+test('the 2.0 history entry is prepared without publishing or announcing it', () => {
+  const draft = DRAFT_APP_RELEASE_2_0;
+  assert.equal(draft.version, '2.0.0');
+  assert.equal(draft.type, 'major');
+  assert.equal(draft.releasedOn, null);
+  assert.equal(draft.announce, false);
+  assert.equal(draft.title, 'FOTO, Rettinger og leveranser med GMI og GML');
+  assert.match(draft.summary, /Validator er knyttet tettere til begge/);
+  assert.equal(draft.changes.length, 8);
+  assert.match(draft.changes[4], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
+  assert.ok(APP_RELEASES.every((release) => release.version !== draft.version));
+  assert.equal(LATEST_ANNOUNCED_RELEASE, CURRENT_APP_RELEASE);
 });

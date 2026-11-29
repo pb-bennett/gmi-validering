@@ -225,19 +225,22 @@ test('Om follows the human-friendly six-section structure', () => {
   assert.ok(headingOrder.every((index, position) => index > (headingOrder[position - 1] ?? -1)));
   assert.match(aboutSource, /utforske og validere VA-innmålingsfiler/);
   assert.match(aboutSource, /entreprenører til kommuner i sluttfasen av infrastrukturprosjekter/);
-  assert.match(aboutSource, /Validator V2 kontrollerer utvalgte GMI-krav med kildegrunnlag/);
+  assert.match(aboutSource, /Validator kontrollerer utvalgte GMI-krav med kildegrunnlag/);
   assert.match(aboutSource, /dekker ikke alle mulige krav/);
-  assert.match(aboutSource, /SOSI og KOF har mer begrenset støtte og inngår ikke i Validator V2/);
+  assert.match(aboutSource, /Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI\. Bildedokumentasjon kan også leveres som GML\./);
+  assert.match(aboutSource, /SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet/);
+  assert.doesNotMatch(aboutSource, /Validator V2/);
   assert.match(aboutSource, /<ul className="mt-2 list-disc space-y-2 pl-5 leading-\[1\.6\]">/);
   for (const feature of [
-    'Laste inn flere filer i samme sesjon',
+    'Laste inn flere GMI-, SOSI- og KOF-filer i samme kart',
     'Visualisere innmålingsdata i både 2D og 3D',
-    'Filtrere og fremheve objekter etter verdier i datafeltene',
-    'Vise objektene i en tilpassbar datatabell',
+    'Filtrere, fremheve og gå gjennom objektene i en tilpassbar datatabell',
     'Kontrollere og visualisere fall og estimert overdekning for ledninger i profil',
-    'Se FEIL og SJEKK med felt- og regeldetaljer',
-    'åpne berørte objekter i datatabellen',
-    'Kontrollere utvalgte GMI-felt mot kildebaserte regler',
+    'Kontrollere GMI-filer i Validator, med FEIL og SJEKK og veiledning om krav og verdier',
+    'Rette feltverdier i GMI-filer i Rettinger',
+    'Plassere, kontrollere og klargjøre bilder i FOTO',
+    'Laste ned revidert GMI, GML med bilder eller en samlet leveranse',
+    'Hente eksisterende VA-data fra Gemini WFS som referanse',
   ]) {
     assert.match(aboutSource, new RegExp(feature));
   }
@@ -253,6 +256,7 @@ test('Om follows the human-friendly six-section structure', () => {
   assert.match(aboutSource, /GMI Validator er først og fremst laget for deg/);
   assert.match(aboutSource, /private VA-tilknytninger/);
   assert.match(aboutSource, /Entreprenører kan på sin side bruke GMI Validator/);
+  assert.match(aboutSource, /til å klargjøre bilder til leveransen/);
   assert.match(aboutSource, /Det er sunt å ta sikkerhet og personvern på alvor/);
   assert.match(aboutSource, /Det meste skjer lokalt i nettleseren på din egen PC/);
   assert.match(aboutSource, /GMI-, SOSI- eller KOF-filen lastes ikke opp til serveren/);
@@ -301,43 +305,37 @@ test('modal content keeps current branding and places source action on Om only',
   assert.doesNotMatch(modalSource.slice(contactStart, contactEnd), /GitHub|github|SourceCodeLink|Kildekode/);
 });
 
-test('Nytt presents one sourced 1.2.0 release article with professional detail', () => {
+test('Nytt presents the approved 2.0 introduction in one article', () => {
   const newsStart = modalSource.indexOf('function NewsContent');
   const historyStart = modalSource.indexOf('function HistoryContent');
   const newsSource = modalSource.slice(newsStart, historyStart);
 
   assert.match(newsSource, /<AppInfoHero title="Nytt" \/>/);
   assert.equal((newsSource.match(/<article\b/g) || []).length, 1);
-  assert.equal((newsSource.match(/<ReleaseMeta\b/g) || []).length, 1);
-  assert.match(newsSource, /<ReleaseMeta release=\{CURRENT_APP_RELEASE\} \/>/);
-  assert.match(modalSource, /CURRENT_APP_RELEASE[\s\S]*CURRENT_APP_VERSION[\s\S]*from '@\/data\/appReleases\.mjs'/);
   const headings = [...newsSource.matchAll(/<h[34][^>]*>([^<]+)<\/h[34]>/g)]
     .map(([, heading]) => heading);
   assert.deepEqual(headings, [
-    'Nytt og mer helhetlig grensesnitt',
-    'Validator V2',
-    'Bedre støtte for SOSI-filer',
-    'Mindre forbedringer og justeringer',
+    'GMI Validator 2.0',
+    'FOTO – bilder med GMI og GML',
+    'Rettinger – rett feltverdier',
+    'Validator, Rettinger og FOTO henger sammen',
+    'Leveranse med GMI, GML og bilder',
+    'Eksisterende VA-data fra Gemini',
+    'Mer dokumentasjon kommer',
   ]);
-  assert.match(newsSource, /Hele GMI Validator har fått et omfattende visuelt løft/);
-  assert.match(newsSource, /ny logo og en oppdatert visuell profil/);
-  assert.match(newsSource, /Validator-modulen er bygget helt på nytt/);
-  assert.match(newsSource, /praktisk anvendelig til kontroll av GMI-filer/);
-  assert.match(newsSource, /kravene i den nye innmålingsinstruksen/);
-  assert.match(newsSource, /egne erfaringer fra mottak og kontroll av innmålingsdata/);
-  assert.match(newsSource, /data-validation-tone="error"[^>]*gmi-validation-panel[^>]*>FEIL<\/strong>/);
-  assert.match(newsSource, /data-validation-tone="warning"[^>]*gmi-validation-panel[^>]*>SJEKK<\/strong>/);
-  assert.match(newsSource, /FEIL<\/strong>\s*\{' – forhold som vurderes som klare avvik og normalt bør rettes\.'\}/);
-  assert.match(newsSource, /SJEKK<\/strong>\s*\{' – forhold som ikke nødvendigvis er feil, men som bør vurderes nærmere\.'\}/);
-  assert.match(newsSource, /hvilket felt eller krav som er berørt, og hvilke objekter funnet gjelder/);
-  assert.match(newsSource, /Validatoren er fortsatt under utvikling/);
-  assert.match(newsSource, /innspill til valideringsregler, tolkninger av instruksen/);
-  assert.match(newsSource, /filer eksportert fra Gemini VA/);
-  assert.match(newsSource, /sammenligne det som allerede ligger i VA-databasen med det som leveres i nye innmålinger/);
-  assert.match(newsSource, /ny funksjon for lagmarkering/);
-  assert.match(newsSource, /SOSI-data mer nyttige som referansegrunnlag/);
-  assert.match(newsSource, /kartkontroller, visning av objektinformasjon, filtrering og generell håndtering av data/);
-  assert.doesNotMatch(newsSource, /bilder|bildefiler|GML|Redigering av feltverdier|Fra funn til objekt|1080p/);
+  for (const paragraph of [
+    'Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy.',
+    'I GMI knyttes bilder til objekter med lenker, mens GML beskriver hvert bilde med egen posisjon, retning og opptakstid.',
+    'Forhåndsvis endringene før de legges til, og bruk angre og gjør om underveis.',
+    'Bildelenker på kumlokk (LOK/TOP) kan også gjennomgås og flyttes til andre punktobjekter i FOTO.',
+    'Endringene kontrolleres før nedlasting, og innholdet i GMI-filen som ikke er endret, beholdes uendret.',
+    'Under Karttjenester finner du også WMS, og fra kartet kan du åpne Google Street View.',
+    'Etter lanseringen av versjon 2.0 vil vi derfor prioritere en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.',
+    'Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.',
+  ]) {
+    assert.ok(newsSource.includes(paragraph), paragraph);
+  }
+  assert.doesNotMatch(newsSource, /Validator V2|validator-v2\.png|<(?:Image|img)\b|<ReleaseMeta\b/);
   assert.doesNotMatch(newsSource, /NEWS_HIGHLIGHTS|NewsHighlightMockup|Illustrasjon|lg:grid-cols|mockup/);
   assert.doesNotMatch(modalSource, /function NewsHighlightMockup|NEWS_HIGHLIGHTS/);
   assert.doesNotMatch(newsSource, /releaseEntry\.news\.map|ReleaseDetails/);
@@ -356,22 +354,6 @@ test('Nytt presents one sourced 1.2.0 release article with professional detail',
   assert.match(modalSource, /APP_RELEASES\.map/);
 });
 
-test('Validator V2 release screenshot follows its explanation and preserves intrinsic dimensions', async () => {
-  const newsSource = modalSource.slice(modalSource.indexOf('function NewsContent'), modalSource.indexOf('function HistoryContent'));
-  const validatorStart = newsSource.indexOf('<section aria-labelledby="app-info-news-validator"');
-  const validatorSource = newsSource.slice(validatorStart, newsSource.indexOf('</section>', validatorStart));
-  const screenshots = [...newsSource.matchAll(/<Image\b[^>]*\/>/g)];
-  assert.equal(screenshots.length, 1);
-  const screenshot = screenshots[0][0];
-  assert.match(modalSource, /import Image from 'next\/image'/);
-  assert.ok(validatorSource.indexOf(screenshot) > validatorSource.lastIndexOf('</p>'));
-  assert.match(screenshot, /src="\/brand\/images\/appinfo\/validator-v2\.png"/);
-  assert.match(screenshot, /alt="GMI Validator med Validator V2-knappen markert i analyseverktøyene"/);
-  const png = await readFile(new URL('../public/brand/images/appinfo/validator-v2.png', import.meta.url));
-  assert.match(screenshot, new RegExp(`width=\\{${png.readUInt32BE(16)}\\}`));
-  assert.match(screenshot, new RegExp(`height=\\{${png.readUInt32BE(20)}\\}`));
-});
-
 test('future roadmap stays separate from released versions and has no date', () => {
   const aboutStart = modalSource.indexOf('function AboutContent');
   const futureStart = modalSource.indexOf('function FutureContent');
@@ -385,10 +367,12 @@ test('future roadmap stays separate from released versions and has no date', () 
   const roadmapSource = futureSource.slice(futureSource.indexOf('<section>'));
   const headings = [...roadmapSource.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)]
     .map(([, heading]) => heading);
-  // Batch 2C: photo support (FOTO) and field-value editing (Rettinger) are in the build and are no longer plans.
   assert.deepEqual(headings, [
+    'Brukerdokumentasjon',
     'Bedre tilbakemeldinger',
   ]);
+  assert.match(roadmapSource, />Prioritert<\/span>[\s\S]*?>Brukerdokumentasjon<\/h4>/);
+  assert.match(roadmapSource, /En mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler/);
   assert.doesNotMatch(roadmapSource, /Full støtte for bilder|Redigering av feltverdier/);
   assert.match(roadmapSource, /Bedre tilbakemeldinger/);
   assert.match(roadmapSource, /Mulig støtte for å legge ved skjermbilder i Kontakt-skjemaet/);
@@ -401,7 +385,7 @@ test('future roadmap stays separate from released versions and has no date', () 
 
 test('all tabs use the shared hero titles without redundant lower page headings', () => {
   for (const title of [
-    'Et verktøy for kontroll og utforsking av VA-innmålingsleveranser',
+    'Et verktøy for kontroll, retting og levering av VA-innmålinger',
     'Nytt',
     'Versjonshistorikk',
     'Fremtiden – videre utvikling',
@@ -413,6 +397,7 @@ test('all tabs use the shared hero titles without redundant lower page headings'
   const historyStart = modalSource.indexOf('function HistoryContent');
   const contactStart = modalSource.indexOf('function ContactContent');
   const contactEnd = modalSource.indexOf('function TabContent');
+  assert.match(modalSource.slice(historyStart, contactStart), />Nyeste versjon først\.<\/p>/);
   assert.doesNotMatch(modalSource.slice(historyStart, contactStart), /<h3[^>]*>Versjonshistorikk<\/h3>/);
   assert.doesNotMatch(modalSource.slice(contactStart, contactEnd), /<p[^>]*>Kontakt<\/p>/);
 });

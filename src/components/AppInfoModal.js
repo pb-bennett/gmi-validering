@@ -1,7 +1,6 @@
 'use client';
 
 import { startTransition, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
@@ -10,7 +9,6 @@ import {
 } from '@phosphor-icons/react';
 import {
   APP_RELEASES,
-  CURRENT_APP_RELEASE,
   CURRENT_APP_VERSION,
 } from '@/data/appReleases.mjs';
 import { BUILD_INFO } from '@/lib/buildInfo.mjs';
@@ -132,7 +130,7 @@ function AppInfoHero({ title, eyebrow = 'GMI Validator', version = CURRENT_APP_V
 function AboutContent() {
   return (
     <div className={APP_INFO_TAB_CONTENT_CLASS}>
-      <AppInfoHero title="Et verktøy for kontroll og utforsking av VA-innmålingsleveranser" />
+      <AppInfoHero title="Et verktøy for kontroll, retting og levering av VA-innmålinger" />
 
       <section aria-labelledby="app-info-what-heading">
         <h3 id="app-info-what-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette?</h3>
@@ -141,18 +139,20 @@ function AboutContent() {
             Dette er et verktøy for å utforske og validere VA-innmålingsfiler. Slike filer leveres typisk av entreprenører til kommuner i sluttfasen av infrastrukturprosjekter.
           </p>
           <p>
-            Hovedfokuset er GMI. Validator V2 kontrollerer utvalgte GMI-krav med kildegrunnlag; verktøyet dekker ikke alle mulige krav. SOSI og KOF har mer begrenset støtte og inngår ikke i Validator V2.
+            Hovedfokuset er GMI. Validator kontrollerer utvalgte GMI-krav med kildegrunnlag. Verktøyet dekker ikke alle mulige krav. Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI. Bildedokumentasjon kan også leveres som GML. SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet.
           </p>
           <div>
             <p>Blant annet kan man:</p>
             <ul className="mt-2 list-disc space-y-2 pl-5 leading-[1.6]">
-              <li>Laste inn flere filer i samme sesjon</li>
+              <li>Laste inn flere GMI-, SOSI- og KOF-filer i samme kart</li>
               <li>Visualisere innmålingsdata i både 2D og 3D</li>
-              <li>Filtrere og fremheve objekter etter verdier i datafeltene</li>
-              <li>Vise objektene i en tilpassbar datatabell</li>
+              <li>Filtrere, fremheve og gå gjennom objektene i en tilpassbar datatabell</li>
               <li>Kontrollere og visualisere fall og estimert overdekning for ledninger i profil</li>
-              <li>Se FEIL og SJEKK med felt- og regeldetaljer, og åpne berørte objekter i datatabellen</li>
-              <li>Kontrollere utvalgte GMI-felt mot kildebaserte regler med veiledning om verdier der den finnes</li>
+              <li>Kontrollere GMI-filer i Validator, med FEIL og SJEKK og veiledning om krav og verdier</li>
+              <li>Rette feltverdier i GMI-filer i Rettinger</li>
+              <li>Plassere, kontrollere og klargjøre bilder i FOTO</li>
+              <li>Laste ned revidert GMI, GML med bilder eller en samlet leveranse</li>
+              <li>Hente eksisterende VA-data fra Gemini WFS som referanse</li>
             </ul>
           </div>
         </div>
@@ -213,7 +213,7 @@ function AboutContent() {
             Verktøyet er også ment for saksbehandlere som mottar innmålinger av for eksempel private VA-tilknytninger, og som har behov for en enkel måte å åpne og visualisere dataene selv uten å måtte sette opp et større fag- eller GIS-system.
           </p>
           <p>
-            Entreprenører kan på sin side bruke GMI Validator til raske kontroller før en leveranse sendes inn, eller som en enkel måte å vise og dele innholdet i en innmålingsfil med andre i bransjen.
+            Entreprenører kan på sin side bruke GMI Validator til raske kontroller før en leveranse sendes inn, til å klargjøre bilder til leveransen, eller som en enkel måte å vise og dele innholdet i en innmålingsfil med andre i bransjen.
           </p>
         </div>
       </section>
@@ -254,14 +254,21 @@ function AboutContent() {
   );
 }
 
-// Batch 2C: photo support (FOTO) and field-value editing (Rettinger) are in this build, so they are no longer listed
-// as plans. They belong in the release notes of the version that ships them.
 function FutureContent() {
   return (
     <div className={APP_INFO_TAB_CONTENT_CLASS}>
       <AppInfoHero title="Fremtiden – videre utvikling" />
       <section>
         <div className="space-y-4">
+          <div className="rounded-xl border border-gmi-border bg-gmi-surface-soft px-4 py-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Prioritert</span>
+            </div>
+            <h4 className="mt-3 text-base font-bold text-gmi-navy">Brukerdokumentasjon</h4>
+            <p className="mt-1.5 text-[15px] leading-[1.6] text-gmi-text-muted">
+              En mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler på hvordan de ulike funksjonene brukes.
+            </p>
+          </div>
           <div className="rounded-xl border border-gmi-border bg-gmi-surface-soft px-4 py-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Mulig</span>
@@ -301,67 +308,60 @@ function NewsContent() {
       <article className="rounded-xl border border-gmi-border bg-gmi-surface p-4 shadow-sm sm:p-6 app-info-news-article">
         <div className="max-w-[54rem] space-y-6 app-info-news-body">
           <div>
-            <ReleaseMeta release={CURRENT_APP_RELEASE} />
-            <h3 className="mt-3 text-xl font-bold tracking-[-0.01em] text-gmi-navy">Nytt og mer helhetlig grensesnitt</h3>
+            <h3 className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">GMI Validator 2.0</h3>
             <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Hele GMI Validator har fått et omfattende visuelt løft. Utseendet er gjennomgått på tvers av hele løsningen, med et mer konsekvent designspråk for farger, typografi, knapper, paneler og ikoner. Målet har vært å gjøre appen mer ryddig, sammenhengende og moderne, samtidig som det blir enklere å orientere seg og bruke de ulike funksjonene. GMI Validator har også fått en ny logo og en oppdatert visuell profil.
+              Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy.
             </p>
           </div>
 
+          <section aria-labelledby="app-info-news-foto" className="border-t border-gmi-border pt-5">
+            <h4 id="app-info-news-foto" className="text-base font-bold text-gmi-navy">FOTO – bilder med GMI og GML</h4>
+            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+              Den nye FOTO-modulen lar deg importere, plassere og kontrollere bilder i kartet. Bildene kan plasseres ved hjelp av GMI, GML, GPS-informasjon fra bildene eller manuelt.
+            </p>
+            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+              I GMI knyttes bilder til objekter med lenker, mens GML beskriver hvert bilde med egen posisjon, retning og opptakstid. Du velger selv hvordan bildene skal inngå i leveransen.
+            </p>
+          </section>
+
+          <section aria-labelledby="app-info-news-rettinger" className="border-t border-gmi-border pt-5">
+            <h4 id="app-info-news-rettinger" className="text-base font-bold text-gmi-navy">Rettinger – rett feltverdier</h4>
+            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+              Rett feltverdier direkte i GMI-filen, for enkeltobjekter eller flere samtidig. Forhåndsvis endringene før de legges til, og bruk angre og gjør om underveis.
+            </p>
+          </section>
+
           <section aria-labelledby="app-info-news-validator" className="border-t border-gmi-border pt-5">
-            <h4 id="app-info-news-validator" className="text-base font-bold text-gmi-navy">Validator V2</h4>
+            <h4 id="app-info-news-validator" className="text-base font-bold text-gmi-navy">Validator, Rettinger og FOTO henger sammen</h4>
             <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Validator-modulen er bygget helt på nytt. Dette er en fullstendig overhaling av den tidligere løsningen, med ny logikk, tydeligere resultater og et oppsett som nå er praktisk anvendelig til kontroll av GMI-filer.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Valideringen bygger på kravene i den nye innmålingsinstruksen. I tillegg har jeg lagt inn enkelte kontroller og vurderinger basert på egne erfaringer fra mottak og kontroll av innmålingsdata.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Resultatene deles i to hovedkategorier:
-            </p>
-            <ul className="mt-3 space-y-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              <li>
-                <strong data-validation-tone="error" className="gmi-validation-panel rounded-md px-2 py-1 text-sm font-semibold">FEIL</strong>
-                {' – forhold som vurderes som klare avvik og normalt bør rettes.'}
-              </li>
-              <li>
-                <strong data-validation-tone="warning" className="gmi-validation-panel rounded-md px-2 py-1 text-sm font-semibold">SJEKK</strong>
-                {' – forhold som ikke nødvendigvis er feil, men som bør vurderes nærmere.'}
-              </li>
-            </ul>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              For mange kontroller vises det også mer informasjon om hvilket felt eller krav som er berørt, og hvilke objekter funnet gjelder.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Validatoren er fortsatt under utvikling. Jeg tar derfor gjerne imot innspill til valideringsregler, tolkninger av instruksen eller situasjoner jeg ikke har fanget opp.
-            </p>
-            <Image
-              src="/brand/images/appinfo/validator-v2.png"
-              alt="GMI Validator med Validator V2-knappen markert i analyseverktøyene"
-              width={1536}
-              height={1024}
-              unoptimized
-              className="mt-5 block h-auto w-full max-w-full rounded-lg border border-gmi-border"
-            />
-          </section>
-
-          <section aria-labelledby="app-info-news-sosi" className="border-t border-gmi-border pt-5">
-            <h4 id="app-info-news-sosi" className="text-base font-bold text-gmi-navy">Bedre støtte for SOSI-filer</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Støtten for SOSI-filer er utvidet, med særlig fokus på filer eksportert fra Gemini VA. Flere egenskaper fra eksisterende VA-anlegg blir nå tolket og presentert på en mer nyttig måte i GMI Validator. Dette gjør det enklere å laste inn eksisterende ledningsdata sammen med innmålingsfiler og sammenligne det som allerede ligger i VA-databasen med det som leveres i nye innmålinger.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Det er også kommet en ny funksjon for lagmarkering, som gjør det enklere å skille ulike lag visuelt i kartet når flere datasett vises samtidig.
-            </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
-              Målet er å gjøre SOSI-data mer nyttige som referansegrunnlag i kontrollarbeidet, slik at avvik, manglende objekter og forskjeller i egenskaper blir lettere å oppdage.
+              Gå fra funn i Validator til de aktuelle objektene i Rettinger, og kontroller den rettede versjonen på nytt. Bildelenker på kumlokk (LOK/TOP) kan også gjennomgås og flyttes til andre punktobjekter i FOTO.
             </p>
           </section>
 
-          <section aria-labelledby="app-info-news-other" className="border-t border-gmi-border pt-5">
-            <h4 id="app-info-news-other" className="text-base font-bold text-gmi-navy">Mindre forbedringer og justeringer</h4>
+          <section aria-labelledby="app-info-news-leveranse" className="border-t border-gmi-border pt-5">
+            <h4 id="app-info-news-leveranse" className="text-base font-bold text-gmi-navy">Leveranse med GMI, GML og bilder</h4>
             <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
-              I tillegg er det gjort en rekke mindre forbedringer og feilrettinger gjennom hele løsningen. Flere kontroller og arbeidsflyter er justert for å være tydeligere og mer konsistente, og en del små irritasjonsmomenter i daglig bruk er ryddet opp i. Dette inkluderer blant annet justeringer i kartkontroller, visning av objektinformasjon, filtrering og generell håndtering av data.
+              Last ned revidert GMI, GML med bilder eller en samlet leveranse. Endringene kontrolleres før nedlasting, og innholdet i GMI-filen som ikke er endret, beholdes uendret.
+            </p>
+          </section>
+
+          <section aria-labelledby="app-info-news-gemini" className="border-t border-gmi-border pt-5">
+            <h4 id="app-info-news-gemini" className="text-base font-bold text-gmi-navy">Eksisterende VA-data fra Gemini</h4>
+            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+              Hent eksisterende VA-data fra Gemini WFS som referanse i kartet. Under Karttjenester finner du også WMS, og fra kartet kan du åpne Google Street View.
+            </p>
+          </section>
+
+          <section aria-labelledby="app-info-news-dokumentasjon" className="border-t border-gmi-border pt-5">
+            <h4 id="app-info-news-dokumentasjon" className="text-base font-bold text-gmi-navy">Mer dokumentasjon kommer</h4>
+            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+              GMI Validator har fått mange nye funksjoner og er blitt et mer omfattende verktøy. Det gjør god veiledning enda viktigere.
+            </p>
+            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+              Etter lanseringen av versjon 2.0 vil vi derfor prioritere en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.
+            </p>
+            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+              Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.
             </p>
           </section>
         </div>
@@ -375,7 +375,7 @@ function HistoryContent({ expandedVersion, onToggle }) {
     <div className={APP_INFO_TAB_CONTENT_CLASS}>
       <AppInfoHero title="Versjonshistorikk" />
       <div>
-        <p className="text-[15px] leading-[1.6] text-gmi-text-muted">Nyeste versjon først. Dette er starten på den formelle historikken for GMI Validator.</p>
+        <p className="text-[15px] leading-[1.6] text-gmi-text-muted">Nyeste versjon først.</p>
       </div>
       <ol className="relative space-y-3 border-l border-gmi-border pl-4 sm:pl-5">
         {APP_RELEASES.map((releaseEntry) => {
