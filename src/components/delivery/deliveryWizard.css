@@ -63,6 +63,8 @@
 .delivery-tree-controls label { display: flex; gap: 6px; align-items: center; }
 .delivery-folder, .delivery-file { display: flex; gap: 6px; align-items: center; text-align: left; overflow-wrap: anywhere; min-width: 0; padding: 4px; }
 .delivery-file svg { flex-shrink: 0; width: 16px; height: 16px; }
+/* Nested files reserve the same 12px disclosure slot as folders. */
+.delivery-wizard .delivery-tree ul ul .delivery-file::before { content: ''; flex: 0 0 12px; }
 .delivery-wizard .delivery-folder { border-radius: 8px; max-width: 100%; }
 .delivery-wizard .delivery-folder svg { flex-shrink: 0; }
 .delivery-wizard .delivery-folder > span { min-width: 0; }

@@ -102,13 +102,16 @@ async function assertZipTree(browser, mode, fileCount) {
       const zip = ${zipFolder};
       const children = [...zip.nextElementSibling.children].map((row) => {
         const control = row.firstElementChild;
-        return [control.getBoundingClientRect().left - zip.getBoundingClientRect().left, row.dataset.packagePath];
+        const icon = control.querySelector(':scope > svg:last-of-type');
+        return [control.getBoundingClientRect().left - zip.getBoundingClientRect().left, row.dataset.packagePath, icon.getBoundingClientRect().left];
       });
       return { label: zip.innerText, filename: ${dialog}.querySelector('[data-export-filename]').innerText, children };
     })()`);
     assert.equal(hierarchy.label, `${hierarchy.filename} (${fileCount} filer)`);
     assert.deepEqual(hierarchy.children.map(([indent, file]) => [indent, file.split('.').at(-1)]),
       mode === 'photos-only' ? [[16, 'gml'], [16, 'Attachments']] : [[16, 'gmi'], [16, 'gml'], [16, 'Attachments']]);
+    assert.equal(new Set(hierarchy.children.map(([, , iconLeft]) => iconLeft)).size, 1,
+      `${mode} ZIP child icons align at ${width}x${height}`);
     await screenshot(browser, `s1-${mode}-default-${width}x${height}`);
     await browser.evaluate(`${attachmentsFolder}.focus()`);
     await pressKey(browser, ' ', { code: 'Space', keyCode: 32 });
