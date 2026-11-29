@@ -94,8 +94,8 @@ test('slider drafts commit on release or keyboard completion, leaving the map fr
 });
 
 test('floating control has bounded stacking and isolates map interactions', () => {
-  assert.match(panel, /<PaletteIcon size=\{16\} weight="regular"/);
-  assert.match(panel, /absolute left-\[10px\] top-\[124px\] z-\[1200\]/);
+  assert.match(panel, /<PhotoIconButton\s+icon=\{PaletteIcon\}/);
+  assert.match(panel, /absolute! left-\[10px\] top-\[124px\] z-\[1200\]/);
   assert.match(panel, /absolute right-4 top-26 z-\[1250\]/);
   assert.match(panel, /layer-highlight-panel gmi-elevated-surface/);
   assert.match(panel, /overflow-y-auto p-3/);
@@ -111,7 +111,7 @@ test('floating control has bounded stacking and isolates map interactions', () =
 });
 
 test('Lagmarkering trigger aligns with the left edge below zoom and ruler', () => {
-  assert.match(panel, /absolute left-\[10px\] top-\[124px\] z-\[1200\]/);
+  assert.match(panel, /absolute! left-\[10px\] top-\[124px\] z-\[1200\]/);
   assert.doesNotMatch(panel, /absolute right-\[14rem\] top-14/);
   assert.match(mapInner, /top: '80px',[\s\S]*?left: '10px'/);
   assert.match(mapInner, /<LayersControl[\s\S]*?position="topright"/);
@@ -130,5 +130,5 @@ test('«Marker alt i laget» and «Lagmarkering» share the enabled state but st
   assert.match(panel, /onChange=\{\(event\) => setEnabled\(layerId, event\.currentTarget\.checked\)\}/);
   assert.match(layerPanel, /label="Marker alt i laget"\s+tooltip=\{highlightAll \? 'Skru av lagmarkering' : 'Marker alt i laget'\}\s+pressed=\{highlightAll\}/);
   assert.doesNotMatch(layerPanel, /laghighlight/i);
-  assert.match(panel, /aria-label="Lagmarkering"\s+aria-controls="layer-highlight-panel"\s+aria-expanded=\{open\}/);
+  assert.match(panel, /<PhotoIconButton\s+icon=\{PaletteIcon\}\s+buttonRef=\{triggerRef\}\s+label="Lagmarkering"[\s\S]*?controls="layer-highlight-panel"\s+expanded=\{open\}[\s\S]*?className="gmi-map-toolbar-icon-button/);
 });

@@ -342,7 +342,8 @@ test('compact rule rows expose summaries without individual object metadata', as
   );
   assert.match(source, /Objekter/);
   assert.match(source, /<span>Vis<\/span>/);
-  assert.match(source, /title="Vis"/);
+  assert.doesNotMatch(source, /title="Vis"/);
+  assert.match(source, /aria-label=\{`Vis detaljer:/);
   assert.equal((source.match(/<CaretDownIcon/g) || []).length, 1);
   assert.match(source, /<CaretDownIcon[^>]*weight="regular"[^>]*aria-hidden="true"/);
   assert.doesNotMatch(source, /<svg/);

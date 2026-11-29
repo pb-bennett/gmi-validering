@@ -76,7 +76,7 @@ test('S5 production: column focus continuity, Foreslått after staging and keybo
     };
     const load = async () => {
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")'); await click('Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)'); await click('Lukk Om appen');
       await setPhotoFiles(browser, 'input[type=file]', [file]); await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');
       await browser.evaluate(`document.querySelector('[data-gmi-edit-action]').click()`);
       await browser.waitFor(`${workspace}?.querySelector('[data-gmi-edit-status]')?.innerText === 'Redigerbar' && ${modes}`);

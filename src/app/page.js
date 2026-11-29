@@ -2,7 +2,7 @@
 
 import { startTransition, useCallback, useState, useEffect, useEffectEvent, useMemo, useRef, useReducer } from 'react';
 import dynamic from 'next/dynamic';
-import { EnvelopeSimpleIcon, ImagesIcon, InfoIcon, GearSixIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
+import { ChartBarIcon, EnvelopeSimpleIcon, ImagesIcon, InfoIcon, GearSixIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import FileUpload from '@/components/FileUpload';
 import useModalDialog, { MODAL_OVERLAY_RESET } from '@/components/useModalDialog';
 import GlobalFileDrop from '@/components/GlobalFileDrop';
@@ -22,6 +22,7 @@ import { gmiObjectContext } from '@/lib/photos/photoImportOutcome.mjs';
 import { photoExportConfigFor, reconcilePhotoExportConfig, updatePhotoExportConfig } from '@/lib/photos/photoExportConfig.mjs';
 import { createPhotoExportFlow, photoExportFlowFilter, photoExportFlowIsLive, photoExportFlowProgress } from '@/lib/photos/photoExportFlow.mjs';
 import { ignoreFollowUpClick } from '@/components/photos/photoFollowUpClick';
+import { usePhotoIconTooltip } from '@/components/photos/PhotoIconButton';
 import PhotoWorkspaceCollection from '@/components/photos/PhotoWorkspaceCollection';
 import PhotoPositioningWizard from '@/components/photos/PhotoPositioningWizard';
 import PhotoWorkspaceInspector from '@/components/photos/PhotoWorkspaceInspector';
@@ -100,10 +101,29 @@ const Viewer3D = dynamic(() => import('@/components/3D/Viewer3D'), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-full text-gmi-text-subtle">
-      Loading 3D...
+      Laster 3D …
     </div>
   ),
 });
+
+function MapWmsSettingsButton({ configured, onOpen }) {
+  const buttonRef = useRef(null);
+  const label = configured ? 'Endre WMS-innstillinger' : 'Legg til Gemini WMS';
+  usePhotoIconTooltip(buttonRef, label, label);
+  const Icon = configured ? GearSixIcon : PlusIcon;
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onOpen}
+      className="gmi-compact-button gmi-focus-ring flex items-center gap-1 border border-gmi-border bg-gmi-surface/90 px-2 py-1.5 text-xs font-medium shadow backdrop-blur"
+      aria-label={label}
+    >
+      <Icon size={14} weight="regular" aria-hidden="true" />
+      {!configured && 'WMS'}
+    </button>
+  );
+}
 
 export default function Home() {
   const { photoLayers, sourceReviews, sourceWorkflowDrafts, photos: importDraftPhotos } = usePhotoSession();
@@ -900,57 +920,12 @@ export default function Home() {
       {/* Floating Stats Button */}
       {!workspaceLayer && !(layerDataTableOpen || dockedInspectorOpen || analysisOpen) && (
       <button
-        className={`statistics-button${parsingStatus === 'done' ? ' statistics-button--workspace' : ''}`}
+        type="button"
+        className={`statistics-button${parsingStatus === 'done' ? ' statistics-button--workspace' : ''} gmi-compact-button gmi-focus-ring`}
         onClick={() => setShowStats(true)}
         aria-label="Vis bruksstatistikk"
-        title="Vis bruksstatistikk"
-        style={{
-          position: 'fixed',
-          bottom: parsingStatus === 'done' ? '30px' : '16px',
-          right: '16px',
-          zIndex: 10002,
-          padding: parsingStatus === 'done' ? '8px 14px' : '10px 16px',
-          borderRadius: '12px',
-          backgroundColor: '#007595',
-          color: '#ffffff',
-          border: '1px solid var(--gmi-brand-cyan)',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: parsingStatus === 'done' ? '6px' : '8px',
-          boxShadow: '0 6px 18px rgba(0,117,149,0.28)',
-          fontSize: '13px',
-          fontWeight: 500,
-          backdropFilter: 'blur(8px)',
-          transition: 'all 0.15s ease',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#0F172B';
-          e.currentTarget.style.borderColor = '#0F172B';
-          e.currentTarget.style.boxShadow =
-            '0 6px 20px rgba(0,117,149,0.38)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor =
-            '#007595';
-          e.currentTarget.style.borderColor = 'var(--gmi-brand-cyan)';
-          e.currentTarget.style.boxShadow =
-            '0 6px 18px rgba(0,117,149,0.28)';
-        }}
       >
-        <svg
-          className={`text-gmi-brand-cyan${parsingStatus === 'done' ? ' h-[15px] w-[15px]' : ' h-4 w-4'}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-          />
-        </svg>
+        <ChartBarIcon size={parsingStatus === 'done' ? 15 : 16} weight="regular" aria-hidden="true" />
         <span>Statistikk</span>
       </button>
       )}
@@ -1162,7 +1137,7 @@ export default function Home() {
                   </div>}
                   {hasPhotoLayers && !hasSurveyData && !photoEditing && photoLayers.every((layer) => layer.placedCount === 0) && (
                     <div className="pointer-events-none absolute bottom-16 left-3 right-3 rounded-lg border border-gmi-border bg-gmi-surface/95 p-3 text-center text-xs text-gmi-text-muted">
-                      {workspaceLayer ? 'Bildene er uplassert. Bruk «Verktøy» → «Koble og posisjoner bilder…» for GMI, GML eller EXIF GPS, eller plasser dem med «Juster plassering og retning».' : 'Bildene er uplassert. Åpne bildemodulen for å kontrollere og bruke posisjoner.'}
+                      {workspaceLayer ? 'Bildene er uplassert. Bruk «Verktøy» → «Koble og posisjoner bilder…» for GMI, GML eller EXIF GPS, eller plasser dem med «Juster plassering og retning».' : 'Bildene er uplassert. Åpne FOTO for å kontrollere og bruke posisjoner.'}
                     </div>
                   )}
 
@@ -1184,29 +1159,13 @@ export default function Home() {
                     <div className="flex items-center gap-1">
                       <GeminiConnectionButton onOpen={() => setGeminiDialog({})} />
                       {/* WMS Settings Button */}
-                      <button
-                        onClick={() => setShowWmsModal(true)}
-                        className="gmi-compact-button gmi-focus-ring px-2 py-1.5 shadow text-xs font-medium border bg-gmi-surface/90 border-gmi-border backdrop-blur flex items-center gap-1"
-                        aria-label={customWmsConfig ? 'Endre WMS-innstillinger' : 'Legg til Gemini WMS'}
-                        title={
-                          customWmsConfig
-                            ? 'Endre WMS-innstillinger'
-                            : 'Legg til Gemini WMS'
-                        }
-                      >
-                        {customWmsConfig ? (
-                          <GearSixIcon size={14} weight="regular" aria-hidden="true" />
-                        ) : (
-                          <PlusIcon size={14} weight="regular" aria-hidden="true" />
-                        )}
-                        {customWmsConfig ? '' : 'WMS'}
-                      </button>
+                      <MapWmsSettingsButton configured={Boolean(customWmsConfig)} onOpen={() => setShowWmsModal(true)} />
                       {/* In the row, so it can never cover its neighbours. Hidden while a table, analysis or workspace owns the data. */}
                       {!workspaceLayer && !gmiEditActive && !analysisOpen && !fieldValidationOpen && surveyWorkspaceReady && (
                         <button
                           type="button"
                           onClick={() => openDataInspector(null)}
-                          className="gmi-compact-button gmi-focus-ring ml-1 px-4 py-2 shadow font-medium border border-gmi-border bg-gmi-surface"
+                          className="gmi-compact-button gmi-focus-ring ml-1 px-2 py-1.5 shadow text-xs font-medium border border-gmi-border bg-gmi-surface/90 backdrop-blur"
                         >
                           Inspiser data
                         </button>

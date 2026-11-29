@@ -79,7 +79,7 @@ test('production FOTO UI: real corpus markers, provenance, locate, visibility, o
     await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await browser.waitFor('document.querySelector(".photo-map-popup")');
     assert(!await browser.evaluate('Boolean(document.querySelector("dialog[open]"))'));
-    await click('Åpne i bildemodul');
+    await click('Åpne i FOTO');
     await browser.waitFor('document.querySelector(".photo-workspace-shell")');
     assert(await browser.evaluate(`document.querySelector('.photo-collection-inspector').innerText.includes(${JSON.stringify(markerTitle)})`));
     assert.equal(await browser.evaluate(placementSource), 'GML');

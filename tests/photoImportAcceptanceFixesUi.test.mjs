@@ -59,8 +59,8 @@ test('picker cancellation, recoverable source choices and backward stage navigat
   const backStage = (name) => browser.evaluate(`${importDialog}.querySelector('button[aria-label="Gå tilbake til ${name}"]').click()`);
   try {
     await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
     await clickSourceControl(browser, 'Bilder', 'document');
     await inject('Velg bildefiler', 'a.png'); await waitForThumbnails(browser);
     await browser.waitFor(`${importDialog}.dataset.exifPending === '0'`);

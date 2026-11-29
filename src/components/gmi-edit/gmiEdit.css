@@ -102,7 +102,8 @@
 .gmi-inspector-config .gmi-batch-field-policy { grid-column: 1 / -1; margin: 0; }
 .gmi-batch-inspector input { accent-color: var(--gmi-interactive); }
 .gmi-batch-inspector input:focus-visible, .gmi-batch-inspector select:focus-visible { outline: 2px solid var(--gmi-interactive); outline-offset: 2px; }
-.gmi-batch-inspector .gmi-primary-control, [data-gmi-selection-bar] .gmi-primary-control { background: var(--gmi-interactive); border-color: var(--gmi-interactive); color: white; }
+.gmi-batch-inspector .gmi-primary-control, [data-gmi-selection-bar] .gmi-primary-control,
+.gmi-edit-editor [data-gmi-object-preview] { background: var(--gmi-interactive); border-color: var(--gmi-interactive); color: var(--gmi-surface); }
 .gmi-inspector-configuration > summary { cursor: pointer; color: var(--gmi-interactive); font-size: 11px; margin-bottom: 4px; }
 .gmi-batch-inspector .gmi-edit-muted { font-size: 11px; }
 .gmi-edit-editor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -177,7 +178,15 @@
 /* Data Table display modes. */
 .gmi-edit-table-modes { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--gmi-border-strong); border-radius: 8px; background: var(--gmi-surface); }
 .gmi-edit-table-modes button { padding: 1px 8px; font-size: 10px; font-weight: 500; color: var(--gmi-text-muted); border-radius: 6px; }
-.gmi-edit-table-modes button[aria-pressed=true] { background: var(--gmi-interactive); color: #fff; }
+.gmi-table-segments .gmi-compact-button[aria-pressed=true] {
+  outline: 1px solid var(--gmi-interactive);
+  outline-offset: -1px;
+  background: var(--gmi-cyan-soft);
+  color: var(--gmi-navy);
+}
+.gmi-table-segments .gmi-compact-button[aria-pressed=true]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gmi-cyan-soft) 85%, var(--gmi-interactive));
+}
 .gmi-edit-table-modes button:disabled { opacity: .5; cursor: not-allowed; }
 .gmi-edit-table-banner { font-size: 10px; color: var(--gmi-interactive); font-weight: 600; }
 .gmi-edit-table-cell-changed { display: block; width: 100%; margin: 0 -6px; padding: 0 6px; background: #e6f6f9; box-shadow: inset 2px 0 0 var(--gmi-interactive); }
@@ -199,8 +208,6 @@
 .gmi-bar-button:disabled { opacity: .5; cursor: default; }
 .gmi-bar-segmented { display: inline-flex; padding: 1px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
 .gmi-bar-segmented button { height: 22px; padding: 0 8px; border-radius: 5px; font-size: 11px; font-weight: 500; color: var(--gmi-text-muted); white-space: nowrap; }
-.gmi-bar-segmented button:hover:not([aria-pressed=true]) { color: var(--gmi-interactive); background: #e6f6f9; }
-.gmi-bar-segmented button[aria-pressed=true] { background: var(--gmi-interactive); color: #fff; }
 .gmi-batch-entry { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .gmi-batch-mode-indicator { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--gmi-interactive); border-radius: 6px; background: #e6f6f9; color: var(--gmi-interactive); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .photo-icon-button.gmi-table-icon-button { width: 26px; height: 22px; border-radius: 6px; border: 1px solid var(--gmi-border-strong); color: var(--gmi-interactive); background: var(--gmi-surface); }
@@ -394,8 +401,10 @@
 .gmi-batch-navigation-actions button:disabled { opacity: .5; cursor: not-allowed; }
 .gmi-batch-navigation-actions .gmi-compact-button:hover:not(:disabled) { border-color: var(--gmi-interactive); }
 .gmi-batch-navigation-actions .gmi-compact-button:active:not(:disabled) { background: var(--gmi-cyan-soft); }
+.gmi-edit-editor [data-gmi-object-preview]:hover:not(:disabled),
 .gmi-batch-navigation-actions .gmi-primary-control:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, var(--gmi-interactive) 82%, var(--gmi-ink)); }
-.gmi-batch-navigation-actions .gmi-primary-control:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-interactive) 80%, var(--gmi-ink)); }
+.gmi-edit-editor [data-gmi-object-preview]:active:not(:disabled),
+.gmi-batch-navigation-actions .gmi-primary-control:active:not(:disabled) { opacity: 1; background: color-mix(in srgb, var(--gmi-interactive) 80%, var(--gmi-ink)); }
 .gmi-batch-navigation-actions .gmi-primary-control.gmi-batch-commit { background: var(--gmi-navy); border-color: var(--gmi-navy); color: var(--gmi-surface); }
 .gmi-batch-navigation-actions .gmi-primary-control.gmi-batch-commit:hover:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 82%, var(--gmi-ink)); }
 .gmi-batch-navigation-actions .gmi-primary-control.gmi-batch-commit:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 80%, var(--gmi-ink)); }

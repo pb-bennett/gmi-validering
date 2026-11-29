@@ -133,7 +133,7 @@ export default function PhotoWorkspaceCollection({ layer, photos, view, workspac
   const sortModes = PHOTO_SORT_MODES.filter((mode) => mode.key !== 'object' || view.hasObjects);
   const placementOptions = PHOTO_PLACEMENT_FILTERS.filter((item) => item.key !== 'unknown' || view.counts.unknown > 0);
 
-  return <section className="photo-workspace-collection" aria-label="Bildemodul" data-mode={workspace.mode}
+  return <section className="photo-workspace-collection" aria-label="FOTO" data-mode={workspace.mode}
     onKeyDown={(event) => { if (event.key === 'Escape' && removal && !event.defaultPrevented && !document.querySelector('dialog[open]')) { event.preventDefault(); dispatch({ type: 'mode', mode: 'browse' }); } }}>
     <header className="photo-workspace-header">
       <div className="photo-workspace-title-row">

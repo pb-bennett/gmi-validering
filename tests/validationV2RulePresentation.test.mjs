@@ -71,7 +71,7 @@ test('representative fields receive appropriate user-facing sections', () => {
 
 test('Resultat aggregate semantics remain unchanged by Regel presentation composition', () => {
   const result = api.getValidationV2AggregateStatus({ passCount: 1, failCount: 0, checkCount: 0, indeterminateCount: 0 });
-  assert.equal(result.label, 'Pass');
+  assert.equal(result.label, 'OK');
 });
 
 test('Målemetode and MålemetodeHøyde retain complete tables and the separate p.7 subsets', () => {
@@ -177,7 +177,7 @@ test('Type source table has no nested vertical scroller and Resultat remains unt
   assert.match(modal, /compactType=\{field\.canonicalFieldId === 'type'\}/);
   assert.match(tableComponent[0], /compactType\s*\? 'relative max-w-full overflow-x-auto overflow-y-clip rounded-lg border border-gmi-border'/);
   assert.doesNotMatch(tableComponent[0], /overflow-(?:auto|y-auto)|max-h-/);
-  assert.equal(api.getValidationV2AggregateStatus({ passCount: 1, failCount: 0, checkCount: 0, indeterminateCount: 0 }).label, 'Pass');
+  assert.equal(api.getValidationV2AggregateStatus({ passCount: 1, failCount: 0, checkCount: 0, indeterminateCount: 0 }).label, 'OK');
   const activeTypeCodes = api.getValidationRule('innmaling.point.type.valid').allowedValues;
   assert.deepEqual(new Set(activeTypeCodes), new Set(AUTHORITATIVE_VALUE_TABLES.type.rows.map((row) => row.code)));
 });

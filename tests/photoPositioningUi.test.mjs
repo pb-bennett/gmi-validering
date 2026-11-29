@@ -13,8 +13,8 @@ const app = process.env.PHOTO_UI_URL, realGml = process.env.PHOTO_GML_FIXTURE;
 async function start(browser) {
   await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
   await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 }
 const spatial = 'document.querySelector(".photo-workspace-inspector")';
 const fact = (section, term) => `Array.from(${spatial}.querySelectorAll('section[aria-label=${section}] dt')).find(e=>e.textContent===${JSON.stringify(term)})?.nextElementSibling.textContent.trim()`;
@@ -245,7 +245,7 @@ test('unified source workflow: GMI/GML checkpoints, mixed positions, manual curr
       await browser.waitFor('document.querySelector(".app-info-dialog")');
       await click(browser, 'Nytt', 'document.querySelector(".app-info-dialog")');
       await browser.waitFor('document.querySelector(".app-info-dialog").innerText.includes("Nytt og mer helhetlig grensesnitt")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await browser.waitFor('!document.querySelector(".app-info-dialog")');
       assert.equal(await browser.evaluate('document.querySelector(".photo-workspace-active").dataset.photoId'), activePhoto);
       assert.equal(await browser.evaluate(markerCount), 3);

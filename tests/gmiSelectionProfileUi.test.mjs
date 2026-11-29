@@ -62,7 +62,7 @@ test('B1 production: selection profile, shrink-only narrowing, preview validity,
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm=()=>true;' });
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")'); await click('Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)'); await click('Lukk Om appen');
       await setPhotoFiles(browser, 'input[type=file]', [file]); await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');
       await browser.evaluate(`document.querySelector('[data-gmi-edit-action]').click()`); await browser.waitFor(workspace);
 

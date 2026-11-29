@@ -81,7 +81,7 @@ test('H2 production: Validator checkbox hosts, persistence, map halos, lifecycle
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm = () => true;' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")'); await click('Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)'); await click('Lukk Om appen');
       await setPhotoFiles(browser, 'input[type=file]', [file]);
       await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');
       await browser.evaluate(`document.querySelector('[title="Synthetic H2.gmi"]').click()`);

@@ -575,7 +575,7 @@ export default function AppInfoModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Lukk"
+            aria-label="Lukk Om appen"
             className="absolute right-5 top-5 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-gmi-text-subtle transition-colors hover:bg-gmi-surface-soft hover:text-gmi-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive sm:right-7"
           >
             <XIcon size={20} weight="regular" aria-hidden="true" />

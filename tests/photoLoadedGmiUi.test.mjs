@@ -59,8 +59,8 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
           return originalFetch(url,init);
         };` });
       await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await setPhotoFiles(browser, 'input[type=file]', [source]);
       await browser.waitFor('document.querySelector("button[aria-label=\\\"Koble bilder til GMI-laget\\\"]")');
       const inspectorFact = (section, term) => `Array.from(document.querySelectorAll('.photo-workspace-inspector section[aria-label=${section}] dt')).find((e) => e.textContent === ${JSON.stringify(term)})?.nextElementSibling.textContent.trim()`;

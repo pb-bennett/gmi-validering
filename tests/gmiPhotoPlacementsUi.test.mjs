@@ -52,8 +52,8 @@ test('GMI point placements: two checkpoints, shared image/resource, exact object
         URL.createObjectURL = value => { const url=create(value); if(value instanceof File){window.__assetUrls.add(url);window.__originalCreated++;} return url; };
         URL.revokeObjectURL = url => { window.__assetUrls.delete(url); revoke(url); };` });
       await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await click(browser, 'Bilder', 'document');
       await setPhotoFiles(browser, 'input[aria-label="Velg bildefiler"]', files);
       await waitForThumbnails(browser);

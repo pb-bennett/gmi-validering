@@ -31,6 +31,7 @@ import PhotoMarkersLayer from './photos/PhotoMarkersLayer';
 import usePhotoHyperlinkTransfers from './photos/usePhotoHyperlinkTransfers';
 import { applyPhotoHyperlinkTransfer } from '@/lib/photos/photoHyperlinkTransferScope.mjs';
 import StreetViewControl from './StreetViewControl';
+import PhotoIconButton from './photos/PhotoIconButton';
 import GeminiReferenceLayer from './gemini-wfs/GeminiReferenceLayer';
 import PhotoEditLayer from './photos/PhotoEditLayer';
 import PhotoMapController from './photos/PhotoMapController';
@@ -815,24 +816,12 @@ function MeasureToolButton() {
         zIndex: 1000,
       }}
     >
-      <button
+      <PhotoIconButton
+        icon={RulerIcon}
+        label="Måleverktøy - Mål avstander på kartet"
         onClick={() => toggleMeasureMode(true)}
-        title="Måleverktøy - Mål avstander på kartet"
-        aria-label="Måleverktøy - Mål avstander på kartet"
-        className="gmi-focus-ring bg-gmi-surface text-gmi-text hover:bg-gmi-surface-soft"
-        style={{
-          width: '34px',
-          height: '34px',
-          border: '2px solid var(--gmi-border-strong)',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <RulerIcon size={18} weight="regular" aria-hidden="true" />
-      </button>
+        className="gmi-map-toolbar-icon-button gmi-elevated-surface"
+      />
     </div>
   );
 }

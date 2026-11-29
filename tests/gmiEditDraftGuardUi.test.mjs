@@ -90,8 +90,8 @@ test('Rettinger draft guard: reset, FOTO switch, leaving for layer removal and f
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm = () => true;' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       // A placed FOTO photo gives the map a marker whose popup can open the FOTO workspace from inside Rettinger.
       await u.clickButton('Bilder');
       await browser.waitFor('document.querySelector(".photo-collection-dialog[open]")');

@@ -81,8 +81,8 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         Object.defineProperty(HTMLImageElement.prototype,'src',{...imageSrc,set(value){imageSrc.set.call(this,String(value).includes('cache.kartverket.no/')||String(value).includes('geonorge.no/')?${JSON.stringify(tile)}:value);}});` });
       await setViewport(1920, 1080);
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await browser.evaluate(`Array.from(document.querySelectorAll('button')).find((item) => item.innerText.trim() === 'Bilder').click()`);
       await browser.waitFor(importDialog);
       await setPhotoFiles(browser, 'input[aria-label="Velg bildefiler"]', fixtures.files);
@@ -407,7 +407,7 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         await browser.evaluate('document.querySelector(".photo-map-popup [aria-label=\\"Neste bilde på samme sted\\"]").click()');
         await browser.waitFor(`document.querySelector(".photo-map-popup .font-semibold").innerText !== ${JSON.stringify(first)}`);
         const shown = await browser.evaluate('document.querySelector(".photo-map-popup .font-semibold").innerText');
-        await clickText(browser, 'Åpne i bildemodul', 'document.querySelector(".photo-map-popup")');
+        await clickText(browser, 'Åpne i FOTO', 'document.querySelector(".photo-map-popup")');
         await browser.waitFor('document.querySelector(".photo-workspace-shell")');
         assert.equal(await activeId(), ids[shown], 'the paged photo opens in the workspace');
         await browser.evaluate('document.querySelector(".gmi-workspace-close").click()');
@@ -415,7 +415,7 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         for (const [key, occurrence] of [['solo1', '1 av 2'], ['solo2', '2 av 2']]) {
           const marker = `document.querySelector('.leaflet-marker-icon[data-photo-id="${ids[key]}"]')`;
           await browser.waitFor(marker);
-          // A popup autoPan started just before «Åpne i bildemodul» finishes after FOTO closes; measure the hit point at rest.
+          // A popup autoPan started just before «Åpne i FOTO» finishes after FOTO closes; measure the hit point at rest.
           await waitForStableMap(browser);
           // Paging and resizing the stack popup can pan a different placement partly out of the viewport.
           // Use the main-map zoom control to bring it into view before exercising the real marker hit target.
@@ -437,7 +437,7 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
           assert.match(await browser.evaluate('document.querySelector(".photo-map-popup .photo-occurrence-context").innerText'), /Flere plasseringer.*Samme bilde/);
           assert((await browser.evaluate('document.querySelector(".photo-map-popup .photo-occurrence-context").innerText')).includes(occurrence));
           assert.equal(await browser.evaluate('Boolean(document.querySelector(".photo-map-popup-stack"))'), false, 'multiple placements of one asset do not invent a same-location stack');
-          await clickText(browser, 'Åpne i bildemodul', 'document.querySelector(".photo-map-popup")');
+          await clickText(browser, 'Åpne i FOTO', 'document.querySelector(".photo-map-popup")');
           await browser.waitFor('document.querySelector(".photo-workspace-shell")');
           assert.equal(await activeId(), ids[key], 'opens this exact occurrence of the shared asset');
           await clickText(browser, 'Lukk FOTO');

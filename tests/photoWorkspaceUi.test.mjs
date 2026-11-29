@@ -250,7 +250,7 @@ test('real FOTO workspace: popup, selection, append/remove, late sources, batch,
       await browser.waitFor('Math.max(document.querySelector(".photo-map-popup img").naturalWidth, document.querySelector(".photo-map-popup img").naturalHeight) === 800');
       assert.equal(await browser.evaluate(originalCount), 0); assert.equal(await browser.evaluate('window.__photoUrlAudit.originalCreated'), originalsBeforePopup + 1);
       assert(await browser.evaluate(`document.querySelector('.photo-map-popup').innerText.includes(${JSON.stringify(markerTitle)})`));
-      await screenshot('photo-workspace-compact-popup'); await click('Åpne i bildemodul'); await browser.waitFor('document.querySelector(".photo-workspace-shell")');
+      await screenshot('photo-workspace-compact-popup'); await click('Åpne i FOTO'); await browser.waitFor('document.querySelector(".photo-workspace-shell")');
       assert.equal(await browser.evaluate(`${inspector}.querySelector('h2').innerText`), markerTitle);
       assert(await browser.evaluate(`Array.from(document.querySelectorAll('.photo-workspace-row')).find(e => e.getAttribute('aria-label').startsWith(${JSON.stringify(`${markerTitle},`)})).querySelector('img').naturalHeight <= 320`), 'the list keeps the session thumbnail');
       checks.push('normal marker opens compact popup only, decodes one display preview, leaves no live original URL; popup enters workspace at exact photo');

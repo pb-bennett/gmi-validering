@@ -25,6 +25,7 @@ import {
   getValidationV2PresentationRules,
   getValidationV2RulePresentations,
   getValidationV2SortModeLabel,
+  getValidationV2StatusFilterLabel,
   reduceValidationV2PresentationState,
 } from '@/lib/validation-v2/resultPresentation';
 import { composeFieldInformation } from '@/lib/validation-v2/registry/fieldInformation';
@@ -583,7 +584,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                           [ValidationV2StatusFilter.ATTENTION, `Krever oppmerksomhet ${attentionCount}`],
                           [ValidationV2StatusFilter.FAIL, 'Feil'],
                           [ValidationV2StatusFilter.CHECK, 'Sjekk'],
-                          [ValidationV2StatusFilter.PASS, 'Pass'],
+                          [ValidationV2StatusFilter.PASS, getValidationV2StatusFilterLabel(ValidationV2StatusFilter.PASS)],
                         ].map(([filter, label]) => (
                           <button
                             key={filter}

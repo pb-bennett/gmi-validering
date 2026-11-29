@@ -58,8 +58,8 @@ for (const [width, height] of [[1280, 720], [1366, 768]]) test(`Street View from
       } });` });
     await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await click('Lukk');
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    await click('Lukk Om appen');
     const survey = path.join(directory, 'Gate.gmi');
     await writeFile(survey, gmiText([{ label: 'Kum A', xyz: '597000 6643000 100' }, { label: 'Kum B', xyz: '597040 6643030 100' }]));
     await setPhotoFiles(browser, 'input[type=file]', [survey]);

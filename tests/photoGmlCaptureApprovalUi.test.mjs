@@ -22,8 +22,8 @@ const files = { 'a.png': { captureTime: '2026:05:12 14:33:02' }, 'b.png': {}, 'c
 const start = async (browser) => {
   await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
   await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 };
 const choicesIn = (root) => `Array.from(${root}.querySelectorAll('[data-gml-capture] .photo-gml-capture-choice')).map(l=>[l.textContent.trim(),l.querySelector('input').checked,getComputedStyle(l.querySelector('input')).accentColor])`;
 const toggle = (root, label) => `Array.from(${root}.querySelectorAll('[data-gml-capture] .photo-gml-capture-choice')).find(l=>l.textContent.trim().startsWith(${JSON.stringify(label)})).querySelector('input').click()`;

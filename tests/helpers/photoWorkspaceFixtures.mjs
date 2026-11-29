@@ -29,8 +29,8 @@ export async function createWorkspaceFixtures(prefix = 'photo-workspace-edit-') 
 export async function openWorkspace(browser, app, fixtures, { width = 1920, height = 1080 } = {}) {
   await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
   await browser.evaluate(`Array.from(document.querySelectorAll('button')).find((item) => item.innerText.trim() === 'Bilder').click()`);
   await browser.waitFor('document.querySelector(".photo-collection-dialog[open]")');
   await setPhotoFiles(browser, 'input[aria-label="Velg bildefiler"]', fixtures.photos.map((item) => item.file));

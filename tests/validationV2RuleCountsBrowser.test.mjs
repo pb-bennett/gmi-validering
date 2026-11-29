@@ -160,7 +160,7 @@ test('real rule card: compact colours, accessible counts, expand/Vis and result 
         assert.doesNotMatch(expanded.visibleText, /\d/, 'expanded header paints no compact counts');
         assert.deepEqual(expanded.boxes, collapsed.boxes, 'header, name, reserved counts and chevron do not shift');
         assert.equal(expanded.label, collapsed.label); assert.equal(expanded.title, collapsed.title);
-        assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Feil5Sjekk1Pass67Vis/);
+        assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Feil5Sjekk1OK67Vis/);
         if (process.env.GMI_COUNTS_SCREENSHOT_DIR) {
           const { data } = await browser.send('Page.captureScreenshot', { format: 'png' });
           await writeFile(path.join(process.env.GMI_COUNTS_SCREENSHOT_DIR, `expanded-${width}-${scheme}.png`), Buffer.from(data, 'base64'));
@@ -188,14 +188,14 @@ test('real rule card: compact colours, accessible counts, expand/Vis and result 
     await browser.waitFor('document.querySelectorAll("button[aria-expanded]").length === 9');
     await browser.evaluate('document.querySelector("button[aria-expanded]").click()');
     await browser.waitFor('document.querySelector("[role=region]")');
-    assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Feil5Sjekk1Pass67Vis/);
+    assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Feil5Sjekk1OK67Vis/);
     assert.equal(await browser.evaluate(`(() => {
       const count = document.querySelector('[role=region] [data-validation-tone="warning"]');
       const probe = document.createElement('span'); probe.style.color = 'var(--color-orange-700)'; document.body.append(probe);
       const unchanged = getComputedStyle(count).color === getComputedStyle(probe).color; probe.remove(); return unchanged;
     })()`), true, 'expanded warning details retain the shared orange palette');
     assert.equal((await browser.evaluate(headerLayout)).visibility, 'hidden');
-    await browser.evaluate('document.querySelector("button[title=Vis]").click()');
+    await browser.evaluate(`document.querySelector('button[aria-label^="Vis detaljer:"]').click()`);
     await browser.waitFor('document.querySelector("output").textContent');
     assert.match(await browser.evaluate('document.querySelector("output").textContent'), /Innvendig/);
     // L2a: «Lag retting…» is retired; the expanded rule's remaining contextual action is «Gjennomgå i FOTO».
@@ -208,7 +208,7 @@ test('real rule card: compact colours, accessible counts, expand/Vis and result 
     assert.equal(await browser.evaluate('document.querySelector("button[aria-expanded] .gmi-validation-rule-counts [data-validation-tone]").dataset.validationTone'), 'success');
     assert.deepEqual(await browser.evaluate('Array.from(document.querySelectorAll("button[aria-expanded] .gmi-validation-rule-counts")[0].querySelectorAll("[data-validation-count-slot]")).map(s => s.textContent)'), ['', '', '73']);
     assert.match(await browser.evaluate('document.querySelector("button[aria-expanded]").getAttribute("aria-label")'), /73 objekter.*0 FEIL, 0 SJEKK, 73 OK/);
-    assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Pass73Vis/);
+    assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73OK73Vis/);
     assert.equal((await browser.evaluate(headerLayout)).visibility, 'hidden', 'updated expanded header stays hidden');
     await browser.evaluate('document.querySelector("button[aria-expanded]").click()');
     await browser.waitFor('!document.querySelector("[role=region]")');

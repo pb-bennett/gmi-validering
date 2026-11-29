@@ -110,7 +110,7 @@ test('modal source has a stable accessible dialog and tab shell', () => {
   assert.match(modalSource, /role="dialog"/);
   assert.match(modalSource, /aria-modal="true"/);
   assert.match(modalSource, /aria-labelledby="app-info-title"/);
-  assert.match(modalSource, /aria-label="Lukk"/);
+  assert.match(modalSource, /aria-label="Lukk Om appen"/);
   assert.match(modalSource, /event\.key === 'Escape'/);
   assert.match(modalSource, /event\.stopPropagation\(\)/);
   assert.match(modalSource, /document\.activeElement/);

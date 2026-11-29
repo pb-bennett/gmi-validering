@@ -57,8 +57,8 @@ test('layer analysis matches card actions and retains results, keyboard tooltips
     try {
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await click('Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await click('Lukk Om appen');
       await setPhotoFiles(browser, 'input[type=file]', [gmi]);
       await browser.waitFor(title(gmi));
       if (!await browser.evaluate(`Boolean(${action('Profilanalyse')})`)) await browser.evaluate(`${title(gmi)}.click()`);

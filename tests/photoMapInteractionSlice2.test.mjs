@@ -93,7 +93,7 @@ test('persistent FOTO preview: image, filename, close, placement edit and the sh
   const [preview, markers, page] = await Promise.all(['components/photos/PhotoWorkspaceMapPreview.js', 'components/photos/PhotoMarkersLayer.js', 'app/page.js'].map(read));
   assert.match(preview, /<PhotoIconButton icon=\{XIcon\} label="Lukk bildeforhåndsvisning"/);
   assert.match(preview, /<PhotoDeliveryCycleButton entry=\{deliveryEntry\}/);
-  for (const absent of ['PhotoOccurrenceContext', 'Bildedetaljer', 'Åpne i bildemodul', 'captureTime', 'photoSession.set']) assert(!preview.includes(absent), absent);
+  for (const absent of ['PhotoOccurrenceContext', 'Bildedetaljer', 'Åpne i FOTO', 'captureTime', 'photoSession.set']) assert(!preview.includes(absent), absent);
   // Browse mode only, X/Escape close, guarded map-click close, and it never shares the main-map popup class that hides hover previews.
   assert.match(markers, /workspace && !workspace\.editing && workspace\.photoId/);
   assert.match(markers, /autoClose=\{false\} closeOnClick=\{false\} closeOnEscapeKey=\{false\}/);
@@ -134,10 +134,12 @@ test('filters: source and destination are named apart; destination choices follo
   assert.equal(photoWorkspaceReducer({ ...emptyPhotoWorkspace, layerId: 'l' }, { type: 'filter', filter: { delivery: 'gml' } }).filter.delivery, 'gml');
 });
 
-test('layer card: compact Phosphor image icon, accessible name Åpne FOTO, tooltip Åpne bildemodul', async () => {
+test('layer card: compact Phosphor image icon, accessible name Åpne FOTO, matching shared tooltip', async () => {
   const card = await read('components/photos/PhotoLayerCard.js');
-  assert.match(card, /<PhotoIconButton icon=\{ImageIcon\} size=\{14\} label="Åpne FOTO" tooltip="Åpne bildemodul"/);
+  assert.match(card, /<PhotoIconButton icon=\{ImageIcon\} size=\{14\} label="Åpne FOTO" data-photo-layer-open/);
   assert.match(card, /className="layer-card-icon-button" onClick=\{\(event\) => onOpen\(layer\.id, event\.currentTarget\)\}/);
-  assert.doesNotMatch(card, />Bildemodul</);
+  assert.doesNotMatch(card, /\bbildemodul\b/i);
+  const popup = await read('components/photos/PhotoMapPopup.js');
+  assert.match(popup, /<ImageIcon size=\{15\} weight="regular" aria-hidden="true" \/>Åpne i FOTO/);
   assert.match(card, /bilder\{layer\.assetCount < layer\.photoCount/, 'counts and status line unchanged');
 });

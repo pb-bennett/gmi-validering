@@ -147,7 +147,7 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                     )
                   }
                   className="h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
-                  title="Vis/skjul Gemini WMS"
+                  aria-label="Vis lag Gemini WMS"
                 />
                 <div className="flex-1 min-w-0">
                   <div

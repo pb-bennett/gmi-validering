@@ -167,8 +167,8 @@ async function session(run) {
     await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: init });
     await browser.send('Page.setInterceptFileChooserDialog', { enabled: true });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+    await browser.waitFor(button('Lukk Om appen'));
+    await browser.evaluate(`${button('Lukk Om appen')}.click()`);
     await pause(300);
     await run(ui);
     assert.deepEqual(browser.events.filter((event) => event.method === 'Runtime.exceptionThrown').map((event) => event.params.exceptionDetails.exception?.description), []);
@@ -329,6 +329,7 @@ suite('F-09: shell dialogs have a name, contain focus, fit laptop viewports, clo
   const stats = 'document.querySelector("dialog[open][aria-labelledby=stats-dialog-title]")';
   await ui.checkModal({ name: 'statistikk', opener: button('Vis bruksstatistikk'), dialog: stats, heading: 'Bruksstatistikk',
     whileOpen: async () => {
+      assert(await ui.evaluate(`Boolean(${button('Lukk statistikk', stats)})`));
       const selector = `${stats}.querySelector('button[aria-haspopup=dialog]')`;
       await ui.focus(selector);
       await ui.enter();
@@ -479,7 +480,7 @@ suite('Layer-card icon controls show their tooltip above the sidebar, on hover a
   assert.equal(await ui.evaluate(`document.body.innerText.includes('Alfa.gmi')`), true);
 });
 
-suite('F-12: the map controls at the bottom left never cover each other', async (ui) => {
+suite('F-12: map controls fit both laptop widths and expose accessible tooltips', async (ui) => {
   const alfa = await ui.file('Alfa.gmi', ALFA);
   await ui.load(alfa);
   for (const size of sizes) {
@@ -489,6 +490,36 @@ suite('F-12: the map controls at the bottom left never cover each other', async 
     const boxes = [];
     for (const label of names) boxes.push(await ui.evaluate(rect(button(label))));
     for (let i = 1; i < boxes.length; i++) assert(boxes[i].left >= boxes[i - 1].right, `${names[i]} follows ${names[i - 1]} at ${size}`);
+    const [gemini, wms, inspect] = names;
+    const shape = (label) => ui.evaluate(`(() => {
+      const e = ${button(label)}, css = getComputedStyle(e);
+      return [e.getBoundingClientRect().height, css.fontSize, css.borderRadius];
+    })()`);
+    assert.deepEqual(await shape(inspect), await shape(gemini));
+    assert.deepEqual(await shape(inspect), await shape(wms));
+    const visibility = `${ui.card(alfa)}.querySelector('input[aria-label="Vis lag Alfa.gmi"]')`;
+    assert.equal(await ui.evaluate(`getComputedStyle(${visibility}).accentColor`), 'rgb(0, 117, 149)');
+    for (const name of ['Lagmarkering', 'Måleverktøy - Mål avstander på kartet', wms]) {
+      const target = button(name);
+      assert.equal(await ui.evaluate(`${target}.hasAttribute('title')`), false);
+      assert.equal(await ui.evaluate(reachable(target)), true, `${name} ${size}`);
+      if (name !== wms) {
+        const box = await ui.evaluate(rect(target));
+        assert.deepEqual([box.width, box.height], [36, 36]);
+      }
+      await ui.hover(target);
+      await ui.waitFor(`${target}.dataset.tooltipOpen === 'true' && ${tooltip}?.textContent === ${JSON.stringify(name)}`);
+      await ui.away();
+    }
     await ui.shot('kartknapper');
   }
+  const trigger = button('Lagmarkering');
+  await ui.tabTo(trigger, 100);
+  await ui.waitFor(`${trigger}.dataset.tooltipOpen === 'true'`);
+  assert.equal(await ui.evaluate(`${trigger}.matches(':focus-visible') && getComputedStyle(${trigger}).boxShadow !== 'none'`), true);
+  await ui.enter();
+  await ui.waitFor('document.getElementById("layer-highlight-panel")');
+  await ui.escape();
+  await ui.waitFor('!document.getElementById("layer-highlight-panel")');
+  assert.equal(await ui.focused(trigger), true);
 });

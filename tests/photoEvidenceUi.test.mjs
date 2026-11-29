@@ -32,8 +32,8 @@ const closeHub = async (browser) => { await browser.evaluate(`${hub}.querySelect
 async function openApp(browser) {
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 1680, height: 900, deviceScaleFactor: 1, mobile: false });
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 }
 const setInput = (browser, selector, value) => browser.evaluate(`(() => { const element = ${selector};
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(element, ${JSON.stringify(value)});

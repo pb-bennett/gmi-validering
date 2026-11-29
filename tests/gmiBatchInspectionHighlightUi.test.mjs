@@ -66,8 +66,8 @@ for (const [width, height] of [[1280, 720], [1366, 768]]) {
         await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm=()=>true;' });
         await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
         await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-        await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-        await click('Lukk');
+        await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+        await click('Lukk Om appen');
         await setPhotoFiles(browser, 'input[type=file]', [file]);
         const edit = 'document.querySelector("[data-gmi-edit-action]")';
         await browser.waitFor(edit);

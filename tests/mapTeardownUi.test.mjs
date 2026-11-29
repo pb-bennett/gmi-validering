@@ -19,8 +19,8 @@ test('deleting the final FOTO layer during animated zoom and remounting the map 
     };
     try {
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await importPhoto();
       await clickSourceControl(browser, 'Lukk FOTO', 'document');
       await browser.waitFor('!document.querySelector(".leaflet-zoom-anim")');

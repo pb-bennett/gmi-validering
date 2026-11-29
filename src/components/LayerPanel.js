@@ -422,7 +422,7 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
             // The header toggles the card; showing or hiding the layer must not.
             onClick={(e) => e.stopPropagation()}
             className="h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
-            title={layer.visible ? 'Skjul lag' : 'Vis lag'}
+            aria-label={`Vis lag ${layer.name}`}
           />
 
           <span

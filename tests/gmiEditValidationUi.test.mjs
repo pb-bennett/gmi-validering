@@ -66,7 +66,7 @@ test('M5A: shared Validator findings, effective drafts, severity tooltips, stagi
       await browser.evaluate(`${selector}.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))`);
       await browser.waitFor('!document.querySelector(".photo-icon-tooltip")');
     };
-    const tableType = () => browser.evaluate(`Array.from(document.querySelector('.gmi-edit-table-modes').parentElement.querySelectorAll('button.gmi-selected-control')).map(e => e.innerText.trim())[0]`);
+    const tableType = () => browser.evaluate(`Array.from(document.querySelector('.gmi-edit-table-modes').parentElement.querySelectorAll('button[aria-pressed=true]')).map(e => e.innerText.trim())[0]`);
     const stage = async (count) => {
       await browser.evaluate(`Array.from(${editor}.querySelectorAll('.gmi-edit-confirm input')).filter(e => !e.checked).forEach(e => e.click())`);
       await click(`Forhåndsvis endringer (${count})`, editor);
@@ -81,8 +81,8 @@ test('M5A: shared Validator findings, effective drafts, severity tooltips, stagi
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm = () => true;' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await click('Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await click('Lukk Om appen');
       await browser.waitFor('document.querySelector("input[type=file]")');
       await setPhotoFiles(browser, 'input[type=file]', [file]);
       await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');

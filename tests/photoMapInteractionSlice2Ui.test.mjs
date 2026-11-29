@@ -65,8 +65,8 @@ test('FOTO Slice 2: delivery colours everywhere, provenance through editing, cli
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
       await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await setPhotoFiles(browser, 'input[type=file]', [gmiPath]);
       await browser.waitFor('document.querySelector(".leaflet-overlay-pane path.leaflet-interactive")');
       await click(browser, 'Legg til bilder', 'document');
@@ -349,6 +349,10 @@ test('FOTO Slice 2: delivery colours everywhere, provenance through editing, cli
         assert(await noOverflow(), `no horizontal overflow at ${width}×${height}`);
         assert(await browser.evaluate(`(() => { const box = ${preview}.getBoundingClientRect(), map = document.querySelector('.leaflet-container').getBoundingClientRect();
           return box.width <= 330 && box.left >= map.left - 1 && box.right <= map.right + 1; })()`), `preview inside the map at ${width}×${height}`);
+        assert(await browser.evaluate(`(() => {
+          const trigger = document.querySelector('button[aria-label="Lagmarkering"]'), a = trigger.getBoundingClientRect(), b = ${preview}.getBoundingClientRect();
+          return a.width === 36 && a.height === 36 && (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+        })()`), `Lagmarkering clears the FOTO preview at ${width}×${height}`);
         await screenshot(browser, `slice2-preview-${width}x${height}`);
         await pressKey(browser, 'Escape', KEYS.Escape);
         await browser.waitFor(`!${preview}`);
@@ -366,7 +370,7 @@ test('FOTO Slice 2: delivery colours everywhere, provenance through editing, cli
       assert.equal(await browser.evaluate(`document.querySelector('[data-legend-photos] [data-legend-delivery="gml"] .photo-camera-glyph path').getAttribute('fill')`), HEX.gml);
       const entry = 'document.querySelector("[data-photo-layer-open]")';
       assert.deepEqual(await browser.evaluate(`[${entry}.getAttribute('aria-label'), ${entry}.dataset.iconTooltip, ${entry}.innerText.trim(), Boolean(${entry}.querySelector('svg'))]`),
-        ['Åpne FOTO', 'Åpne bildemodul', '', true]);
+        ['Åpne FOTO', 'Åpne FOTO', '', true]);
       assert(await browser.evaluate(`${entry}.getBoundingClientRect().width <= 24`), 'compact like the other layer-card actions');
       await screenshot(browser, 'slice2-main-map-1366x768');
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });

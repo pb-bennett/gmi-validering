@@ -35,9 +35,9 @@ test('next dev: no dialog on the export path closes itself, and each still close
   try {
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1680, height: 900, deviceScaleFactor: 1, mobile: false });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")', 120000);
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)', 120000);
     assert(await browser.evaluate(`Boolean(document.querySelector('nextjs-portal'))`), 'this check only means something on next dev');
-    await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+    await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 
     const photo = path.join(directory, 'blank.jpg'), gml = path.join(directory, 'kilde.gml');
     await writeFile(photo, gpsJpeg({ noLocation: true }));

@@ -140,8 +140,8 @@ async function session(run) {
     await ui.resize(sizes[1]);
     await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: init });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
     await run(ui);
   } finally {
     await browser.close();

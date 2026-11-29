@@ -70,7 +70,7 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
       await size(1366, 768);
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm=()=>true;' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")'); await click(browser, 'Lukk');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)'); await click(browser, 'Lukk Om appen');
       await setPhotoFiles(browser, 'input[type=file]', [source]);
       await browser.waitFor('document.querySelector("button[aria-label=\\"Koble bilder til GMI-laget\\"]")');
       await browser.evaluate('document.querySelector("button[aria-label=\\"Koble bilder til GMI-laget\\"]").click()');

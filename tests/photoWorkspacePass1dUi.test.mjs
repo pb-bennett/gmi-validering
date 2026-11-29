@@ -156,8 +156,8 @@ test('Pass 1D: source dots, dark previews, display-sized images, Save button sta
         window.__reads = 0; const readBuffer = FileReader.prototype.readAsArrayBuffer; FileReader.prototype.readAsArrayBuffer = function (file) { window.__reads++; return readBuffer.call(this, file); };` });
       await setViewport(1920, 1080);
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 
       await t.test('landing page: the overlay does not block the upload zone, and a drop there is handled once', async () => {
         const zone = await elementCentre(browser, `Array.from(document.querySelectorAll('div')).find((e) => e.className.includes?.('border-dashed'))`);
@@ -402,7 +402,7 @@ test('Pass 1D: source dots, dark previews, display-sized images, Save button sta
         assert.equal(await browser.evaluate(`Math.max(${popupImage}.naturalWidth, ${popupImage}.naturalHeight)`), 800);
         assert((await samePhoto(popupImage, shownId)) < 24, 'no stale member image after rapid paging');
         assert.equal((await audit()).live, 0);
-        await clickText(browser, 'Åpne i bildemodul', 'document.querySelector(".photo-map-popup")');
+        await clickText(browser, 'Åpne i FOTO', 'document.querySelector(".photo-map-popup")');
         await browser.waitFor('document.querySelector(".photo-workspace-shell")');
         await browser.waitFor(`document.querySelector('.photo-workspace-row[aria-pressed=true]')?.closest('li').dataset.photoId === ${JSON.stringify(shownId)}`);
         await browser.evaluate('document.querySelector(".gmi-workspace-close").click()');

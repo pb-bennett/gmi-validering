@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Session-owned blob URLs: the thumbnail, then its display preview. */
 import { useEffect, useState } from 'react';
-import { ArrowSquareOutIcon, CaretLeftIcon, CaretRightIcon, XIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon, ImageIcon, XIcon } from '@phosphor-icons/react';
 import { photoCaptureTime, formatPhotoCaptureTime } from '@/lib/photos/photoPresentation.mjs';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { photoPositionSourceDescription, photoPositionSourceKind, photoPositionSourcePresentation, photoSourceGlyph } from '@/lib/photos/photoMarkerPresentation.mjs';
@@ -71,7 +71,7 @@ export default function PhotoMapPopup({ photo: topPhoto, stack = null, onOpen, o
         <PhotoIconButton icon={CaretRightIcon} size={14} label="Neste bilde på samme sted" onClick={() => page(1)} />
       </div>}
       <button type="button" className="photo-map-popup-open gmi-primary-control gmi-focus-ring" onClick={() => onOpen(photo.id)}>
-        <ArrowSquareOutIcon size={15} weight="regular" aria-hidden="true" />Åpne i bildemodul
+        <ImageIcon size={15} weight="regular" aria-hidden="true" />Åpne i FOTO
       </button>
     </div>
   </div>;

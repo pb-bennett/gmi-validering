@@ -204,8 +204,8 @@ test('filename editor: live sources, checkboxes, manual choices, reset, limits a
     try {
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await load('Syntetisk M10.gmi'); await load('20261116-105236-Nord_rev001.gmi'); await load(`${long}_rev01.gmi`);
       await open('Syntetisk M10.gmi');
       await browser.waitFor(`${field}.value === 'Syntetisk M10'`);
@@ -471,8 +471,8 @@ test('FOTO-first combined export uses automatic and manual verified bindings and
       await writeFile(autoFile, automatic); await writeFile(manualFile, manual); await writeFile(imageFile, photograph);
       await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await addIndependent(autoFile);
       await click(browser, 'Lukk FOTO', 'document');
       const photoA = await browser.evaluate('document.querySelector("[data-photo-layer-open]").dataset.photoLayerOpen');
@@ -545,8 +545,8 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await setPhotoFiles(browser, 'input[type=file]', [gmiFile]);
       await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');
       await browser.evaluate('document.querySelector("[data-gmi-edit-action]").click()');

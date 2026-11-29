@@ -46,8 +46,8 @@ function actions(browser) {
       welcomeResetInstalled = true;
     }
     await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
   };
   const create = async (photos, gml) => {
     await click('Bilder'); await browser.waitFor('document.querySelector(".photo-collection-dialog[open]")');

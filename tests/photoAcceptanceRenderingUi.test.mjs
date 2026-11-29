@@ -29,8 +29,8 @@ const OLD_COPY = /valgfritt for Gemini|ZIP-pakken er laget og sendt|Importer .* 
 async function openApp(browser) {
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 }
 async function importPhotos(browser, directory, files) {
   const paths = await Promise.all(Object.entries(files).map(async ([name, options]) => {

@@ -571,7 +571,7 @@ export default function StatsModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             className="gmi-focus-ring rounded-lg p-1.5 text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-text"
-            aria-label="Lukk"
+            aria-label="Lukk statistikk"
           >
             <XIcon size={20} weight="regular" aria-hidden="true" />
           </button>

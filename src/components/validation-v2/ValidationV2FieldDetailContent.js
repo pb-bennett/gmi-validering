@@ -31,13 +31,17 @@ function RuleSection({ title, children }) {
   return <section className="space-y-1.5"><h3 className="text-sm font-semibold text-gmi-navy">{title}</h3>{children}</section>;
 }
 
+function statusLabel(status) {
+  return status === 'Pass' ? 'OK' : status;
+}
+
 function StatusGuidance({ rows }) {
   const styles = {
     Feil: 'error',
     Sjekk: 'warning',
     Pass: 'success',
   };
-  return <div className="space-y-1.5">{rows.map((row) => <div key={row.status} data-validation-tone={styles[row.status]} className="gmi-validation-panel rounded-lg border px-2.5 py-2 text-xs"><span className="font-semibold">{row.status}</span><span className="ml-2 text-gmi-text">{row.text}</span></div>)}</div>;
+  return <div className="space-y-1.5">{rows.map((row) => <div key={row.status} data-validation-tone={styles[row.status]} className="gmi-validation-panel rounded-lg border px-2.5 py-2 text-xs"><span className="font-semibold">{statusLabel(row.status)}</span><span className="ml-2 text-gmi-text">{row.text}</span></div>)}</div>;
 }
 
 const VALUE_COLUMN_LABELS = {
@@ -184,7 +188,7 @@ function DiagnosticResultPanel({ summary, diagnostics, isLoading, error, onRetry
                   <tr key={row.key} className={row.style.row}>
                     <td className="max-w-32 break-all px-2 py-1.5 font-medium text-gmi-navy">
                       {getNobbItemHref(summary.canonicalFieldId, row.deliveredValue) ? <a className="text-gmi-interactive underline hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive" href={getNobbItemHref(summary.canonicalFieldId, row.deliveredValue)} target="_blank" rel="noreferrer">{row.deliveredValue}</a> : row.deliveredValue}
-                      <ContextQualifier qualifier={row.qualifier} status={row.status} />
+                      <ContextQualifier qualifier={row.qualifier} status={statusLabel(row.status)} />
                       {row.interpretedValue !== row.deliveredValue && !row.isMissing && !row.isUnresolved && <details className="mt-0.5 text-[10px] font-normal text-gmi-text-subtle"><summary className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive">Tolket verdi</summary><code className="break-all">{row.interpretedValue}</code></details>}
                     </td>
                     {distribution.hasMeaning && <td className="min-w-28 max-w-64 px-2 py-1.5 align-top text-gmi-text">
@@ -192,7 +196,7 @@ function DiagnosticResultPanel({ summary, diagnostics, isLoading, error, onRetry
                       {row.longMeaning && row.longMeaning !== row.meaning && <details className="mt-0.5 text-[10px] text-gmi-text-subtle"><summary className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive">Mer beskrivelse</summary><p className="whitespace-pre-line pt-1">{row.longMeaning}</p></details>}
                     </td>}
                     <td className="px-2 py-1.5 text-right font-mono text-gmi-text">{row.count}</td><td className="px-2 py-1.5 text-right font-mono text-gmi-text-subtle">{row.share.toFixed(1)}%</td>
-                    <td className={`px-2 py-1.5 ${row.style.text}`}>{row.status || '—'}</td>
+                    <td className={`px-2 py-1.5 ${row.style.text}`}>{statusLabel(row.status) || '—'}</td>
                   </tr>
                 ))}
               </tbody>

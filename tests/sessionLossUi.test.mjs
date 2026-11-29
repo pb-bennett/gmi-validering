@@ -76,14 +76,14 @@ test('session-loss protection: reload warning, reset confirmation and FOTO layer
       } });` });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-    await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-    await click('Lukk');
+    await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    await click('Lukk Om appen');
 
     // An empty session never warns.
     assert.equal(await reloadPrompted(), false, 'empty session: no reload warning');
     // The welcome dialog is shown once; after the reload the app opens directly.
-    await browser.waitFor('document.querySelector("input[type=file]") || document.querySelector("button[aria-label=Lukk]")');
-    if (await browser.evaluate('Boolean(document.querySelector("button[aria-label=Lukk]"))')) await click('Lukk');
+    await browser.waitFor('document.querySelector("input[type=file]") || document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+    if (await browser.evaluate('Boolean(document.querySelector(`button[aria-label="Lukk Om appen"]`))')) await click('Lukk Om appen');
 
     // DD1: a loaded file alone is meaningful. Cancelling the native warning keeps the session.
     const survey = path.join(directory, 'Tap.gmi');

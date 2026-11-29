@@ -9,6 +9,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
+import PhotoIconButton from './photos/PhotoIconButton';
 import useGeminiSession from './gemini-wfs/useGeminiSession';
 import useGeminiPresentation from './gemini-wfs/useGeminiPresentation';
 import { geminiMarkingActions } from '@/lib/gemini-wfs/geminiReferencePresentation.mjs';
@@ -209,19 +210,16 @@ export default function LayerHighlightPanel() {
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
+      <PhotoIconButton
+        icon={PaletteIcon}
+        buttonRef={triggerRef}
+        label="Lagmarkering"
+        tooltip={open ? '' : 'Lagmarkering'}
+        controls="layer-highlight-panel"
+        expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="gmi-elevated-surface gmi-compact-button gmi-focus-ring absolute left-[10px] top-[124px] z-[1200] inline-flex items-center gap-1.5 bg-gmi-surface/95 px-2.5 py-1.5 text-xs font-medium text-gmi-text backdrop-blur-sm"
-        aria-label="Lagmarkering"
-        aria-controls="layer-highlight-panel"
-        aria-expanded={open}
-        title="Lagmarkering"
-      >
-        <PaletteIcon size={16} weight="regular" aria-hidden="true" />
-        <span>Lagmarkering</span>
-      </button>
+        className="gmi-map-toolbar-icon-button gmi-elevated-surface absolute! left-[10px] top-[124px] z-[1200]"
+      />
 
       {open && (
         <div

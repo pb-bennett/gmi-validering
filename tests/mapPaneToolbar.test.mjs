@@ -201,7 +201,8 @@ test('map controls are descendants of the map pane, beside rather than inside th
   assert.match(toolbar, /className="relative min-h-9"/);
   assert.match(toolbar, /pointer-events-auto absolute right-0 top-0 flex min-w-0 flex-none flex-nowrap items-center justify-end gap-1\.5/);
   assert.match(toolbar, /absolute right-0 top-0[\s\S]*?paneMode === MapToolbarMode\.NORMAL && <TestModeControl \/>[\s\S]*?showShare &&[\s\S]*?ref=\{resetButtonRef\}/);
-  assert.match(page, /position: 'fixed',[\s\S]*?bottom: parsingStatus === 'done' \? '30px' : '16px',[\s\S]*?right: '16px'/);
+  assert.match(globals, /\.statistics-button\.gmi-compact-button \{\s*position: fixed;\s*right: 16px;\s*bottom: 16px;/);
+  assert.match(globals, /\.statistics-button--workspace \{\s*bottom: 30px;/);
   assert.match(mapView, /className="relative h-full w-full"/);
   assert.match(mapLegend, /absolute bottom-20 right-4/);
   assert.match(globals, /\.leaflet-top\.leaflet-right \.leaflet-control-layers/);

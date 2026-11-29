@@ -27,8 +27,8 @@ const FEATURES = [{ name: 'timed.jpg', time: '2026-05-12T14:33:02', direction: '
 async function openApp(browser) {
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 1680, height: 900, deviceScaleFactor: 1, mobile: false });
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 }
 
 async function buildLayer(browser, directory, { hold = false } = {}) {

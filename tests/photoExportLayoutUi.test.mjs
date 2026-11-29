@@ -91,8 +91,8 @@ async function assertKeyboard(browser, label, expected) {
 async function openApp(browser) {
   await size(browser, 1680, 900);
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-  await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-  await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+  await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+  await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 }
 
 async function buildLayer(browser, directory, files, features) {

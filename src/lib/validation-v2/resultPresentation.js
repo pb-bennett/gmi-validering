@@ -40,7 +40,7 @@ const STATUS_DETAILS = Object.freeze({
     reasonCode: 'HAS_FAILURE_OR_INDETERMINATE',
   }),
   [ValidationV2AggregateStatus.PASS]: Object.freeze({
-    label: 'Pass',
+    label: 'OK',
     attentionRank: 2,
     visualToken: 'green',
     reasonCode: 'ALL_APPLICABLE_PASS',
@@ -52,7 +52,7 @@ const STATUS_FILTER_LABELS = Object.freeze({
   [ValidationV2StatusFilter.ATTENTION]: 'Krever oppmerksomhet',
   [ValidationV2StatusFilter.FAIL]: 'Feil',
   [ValidationV2StatusFilter.CHECK]: 'Sjekk',
-  [ValidationV2StatusFilter.PASS]: 'Pass',
+  [ValidationV2StatusFilter.PASS]: 'OK',
 });
 
 const SORT_MODE_LABELS = Object.freeze({

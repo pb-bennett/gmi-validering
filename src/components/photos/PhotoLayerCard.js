@@ -26,7 +26,7 @@ export default function PhotoLayerCard({ layer, onOpen }) {
           <p className="text-[10px] text-gmi-text-subtle">{layer.assetCount ?? layer.photoCount} bilder{layer.assetCount < layer.photoCount ? ` · ${layer.photoCount} plasseringer` : ''} · {layer.placedCount} plassert · {layer.unplacedCount} uplassert</p>
         </div>
         {/* Compact icon action like the other layer-card actions; the card's own label names the layer. */}
-        <PhotoIconButton icon={ImageIcon} size={14} label="Åpne FOTO" tooltip="Åpne bildemodul" data-photo-layer-open={layer.id}
+        <PhotoIconButton icon={ImageIcon} size={14} label="Åpne FOTO" data-photo-layer-open={layer.id}
           className="layer-card-icon-button" onClick={(event) => onOpen(layer.id, event.currentTarget)} />
         <PhotoIconButton icon={TrashIcon} size={14} label={`Fjern fotokartlag ${layer.name}`} tooltip={transferLock ? transferLock.layerText : 'Fjern fotokartlag'}
           unavailable={Boolean(transferLock)} aria-haspopup={transferLock ? undefined : 'dialog'} className="layer-card-icon-button layer-card-icon-button-destructive"

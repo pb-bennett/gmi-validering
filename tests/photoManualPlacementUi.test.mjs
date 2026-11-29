@@ -65,8 +65,8 @@ test('manual FOTO placement in Edit mode: real corpus, click/drag/keyboard, stag
         URL.createObjectURL=value=>{const url=create(value);if(value instanceof File){urls.add(url);window.__originalCreated++;window.__originalCreatedByName.set(value.name,(window.__originalCreatedByName.get(value.name)||0)+1);}return url;};URL.revokeObjectURL=url=>{urls.delete(url);revoke(url);};window.__originalUrls=urls;window.__originalCreated=0;window.__originalCreatedByName=new Map(); })();` });
       await browser.send('Emulation.setDeviceMetricsOverride', { width:1680,height:900,deviceScaleFactor:1,mobile:false });
       await browser.send('Page.navigate', { url:app+'?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       const photos = (await readdir(path.join(path.dirname(gml),'Attachments'))).filter(name=>/\.jpe?g$/i.test(name)).sort().map(name=>path.join(path.dirname(gml),'Attachments',name));
       assert.equal(photos.length,148);
       const create = async positioned => {
@@ -213,7 +213,7 @@ test('manual FOTO placement in Edit mode: real corpus, click/drag/keyboard, stag
         await pressKey(browser,value,{code,keyCode:number}); await browser.waitFor('document.querySelector(".photo-map-popup")');
         await browser.waitFor('window.__originalUrls.size===0',5000); // A popup's display preview holds only a brief decoding URL.
       }
-      await click('Åpne i bildemodul'); await browser.waitFor('document.querySelector(".photo-workspace-shell")');
+      await click('Åpne i FOTO'); await browser.waitFor('document.querySelector(".photo-workspace-shell")');
       await enterEditMode(browser); await dragSelectedMarker(browser, 30, 30); await browser.waitFor(`${editCount}===1`);
       await reloadAcceptedSession(browser); await browser.waitFor('!document.querySelector(".photo-workspace-shell") && !document.querySelector(".photo-edit-command-bar")');
       assert.equal(await browser.evaluate('window.__originalUrls.size'),0);

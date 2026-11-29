@@ -958,18 +958,18 @@ export default function LayerDataTable() {
           </span>}
         </div>
 
-        {!isExactInspection && <div className="flex items-center gap-0.5">
+        {!isExactInspection && <div className="gmi-table-segments flex items-center gap-0.5">
           <button
             aria-pressed={activeTab === 'punkter'}
             onClick={() => setLayerDataTableTab(layerId, 'punkter')}
-            className={`gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium ${activeTab === 'punkter' ? 'gmi-selected-control' : 'text-gmi-text-muted'}`}
+            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium text-gmi-text-muted"
           >
             Punkter
           </button>
           <button
             aria-pressed={activeTab === 'ledninger'}
             onClick={() => setLayerDataTableTab(layerId, 'ledninger')}
-            className={`gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium ${activeTab === 'ledninger' ? 'gmi-selected-control' : 'text-gmi-text-muted'}`}
+            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium text-gmi-text-muted"
           >
             Ledninger
           </button>
@@ -977,10 +977,10 @@ export default function LayerDataTable() {
         }
 
         {gmiEditModesAvailable && (
-          <div className="gmi-edit-table-modes" role="group" aria-label="Visning av GMI-rettinger" data-gmi-table-view={tableView}>
+          <div className="gmi-edit-table-modes gmi-table-segments" role="group" aria-label="Visning av GMI-rettinger" data-gmi-table-view={tableView}>
             {viewControls.modes.map((mode) => (
               <button key={mode.key} type="button" aria-pressed={tableView === mode.key} title={mode.description} disabled={mode.disabled}
-                className="gmi-focus-ring" onClick={() => setGmiEditTableView(layerId, mode.key)}>
+                className="gmi-compact-button gmi-focus-ring" onClick={() => setGmiEditTableView(layerId, mode.key)}>
                 {mode.label}
               </button>
             ))}
@@ -1004,10 +1004,10 @@ export default function LayerDataTable() {
         )}
 
         {isContextualInspection && inspection.focusIndices.length !== inspection.scopeIndices.length && (
-          <div className="flex items-center rounded border border-gmi-border-strong bg-gmi-surface p-0.5 text-[10px]" aria-label="Vis objektutvalg">
+          <div className="gmi-table-segments flex items-center rounded border border-gmi-border-strong bg-gmi-surface p-0.5 text-[10px]" aria-label="Vis objektutvalg">
             {[['focus', 'Utvalg', inspection.focusIndices.length], ['scope', 'Alle', inspection.scopeIndices.length]].map(([view, label, count]) => (
               <button key={view} type="button" onClick={() => setObjectTableInspectionView(view)} aria-pressed={inspection.activeView === view}
-                className={`gmi-compact-button gmi-focus-ring px-1.5 py-0.5 font-medium ${inspection.activeView === view ? 'gmi-selected-control' : 'text-gmi-text-muted'}`}>
+                className="gmi-compact-button gmi-focus-ring px-1.5 py-0.5 font-medium text-gmi-text-muted">
                 {label} {count}
               </button>
             ))}
@@ -1117,10 +1117,10 @@ export default function LayerDataTable() {
             : `${selectionCounts.visible} synlige · ${selectionCounts.hidden} skjult av ${isSelectableInspection ? 'utvalg/søk' : 'filter/søk/visning'}`}</span>
         </p>
         <div className="gmi-selection-actions">
-          {!isExactInspection && <div className="gmi-bar-segmented" role="group" aria-label="Rader i tabellen">
-            <button type="button" aria-pressed={!showSelectionOnly} className="gmi-focus-ring" title="Vanlig visning med Tema/Felt-filtre og søk"
+          {!isExactInspection && <div className="gmi-bar-segmented gmi-table-segments" role="group" aria-label="Rader i tabellen">
+            <button type="button" aria-pressed={!showSelectionOnly} className="gmi-compact-button gmi-focus-ring" title="Vanlig visning med Tema/Felt-filtre og søk"
               onClick={() => { if (showSelectionOnly) selectAction({ type: 'show-only', value: false }); }}>Filtrert visning</button>
-            <button type="button" aria-pressed={showSelectionOnly} className="gmi-focus-ring" title="Vis hele utvalget uten å endre Tema/Felt, søk eller visningsvalg"
+            <button type="button" aria-pressed={showSelectionOnly} className="gmi-compact-button gmi-focus-ring" title="Vis hele utvalget uten å endre Tema/Felt, søk eller visningsvalg"
               onClick={() => {
                 if (showSelectionOnly) return;
                 if (selection.scope !== scope) setLayerDataTableTab(layerId, selection.scope === 'line' ? 'ledninger' : 'punkter');

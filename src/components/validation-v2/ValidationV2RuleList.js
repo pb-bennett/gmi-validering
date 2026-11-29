@@ -63,7 +63,6 @@ export default function ValidationV2RuleList({
               <span
                 role="img"
                 aria-label={`Status: ${presentation.status.label}`}
-                title={`Status: ${presentation.status.label}`}
                 data-validation-tone={STATUS_TONES[presentation.status.visualToken] || 'warning'}
                 className="gmi-validation-dot h-2.5 w-2.5 shrink-0 rounded-full"
               />
@@ -94,12 +93,11 @@ export default function ValidationV2RuleList({
                     {(counts.checkCount || 0) + counts.indeterminateCount > 0 && (
                       <SummaryCount label="Sjekk" value={(counts.checkCount || 0) + counts.indeterminateCount} tone="warning" />
                     )}
-                    {counts.passCount > 0 && <SummaryCount label="Pass" value={counts.passCount} tone="success" />}
+                    {counts.passCount > 0 && <SummaryCount label="OK" value={counts.passCount} tone="success" />}
                   </dl>
                   <button
                     type="button"
                     aria-label={`Vis detaljer: ${presentation.displayName}`}
-                    title="Vis"
                     onClick={(event) => onInfo?.(presentation, event.currentTarget)}
                     className="gmi-compact-button gmi-focus-ring inline-flex shrink-0 items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-1.5 py-1 text-[11px] font-semibold text-gmi-interactive shadow-sm"
                   >

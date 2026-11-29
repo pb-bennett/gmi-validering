@@ -79,8 +79,8 @@ test('synthetic FOTO provenance: accepted sources, shared occurrences, editing, 
         Object.defineProperty(HTMLImageElement.prototype,'src',{...imageSrc,set(value){imageSrc.set.call(this,String(value).includes('cache.kartverket.no/')?${JSON.stringify(tile())}:String(value).includes('geonorge.no/')?'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/%3E':value);}});` });
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.navigate', { url: app + '?testmodus=1' });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await setPhotoFiles(browser, 'input[type=file]', [gmi]);
       await browser.waitFor('document.body.innerText.includes("Marker survey") && document.querySelector(".leaflet-container")');
       await browser.waitFor('document.body.innerText.includes("Tegnforklaring")');

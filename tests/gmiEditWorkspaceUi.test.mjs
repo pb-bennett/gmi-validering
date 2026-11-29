@@ -90,8 +90,8 @@ test('Rettinger workspace: inspect, correct, review, stage, table modes, history
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear(); window.confirm = () => true;' });
       await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
-      await browser.waitFor('document.querySelector("button[aria-label=Lukk]")');
-      await browser.evaluate('document.querySelector("button[aria-label=Lukk]").click()');
+      await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+      await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
 
       // A FOTO layer exists alongside the GMI layer, to prove a cancelled reset leaves FOTO alone.
       await u.clickButton('Bilder');
@@ -113,6 +113,11 @@ test('Rettinger workspace: inspect, correct, review, stage, table modes, history
         assert.match(await u.text(`${workspace}.querySelector('.gmi-edit-kicker')`), /Rettinger/i);
         await browser.waitFor('document.querySelector(".gmi-edit-table-modes")');
         assert.equal(await browser.evaluate('document.querySelector(".gmi-edit-table-modes").dataset.gmiTableView'), 'original');
+        const selectedStyles = await browser.evaluate(`Array.from(document.querySelectorAll('.gmi-table-segments button[aria-pressed=true]'), button => {
+          const css = getComputedStyle(button);
+          return [css.backgroundColor, css.outlineColor, css.color];
+        })`);
+        assert.deepEqual(selectedStyles, Array.from({ length: 2 }, () => ['rgb(206, 250, 254)', 'rgb(0, 117, 149)', 'rgb(15, 23, 43)']));
         assert.equal((await u.buttonState('Last ned revidert GMI', workspace)).disabled, false);
         // DD1: a loaded file alone is meaningful, so the session guard asks before unload; Rettinger has nothing staged.
         assert.equal(await u.unloadBlocked(), true, 'a loaded file alone guards unload (DD1)');
@@ -149,6 +154,7 @@ test('Rettinger workspace: inspect, correct, review, stage, table modes, history
         assert.equal(await browser.evaluate(`${row('SDR')}.querySelector('.gmi-edit-state-pill').innerText`), 'Ikke lagt til');
         assert.equal(await u.unloadBlocked(), true, 'an unsubmitted form blocks unload');
         await browser.evaluate(`${editor}.querySelector('.gmi-edit-confirm input').click()`);
+        assert.equal(await browser.evaluate(`getComputedStyle(${editor}.querySelector('[data-gmi-object-preview]')).backgroundColor`), 'rgb(0, 117, 149)');
         await u.clickButton('Forhåndsvis endringer (2)', editor);
         await browser.waitFor(`${editor}.querySelector('.gmi-edit-review')`);
         const review = await browser.evaluate(`Array.from(${editor}.querySelectorAll('.gmi-edit-review-table tbody tr')).map((tr) => tr.innerText.replace(/\\s+/g, ' ').trim())`);
@@ -156,6 +162,7 @@ test('Rettinger workspace: inspect, correct, review, stage, table modes, history
         await u.shot('m4-rettinger-review');
         // G5: PE100 is outside the authoritative Material list; approve the new Validator FEIL explicitly.
         await browser.evaluate(`${editor}.querySelector('[data-gmi-new-errors] input')?.click()`);
+        assert.equal(await browser.evaluate(`getComputedStyle(Array.from(${editor}.querySelectorAll('button')).find(button => button.textContent.trim() === 'Legg til retting')).backgroundColor`), 'rgb(15, 23, 43)');
         await u.clickButton('Legg til retting', editor);
         await browser.waitFor(`${workspace}.querySelector('[data-gmi-edit-counts]')?.innerText === '1 retting · 2 felt i 1 objekt'`);
         assert.equal(await browser.evaluate(`${workspace}.querySelector('[data-download-state]').dataset.downloadState`), 'unsaved');
