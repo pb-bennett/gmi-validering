@@ -134,11 +134,11 @@ test('modal source has a stable accessible dialog and tab shell', () => {
   assert.match(modalSource, /function AppInfoHero\(\{ title, eyebrow = 'GMI Validator', version = CURRENT_APP_VERSION \}\)/);
   assert.match(modalSource, /bg-gmi-ink px-5 py-6 text-white shadow-sm sm:px-7 sm:py-5/);
   assert.doesNotMatch(modalSource, /compact/);
-  assert.equal((modalSource.match(/<AppInfoHero\b/g) || []).length, 5);
+  assert.equal((modalSource.match(/<AppInfoHero\b/g) || []).length, 4);
   assert.equal((modalSource.match(/relative overflow-hidden rounded-t-2xl rounded-b-none bg-gmi-ink/g) || []).length, 1);
   assert.match(modalSource, /const APP_INFO_TAB_CONTENT_CLASS = 'space-y-7 \[&>\*:not\(:first-child\)\]:mx-2';/);
   assert.match(modalSource, /const CONTACT_TAB_CONTENT_CLASS = 'space-y-4 \[&>\*:not\(:first-child\)\]:mx-2';/);
-  assert.equal((modalSource.match(/className=\{APP_INFO_TAB_CONTENT_CLASS\}/g) || []).length, 4);
+  assert.equal((modalSource.match(/className=\{APP_INFO_TAB_CONTENT_CLASS\}/g) || []).length, 3);
   assert.match(modalSource, /className=\{CONTACT_TAB_CONTENT_CLASS\}/);
   assert.match(modalSource, /className="app-info-hero-title"/);
   assert.match(modalSource, /<main className="min-h-0 flex-1 overflow-y-auto/);
@@ -176,10 +176,6 @@ test('AppInfo reclaims desktop height only in constrained viewports', () => {
   assert.match(compactCss, /\.app-info-tab-bar\s*\{\s*padding-block: 0\.25rem;/);
   assert.match(compactCss, /\.app-info-scroll\s*\{\s*padding-top: 0\.75rem;\s*padding-bottom: 1\.25rem;/);
   assert.match(compactCss, /\.app-info-hero\s*\{\s*padding-block: 0\.75rem;/);
-  assert.match(compactCss, /\[data-app-info-news\] > \.app-info-hero\s*\{\s*margin-block-end: 1rem;/);
-  assert.match(compactCss, /\.app-info-news-article\s*\{\s*padding-block: 1rem;/);
-  assert.match(compactCss, /\.app-info-news-body > :not\(:last-child\)\s*\{\s*margin-block-end: 1\.25rem;/);
-  assert.match(compactCss, /\.app-info-news-body > :not\(:first-child\)\s*\{\s*padding-top: 1rem;/);
   assert.match(modalSource, /<main className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7"/);
   assert.match(modalSource, /min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold/);
   assert.doesNotMatch(compactCss, /font-size:|line-height:|max-width:|overflow: hidden/);
@@ -310,12 +306,21 @@ test('Nytt presents the approved 2.0 introduction in one article', () => {
   const historyStart = modalSource.indexOf('function HistoryContent');
   const newsSource = modalSource.slice(newsStart, historyStart);
 
-  assert.match(newsSource, /<AppInfoHero title="Nytt" \/>/);
+  const articleStart = newsSource.indexOf('<article');
+  const hero = newsSource.slice(0, articleStart);
+  const article = newsSource.slice(articleStart);
+  assert.match(hero, /<section aria-labelledby="app-info-news-heading" className="[^"]*bg-gmi-ink/);
+  assert.match(hero, /Ny storversjon · GMI Validator/);
+  assert.match(hero, /<h3 id="app-info-news-heading"[^>]*>\s*<span className="sr-only">GMI Validator <\/span>2\.0\s*<\/h3>/);
+  assert.match(hero, /En stor oppdatering/);
+  assert.match(hero, /FOTO, Rettinger og nye muligheter for levering med GMI og GML\./);
+  assert.doesNotMatch(hero, /CURRENT_APP_VERSION|<AppInfoHero\b/);
+  assert.match(article, /^<article className="mx-2 mt-2[^"]*">\s*<div className="[^"]*space-y-4">\s*<p\b/);
+  assert.doesNotMatch(article, /<h3\b/);
   assert.equal((newsSource.match(/<article\b/g) || []).length, 1);
-  const headings = [...newsSource.matchAll(/<h[34][^>]*>([^<]+)<\/h[34]>/g)]
+  const headings = [...article.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)]
     .map(([, heading]) => heading);
   assert.deepEqual(headings, [
-    'GMI Validator 2.0',
     'FOTO – bilder med GMI og GML',
     'Rettinger – rett feltverdier',
     'Validator, Rettinger og FOTO henger sammen',
@@ -383,10 +388,9 @@ test('future roadmap stays separate from released versions and has no date', () 
   assert.match(catalogSource, /version: '1\.2\.0'/);
 });
 
-test('all tabs use the shared hero titles without redundant lower page headings', () => {
+test('the other tabs use the shared hero titles without redundant lower page headings', () => {
   for (const title of [
     'Et verktøy for kontroll, retting og levering av VA-innmålinger',
-    'Nytt',
     'Versjonshistorikk',
     'Fremtiden – videre utvikling',
     'Kontakt',

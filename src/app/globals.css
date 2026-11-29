@@ -657,22 +657,6 @@
   .app-info-hero {
     padding-block: 0.75rem;
   }
-
-  [data-app-info-news] > .app-info-hero {
-    margin-block-end: 1rem;
-  }
-
-  .app-info-news-article {
-    padding-block: 1rem;
-  }
-
-  .app-info-news-body > :not(:last-child) {
-    margin-block-end: 1.25rem;
-  }
-
-  .app-info-news-body > :not(:first-child) {
-    padding-top: 1rem;
-  }
 }
 .leaflet-tooltip.gmi-compact-hover-tooltip {
   max-width: min(720px, 85vw, 90cqw);
