@@ -24,6 +24,11 @@ import GmiLayerFilters from './GmiLayerFilters';
 import './gmiEdit.css';
 
 export const GMI_EDIT_INSPECTOR_ROOT_ID = 'gmi-edit-inspector-root';
+
+function tableFeatureId(layerId, target) {
+  return `${scopeToTableTab(target.scope)}-${layerId}-${target.sourceIndex}`;
+}
+
 /**
  * Rettinger: individual corrections of one imported GMI survey layer.
  * Left panel (this component): layer and session status, filters, change
@@ -62,7 +67,17 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   useEffect(() => { if (individualBinding) individualStatus.current?.focus(); }, [individualBinding]);
   // A history entry shown in the right inspector (read-only ChangeSet details).
   const [detailId, setDetailId] = useState(null);
-  const closeBatchInspector = useCallback(() => { setBatchInspector(false); setBatchInspected(null); }, []);
+  const closeBatchInspection = useCallback(() => {
+    // The map or table can move the highlight while these details remain open.
+    if (batchInspected && useStore.getState().ui.highlightedFeatureId === tableFeatureId(layerId, batchInspected)) {
+      setHighlightedFeature(null);
+    }
+    setBatchInspected(null);
+  }, [batchInspected, layerId, setHighlightedFeature]);
+  const closeBatchInspector = useCallback(() => {
+    setBatchInspector(false);
+    closeBatchInspection();
+  }, [closeBatchInspection]);
   const objectDirtyRef = useRef(false), batchDirtyRef = useRef(false), batchResetRef = useRef(null);
   const dirtyRef = useRef(false);
   const onDirtyChange = useCallback((dirty) => { objectDirtyRef.current = dirty; dirtyRef.current = dirty || batchDirtyRef.current; if (!dirty) setSoftFocusNotice(null); onDraftChange?.(dirtyRef.current); }, [onDraftChange]);
@@ -133,7 +148,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const handoffError = useStore((state) => state.gmiEditHandoffError);
 
   const highlight = useCallback((target) => {
-    setHighlightedFeature(`${scopeToTableTab(target.scope)}-${layerId}-${target.sourceIndex}`);
+    setHighlightedFeature(tableFeatureId(layerId, target));
   }, [layerId, setHighlightedFeature]);
 
   const syncObjectTable = useCallback((target) => {
@@ -395,7 +410,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       </button>
     </footer>
     {inspectorRoot && createPortal(batchInspector && view ? <GmiBatchInspector key={`batch:${formRevision}`} view={view} onDirtyChange={onBatchDirtyChange} registerReset={registerBatchReset}
-      onClose={closeBatchInspector} onRequestClose={() => guard(closeBatchInspector)} inspected={batchInspected} onInspectClose={() => setBatchInspected(null)}
+      onClose={closeBatchInspector} onRequestClose={() => guard(closeBatchInspector)} inspected={batchInspected} onInspectClose={closeBatchInspection}
       renderChangeSet={(changeSet) => renderChangeSet(changeSet, 'staged')}
       onStaged={(changeSet) => { setTab('changes'); setActiveChangeSetId(changeSet.id); setNotice(null); showStagedResult(); }} />
       : detailChangeSet && view ? <div className="gmi-edit-editor">{renderChangeSet(detailChangeSet, 'history')}</div>
