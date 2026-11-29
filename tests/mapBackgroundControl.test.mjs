@@ -10,7 +10,11 @@ globalThis.localStorage = {
   setItem: (key, value) => values.set(key, String(value)),
   removeItem: (key) => values.delete(key),
 };
-globalThis.window = { localStorage: globalThis.localStorage };
+let devToolsConnections = 0;
+globalThis.window = {
+  localStorage: globalThis.localStorage,
+  __REDUX_DEVTOOLS_EXTENSION__: { connect: () => { devToolsConnections += 1; return { init() {}, send() {}, subscribe() {} }; } },
+};
 const { default: useStore } = await import('../src/lib/store.js?map-background-test');
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const [map, css, sidebar, leaflet] = await Promise.all([
@@ -89,4 +93,27 @@ test('toggles hold within the session and are never persisted; uploaded layers a
   assert.equal(persisted().ui.mapBaseLayer, 'Ingen');
   await useStore.persist.rehydrate();
   assert.equal(useStore.getState().ui.mapBaseLayer, 'Ingen');
+});
+
+test('legacy storage cannot activate WMS credentials and subscriptions work with DevTools disabled', async () => {
+  values.set('gmi-validator-storage', JSON.stringify({ version: 3, state: {
+    ui: { ...useStore.getState().ui, mapBaseLayer: 'OpenStreetMap' },
+    customWmsConfig: { url: 'https://synthetic.geminisuite.com/portal/api/proxy/map/wms', username: 'test-user', password: 'test-password' },
+  } }));
+  const changes = [];
+  const unsubscribe = useStore.subscribe((current, previous) => {
+    if (current.ui.mapBaseLayer !== previous.ui.mapBaseLayer) changes.push(current.ui.mapBaseLayer);
+  });
+  try {
+    await useStore.persist.rehydrate();
+    assert.equal(useStore.getState().customWmsConfig, null);
+    assert.equal(persisted().customWmsConfig, undefined);
+    assert.equal(useStore.getState().ui.mapBaseLayer, 'OpenStreetMap');
+    useStore.getState().setMapBaseLayer('Ingen');
+    assert.deepEqual(changes, ['OpenStreetMap', 'Ingen']);
+    assert.equal(persisted().ui.mapBaseLayer, 'Ingen');
+    assert.equal(devToolsConnections, 0);
+  } finally {
+    unsubscribe();
+  }
 });

@@ -3351,6 +3351,12 @@ const useStore = create(
           },
           lastActive: state.lastActive,
         }),
+        // An older or edited storage payload cannot restore live WMS credentials.
+        merge: (persistedState, currentState) => ({
+          ...currentState,
+          ...persistedState,
+          customWmsConfig: currentState.customWmsConfig,
+        }),
         migrate: (persistedState, version) => {
           if (!persistedState) return persistedState;
 
@@ -3568,7 +3574,8 @@ const useStore = create(
         },
       },
     ),
-    { name: 'GMI-Validator-Store' },
+    // Keep parsed survey data and live WMS credentials out of browser extensions.
+    { enabled: false },
   ),
 );
 

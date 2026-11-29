@@ -1,35 +1,12 @@
 import { lookup as defaultLookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
+import { ALLOWED_IMAGE_TYPES, ALLOWED_XML_TYPES, parseWmsRequestTarget, WmsAddressError } from './wmsAddress.mjs';
+
+export { normalizeGeminiHostname, isAllowedGeminiPath } from './wmsAddress.mjs';
 
 export const WMS_PROXY_TIMEOUT_MS = 15_000;
 export const WMS_PROXY_MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 
-const GEMINI_HOSTNAME_SUFFIX = '.geminisuite.com';
-const GEMINI_PATH_PREFIX = '/portal/api/proxy/map/';
-const SECURITY_RELEVANT_PARAMETERS = new Set([
-  'bbox',
-  'crs',
-  'format',
-  'height',
-  'layers',
-  'request',
-  'service',
-  'srs',
-  'version',
-  'width',
-]);
-const ALLOWED_IMAGE_TYPES = new Set([
-  'image/gif',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]);
-const ALLOWED_XML_TYPES = new Set([
-  'application/vnd.ogc.se_xml',
-  'application/vnd.ogc.wms_xml',
-  'application/xml',
-  'text/xml',
-]);
 const ALLOWED_XML_CHARSETS = new Set([
   'iso-8859-1',
   'us-ascii',
@@ -144,185 +121,6 @@ function isBlockedHostname(hostname) {
   );
 }
 
-export function normalizeGeminiHostname(hostname) {
-  if (typeof hostname !== 'string') {
-    return null;
-  }
-  const canonical = hostname.toLowerCase().replace(/\.$/, '');
-  const tenant = canonical.slice(0, -GEMINI_HOSTNAME_SUFFIX.length);
-  const validLabel = (label) =>
-    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);
-  return canonical.length <= 253 &&
-    canonical.endsWith(GEMINI_HOSTNAME_SUFFIX) &&
-    tenant &&
-    tenant.split('.').every(validLabel)
-    ? canonical
-    : null;
-}
-
-export function isAllowedGeminiPath(pathname) {
-  if (
-    typeof pathname !== 'string' ||
-    !pathname.startsWith(GEMINI_PATH_PREFIX) ||
-    /%(?:00|2e|2f|5c)/i.test(pathname)
-  ) {
-    return false;
-  }
-
-  let decodedPathname;
-  try {
-    decodedPathname = decodeURIComponent(pathname);
-  } catch {
-    return false;
-  }
-
-  if (
-    !decodedPathname.startsWith(GEMINI_PATH_PREFIX) ||
-    decodedPathname.includes('%') ||
-    decodedPathname.includes('\\') ||
-    decodedPathname.includes('\0')
-  ) {
-    return false;
-  }
-
-  return !decodedPathname
-    .split('/')
-    .some((segment) => segment === '.' || segment === '..');
-}
-
-function collectSecurityParameters(searchParams) {
-  const parameters = new Map();
-  for (const [name, value] of searchParams) {
-    const normalizedName = name.toLowerCase();
-    if (SECURITY_RELEVANT_PARAMETERS.has(normalizedName)) {
-      const values = parameters.get(normalizedName) || [];
-      values.push(value);
-      parameters.set(normalizedName, values);
-    }
-  }
-
-  if ([...parameters.values()].some((values) => values.length !== 1)) {
-    rejectRequest();
-  }
-  return parameters;
-}
-
-function getParameter(parameters, name) {
-  return parameters.get(name)?.[0];
-}
-
-function validatePositiveDimension(value) {
-  return (
-    typeof value === 'string' &&
-    /^[1-9]\d*$/.test(value) &&
-    Number(value) <= 4096
-  );
-}
-
-function validateBoundingBox(value) {
-  if (typeof value !== 'string') {
-    return false;
-  }
-  const coordinates = value.split(',');
-  const decimalNumber =
-    /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-  return (
-    coordinates.length === 4 &&
-    coordinates.every(
-      (coordinate) => {
-        const trimmed = coordinate.trim();
-        return (
-          decimalNumber.test(trimmed) &&
-          Number.isFinite(Number(trimmed))
-        );
-      },
-    )
-  );
-}
-
-function validateGetMap(parameters) {
-  const layers = getParameter(parameters, 'layers');
-  const bbox = getParameter(parameters, 'bbox');
-  const width = getParameter(parameters, 'width');
-  const height = getParameter(parameters, 'height');
-  const format = getParameter(parameters, 'format');
-  const version = getParameter(parameters, 'version');
-  const crs = getParameter(parameters, 'crs');
-  const srs = getParameter(parameters, 'srs');
-
-  if (
-    !layers ||
-    !layers.split(',').every((layer) => layer.trim()) ||
-    !validateBoundingBox(bbox) ||
-    !validatePositiveDimension(width) ||
-    !validatePositiveDimension(height) ||
-    !format ||
-    !ALLOWED_IMAGE_TYPES.has(format.toLowerCase()) ||
-    !version?.trim() ||
-    (crs === undefined) === (srs === undefined) ||
-    !(crs ?? srs).trim()
-  ) {
-    rejectRequest();
-  }
-}
-
-function validateWmsIntent(url) {
-  const parameters = collectSecurityParameters(url.searchParams);
-  const service = getParameter(parameters, 'service');
-  const request = getParameter(parameters, 'request')?.toLowerCase();
-
-  if (service?.toLowerCase() !== 'wms') {
-    rejectRequest();
-  }
-  if (request === 'getcapabilities') {
-    return request;
-  }
-  if (request === 'getmap') {
-    validateGetMap(parameters);
-    return request;
-  }
-  rejectRequest();
-}
-
-function parseTargetUrl(targetUrl) {
-  if (typeof targetUrl !== 'string' || targetUrl.length > 8_192) {
-    rejectRequest();
-  }
-
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(targetUrl);
-  } catch {
-    rejectRequest();
-  }
-
-  if (
-    parsedUrl.protocol !== 'https:' ||
-    parsedUrl.username ||
-    parsedUrl.password ||
-    parsedUrl.port ||
-    !parsedUrl.hostname
-  ) {
-    rejectRequest();
-  }
-
-  const normalizedHostname = normalizeGeminiHostname(
-    parsedUrl.hostname,
-  );
-  if (
-    !normalizedHostname ||
-    !isAllowedGeminiPath(parsedUrl.pathname)
-  ) {
-    rejectRequest();
-  }
-  parsedUrl.hostname = normalizedHostname;
-
-  return {
-    operation: validateWmsIntent(parsedUrl),
-    url: parsedUrl,
-  };
-}
-
 export function validateWmsAuthHeader(authHeader) {
   if (authHeader === null || authHeader === undefined || authHeader === '') {
     return null;
@@ -346,7 +144,14 @@ export async function validateWmsTarget(
     signal = undefined,
   } = {},
 ) {
-  const { operation, url: parsedUrl } = parseTargetUrl(targetUrl);
+  let target;
+  try {
+    target = parseWmsRequestTarget(targetUrl);
+  } catch (error) {
+    if (!(error instanceof WmsAddressError)) throw error;
+    rejectRequest();
+  }
+  const { operation, url: parsedUrl } = target;
   const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, '');
   const addressFamily = isIP(hostname);
 

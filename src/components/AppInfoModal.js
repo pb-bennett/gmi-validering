@@ -225,13 +225,19 @@ function AboutContent() {
             Det er sunt å ta sikkerhet og personvern på alvor, særlig i dagens digitale hverdag. Det er derfor helt naturlig å være nysgjerrig på, eller litt skeptisk til, hva som skjer når man åpner en innmålingsfil i et nettbasert verktøy.
           </p>
           <p>
-            Det meste skjer lokalt i nettleseren på din egen PC. Selve GMI-, SOSI- eller KOF-filen lastes ikke opp til serveren, og innholdet leses, kontrolleres og visualiseres lokalt.
+            GMI-, SOSI- og KOF-filer leses og behandles i nettleseren. FOTO leser også bildefiler, EXIF-opplysninger og GML for bildedokumentasjon lokalt. Leveransefiler lages i nettleseren og lastes ned derfra. Appen laster ikke opp disse filene.
           </p>
           <p>
-            Enkelte funksjoner trenger eksterne data. For terrengprofiler og beregning av overdekning sendes koordinatpunkter langs ledningene automatisk til Kartverket. Kartverket brukes også til enkelte punkt- og kommuneoppslag, og karttjenestene mottar informasjon om området som vises på kartet. Selve innmålingsfilen sendes ikke med disse forespørslene.
+            Karttjenestene mottar opplysninger om området du ser på. For terrengprofiler og beregning av overdekning sender appen koordinatpunkter til Kartverket via Geonorge for å hente høydedata. Når du åpner Google Street View, får Google bredde- og lengdegraden til punktet du valgte eller kartets midtpunkt i adressen til den nye fanen.
           </p>
           <p>
-            Ved en vellykket innlasting utenfor Testmodus kan et avledet punkt brukes til kommuneoppslag. Statistikken lagres som aggregerte tellinger per dato, time og kommune når den kan bestemmes; ellers brukes et grovere område eller ukjent kategori. Filnavn, rå filinnhold, objektdata og koordinater lagres ikke i statistikkaggregatene.
+            Når appen henter data fra Gemini WFS, går tjenesteadressen, brukernavnet, passordet og det forespurte området via GMI Validators server til Gemini. Området kan være beregnet fra innmålingen eller hentet fra kartutsnittet. Nye innmålingslag kan utløse oppslag mens du er tilkoblet. Appen husker tilkoblingsnavn og adresse i nettleseren. Påloggingsopplysningene holdes i minnet i økten og fjernes når du kobler fra.
+          </p>
+          <p>
+            Gemini WMS henter lagliste og kartbilder via GMI Validators server. Serveren videresender påloggingsopplysningene og, for kartbilder, kartområdet til Gemini. Appen husker WMS-adressen. Bruk påloggingsfeltene for brukernavn og passord, slik at de holdes i minnet i fanen og utenfor adressen.
+          </p>
+          <p>
+            Ved en vellykket innlasting utenfor Testmodus kan et avledet punkt sendes til serveren for kommuneoppslag hos Geonorge. Statistikken lagres som aggregerte tellinger per dato, time og kommune. Når oppslaget ikke gir en kommune, telles innlastingen under ukjent område. Filnavn, rå filinnhold, objektdata og koordinater inngår ikke i statistikkaggregatene.
           </p>
           <p>
             GMI Validator bruker også Vercel Web Analytics for overordnet besøks- og bruksstatistikk. Appen sender ikke egne rå fildata eller filattributter til denne tjenesten.
@@ -313,7 +319,7 @@ function NewsContent() {
               <span className="sr-only">GMI Validator </span>2.0
             </h3>
             <div>
-              <p className="text-lg font-bold text-gmi-surface">En stor oppdatering</p>
+              <p className="text-lg font-bold text-gmi-surface">Mye nytt!</p>
               <p className="mt-0.5 text-sm leading-relaxed">FOTO, Rettinger og nye muligheter for levering med GMI og GML.</p>
             </div>
           </div>

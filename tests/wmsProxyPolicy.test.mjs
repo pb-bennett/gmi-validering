@@ -15,6 +15,10 @@ import {
   WmsProxyPolicyError,
   WmsProxyResponseError,
 } from '../src/lib/wmsProxyPolicy.mjs';
+import {
+  parseWmsServiceAddress, readSavedWmsAddress, wmsBasicAuthHeader,
+  wmsCapabilitiesProxyUrl, wmsProxyUrl, WMS_URL_STORAGE_KEY,
+} from '../src/lib/wmsAddress.mjs';
 
 const GEMINI_PATH = '/portal/api/proxy/map/wms';
 const publicLookup = async () => [
@@ -270,6 +274,66 @@ test('rejects invalid URLs, embedded credentials, HTTP, and non-default ports', 
     'https://faerder.geminisuite.com:8443/portal/api/proxy/map/wms?SERVICE=WMS&REQUEST=GetCapabilities',
   ]) {
     await rejectsPolicy(url);
+  }
+});
+
+test('browser and proxy allow only supported operation parameters and expose fixed errors', async () => {
+  const base = `https://synthetic.geminisuite.com${GEMINI_PATH}`;
+  const secret = 'synthetic-private-value';
+  const rejectSpecific = (error) => !String(error).includes(secret) && !String(error).includes(base);
+  for (const address of [
+    `https://test:${secret}@synthetic.geminisuite.com${GEMINI_PATH}`,
+    `https://@synthetic.geminisuite.com${GEMINI_PATH}`,
+    ...['token', 'api_key', 'SiGnAtUrE', '%70assword', 'unknown'].map((key) => `${base}?${key}=${secret}`),
+    `${base}#${secret}`,
+    `${base}?service=WMS&Service=WMS`,
+    `${base}?request=GetMap&layers=water`,
+  ]) {
+    assert.throws(() => parseWmsServiceAddress(address), rejectSpecific);
+    assert.throws(() => wmsCapabilitiesProxyUrl(address), rejectSpecific);
+  }
+  for (const operation of ['GetCapabilities', 'GetMap']) {
+    const target = operation === 'GetMap' ? mapUrl({ STYLES: '' }) : capabilitiesUrl();
+    for (const key of ['token', 'api_key', 'SIGNATURE', '%70assword', 'unknown']) {
+      const unsafe = `${target}&${key}=${secret}`;
+      assert.throws(() => wmsProxyUrl(unsafe), rejectSpecific);
+      await rejectsPolicy(unsafe, { lookup: () => assert.fail('validation must precede DNS') });
+    }
+  }
+});
+
+test('a Gemini service address or GetCapabilities link preserves supported options', async () => {
+  const base = `https://nested.synthetic.geminisuite.com${GEMINI_PATH}`;
+  const saved = parseWmsServiceAddress(` ${base}?SERVICE=wms&REQUEST=GetCapabilities&VERSION=1.3.0&FORMAT=text%2Fxml&UPDATESEQUENCE=5 `);
+  const expected = { service: 'WMS', request: 'GetCapabilities', version: '1.3.0', format: 'text/xml', updatesequence: '5' };
+  for (const address of [base, saved.toString()]) {
+    const request = new URL(wmsCapabilitiesProxyUrl(address), 'https://app.invalid').searchParams.get('url');
+    const result = await validateWmsTarget(request, { lookup: publicLookup });
+    assert.equal(result.operation, 'getcapabilities');
+    assert.deepEqual(Object.fromEntries(result.url.searchParams),
+      address === base ? { service: 'WMS', request: 'GetCapabilities' } : expected);
+  }
+  const map = mapUrl({ STYLES: '', TRANSPARENT: 'true', CRS: 'EPSG:3857', SRS: null, VERSION: '1.3.0' });
+  const request = new URL(wmsProxyUrl(map), 'https://app.invalid').searchParams.get('url');
+  assert.equal((await validateWmsTarget(request, { lookup: publicLookup })).url.toString(), map);
+});
+
+test('legacy browser storage returns only validated WMS addresses', () => {
+  const base = `https://synthetic.geminisuite.com${GEMINI_PATH}`;
+  const records = new Map([[WMS_URL_STORAGE_KEY, `${base}?token=synthetic-private-value`]]);
+  const storage = { getItem: (key) => records.get(key) ?? null, removeItem: (key) => records.delete(key) };
+  assert.deepEqual(readSavedWmsAddress({ ...storage, removeItem: () => { throw new Error('Read-only'); } }),
+    { url: '', discarded: true });
+  assert.deepEqual(readSavedWmsAddress(storage), { url: '', discarded: true });
+  assert.equal(records.has(WMS_URL_STORAGE_KEY), false);
+  records.set(WMS_URL_STORAGE_KEY, `${base}?VERSION=1.3.0`);
+  assert.deepEqual(readSavedWmsAddress(storage), { url: `${base}?version=1.3.0`, discarded: false });
+});
+
+test('dedicated WMS credentials retain Latin-1 Basic authentication and use fixed input errors', () => {
+  assert.equal(atob(wmsBasicAuthHeader('synthetic-user', 'ø:synthetic-password').slice(6)), 'synthetic-user:ø:synthetic-password');
+  for (const [user, password] of [['synthetic:user', 'example'], ['synthetic', '\nexample'], ['synthetic', '☃']]) {
+    assert.throws(() => wmsBasicAuthHeader(user, password), { message: 'Invalid WMS credentials' });
   }
 });
 

@@ -6,43 +6,18 @@ import {
   updateGridLayer,
 } from '@react-leaflet/core';
 
-/**
- * Authenticated WMS Tile Layer
- *
- * This component renders a WMS layer with Basic Authentication.
- * Uses a server-side proxy to avoid CORS issues with WMS servers
- * that don't support cross-origin requests with auth headers.
- *
- * Security Notes:
- * - Credentials are passed as props and only exist in memory
- * - Credentials are sent to our own proxy, which forwards them to the WMS server
- * - The proxy doesn't store or log credentials
- */
+import { parseWmsServiceAddress, wmsBasicAuthHeader, wmsProxyUrl } from '@/lib/wmsAddress.mjs';
 
-/**
- * Custom TileLayer.WMS that uses our proxy for authentication
- */
 const ProxiedAuthWMSTileLayer = L.TileLayer.WMS.extend({
   initialize: function (url, options) {
     this._authHeader = options.authHeader;
-    this._originalUrl = url;
     delete options.authHeader;
-
-    // Don't call parent with the original URL yet
     L.TileLayer.WMS.prototype.initialize.call(this, url, options);
   },
 
   getTileUrl: function (coords) {
-    // Get the original WMS URL with all parameters
-    const originalUrl = L.TileLayer.WMS.prototype.getTileUrl.call(
-      this,
-      coords,
-    );
-
-    // Route through our proxy
-    const proxyUrl = `/api/wms-proxy?url=${encodeURIComponent(originalUrl)}`;
-
-    return proxyUrl;
+    const target = L.TileLayer.WMS.prototype.getTileUrl.call(this, coords);
+    return wmsProxyUrl(target);
   },
 
   createTile: function (coords, done) {
@@ -50,53 +25,15 @@ const ProxiedAuthWMSTileLayer = L.TileLayer.WMS.extend({
     tile.alt = '';
     tile.setAttribute('role', 'presentation');
 
-    const url = this.getTileUrl(coords);
-
-    // If we have auth header, use fetch with our custom header
-    if (this._authHeader) {
-      fetch(url, {
-        headers: {
-          'x-wms-auth': this._authHeader,
-        },
-      })
-        .then((response) => {
-          if (!response.ok) {
-            if (process.env.NODE_ENV !== 'production') {
-              console.warn(
-                'WMS proxy returned non-OK status for tile:',
-                response.status,
-                response.statusText,
-                url,
-              );
-            }
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return response.blob();
-        })
-        .then((blob) => {
-          if (process.env.NODE_ENV !== 'production') {
-            console.debug(
-              'WMS tile fetched successfully, size:',
-              blob.size,
-              url,
-            );
-          }
-          tile.src = URL.createObjectURL(blob);
-          done(null, tile);
-        })
-        .catch((error) => {
-          console.warn('WMS tile fetch failed:', error, url);
-          // On error, show a transparent tile
-          tile.src =
-            'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-          done(error, tile);
-        });
-    } else {
-      // No auth, use standard approach
-      tile.onload = () => done(null, tile);
-      tile.onerror = (e) => done(e, tile);
-      tile.src = url;
-    }
+    // Defer completion until Leaflet has registered the tile. Keep network
+    // errors and the request address out of the diagnostic event.
+    Promise.resolve().then(async () => {
+      const headers = this._authHeader ? { 'x-wms-auth': this._authHeader } : {};
+      const response = await fetch(this.getTileUrl(coords), { headers });
+      if (!response.ok) throw new Error('WMS tile request failed');
+      tile.src = URL.createObjectURL(await response.blob());
+      done(null, tile);
+    }).catch(() => done(new Error('WMS tile request failed'), tile));
 
     return tile;
   },
@@ -114,16 +51,18 @@ const createAuthenticatedWmsLayer = (props, context) => {
     maxNativeZoom = 25,
   } = props;
 
-  const authHeader =
-    username && password
-      ? `Basic ${btoa(`${username}:${password}`)}`
-      : null;
+  const endpoint = parseWmsServiceAddress(url);
+  const version = endpoint.searchParams.get('version') || '1.1.1';
+  // The copied GetCapabilities options belong to layer discovery. Leaflet
+  // supplies the GetMap parameters, including the selected endpoint version.
+  endpoint.search = '';
+  const authHeader = username && password ? wmsBasicAuthHeader(username, password) : null;
 
-  const instance = new ProxiedAuthWMSTileLayer(url, {
+  const instance = new ProxiedAuthWMSTileLayer(endpoint.toString(), {
     layers: layers || '',
     format: 'image/png',
     transparent: true,
-    version: '1.1.1',
+    version,
     authHeader,
     opacity,
     zIndex,
@@ -138,10 +77,7 @@ const createAuthenticatedWmsLayer = (props, context) => {
 const updateAuthenticatedWmsLayer = (instance, props, prevProps) => {
   updateGridLayer(instance, props, prevProps);
 
-  if (props.url !== prevProps.url) {
-    instance.setUrl(props.url);
-  }
-
+  // MapInner keys the tile layer by endpoint, including its version.
   if (props.layers !== prevProps.layers) {
     instance.setParams({ layers: props.layers || '' });
   }
@@ -152,7 +88,7 @@ const updateAuthenticatedWmsLayer = (instance, props, prevProps) => {
   ) {
     instance._authHeader =
       props.username && props.password
-        ? `Basic ${btoa(`${props.username}:${props.password}`)}`
+        ? wmsBasicAuthHeader(props.username, props.password)
         : null;
     instance.redraw();
   }

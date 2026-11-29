@@ -51,7 +51,7 @@ const rect = (target) => `(() => { const r = ${target}.getBoundingClientRect(); 
 // The element (or something in it) is what a pointer at its centre would reach.
 const reachable = (target) => `(() => { const e = ${target}, r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()`;
 
-async function session(run) {
+async function session(run, extraInit = '') {
   const directory = await mkdtemp(path.join(tmpdir(), 'gmi-2b-ui-'));
   const browser = await openTestChrome();
   const pause = (ms = 300) => browser.evaluate(`new Promise(resolve => setTimeout(resolve, ${ms}))`);
@@ -169,7 +169,7 @@ async function session(run) {
   };
   try {
     await ui.resize(sizes[0]);
-    await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: init });
+    await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: init + '\n' + extraInit });
     await browser.send('Page.setInterceptFileChooserDialog', { enabled: true });
     await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
     await browser.waitFor(button('Lukk Om appen'));
@@ -182,7 +182,7 @@ async function session(run) {
     await rm(directory, { recursive: true, force: true });
   }
 }
-const suite = (name, run) => test(name, { skip: !app || !chromePath, timeout: 240000 }, () => session(run));
+const suite = (name, run, extraInit) => test(name, { skip: !app || !chromePath, timeout: 240000 }, () => session(run, extraInit));
 
 suite('F-08: the initial upload is reached and operated by keyboard, and a failed first import can be retried by keyboard', async (ui) => {
   const bad = await ui.file('Ugyldig.gmi', INVALID), good = await ui.file('Alfa.gmi', ALFA);
@@ -629,6 +629,10 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
   await ui.waitFor(`!${wfsDialog}`);
   assert.equal(await ui.focused(servicesTrigger), true);
 
+  const endpoint = 'https://synthetic.geminisuite.com/portal/api/proxy/map/wms';
+  const safeAddress = endpoint + '?service=WMS&request=GetCapabilities&version=1.3.0';
+  const storageKey = 'gmi-validator-wms-url';
+  await ui.evaluate(`localStorage.setItem(${JSON.stringify(storageKey)}, ${JSON.stringify(endpoint + '?token=synthetic-old-value')})`);
   await ui.evaluate(`(() => {
     const fetch = window.fetch;
     window.__wmsRequests = [];
@@ -636,8 +640,13 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
       if (!String(url).startsWith('/api/wms-proxy?')) return fetch(url, options);
       const target = new URL(new URL(url, location.origin).searchParams.get('url'));
       const operation = target.searchParams.get('request')?.toLowerCase();
-      window.__wmsRequests.push({ operation, authenticated: new Headers(options?.headers).has('x-wms-auth') });
+      window.__wmsRequests.push({ operation, authenticated: new Headers(options?.headers).has('x-wms-auth'),
+        version: target.searchParams.get('version'), layers: target.searchParams.get('layers'),
+        bbox: target.searchParams.get('bbox') });
       if (operation === 'getcapabilities') return Promise.resolve(new Response('<WMS_Capabilities><Capability><Layer><Layer><Name>synthetic-layer</Name></Layer></Layer></Capability></WMS_Capabilities>', { headers: { 'content-type': 'text/xml' } }));
+      if (window.__wmsRequests.filter(request => request.operation === 'getmap').length === 1) {
+        return Promise.reject(new Error('synthetic-diagnostic-detail'));
+      }
       const tile = Uint8Array.from(atob('R0lGODlhAQABAAAAACw='), (char) => char.charCodeAt(0));
       return Promise.resolve(new Response(tile, { headers: { 'content-type': 'image/gif' } }));
     };
@@ -654,25 +663,48 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
     assert.equal(await ui.evaluate(`${services}.hidden && document.activeElement.id === 'wms-url'`), true);
   };
   await openWms('Legg til Gemini WMS');
-  await ui.evaluate(`(() => {
-    const values = { url: 'https://synthetic.example.invalid/map', username: 'test-user', password: 'test-password' };
-    for (const [name, value] of Object.entries(values)) {
+  await ui.waitFor(`${wmsDialog}.querySelector('[role=alert]')?.textContent.includes('Den lagrede WMS-adressen')`);
+  assert.equal(await ui.evaluate('document.querySelector("#wms-url").value'), '');
+  assert.equal(await ui.evaluate(`localStorage.getItem(${JSON.stringify(storageKey)})`), null);
+  const setInputs = (values) => ui.evaluate(`(() => {
+    for (const [name, value] of Object.entries(${JSON.stringify(values)})) {
       const input = document.getElementById('wms-' + name);
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
   })()`);
+  await setInputs({ url: endpoint + '?api_key=synthetic-query-value', username: 'test-user', password: 'test-password' });
+  await ui.click(button('Avanserte innstillinger', wmsDialog));
+  await ui.click(button('Hent lagliste', wmsDialog));
+  await ui.waitFor(`${wmsDialog}.querySelector('[role=alert]')?.textContent.includes('parametere som ikke støttes')`);
+  for (const size of sizes) {
+    await ui.resize(size);
+    await ui.assertReachable(wmsDialog, `WMS address validation ${size}`);
+  }
+  await setInputs({ layers: 'synthetic-layer' });
+  await ui.click(button('Legg til', wmsDialog));
+  assert.equal(await ui.evaluate('window.__wmsRequests.length'), 0);
+  assert.equal(await ui.evaluate(`localStorage.getItem(${JSON.stringify(storageKey)})`), null);
+
+  await setInputs({ url: safeAddress, layers: '' });
   await ui.click(button('Legg til', wmsDialog));
   await ui.waitFor(`!${wmsDialog}`);
   assert.equal(await ui.focused(servicesTrigger), true);
-  assert.deepEqual(await ui.evaluate('window.__wmsRequests.filter(request => request.operation === "getcapabilities")'), [{ operation: 'getcapabilities', authenticated: true }]);
+  assert.deepEqual(await ui.evaluate('window.__wmsRequests.filter(request => request.operation === "getcapabilities")'),
+    [{ operation: 'getcapabilities', authenticated: true, version: '1.3.0', layers: null, bbox: null }]);
+  await ui.waitFor('window.__wmsRequests.filter(request => request.operation === "getmap").length > 1');
+  assert.equal(await ui.evaluate(`window.__wmsRequests.filter(request => request.operation === 'getmap')
+    .every(request => request.authenticated && request.version === '1.3.0' && request.layers === 'synthetic-layer' && request.bbox?.split(',').length === 4)`), true);
+  assert.equal(await ui.evaluate('window.__devToolsConnections'), 0, 'no state connection during survey import or WMS changes');
+  const diagnostics = ui.browser.events.filter((event) => event.method === 'Runtime.consoleAPICalled');
+  assert.doesNotMatch(JSON.stringify(diagnostics), /synthetic-diagnostic-detail|\/api\/wms-proxy\?url=/);
 
   await ui.enter();
   await ui.waitFor(`!${services}.hidden`);
   assert.match(await ui.evaluate(`${services}.innerText`), /Konfigurert · Endre innstillinger/);
   await ui.escape();
   await openWms('Endre WMS-innstillinger');
-  assert.equal(await ui.evaluate('document.querySelector("#wms-url").value'), 'https://synthetic.example.invalid/map');
+  assert.equal(await ui.evaluate('document.querySelector("#wms-url").value'), safeAddress);
   assert.equal(await ui.evaluate('document.querySelector("#wms-password").value'), '');
   assert(await ui.evaluate(`Boolean(${button('Oppdater', wmsDialog)})`));
   await ui.click(button('Fjern WMS', wmsDialog));
@@ -682,4 +714,8 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
   await ui.waitFor(`!${services}.hidden`);
   assert(await ui.evaluate(`Boolean(${button('Legg til Gemini WMS')})`));
   assert.equal(await ui.evaluate('localStorage.getItem("gmi-validator-wms-url")'), null);
-});
+}, `window.__devToolsConnections = 0;
+window.__REDUX_DEVTOOLS_EXTENSION__ = { connect() {
+  window.__devToolsConnections += 1;
+  return { init() {}, send() {}, subscribe() { return () => {}; } };
+} };`);

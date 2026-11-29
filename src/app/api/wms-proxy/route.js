@@ -37,7 +37,7 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const targetUrls = searchParams.getAll('url');
-    if (targetUrls.length !== 1) {
+    if (targetUrls.length !== 1 || searchParams.size !== 1) {
       return jsonError('Invalid WMS request', 400);
     }
 

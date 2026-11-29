@@ -5,18 +5,17 @@ import { CircleNotchIcon, MapTrifoldIcon, WarningCircleIcon, XIcon, CaretRightIc
 import useStore from '@/lib/store';
 import useModalDialog, { MODAL_OVERLAY_RESET } from './useModalDialog';
 
-/**
- * WMS Layer Modal
- *
- * Security considerations:
- * - URL is stored in localStorage (for convenience on return visits)
- * - Username and password are NEVER stored anywhere
- * - Form uses proper autocomplete attributes for password manager integration
- * - Credentials are only kept in React state (cleared on page refresh)
- * - The component is wrapped in a form to enable password manager autofill
- */
+import {
+  parseWmsServiceAddress, readSavedWmsAddress, wmsBasicAuthHeader,
+  wmsCapabilitiesProxyUrl, WMS_URL_STORAGE_KEY,
+} from '@/lib/wmsAddress.mjs';
 
-const WMS_URL_STORAGE_KEY = 'gmi-validator-wms-url';
+const ADDRESS_ERRORS = {
+  invalid_address: 'Oppgi en gyldig HTTPS-adresse til en Gemini WMS-tjeneste.',
+  credentials_in_address: 'Bruk påloggingsfeltene for brukernavn og passord. Fjern påloggingsopplysningene fra WMS-adressen.',
+  invalid_parameters: 'WMS-adressen har parametere som ikke støttes. Bruk tjenesteadressen eller en GetCapabilities-lenke uten tilgangsopplysninger.',
+};
+
 
 export default function WmsLayerModal({ isOpen, onClose }) {
   const setCustomWmsConfig = useStore(
@@ -29,6 +28,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
   const [password, setPassword] = useState('');
   const [layers, setLayers] = useState('');
   const [error, setError] = useState(null);
+  const [addressError, setAddressError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [availableLayers, setAvailableLayers] = useState([]);
@@ -38,169 +38,134 @@ export default function WmsLayerModal({ isOpen, onClose }) {
   const formRef = useRef(null);
   const modal = useModalDialog(isOpen, onClose, { initialFocus: '#wms-url' });
 
-  // Load saved URL from localStorage on mount
   useEffect(() => {
-    if (isOpen) {
-      try {
-        const savedUrl = localStorage.getItem(WMS_URL_STORAGE_KEY);
-        if (savedUrl) {
-          setUrl(savedUrl);
-        }
-        if (customWmsConfig?.url) {
-          setUrl(customWmsConfig.url);
-        }
-        if (customWmsConfig?.layers) {
-          setLayers(customWmsConfig.layers);
-        }
-      } catch (e) {
-        console.warn('Could not access localStorage:', e);
-      }
+    if (!isOpen) return;
+    try {
+      const saved = readSavedWmsAddress(window.localStorage);
+      const active = customWmsConfig?.url;
+      setUrl(active ? parseWmsServiceAddress(active).toString() : saved.url);
+      setLayers(customWmsConfig?.layers ?? '');
+      if (saved.discarded) setAddressError('Den lagrede WMS-adressen kan ikke brukes. Oppgi tjenesteadressen på nytt.');
+    } catch {
+      setUrl('');
+      setAddressError('Kunne ikke lese WMS-adressen. Oppgi tjenesteadressen på nytt.');
     }
   }, [isOpen, customWmsConfig]);
 
-  // Reset form when closed
   useEffect(() => {
     if (!isOpen) {
-      // Clear sensitive data from state when modal closes
       setPassword('');
+      setAddressError(null);
       setError(null);
       setIsLoading(false);
     }
   }, [isOpen]);
 
+  const getAddress = () => {
+    if (!url.trim()) {
+      setAddressError('Du må oppgi en WMS-URL.');
+      return null;
+    }
+    try {
+      const address = parseWmsServiceAddress(url).toString();
+      setAddressError(null);
+      return address;
+    } catch (failure) {
+      setAddressError(ADDRESS_ERRORS[failure.code] ?? ADDRESS_ERRORS.invalid_address);
+      return null;
+    }
+  };
+
+  const getAuthHeader = (setMessage) => {
+    if (!username.trim() || !password.trim()) {
+      setMessage('Du må oppgi brukernavn og passord.');
+      return null;
+    }
+    try {
+      return wmsBasicAuthHeader(username.trim(), password);
+    } catch {
+      setMessage('Gemini WMS bruker Basic-innlogging med tegn fra Latin-1. Brukernavnet kan ikke inneholde kolon, og feltene kan ikke inneholde kontrolltegn.');
+      return null;
+    }
+  };
+
+  const fetchCapabilitiesLayers = async (address, authHeader) => {
+    const response = await fetch(wmsCapabilitiesProxyUrl(address), {
+      headers: { 'x-wms-auth': authHeader },
+    });
+    if (!response.ok) throw new Error('WMS layer lookup failed');
+
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/xml');
+    const names = Array.from(doc.querySelectorAll('Layer > Name'))
+      .map((node) => node.textContent)
+      .filter(Boolean);
+    return Array.from(new Set(names));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    const address = getAddress();
+    if (!address) return;
+    const authHeader = getAuthHeader(setError);
+    if (!authHeader) return;
+
     setIsLoading(true);
-
-    // Basic validation
-    if (!url.trim()) {
-      setError('Du må oppgi en WMS-URL');
-      setIsLoading(false);
-      return;
-    }
-
-    if (!username.trim() || !password.trim()) {
-      setError('Du må oppgi brukernavn og passord');
-      setIsLoading(false);
-      return;
-    }
-
-    let resolvedLayers = layers.trim();
-
-    if (!resolvedLayers) {
-      setShowAdvanced(true);
-      try {
-        setIsLoading(true);
-        const available = await fetchCapabilitiesLayers();
-        if (available.length === 1) {
-          resolvedLayers = available[0];
-          setLayers(resolvedLayers);
-        } else if (available.length > 1) {
-          setAvailableLayers(available);
-          resolvedLayers = available.join(',');
-          setLayers(resolvedLayers);
-        } else {
+    try {
+      let resolvedLayers = layers.trim();
+      if (!resolvedLayers) {
+        setShowAdvanced(true);
+        const available = await fetchCapabilitiesLayers(address, authHeader);
+        if (available.length === 0) {
           setError('Fant ingen WMS-lag. Sjekk tilgang og URL.');
-          setIsLoading(false);
           return;
         }
-      } catch (e) {
-        setError(
-          e?.message ||
-            'Kunne ikke hente WMS-lag. Sjekk URL/tilgang.',
-        );
-        setIsLoading(false);
+        if (available.length > 1) setAvailableLayers(available);
+        resolvedLayers = available.join(',');
+        setLayers(resolvedLayers);
+      }
+
+      try {
+        localStorage.setItem(WMS_URL_STORAGE_KEY, address);
+      } catch {
+        setError('Kunne ikke lagre WMS-adressen i nettleseren.');
         return;
       }
-    }
-
-    // Validate URL format
-    let parsedUrl;
-    try {
-      parsedUrl = new URL(url.trim());
-      if (!parsedUrl.protocol.startsWith('http')) {
-        throw new Error('URL må starte med http:// eller https://');
-      }
-    } catch (urlError) {
-      setError('Ugyldig URL-format. Sjekk at URL-en er korrekt.');
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      // Save URL to localStorage (NOT credentials)
-      localStorage.setItem(WMS_URL_STORAGE_KEY, url.trim());
-
-      // Store configuration in zustand (credentials in memory only, will be cleared on refresh)
       setCustomWmsConfig({
-        url: url.trim(),
+        url: address,
         username: username.trim(),
-        password: password, // This is kept in zustand state (memory only, not persisted)
-        layers: resolvedLayers || undefined,
+        password,
+        layers: resolvedLayers,
         opacity: customWmsConfig?.opacity ?? 1,
         enabled: true,
       });
-
-      setIsLoading(false);
       onClose();
-    } catch (err) {
-      setError('Kunne ikke konfigurere WMS-lag: ' + err.message);
+    } catch {
+      setError('Kunne ikke hente WMS-lag. Sjekk URL og tilgang.');
+    } finally {
       setIsLoading(false);
     }
   };
 
   const handleRemoveWms = () => {
+    let storageError = false;
     try {
       localStorage.removeItem(WMS_URL_STORAGE_KEY);
-    } catch (e) {
-      console.warn('Could not remove from localStorage:', e);
+    } catch {
+      storageError = true;
     }
     setCustomWmsConfig(null);
     setUrl('');
     setUsername('');
     setPassword('');
     setLayers('');
-    onClose();
+    if (storageError) {
+      setError('WMS er koblet fra. Kunne ikke fjerne den lagrede WMS-adressen fra nettleseren.');
+    } else {
+      onClose();
+    }
   };
 
-  const buildCapabilitiesUrl = (baseUrl) => {
-    const capUrl = new URL(baseUrl);
-    capUrl.searchParams.set('service', 'WMS');
-    capUrl.searchParams.set('request', 'GetCapabilities');
-    return capUrl.toString();
-  };
-
-  const fetchCapabilitiesLayers = async () => {
-    if (!url.trim()) {
-      throw new Error('Legg inn en WMS-URL først');
-    }
-
-    if (!username.trim() || !password.trim()) {
-      throw new Error('Legg inn brukernavn og passord først');
-    }
-
-    const capUrl = buildCapabilitiesUrl(url.trim());
-    const authHeader = `Basic ${btoa(`${username.trim()}:${password}`)}`;
-    const proxyUrl = `/api/wms-proxy?url=${encodeURIComponent(capUrl)}`;
-    const response = await fetch(proxyUrl, {
-      headers: {
-        'x-wms-auth': authHeader,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const text = await response.text();
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(text, 'text/xml');
-    const names = Array.from(doc.querySelectorAll('Layer > Name'))
-      .map((node) => node.textContent)
-      .filter(Boolean);
-    return Array.from(new Set(names));
-  };
 
   const toggleLayerSelection = (layerName) => {
     const current = layers
@@ -218,18 +183,20 @@ export default function WmsLayerModal({ isOpen, onClose }) {
 
   const handleFetchLayers = async () => {
     setLayersError(null);
+    const address = getAddress();
+    if (!address) return;
+    const authHeader = getAuthHeader(setLayersError);
+    if (!authHeader) return;
     setIsFetchingLayers(true);
 
     try {
-      const unique = await fetchCapabilitiesLayers();
+      const unique = await fetchCapabilitiesLayers(address, authHeader);
       if (unique.length === 0) {
         setLayersError('Fant ingen lag i GetCapabilities');
       }
       setAvailableLayers(unique);
-    } catch (e) {
-      setLayersError(
-        e?.message || 'Kunne ikke hente lagliste. Sjekk URL/tilgang.',
-      );
+    } catch {
+      setLayersError('Kunne ikke hente lagliste. Sjekk URL og tilgang.');
     } finally {
       setIsFetchingLayers(false);
     }
@@ -299,8 +266,13 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               name="url"
               autoComplete="url"
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://eksempel.kommune.no/gemini/wms"
+              onChange={(e) => {
+                setUrl(e.target.value);
+                setAddressError(null);
+              }}
+              aria-invalid={Boolean(addressError)}
+              aria-describedby={addressError ? 'wms-address-error' : undefined}
+              placeholder="https://eksempel.geminisuite.com/portal/api/proxy/map/wms"
               className="gmi-compact-field w-full px-3 py-2 text-sm"
               required
             />
@@ -442,9 +414,9 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           )}
 
           {/* Error message */}
-          {error && (
-            <div data-validation-tone="error" className="gmi-validation-panel rounded-lg border p-3">
-              <p className="text-sm">{error}</p>
+          {(addressError || error) && (
+            <div role="alert" data-validation-tone="error" className="gmi-validation-panel rounded-lg border p-3">
+              <p id={addressError ? 'wms-address-error' : undefined} className="text-sm">{addressError || error}</p>
             </div>
           )}
 

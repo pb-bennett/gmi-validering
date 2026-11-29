@@ -2547,10 +2547,8 @@ function WmsLayerRefresher({ customWmsConfig }) {
             layer.redraw();
           }
         }
-      } catch (e) {
+      } catch {
         // Best-effort: we don't want exceptions to break rendering
-        // eslint-disable-next-line no-console
-        console.warn('WMS refresher error', e);
       }
     });
   }, [
