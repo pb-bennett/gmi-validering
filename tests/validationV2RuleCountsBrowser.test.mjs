@@ -133,7 +133,7 @@ test('real rule card: compact colours, accessible counts, expand/Vis and result 
         assert(examples[4].truncated); assert.equal(examples[4].overflow, 'ellipsis');
         const palette = await browser.evaluate(`(() => {
           const probe = document.createElement('span'); document.body.append(probe);
-          const colors = Object.fromEntries(['yellow-700', 'orange-700', 'red-700', 'green-700'].map(name => {
+          const colors = Object.fromEntries(['yellow-700', 'red-700', 'green-700'].map(name => {
             probe.style.color = 'var(--color-' + name + ')'; return [name, getComputedStyle(probe).color];
           })); probe.remove(); return colors;
         })()`);
@@ -191,9 +191,9 @@ test('real rule card: compact colours, accessible counts, expand/Vis and result 
     assert.match(await browser.evaluate('document.querySelector("[role=region]").textContent'), /Objekter73Feil5Sjekk1OK67Vis/);
     assert.equal(await browser.evaluate(`(() => {
       const count = document.querySelector('[role=region] [data-validation-tone="warning"]');
-      const probe = document.createElement('span'); probe.style.color = 'var(--color-orange-700)'; document.body.append(probe);
+      const probe = document.createElement('span'); probe.style.color = 'var(--gmi-validation-warning-icon)'; document.body.append(probe);
       const unchanged = getComputedStyle(count).color === getComputedStyle(probe).color; probe.remove(); return unchanged;
-    })()`), true, 'expanded warning details retain the shared orange palette');
+    })()`), true, 'expanded warning details use the shared golden icon colour');
     assert.equal((await browser.evaluate(headerLayout)).visibility, 'hidden');
     await browser.evaluate(`document.querySelector('button[aria-label^="Vis detaljer:"]').click()`);
     await browser.waitFor('document.querySelector("output").textContent');

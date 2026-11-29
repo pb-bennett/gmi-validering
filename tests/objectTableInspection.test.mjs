@@ -236,7 +236,9 @@ test('diagnostic table keeps result in row metadata, inspected-field colour, mov
   assert.match(presentation, /isFixed: id === 'S_FCODE'/);
   assert.match(presentation, /pinned: isContextualInspection && \(id === inspection\.presentation\.temaColumn \|\| id === inspection\.presentation\.fieldColumn\)/);
   assert.match(presentation, /contextualField: isContextualInspection && id === inspection\.presentation\.fieldColumn/);
-  assert.match(source, /row\.original\.__contextualResult === 'FAIL' \? '#fef2f2' : row\.original\.__contextualResult === 'CHECK' \? '#fffbeb' : '#f0fdf4'/);
+  assert.match(source, /data-validation-tone=\{contextualTone\}/);
+  assert.match(source, /backgroundColor: contextualTone \? 'var\(--validation-bg\)' : undefined/);
+  assert.match(source, /row\.original\.__contextualResult === 'FAIL' \? 'error' : row\.original\.__contextualResult === 'CHECK' \? 'warning' : 'success'/);
   assert.match(source, /const ROW_HEIGHT = 28/);
   assert.match(source, /const widths = \{ zoom: zoomWidth \}/);
   assert.match(source, /useVirtualizer\(/);

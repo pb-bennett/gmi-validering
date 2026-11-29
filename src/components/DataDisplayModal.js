@@ -382,7 +382,6 @@ export default function DataDisplayModal() {
               onClick={handleClose}
               className="gmi-compact-button gmi-focus-ring p-1.5 text-gmi-text-muted"
               aria-label="Lukk datautforsker"
-              title="Lukk"
             >
               <XIcon size={20} weight="regular" aria-hidden="true" />
             </button>

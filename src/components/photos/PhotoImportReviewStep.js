@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Session thumbnails. */
+import { WarningIcon } from '@phosphor-icons/react';
 import { photoPositionDeliveryLines } from '@/lib/photos/photoPositionDeliveryPresentation.mjs';
 import PhotoGmiSummary from './PhotoGmiSummary';
 import PhotoGmlSummary from './PhotoGmlSummary';
@@ -11,7 +12,7 @@ export default function PhotoImportReviewStep({ preview, review, session, contex
   if (review?.error) return <section className="photo-import-review">{targetPicker}<p role="alert">{readErrors[review.error]}</p></section>;
   if (!outcome) return <p role="status">Klargjør kontroll …</p>;
   const delivery = photoPositionDeliveryLines(preview.delivery);
-  const row = (item) => <li key={item.assetId} tabIndex={item.status === 'placed' ? undefined : 0} className="photo-import-result">{item.thumbnailUrl && <img src={item.thumbnailUrl} alt="" />}<div><strong>{item.filename}</strong><p>{item.status === 'placed' ? item.objects.join(' · ') : `⚠ ${item.reason || reasons[item.status]}`}</p></div></li>;
+  const row = (item) => <li key={item.assetId} tabIndex={item.status === 'placed' ? undefined : 0} className="photo-import-result">{item.thumbnailUrl && <img src={item.thumbnailUrl} alt="" />}<div><strong>{item.filename}</strong><p>{item.status === 'placed' ? item.objects.join(' · ') : <span className="inline-flex items-start gap-1" data-validation-tone="warning"><WarningIcon size={14} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />{item.reason || reasons[item.status]}</span>}</p></div></li>;
   return <section className="photo-import-review">
     <p className="photo-import-outcome">{review ? `${outcome.autoLinked} av ${outcome.total} bilder ble koblet automatisk` : `${outcome.placed} av ${outcome.total} bilder får posisjon fra ${state.placement.kind === 'exif' ? 'EXIF-data' : 'GML-filen'}`}</p>
     {outcome.attention.length > 0 && <p className="font-semibold">{outcome.attention.length} {outcome.attention.length === 1 ? 'bilde' : 'bilder'} trenger kontroll</p>}

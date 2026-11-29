@@ -39,7 +39,7 @@ test('M6 read-only inspection in real React/Leaflet through the M5 workflow', { 
     const rows = () => browser.evaluate(`Object.fromEntries(Array.from(document.querySelectorAll('${popup} dt')).map(dt=>[dt.textContent,dt.nextElementSibling.textContent]))`);
     const close = async () => { await browser.evaluate(`document.querySelector('${popup} .leaflet-popup-close-button').click()`); await closed(); await settle(); };
     const connect = async () => {
-      await clickButton('Åpne Gemini WFS'); await browser.waitFor('document.querySelector("#gemini-va-connection-form")');
+      await clickButton('Karttjenester'); await clickButton('Åpne Gemini WFS'); await browser.waitFor('document.querySelector("#gemini-va-connection-form")');
       await browser.evaluate('geminiWorkflow.audit.mode="inspection"; geminiWorkflow.fillCredentials(); document.querySelector("#gemini-va-connection-form").requestSubmit()');
       await browser.waitFor('!document.querySelector("#gemini-va-connection-form") && document.querySelector(".gmi-gemini-reference-point")');
       await browser.evaluate('void geminiWorkflow.audit.map.fitBounds([[59.2244,10.4345],[59.2257,10.437]],{animate:false})'); await settle();

@@ -8,11 +8,11 @@
 .gmi-edit-status-pill, .gmi-edit-download-pill, .gmi-edit-state-pill, .gmi-edit-badge {
   display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 17px; white-space: nowrap; }
 .gmi-edit-status-pill { border: 1px solid var(--gmi-border-strong); background: var(--gmi-surface-soft); color: var(--gmi-text-muted); }
-.gmi-edit-status-pill[data-tone="ok"] { border-color: var(--gmi-interactive); background: #e6f6f9; color: var(--gmi-interactive); }
-.gmi-edit-status-pill[data-tone="warning"] { border-color: #e5c07b; background: #fff8e6; color: #7a4f00; }
-.gmi-edit-status-pill[data-tone="error"] { border-color: #ecc8c3; background: #fdf3f2; color: #9b2c23; }
-.gmi-edit-download-pill[data-download-state="unsaved"] { border: 1px dashed #b7791f; color: #7a4f00; }
-.gmi-edit-download-pill[data-download-state="downloaded"] { border: 1px solid #9fd3c7; color: #276749; background: #effaf5; }
+.gmi-edit-status-pill[data-tone="ok"] { border-color: var(--gmi-validation-success-border); background: var(--gmi-validation-success-bg); color: var(--gmi-validation-success-text); }
+.gmi-edit-status-pill[data-tone="warning"] { border-color: var(--gmi-validation-warning-border); background: var(--gmi-validation-warning-bg); color: var(--gmi-validation-warning-text); }
+.gmi-edit-status-pill[data-tone="error"] { border-color: var(--gmi-validation-error-border); background: var(--gmi-validation-error-bg); color: var(--gmi-validation-error-text); }
+.gmi-edit-download-pill[data-download-state="unsaved"] { border: 1px dashed var(--gmi-validation-warning-dot); color: var(--gmi-validation-warning-text); }
+.gmi-edit-download-pill[data-download-state="downloaded"] { border: 1px solid var(--gmi-validation-success-border); color: var(--gmi-validation-success-text); background: var(--gmi-validation-success-bg); }
 .gmi-edit-state-pill { margin-left: 6px; border: 1px dashed var(--gmi-interactive); color: var(--gmi-interactive); }
 .gmi-edit-state-pill-proposed { border-style: solid; background: #e6f6f9; }
 .gmi-edit-state-pill { margin-top: 6px; margin-bottom: 0; }
@@ -22,14 +22,14 @@
 .gmi-edit-unbound-findings { font-size: 11px; color: var(--gmi-text-muted); }
 .gmi-edit-unbound-findings ul { display: grid; gap: 4px; margin-top: 4px; }
 .gmi-edit-badge { margin-left: 4px; border: 1px solid var(--gmi-border-strong); color: var(--gmi-text-muted); }
-.gmi-edit-badge-warning { border-color: #e5c07b; color: #7a4f00; background: #fff8e6; }
+.gmi-edit-badge-warning { border-color: var(--gmi-validation-warning-border); color: var(--gmi-validation-warning-text); background: var(--gmi-validation-warning-bg); }
 
 .gmi-edit-message { margin: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--gmi-border); background: var(--gmi-surface-soft); color: var(--gmi-text); line-height: 1.4; }
 .gmi-edit-message p { margin: 0; }
 .gmi-edit-message p + p { margin-top: 4px; }
-.gmi-edit-message[data-tone="ok"] { border-color: #9fd3c7; background: #effaf5; }
-.gmi-edit-message[data-tone="warning"] { border-color: #e5c07b; background: #fff8e6; }
-.gmi-edit-message[data-tone="error"] { border-color: #ecc8c3; background: #fdf3f2; color: #7f1d1d; }
+.gmi-edit-message[data-tone="ok"] { border-color: var(--gmi-validation-success-border); background: var(--gmi-validation-success-bg); }
+.gmi-edit-message[data-tone="warning"] { border-color: var(--gmi-validation-warning-border); background: var(--gmi-validation-warning-bg); color: var(--gmi-validation-warning-text); }
+.gmi-edit-message[data-tone="error"] { border-color: var(--gmi-validation-error-border); background: var(--gmi-validation-error-bg); color: var(--gmi-validation-error-text); }
 .gmi-edit-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 8px; border-radius: 6px; background: var(--gmi-surface-soft); color: var(--gmi-text-muted); }
 .gmi-edit-muted { color: var(--gmi-text-subtle); font-size: 11px; margin: 0; }
 .gmi-edit-hint { margin: 8px 0 0; color: var(--gmi-text-subtle); font-size: 11px; }
@@ -52,6 +52,7 @@
 
 .gmi-edit-tabs { flex-shrink: 0; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; border-bottom: 1px solid #dce3ea; }
 .gmi-edit-tabs [role=tab] { padding: 7px 10px 6px; font-weight: 500; color: var(--gmi-text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.gmi-edit-tabs [role=tab]:hover { color: var(--gmi-navy); background: var(--gmi-surface-soft); }
 .gmi-edit-tabs [role=tab][aria-selected=true] { color: var(--gmi-navy); border-bottom-color: var(--gmi-interactive); font-weight: 600; }
 .gmi-edit-tab-tool { margin-left: auto; margin-bottom: 2px; }
 .gmi-edit-body { flex: 1; min-height: 0; overflow: auto; }
@@ -78,16 +79,16 @@
 .gmi-edit-change-label { margin: 0; font-weight: 600; color: var(--gmi-navy); overflow-wrap: anywhere; }
 .gmi-edit-change-objects { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .gmi-edit-icon-text { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 6px; color: #9b2c23; font-size: 11px; }
-.gmi-edit-icon-text:hover { background: #fdf3f2; }
+.gmi-edit-icon-text:hover { background: var(--gmi-validation-error-bg); }
 .gmi-edit-change-cells, .gmi-edit-review-table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .gmi-edit-change-cells th, .gmi-edit-change-cells td, .gmi-edit-review-table th, .gmi-edit-review-table td { padding: 2px 4px; text-align: left; vertical-align: top; border-top: 1px solid var(--gmi-border); overflow-wrap: anywhere; }
 .gmi-edit-change-cells thead th, .gmi-edit-review-table thead th { border-top: 0; color: var(--gmi-text-subtle); font-weight: 500; }
 .gmi-edit-change-cells tr[data-superseded] td, .gmi-edit-change-cells tr[data-superseded] th { color: var(--gmi-text-subtle); }
-.gmi-edit-skipped { display: flex; gap: 4px; align-items: flex-start; margin: 0; color: #7a4f00; font-size: 11px; }
+.gmi-edit-skipped { display: flex; gap: 4px; align-items: flex-start; margin: 0; color: var(--gmi-validation-warning-text); font-size: 11px; }
 
 .gmi-edit-footer { flex-shrink: 0; display: grid; gap: 6px; padding: 8px 10px; border-top: 1px solid #dce3ea; background: var(--gmi-surface); }
 .gmi-edit-history { display: flex; align-items: center; gap: 4px; }
-.gmi-edit-history .gmi-edit-link { margin-left: auto; color: #9b2c23; }
+.gmi-edit-history .gmi-edit-link { margin-left: auto; color: var(--gmi-validation-error-text); }
 .gmi-edit-download { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; background: var(--gmi-interactive); }
 
 /* Right inspector: object editor. */
@@ -121,7 +122,7 @@
 .gmi-edit-input:focus { outline: 2px solid var(--gmi-interactive); outline-offset: 0; }
 .gmi-edit-input-draft { border-color: #b7791f; background: #fffdf5; }
 .gmi-edit-input-proposed { border-color: var(--gmi-interactive); }
-.gmi-edit-input[aria-invalid=true] { border-color: #9b2c23; }
+.gmi-edit-input[aria-invalid=true] { border-color: var(--gmi-validation-error-text); }
 .gmi-field-value-control { display: grid; gap: 3px; flex: 1 1 7rem; min-width: 0; }
 .gmi-field-value-control .gmi-edit-input { min-width: 0; width: 100%; }
 .gmi-field-value-hint { color: var(--gmi-text-muted); font-size: 10px; overflow-wrap: anywhere; }
@@ -139,7 +140,7 @@
 .gmi-edit-whitespace { color: #b7791f; background: #fff3d6; border-radius: 2px; }
 .gmi-edit-form { display: grid; gap: 8px; }
 .gmi-edit-form-footer { position: sticky; bottom: 0; display: grid; gap: 6px; padding: 8px 0 0; background: #fff; border-top: 1px solid var(--gmi-border); }
-.gmi-edit-confirm { display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px; border-radius: 6px; border: 1px solid #e5c07b; background: #fff8e6; }
+.gmi-edit-confirm { display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--gmi-validation-warning-border); background: var(--gmi-validation-warning-bg); }
 .gmi-edit-confirm input { margin-top: 2px; }
 .gmi-edit-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .gmi-edit-review { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--gmi-interactive); border-radius: 8px; background: #f7fcfd; }
@@ -165,7 +166,7 @@
 .gmi-edit-confirm-body p { margin: 0; }
 .gmi-edit-unsaved-layers { margin: 0; padding-left: 18px; list-style: disc; display: grid; gap: 2px; }
 .gmi-edit-destructive { border-color: #9b2c23 !important; color: #9b2c23; font-weight: 600; }
-.gmi-edit-experimental { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid #e5c07b; background: #fff8e6; color: #5c3d00; }
+.gmi-edit-experimental { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--gmi-validation-warning-border); background: var(--gmi-validation-warning-bg); color: var(--gmi-validation-warning-text); }
 .gmi-edit-experimental svg { flex-shrink: 0; margin-top: 2px; }
 .gmi-edit-export-facts { display: grid; gap: 2px; margin: 0; }
 .gmi-edit-export-facts div { display: grid; grid-template-columns: 9rem 1fr; gap: 8px; }
@@ -192,14 +193,15 @@
 .gmi-edit-table-cell-changed { display: block; width: 100%; margin: 0 -6px; padding: 0 6px; background: #e6f6f9; box-shadow: inset 2px 0 0 var(--gmi-interactive); }
 
 /* Layer card. */
-.gmi-edit-layer-pill { display: inline-flex; align-items: center; margin-left: 4px; padding: 0 5px; border-radius: 999px; border: 1px dashed #b7791f; color: #7a4f00; font-size: 9px; font-weight: 600; line-height: 14px; white-space: nowrap; }
-.gmi-edit-layer-pill[data-downloaded] { border-style: solid; border-color: #9fd3c7; color: #276749; }
-.gmi-edit-layer-notice { margin: 0 8px 6px; padding: 4px 6px; border-radius: 6px; border: 1px solid #ecc8c3; background: #fdf3f2; color: #7f1d1d; font-size: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.gmi-edit-layer-pill { display: inline-flex; align-items: center; margin-left: 4px; padding: 0 5px; border-radius: 999px; border: 1px dashed var(--gmi-validation-warning-dot); color: var(--gmi-validation-warning-text); font-size: 9px; font-weight: 600; line-height: 14px; white-space: nowrap; }
+.gmi-edit-layer-pill[data-downloaded] { border-style: solid; border-color: var(--gmi-validation-success-border); color: var(--gmi-validation-success-text); }
+.gmi-edit-layer-notice { margin: 0 8px 6px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--gmi-validation-error-border); background: var(--gmi-validation-error-bg); color: var(--gmi-validation-error-text); font-size: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
 .gmi-edit-change-cells tbody th, .gmi-edit-review-table tbody th { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; }
 
 /* R4 polish: selection bar (Data Table, Rettinger only). */
 .gmi-selection-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex-shrink: 0; padding: 5px 12px; border-bottom: 1px solid var(--gmi-border); background: #f3fafc; font-size: 11px; color: var(--gmi-text-muted); }
 .gmi-selection-summary { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gmi-selection-summary:not(:has([data-gmi-validator-provenance])) { flex: 1 1 60px; }
 .gmi-selection-summary strong { font-size: 13px; font-weight: 700; color: var(--gmi-navy); font-variant-numeric: tabular-nums; }
 .gmi-selection-scope { color: var(--gmi-text-subtle); }
 .gmi-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -243,7 +245,7 @@
 .gmi-review-finding { display: flex; align-items: center; gap: 3px; min-width: 0; color: var(--validation-text); }
 .gmi-review-finding svg { flex-shrink: 0; color: var(--validation-icon); }
 .gmi-review-severity { display: inline-flex; align-items: center; gap: 3px; min-width: 0; flex-shrink: 0; max-width: 100%; }
-/* Yellow-700 needs an orange-50 backing on cyan selected rows to retain 4.5:1 contrast.
+/* Compact yellow text uses the warning surface to keep 4.5:1 contrast on turquoise rows.
    Only the compact symbol/label gets the existing warning surface; row and prose colours stay intact. */
 .gmi-review-finding[data-validation-tone='warning'] .gmi-review-severity { color: var(--gmi-validation-compact-warning-text); --validation-icon: var(--gmi-validation-compact-warning-text); background: var(--validation-bg); border-radius: 3px; padding: 0 2px; }
 /* Hypothetical findings: muted text instead of opacity, so text and icon keep ≥4.5:1 on selected (cyan-soft) rows. */
@@ -300,7 +302,7 @@
 .gmi-transition-count, .gmi-severity-count, .gmi-split-count { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border: 1px solid var(--gmi-border); border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--gmi-text-subtle); background: var(--gmi-surface); }
 :is(.gmi-severity-count, .gmi-transition-count, .gmi-split-count)[data-validation-tone] { border-color: var(--validation-border); background: var(--validation-bg); color: var(--validation-text); }
 :is(.gmi-severity-count, .gmi-transition-count, .gmi-split-count)[data-validation-tone] svg { color: var(--validation-icon); }
-/* S3: compact SJEKK icons and labels reuse the rule-count yellow-700. Panels and tooltips retain orange prose/surfaces. */
+/* S3: compact SJEKK icons and labels reuse the rule-count yellow-700. Panels and tooltips use the shared golden prose and surfaces. */
 :is(.gmi-edit-finding, .gmi-severity-count, .gmi-split-count, .gmi-transition-count, .gmi-batch-finding-list li, .gmi-edit-legend-item)[data-validation-tone='warning'] { --validation-icon: var(--gmi-validation-compact-warning-text); }
 :is(.gmi-severity-count, .gmi-transition-count, .gmi-batch-finding-list li)[data-validation-tone='warning'] { color: var(--gmi-validation-compact-warning-text); }
 .gmi-edit-legend-item[data-validation-tone='warning'], .gmi-risk-group[data-validation-tone='warning'] .gmi-risk-group-title { color: var(--gmi-validation-compact-warning-text); --validation-icon: var(--gmi-validation-compact-warning-text); }
@@ -319,7 +321,7 @@
 .gmi-batch-advanced { align-items: flex-start; }
 .gmi-batch-stage { display: grid; gap: 4px; padding-top: 6px; border-top: 1px solid var(--gmi-border); }
 .gmi-batch-stage .gmi-batch-primary { width: 100%; min-height: 32px; font-size: 13px; }
-.gmi-manual-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 8px; border: 1px dashed var(--gmi-validation-warning-dot); border-radius: 6px; background: #fffcf5; color: var(--gmi-validation-warning-text); font-size: 11.5px; line-height: 1.4; }
+.gmi-manual-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 8px; border: 1px dashed var(--gmi-validation-warning-dot); border-radius: 6px; background: var(--gmi-validation-warning-bg); color: var(--gmi-validation-warning-text); font-size: 11.5px; line-height: 1.4; }
 .gmi-manual-note svg { flex-shrink: 0; margin-top: 2px; }
 .gmi-manual-note p { margin: 0; }
 .gmi-manual-note ul { margin: 2px 0 0; padding-left: 16px; list-style: disc; }
@@ -332,8 +334,8 @@
 .gmi-change-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .gmi-change-detail-title { margin: 1px 0 0; font-size: 16px; font-weight: 600; color: var(--gmi-navy); overflow-wrap: anywhere; }
 .gmi-change-detail-meta { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 11px; color: var(--gmi-text-muted); }
-.gmi-change-detail-state { display: inline-flex; align-items: center; padding: 0 6px; border: 1px dashed #b7791f; border-radius: 999px; color: #7a4f00; font-size: 10px; font-weight: 600; line-height: 16px; }
-.gmi-change-detail-state[data-download-state=downloaded] { border-style: solid; border-color: #9fd3c7; color: #276749; background: #effaf5; }
+.gmi-change-detail-state { display: inline-flex; align-items: center; padding: 0 6px; border: 1px dashed var(--gmi-validation-warning-dot); border-radius: 999px; color: var(--gmi-validation-warning-text); font-size: 10px; font-weight: 600; line-height: 16px; }
+.gmi-change-detail-state[data-download-state=downloaded] { border-style: solid; border-color: var(--gmi-validation-success-border); color: var(--gmi-validation-success-text); background: var(--gmi-validation-success-bg); }
 .gmi-change-detail-scroll { max-height: min(320px, 40vh); overflow: auto; border: 1px solid var(--gmi-border); border-radius: 6px; }
 .gmi-change-detail-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .gmi-change-detail-table th, .gmi-change-detail-table td { padding: 3px 8px; text-align: left; vertical-align: top; border-top: 1px solid var(--gmi-border); overflow-wrap: anywhere; }
@@ -342,7 +344,7 @@
 .gmi-change-detail-table tbody th .gmi-edit-link { margin-left: 0; font-size: 12px; }
 .gmi-change-detail-next > .gmi-edit-lexeme { color: var(--gmi-interactive); font-weight: 600; }
 .gmi-change-detail-table tr[data-superseded] td { color: var(--gmi-text-subtle); }
-.gmi-change-detail-skipped summary { cursor: pointer; color: #7a4f00; font-size: 11px; }
+.gmi-change-detail-skipped summary { cursor: pointer; color: var(--gmi-validation-warning-text); font-size: 11px; }
 .gmi-change-detail-skipped ul { margin: 4px 0 0; padding-left: 16px; list-style: disc; font-size: 11px; color: var(--gmi-text-muted); }
 .gmi-change-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gmi-edit-change-summary { margin: 0; font-size: 11.5px; color: var(--gmi-text); }
@@ -365,7 +367,7 @@
 .gmi-risk-group ul { max-height: 140px; overflow: auto; margin: 4px 0 0; padding-left: 22px; list-style: disc; font-size: 12px; }
 .gmi-risk-manual { font-size: 12.5px; }
 .gmi-edit-dialog .gmi-edit-actions .gmi-edit-risk-approve { display: inline-flex; align-items: center; gap: 6px; background: var(--gmi-validation-warning-text); border-color: var(--gmi-validation-warning-text); color: #fff; font-weight: 600; }
-.gmi-edit-dialog .gmi-edit-actions .gmi-edit-risk-approve:hover { background: #7c2d12; }
+.gmi-edit-dialog .gmi-edit-actions .gmi-edit-risk-approve:hover:not(:disabled) { background: color-mix(in srgb, var(--gmi-validation-warning-text) 82%, var(--gmi-ink)); }
 .gmi-inspector-config .gmi-batch-modes { margin: 4px 0 0; gap: 4px; }
 .gmi-inspector-config .gmi-batch-modes legend { margin-bottom: 2px; }
 .gmi-individual-selection {

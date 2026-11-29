@@ -1,9 +1,9 @@
 import { getAuthoritativeValueTable, getFieldInformation } from './registry/fieldInformation.js';
 
 const STATUS_STYLE = Object.freeze({
-  Feil: Object.freeze({ row: 'border-l-2 border-l-red-400 bg-red-50/50', text: 'font-semibold text-red-800' }),
-  Sjekk: Object.freeze({ row: 'border-l-2 border-l-orange-400 bg-orange-50/50', text: 'font-semibold text-orange-800' }),
-  Pass: Object.freeze({ row: 'bg-white', text: 'font-medium text-slate-700' }),
+  Feil: Object.freeze({ row: 'border-l-2 border-l-[color:var(--gmi-validation-error-border)] bg-[color:var(--gmi-validation-error-bg)]', text: 'font-semibold text-[color:var(--gmi-validation-error-text)]' }),
+  Sjekk: Object.freeze({ row: 'border-l-2 border-l-[color:var(--gmi-validation-warning-border)] bg-[color:var(--gmi-validation-warning-bg)]', text: 'font-semibold text-[color:var(--gmi-validation-warning-text)]' }),
+  Pass: Object.freeze({ row: 'bg-gmi-surface', text: 'font-medium text-[color:var(--gmi-validation-success-text)]' }),
 });
 const STATUS_ORDER = new Map([['Feil', 0], ['Sjekk', 1], ['Pass', 2]]);
 
@@ -78,7 +78,7 @@ export function buildValidationV2FieldDataPresentation(summary) {
       isUnresolved: Boolean(row.isUnresolved),
       isInvalid: invalid,
       qualifier: materialContext ? contextualQualifier(group, status, fieldName) : null,
-      style: STATUS_STYLE[status] || Object.freeze({ row: 'bg-white', text: 'font-medium text-slate-700' }),
+      style: STATUS_STYLE[status] || Object.freeze({ row: 'bg-gmi-surface', text: 'font-medium text-gmi-text-muted' }),
     });
     });
   });

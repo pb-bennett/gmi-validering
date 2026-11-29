@@ -987,7 +987,7 @@ export default function LayerDataTable() {
           </div>
         )}
         {gmiEditModesAvailable && gmiEditTableView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && proposedView && !proposedView.ok && (
-          <span className="text-[10px] text-red-700" role="status">{gmiEditMessage(proposedView.code)} Viser originalen.</span>
+          <span className="text-[10px] text-[color:var(--gmi-validation-error-text)]" role="status">{gmiEditMessage(proposedView.code)} Viser originalen.</span>
         )}
         {tableView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && (
           <span className="gmi-edit-table-banner" role="status" title={tableView === GMI_EDIT_TABLE_VIEWS.PROPOSED ? 'Foreslått kopi – originalen er uendret' : undefined}>
@@ -1315,12 +1315,16 @@ export default function LayerDataTable() {
                     const cellId = cell.column.id;
                     const width = columnWidths[cellId] || 80;
                     const stickyLeft = stickyLeftFor(cellId);
+                    const contextualTone = cell.column.columnDef.meta?.contextualField
+                      ? row.original.__contextualResult === 'FAIL' ? 'error' : row.original.__contextualResult === 'CHECK' ? 'warning' : 'success'
+                      : undefined;
 
                     return (
                       <div
                         key={cell.id}
                         role="gridcell"
                         aria-colindex={index + 1 + (selectionEnabled ? 1 : 0)}
+                        data-validation-tone={contextualTone}
                         data-column-label={isZoom || typeof cell.column.columnDef.header !== 'string' ? undefined : cell.column.columnDef.header || cellId}
                         className={`flex shrink-0 items-center px-1.5 text-[10px] ${
                           isZoom ? 'justify-center' : ''
@@ -1330,9 +1334,7 @@ export default function LayerDataTable() {
                             : ''
                         }`}
                         style={{
-                          backgroundColor: cell.column.columnDef.meta?.contextualField
-                            ? row.original.__contextualResult === 'FAIL' ? '#fef2f2' : row.original.__contextualResult === 'CHECK' ? '#fffbeb' : '#f0fdf4'
-                            : undefined,
+                          backgroundColor: contextualTone ? 'var(--validation-bg)' : undefined,
                           width,
                           minWidth: width,
                           maxWidth: width,

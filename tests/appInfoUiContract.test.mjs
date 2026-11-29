@@ -325,8 +325,8 @@ test('Nytt presents one sourced 1.2.0 release article with professional detail',
   assert.match(newsSource, /praktisk anvendelig til kontroll av GMI-filer/);
   assert.match(newsSource, /kravene i den nye innmålingsinstruksen/);
   assert.match(newsSource, /egne erfaringer fra mottak og kontroll av innmålingsdata/);
-  assert.match(newsSource, /bg-red-50[^>]*>FEIL<\/strong>/);
-  assert.match(newsSource, /bg-amber-50[^>]*>SJEKK<\/strong>/);
+  assert.match(newsSource, /data-validation-tone="error"[^>]*gmi-validation-panel[^>]*>FEIL<\/strong>/);
+  assert.match(newsSource, /data-validation-tone="warning"[^>]*gmi-validation-panel[^>]*>SJEKK<\/strong>/);
   assert.match(newsSource, /FEIL<\/strong>\s*\{' – forhold som vurderes som klare avvik og normalt bør rettes\.'\}/);
   assert.match(newsSource, /SJEKK<\/strong>\s*\{' – forhold som ikke nødvendigvis er feil, men som bør vurderes nærmere\.'\}/);
   assert.match(newsSource, /hvilket felt eller krav som er berørt, og hvilke objekter funnet gjelder/);

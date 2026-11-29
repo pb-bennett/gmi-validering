@@ -121,6 +121,8 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
       const TIME_FIELDS = (date, time, zone = '') => [['input[type=date]', date], ['input[type=time]', time], ['select', zone]];
       await t.test('ordinary loaded GMI exposes a usable photo action; reference state is connected through the real form', async () => {
         assert.equal(await browser.evaluate('document.querySelector("button[aria-label=\\\"Koble bilder til GMI-laget\\\"]").getAttribute("aria-disabled")'), null);
+        await browser.evaluate(`document.querySelector('button[aria-label="Karttjenester"]').click()`);
+        await browser.waitFor(`document.querySelector('button[aria-label="Karttjenester"]').getAttribute('aria-expanded') === 'true'`);
         await browser.evaluate('document.querySelector("button[aria-label=\\\"Åpne Gemini WFS\\\"]").click()');
         await browser.waitFor('document.querySelector("#gemini-wfs-url")');
         await browser.evaluate(`(() => {const form=document.querySelector('#gemini-va-connection-form');

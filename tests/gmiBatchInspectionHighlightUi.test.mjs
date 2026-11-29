@@ -98,6 +98,15 @@ for (const [width, height] of [[1280, 720], [1366, 768]]) {
         await browser.waitFor(box(0));
         await browser.evaluate(`${box(0)}.click()`);
         await browser.evaluate(`${box(1)}.click()`);
+        const controlsShareRow = await browser.evaluate(`(() => {
+          const controls = ${bar}.querySelectorAll('button');
+          const range = [...controls].map(button => {
+            const box = button.getBoundingClientRect();
+            return box.top + box.height / 2;
+          });
+          return Math.max(...range) - Math.min(...range) <= 2;
+        })()`);
+        assert(controlsShareRow, 'selection actions fit on one row at both laptop widths');
         await openBatch();
         assert.equal(await browser.evaluate(`Boolean(${batch}.querySelector('[data-gmi-object-detail]'))`), false);
         const stickyLeft = () => browser.evaluate(`${row(0)}.firstElementChild.getBoundingClientRect().left`);
@@ -124,10 +133,17 @@ for (const [width, height] of [[1280, 720], [1366, 768]]) {
           const active = luminance(getComputedStyle(${row(4)}.firstElementChild).backgroundColor);
           const selected = luminance(getComputedStyle(${row(0)}.firstElementChild).backgroundColor);
           const missing = luminance(getComputedStyle(${row(4)}.querySelector('[data-column-label="Merknad"] .italic')).color);
-          return { active, selected, missingText: (active + .05) / (missing + .05) };
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--gmi-text-subtle)';
+          ${row(0)}.append(probe);
+          const subtleSelected = luminance(getComputedStyle(probe).color);
+          probe.remove();
+          return { active, selected, missingText: (active + .05) / (missing + .05), selectedText: (selected + .05) / (subtleSelected + .05) };
         })()`);
         assert(contrast.active < contrast.selected, 'the active fill is darker than the selection fill');
         assert(contrast.missingText >= 4.5, 'missing-value text keeps sufficient contrast on the active fill');
+        assert(contrast.selectedText >= 4.5, 'subtle text keeps sufficient contrast on a checked row');
+        console.log(`Row contrast at ${width}×${height}: active ${contrast.missingText.toFixed(2)}:1, checked ${contrast.selectedText.toFixed(2)}:1`);
         await browser.evaluate(`${box(4)}.click()`);
         await assertSelection([0, 1, 4]);
         await fill(4, true, true);

@@ -121,7 +121,7 @@ function SavedTransfers({ model, status }) {
 function ControlStep({ model, decisions, progress, headingRef, onEdit, savedStatus, saveState, statusId }) {
   return <section className="photo-link-control" aria-labelledby="photo-link-control-heading">
     <h3 id="photo-link-control-heading" ref={headingRef} tabIndex={-1}>Kontroll</h3>
-    <p>{progress.allResolved ? 'Alle valgte beslutninger er avklart.' : `${progress.unresolved} av ${progress.selected} beslutninger må avklares.`} {progress.unchangedReferences} bildereferanser er ikke valgt og forblir uendret.</p>
+    <p>{progress.allResolved ? 'Alle valgte beslutninger er avklart.' : `${progress.unresolved} av ${progress.selected} beslutninger må avklares.`}{progress.unchangedReferences > 0 && ` ${progress.unchangedReferences} bildereferanser er ikke valgt og forblir uendret.`}</p>
     <SavedTransfers model={model} status={savedStatus} />
     {decisions.length > 0 && <>
       <h4 id="photo-link-decisions-heading">Nye beslutninger ({decisions.length})</h4>

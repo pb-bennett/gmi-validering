@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
 
-/* Shared validation palette: the Validator field-detail red/orange/green
+/* Shared validation palette: the Validator field-detail red/golden/green
    Tailwind colours, named by meaning. Explicit soft surfaces stay readable
    independently of the surrounding appearance mode. */
 :root {
@@ -10,13 +10,13 @@
   --gmi-validation-error-border: var(--color-red-200);
   --gmi-validation-error-icon: var(--color-red-700);
   --gmi-validation-error-dot: var(--color-red-600);
-  --gmi-validation-warning-bg: var(--color-orange-50);
-  --gmi-validation-warning-text: var(--color-orange-800);
-  --gmi-validation-warning-border: var(--color-orange-200);
-  --gmi-validation-warning-icon: var(--color-orange-700);
-  --gmi-validation-warning-dot: var(--color-orange-500);
+  --gmi-validation-warning-bg: #fffbeb;
+  --gmi-validation-warning-text: #854d0e;
+  --gmi-validation-warning-border: var(--color-yellow-200);
+  --gmi-validation-warning-icon: var(--color-yellow-700);
+  --gmi-validation-warning-dot: var(--color-amber-500);
   /* Compact rule counts reuse the established yellow warning text palette. */
-  --gmi-validation-rule-count-warning-text: var(--color-yellow-700);
+  --gmi-validation-rule-count-warning-text: var(--gmi-validation-warning-icon);
   /* Rettinger's compact SJEKK icons and labels: an alias of the same yellow-700, not a new colour. */
   --gmi-validation-compact-warning-text: var(--gmi-validation-rule-count-warning-text);
   --gmi-validation-success-bg: var(--color-green-50);
@@ -33,6 +33,7 @@
 .gmi-validation-accent { color: var(--validation-icon); }
 .gmi-validation-rule-counts [data-validation-tone='warning'] { --validation-icon: var(--gmi-validation-rule-count-warning-text); }
 .gmi-validation-panel { border-color: var(--validation-border); background: color-mix(in srgb, var(--validation-bg) 60%, transparent); color: var(--validation-text); }
+.gmi-validation-panel.gmi-map-validation-prompt { background: var(--validation-bg); }
 
 /* Intermediate, session-only Bilder shell. Both panes retain their own scroll. */
 .photo-collection-dialog {
@@ -84,6 +85,8 @@
 .photo-icon-button.gmi-map-toolbar-icon-button:hover:not(.photo-icon-button-unavailable) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true'] { background: var(--gmi-cyan-soft); border-color: var(--gmi-interactive); color: var(--gmi-interactive); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true']:hover { background: color-mix(in srgb, var(--gmi-cyan-soft) 80%, var(--gmi-interactive)); color: var(--gmi-navy); }
+.photo-icon-button.gmi-map-services-trigger { width: 30px; height: 30px; border: 1px solid var(--gmi-border); border-radius: 8px; background: color-mix(in srgb, var(--gmi-surface) 90%, transparent); }
+.photo-icon-button.gmi-map-services-trigger:hover, .photo-icon-button.gmi-map-services-trigger[aria-expanded='true'] { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .layer-manager-add-actions { display: flex; gap: 0.375rem; }
 /* Shared icon tooltip (hover after a delay, keyboard focus immediately); used inside and outside the FOTO workspace. */
 .photo-icon-tooltip { position: fixed; z-index: 1400; max-width: 16rem; padding: 4px 8px; border-radius: .5rem; background: var(--gmi-ink, #020618); color: var(--gmi-text-on-dark, #cbd5e1); font-size: 12px; line-height: 16px; font-weight: 400; white-space: normal; box-shadow: 0 4px 12px #02061833; pointer-events: auto; }
@@ -733,7 +736,7 @@
   --gmi-table-active-fill: color-mix(in srgb, var(--gmi-cyan-soft) 80%, var(--gmi-interactive));
 }
 
-[data-gmi-layer-data-table] [data-table-row][aria-current='true'] {
+[data-gmi-layer-data-table] [data-table-row]:is([aria-current='true'], [aria-selected='true']) {
   --gmi-text-subtle: var(--gmi-text-muted);
 }
 

@@ -27,7 +27,7 @@ const severityAppearance = (browser, selector) => browser.evaluate(`(() => {
   const opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
   const ratio = (fg, bg, alpha) => { const a = lum(pixel([[bg, 1], [fg, alpha]])), b = lum(pixel([[bg, 1]])); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
   const token = (name) => pixel([[getComputedStyle(document.documentElement).getPropertyValue(name).trim(), 1]]).join(',');
-  return { yellow: token('--gmi-validation-compact-warning-text'), orangeText: token('--gmi-validation-warning-text'), orangeIcon: token('--gmi-validation-warning-icon'),
+  return { yellow: token('--gmi-validation-compact-warning-text'), warningText: token('--gmi-validation-warning-text'), warningIcon: token('--gmi-validation-warning-icon'),
     items: Array.from(document.querySelectorAll(${JSON.stringify(selector)})).map(el => {
       const icon = el.querySelector('svg[data-severity-icon]'), label = el.querySelector('.gmi-review-severity, .gmi-risk-group-title') || el;
       const bg = background(el), alpha = opacity(el);
@@ -125,12 +125,13 @@ test('R4 UX polish production: accurate review, object numbers, focus, severity,
           const pressed = buttons.find(e => e.getAttribute('aria-pressed') === 'true');
           const s = (e) => getComputedStyle(e);
           return { entryBg: s(entry).backgroundColor, entryHeight: entry.getBoundingClientRect().height, entryWeight: s(entry).fontWeight,
-            secondaryBorder: s(secondary).borderTopWidth, secondaryRadius: s(secondary).borderTopLeftRadius, pressed: pressed.innerText.trim(), pressedBg: s(pressed).backgroundColor,
+            secondaryBorder: s(secondary).borderTopWidth, secondaryRadius: s(secondary).borderTopLeftRadius, pressed: pressed.innerText.trim(), pressedBg: s(pressed).backgroundColor, pressedEdge: s(pressed).outlineColor, pressedText: s(pressed).color,
             accent: getComputedStyle(${box(0)}).accentColor, barHeight: ${bar}.getBoundingClientRect().height };
         })()`);
         assert.equal(style.entryBg, 'rgb(0, 117, 149)'); assert(style.entryHeight >= 26 && style.entryHeight <= 32, JSON.stringify(style));
         assert.equal(style.secondaryBorder, '1px'); assert.notEqual(style.secondaryRadius, '0px');
-        assert.equal(style.pressed, 'Filtrert visning'); assert.equal(style.pressedBg, 'rgb(0, 117, 149)');
+        assert.equal(style.pressed, 'Filtrert visning'); assert.equal(style.pressedBg, 'rgb(206, 250, 254)');
+        assert.equal(style.pressedEdge, 'rgb(0, 117, 149)'); assert.equal(style.pressedText, 'rgb(15, 23, 43)');
         assert.equal(style.accent, 'rgb(0, 117, 149)'); assert(style.barHeight <= 40, `compact bar ${style.barHeight}`);
         await shot('selection-bar');
       });
@@ -219,7 +220,7 @@ test('R4 UX polish production: accurate review, object numbers, focus, severity,
           assert.equal(warning.color, pills.yellow, 'SJEKK pill text'); assert.equal(warning.iconColor, pills.yellow, 'SJEKK pill icon');
           assert.notEqual(error.color, warning.color);
           for (const cell of cells.items.filter((item) => item.tone === 'warning')) {
-            assert.equal(cell.color, cells.orangeText, 'Data Table warning prose keeps orange');
+            assert.equal(cell.color, cells.warningText, 'Data Table warning prose uses the shared golden text');
             assert.equal(cell.labelColor, cells.yellow, 'Data Table SJEKK label');
             assert.equal(cell.iconColor, cells.yellow, 'Data Table SJEKK icon');
           }
@@ -231,11 +232,11 @@ test('R4 UX polish production: accurate review, object numbers, focus, severity,
         }
         await browser.waitFor(`${inspector}.getAttribute('aria-busy') === 'false'`);
         await click('Legg til endringer', inspector); await browser.waitFor(risk);
-        // Risk dialog: panels keep the shared orange/red palette with the shared symbols.
+        // Risk dialog: panels keep the shared golden/red palette with the shared symbols.
         const groups = await severityAppearance(browser, 'dialog[open] .gmi-risk-group');
         console.log(`S3 risk groups: ${assertSeverityContrast('risk groups', groups)}`);
         assert.deepEqual(groups.items.map((item) => [item.tone, item.icon]), [['error', 'error'], ['warning', 'warning']]);
-        assert.equal(groups.items[1].color, groups.orangeText);
+        assert.equal(groups.items[1].color, groups.warningText);
         assert.equal(groups.items[1].labelColor, groups.yellow); assert.equal(groups.items[1].iconColor, groups.yellow);
         const dialog = await browser.evaluate(`(() => {
           const d = ${risk}; const groups = Array.from(d.querySelectorAll('.gmi-risk-group')).map(e => e.dataset.validationTone);

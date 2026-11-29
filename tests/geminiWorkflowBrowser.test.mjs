@@ -18,7 +18,7 @@ test('M5 native form, explicit retrieval, errors, refresh and disconnect with re
     const count = (selector) => browser.evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
     const requests = () => browser.evaluate('geminiWorkflow.audit.calls.length');
     const open = async () => {
-      await browser.evaluate('document.querySelector(\'button[aria-label="Åpne Gemini WFS"]\').focus()');
+      await click('Karttjenester');
       await click('Åpne Gemini WFS'); await browser.waitFor(`document.querySelector('${dialog}')?.matches(':modal')`);
     };
     const submit = async (duplicate = false) => browser.evaluate(`(() => { const form=document.querySelector('#gemini-va-connection-form'); form.requestSubmit(); ${duplicate ? 'form.requestSubmit();' : ''} })()`);
@@ -49,7 +49,7 @@ test('M5 native form, explicit retrieval, errors, refresh and disconnect with re
       await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
       await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
       await done(); assert.equal(await count('#gemini-va-password'), 0); assert.equal(await requests(), 0);
-      assert.equal(await browser.evaluate('document.activeElement.getAttribute("aria-label")'), 'Åpne Gemini WFS');
+      assert.equal(await browser.evaluate('document.activeElement.getAttribute("aria-label")'), 'Karttjenester');
       await open(); assert(await browser.evaluate('document.querySelector("#gemini-va-password").value === ""')); await click('Lukk Gemini WFS');
     });
     await t.test('unsafe credential input is rejected before dispatch and cleared for correction', async () => {
@@ -244,7 +244,9 @@ test('M5 native form, explicit retrieval, errors, refresh and disconnect with re
         await open(); const { data } = await browser.send('Page.captureScreenshot', { format: 'png' });
         await writeFile(process.env.GEMINI_WORKFLOW_SCREENSHOT_PATH, Buffer.from(data, 'base64')); await click('Lukk Gemini WFS');
       }
-      await click('Test WMS setup'); await browser.waitFor('document.querySelector("#wms-password")');
+      await click('Karttjenester');
+      assert.match(await browser.evaluate('document.querySelector(\'button[aria-label="Åpne Gemini WFS"]\').textContent'), /Tilkoblet/);
+      await click('Endre WMS-innstillinger'); await browser.waitFor('document.querySelector("#wms-password")');
       assert.equal(await browser.evaluate('document.querySelector("#wms-password").autocomplete'), 'current-password');
       assert.equal(await browser.evaluate('document.querySelector("#wms-username").autocomplete'), 'username');
       await click('Lukk Gemini WMS'); await browser.waitFor('!document.querySelector("#wms-password")');

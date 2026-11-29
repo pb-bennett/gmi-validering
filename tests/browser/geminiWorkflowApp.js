@@ -5,7 +5,7 @@ import L from 'leaflet';
 import MapInner from '../../src/components/MapInner';
 import LayerManager from '../../src/components/LayerManager';
 import GeminiConnectionModal from '../../src/components/gemini-wfs/GeminiConnectionModal';
-import GeminiConnectionButton from '../../src/components/gemini-wfs/GeminiConnectionButton';
+import MapServicesControl from '../../src/components/MapServicesControl';
 import WmsLayerModal from '../../src/components/WmsLayerModal';
 import LayerHighlightPanel from '../../src/components/LayerHighlightPanel';
 import useStore from '../../src/lib/store';
@@ -89,7 +89,7 @@ function App() {
     <aside style={{ minHeight: 0 }}><LayerManager onAddFile={() => {}} onOpenPhotoLayer={() => {}} onOpenGemini={(sourceLayerId) => setDialog({ sourceLayerId })} /></aside>
     <main style={{ minHeight: 0, position: 'relative' }}><MapInner {...mapMode} /><LayerHighlightPanel />
       <div style={{ position: 'absolute', bottom: 16, left: 112, zIndex: 1000, display: 'flex', gap: 4 }}>
-        <GeminiConnectionButton onOpen={() => setDialog({})} /><button type="button" aria-label="Test WMS setup" onClick={() => setWmsOpen(true)}>WMS</button>
+        <MapServicesControl onOpenWfs={() => setDialog({})} onOpenWms={() => setWmsOpen(true)} />
       </div>
     </main>
     {dialog && <GeminiConnectionModal initialSourceId={dialog.sourceLayerId} onClose={() => setDialog(null)} />}

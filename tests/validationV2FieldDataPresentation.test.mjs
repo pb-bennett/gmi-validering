@@ -43,8 +43,8 @@ test('inside/outside distribution uses exact source meanings and shows missing a
   const accepted = presentation.rows.find((row) => row.deliveredValue === '"ID"');
   assert.deepEqual([missing.deliveredValue, missing.meaning, missing.count, missing.share.toFixed(1), missing.status], ['Mangler', '—', 387, '82.3', 'Feil']);
   assert.deepEqual([accepted.meaning, accepted.count, accepted.share.toFixed(1), accepted.status], ['Innvendig dim', 83, '17.7', 'Pass']);
-  assert.equal(accepted.style.row, 'bg-white');
-  assert.equal(missing.style.row, 'border-l-2 border-l-red-400 bg-red-50/50');
+  assert.equal(accepted.style.row, 'bg-gmi-surface');
+  assert.equal(missing.style.row, 'border-l-2 border-l-[color:var(--gmi-validation-error-border)] bg-[color:var(--gmi-validation-error-bg)]');
   assert.doesNotMatch(JSON.stringify(presentation), /<null>/);
   const counts = result.ruleResults.find((item) => item.rule.canonicalFieldId === 'insideOutside').geometryBreakdown.point;
   assert.deepEqual([counts.failCount, counts.checkCount, counts.passCount], [387, 0, 83]);
@@ -55,7 +55,7 @@ test('Byggemetode UK keeps its authoritative meaning and Sjekk treatment', () =>
   const result = run(dataset, 'construction-method-presentation');
   const presentation = buildValidationV2FieldDataPresentation(summarize(dataset, result, 'constructionMethod', 'point', 'construction-method-presentation'));
   assert.deepEqual(presentation.rows.map((row) => [row.deliveredValue, row.meaning, row.status]), [['"UK"', 'Ukjent', 'Sjekk']]);
-  assert.equal(presentation.rows[0].style.row, 'border-l-2 border-l-orange-400 bg-orange-50/50');
+  assert.equal(presentation.rows[0].style.row, 'border-l-2 border-l-[color:var(--gmi-validation-warning-border)] bg-[color:var(--gmi-validation-warning-bg)]');
 });
 
 test('Type distribution shows the source meaning without the Regel Tema mapping', () => {
@@ -82,7 +82,7 @@ test('invalid supplied values get explicit Ugyldig verdi and Feil; code-only tab
   const presentation = buildValidationV2FieldDataPresentation(summarize(dataset, result, 'sdr', 'line', 'invalid-code-presentation'));
   assert.equal(presentation.hasMeaning, true);
   assert.deepEqual(presentation.rows.map((row) => [row.meaning, row.status, row.isInvalid]), [['Ugyldig verdi', 'Feil', true]]);
-  assert.equal(presentation.rows[0].style.text, 'font-semibold text-red-800');
+  assert.equal(presentation.rows[0].style.text, 'font-semibold text-[color:var(--gmi-validation-error-text)]');
 
   const validDataset = makeDataset([], [{ Tema: 'VL', Material: 'PE100', SDR: '6.0' }]);
   const validResult = run(validDataset, 'code-only-presentation');
@@ -99,7 +99,7 @@ test('one missing code bucket splits Feil and Sjekk rows while retaining actual 
   assert.deepEqual(presentation.rows.map((row) => [row.deliveredValue, row.meaning, row.count, row.status]), [
     ['Mangler', '—', 1, 'Feil'], ['Mangler', '—', 1, 'Sjekk'],
   ]);
-  assert.equal(presentation.rows[1].style.row, 'border-l-2 border-l-orange-400 bg-orange-50/50');
+  assert.equal(presentation.rows[1].style.row, 'border-l-2 border-l-[color:var(--gmi-validation-warning-border)] bg-[color:var(--gmi-validation-warning-bg)]');
   assert.deepEqual(presentation.rows.map((row) => row.qualifier?.label), ['Tema DIV', 'Tema KUM']);
   assert.match(presentation.rows[0].qualifier.explanation, /Type er .*Feil/);
   assert.match(presentation.rows[1].qualifier.explanation, /Type er .*Sjekk/);

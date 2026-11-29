@@ -2,7 +2,7 @@
 
 import { startTransition, useCallback, useState, useEffect, useEffectEvent, useMemo, useRef, useReducer } from 'react';
 import dynamic from 'next/dynamic';
-import { ChartBarIcon, EnvelopeSimpleIcon, ImagesIcon, InfoIcon, GearSixIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
+import { ChartBarIcon, EnvelopeSimpleIcon, ImagesIcon, InfoIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import FileUpload from '@/components/FileUpload';
 import useModalDialog, { MODAL_OVERLAY_RESET } from '@/components/useModalDialog';
 import GlobalFileDrop from '@/components/GlobalFileDrop';
@@ -22,7 +22,6 @@ import { gmiObjectContext } from '@/lib/photos/photoImportOutcome.mjs';
 import { photoExportConfigFor, reconcilePhotoExportConfig, updatePhotoExportConfig } from '@/lib/photos/photoExportConfig.mjs';
 import { createPhotoExportFlow, photoExportFlowFilter, photoExportFlowIsLive, photoExportFlowProgress } from '@/lib/photos/photoExportFlow.mjs';
 import { ignoreFollowUpClick } from '@/components/photos/photoFollowUpClick';
-import { usePhotoIconTooltip } from '@/components/photos/PhotoIconButton';
 import PhotoWorkspaceCollection from '@/components/photos/PhotoWorkspaceCollection';
 import PhotoPositioningWizard from '@/components/photos/PhotoPositioningWizard';
 import PhotoWorkspaceInspector from '@/components/photos/PhotoWorkspaceInspector';
@@ -55,7 +54,7 @@ import { MapPanePresentationProvider } from '@/components/MapPanePresentationPro
 import { forgetPhotoVisibilityWithoutPhotos, reconcileWorkspacePhotoOverride, workspacePhotosSuppressed, workspacePhotoToggleAvailable, toggleWorkspacePhotoOverride } from '@/lib/workspace/rettingerPhotoVisibility.mjs';
 import TerrainFetcher from '@/components/TerrainFetcher';
 import WmsLayerModal from '@/components/WmsLayerModal';
-import GeminiConnectionButton from '@/components/gemini-wfs/GeminiConnectionButton';
+import MapServicesControl from '@/components/MapServicesControl';
 import GeminiConnectionModal from '@/components/gemini-wfs/GeminiConnectionModal';
 import ShareQrModal from '@/components/ShareQrModal';
 import StatsModal from '@/components/StatsModal';
@@ -106,25 +105,6 @@ const Viewer3D = dynamic(() => import('@/components/3D/Viewer3D'), {
   ),
 });
 
-function MapWmsSettingsButton({ configured, onOpen }) {
-  const buttonRef = useRef(null);
-  const label = configured ? 'Endre WMS-innstillinger' : 'Legg til Gemini WMS';
-  usePhotoIconTooltip(buttonRef, label, label);
-  const Icon = configured ? GearSixIcon : PlusIcon;
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      onClick={onOpen}
-      className="gmi-compact-button gmi-focus-ring flex items-center gap-1 border border-gmi-border bg-gmi-surface/90 px-2 py-1.5 text-xs font-medium shadow backdrop-blur"
-      aria-label={label}
-    >
-      <Icon size={14} weight="regular" aria-hidden="true" />
-      {!configured && 'WMS'}
-    </button>
-  );
-}
-
 export default function Home() {
   const { photoLayers, sourceReviews, sourceWorkflowDrafts, photos: importDraftPhotos } = usePhotoSession();
   const hasPhotoLayers = photoLayers.length > 0;
@@ -172,7 +152,6 @@ export default function Home() {
   // State for WMS layer modal
   const [showWmsModal, setShowWmsModal] = useState(false);
   const [geminiDialog, setGeminiDialog] = useState(null);
-  const customWmsConfig = useStore((state) => state.customWmsConfig);
 
   // State for stats modal
   const [showStats, setShowStats] = useState(false);
@@ -958,32 +937,20 @@ export default function Home() {
 
             {/* Error Display */}
             {parsingStatus === 'error' && parsingError && (
-              <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 shadow-sm">
+              <div role="alert" data-validation-tone="error" className="gmi-validation-panel mb-6 rounded-xl border p-4 shadow-sm">
                 <div className="flex items-start gap-3">
-                  <svg
-                    className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
+                  <WarningCircleIcon size={24} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />
                   <div>
-                    <h3 className="text-sm font-semibold text-red-800">
+                    <h3 className="text-sm font-semibold">
                       Feil ved lasting av fil
                     </h3>
-                    <p className="mt-1 text-sm text-red-700">
+                    <p className="mt-1 text-sm">
                       {parsingError}
                     </p>
                     <button
                       type="button"
                       onClick={() => requestReset()}
-                      className="gmi-focus-ring mt-3 rounded text-sm font-medium text-red-600 hover:text-red-800 underline"
+                      className="gmi-focus-ring mt-3 rounded text-sm font-medium underline hover:decoration-2"
                     >
                       Prøv igjen med en annen fil
                     </button>
@@ -1141,25 +1108,12 @@ export default function Home() {
                     </div>
                   )}
 
-                  {/* Floating Zoom Indicator */}
-                  <div
-                    className="absolute bottom-4 left-4"
-                    style={{ zIndex: 1000 }}
-                  >
-                    <div className="bg-gmi-surface/90 backdrop-blur px-3 py-2 rounded shadow border border-gmi-border text-gmi-text text-sm font-mono">
+                  <div className="absolute bottom-4 left-4 z-[1000] flex items-end gap-2">
+                    <div data-map-zoom className="rounded border border-gmi-border bg-gmi-surface/90 px-3 py-2 font-mono text-sm text-gmi-text shadow backdrop-blur">
                       Zoom: {zoomLevel}
                     </div>
-                  </div>
-
-                  {/* WMS Layer Control - Small button near bottom left */}
-                  <div
-                    className="absolute bottom-4 left-28"
-                    style={{ zIndex: 1000 }}
-                  >
                     <div className="flex items-center gap-1">
-                      <GeminiConnectionButton onOpen={() => setGeminiDialog({})} />
-                      {/* WMS Settings Button */}
-                      <MapWmsSettingsButton configured={Boolean(customWmsConfig)} onOpen={() => setShowWmsModal(true)} />
+                      <MapServicesControl onOpenWfs={() => setGeminiDialog({})} onOpenWms={() => setShowWmsModal(true)} />
                       {/* In the row, so it can never cover its neighbours. Hidden while a table, analysis or workspace owns the data. */}
                       {!workspaceLayer && !gmiEditActive && !analysisOpen && !fieldValidationOpen && surveyWorkspaceReady && (
                         <button

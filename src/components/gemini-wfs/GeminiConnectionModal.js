@@ -98,7 +98,7 @@ export default function GeminiConnectionModal({ onClose }) {
     className="m-auto max-h-[90dvh] w-[min(94vw,440px)] overflow-y-auto rounded-xl border border-gmi-border-strong bg-gmi-surface p-0 text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
     <header className="flex items-center justify-between border-b border-gmi-border p-4">
       <h2 id="gemini-va-heading" className="text-lg font-semibold text-gmi-navy">Gemini WFS</h2>
-      <button type="button" onClick={close} aria-label="Lukk Gemini WFS" title="Lukk Gemini WFS"
+      <button type="button" onClick={close} aria-label="Lukk Gemini WFS"
         className="gmi-compact-button gmi-focus-ring p-1"><XIcon size={20} weight="regular" aria-hidden="true" /></button>
     </header>
     <form ref={formRef} id="gemini-va-connection-form" method="post" onSubmit={submit} aria-busy={busy}

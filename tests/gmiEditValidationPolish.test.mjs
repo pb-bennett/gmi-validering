@@ -8,12 +8,17 @@ import { buildFieldDiagnostics, renderValidationV2Diagnostic } from '../src/lib/
 test('shared semantic colours alias the established Validator palette; Rettinger and Validator consume them', async () => {
   const source = (file) => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
   const css = await source('app/globals.css');
-  for (const [tone, palette] of [['error', 'red'], ['warning', 'orange'], ['success', 'green']]) {
+  for (const [tone, palette] of [['error', 'red'], ['success', 'green']]) {
     for (const [role, shade] of [['bg', '50'], ['text', '800'], ['border', '200'], ['icon', '700']]) {
       assert(css.includes(`--gmi-validation-${tone}-${role}: var(--color-${palette}-${shade})`));
     }
     assert(css.includes(`[data-validation-tone='${tone}']`));
   }
+  for (const [role, color] of [['bg', '#fffbeb'], ['text', '#854d0e'], ['border', 'var(--color-yellow-200)'],
+    ['icon', 'var(--color-yellow-700)'], ['dot', 'var(--color-amber-500)']]) {
+    assert(css.includes(`--gmi-validation-warning-${role}: ${color};`));
+  }
+  assert(css.includes("[data-validation-tone='warning']"));
   assert.match(css, /\.photo-icon-tooltip\[data-validation-tone\][^}]*background: var\(--validation-bg\)[^}]*color: var\(--validation-text\)/);
   const local = await source('components/gmi-edit/gmiEdit.css');
   assert.match(local, /\.gmi-edit-finding\.photo-icon-button[^}]*color: var\(--validation-icon\)/);

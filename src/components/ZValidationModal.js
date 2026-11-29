@@ -159,9 +159,8 @@ function ZValidationPanel() {
               <div className="font-medium text-gmi-navy">Punkter</div>
               <div className="text-gmi-text-muted text-xs mt-1">
                 <span
-                  className={summary?.missingPointObjects
-                    ? 'font-semibold text-red-700'
-                    : 'font-semibold text-green-700'}
+                  data-validation-tone={summary?.missingPointObjects ? 'error' : 'success'}
+                  className="font-semibold text-[color:var(--validation-text)]"
                 >
                   {summary?.missingPointObjects || 0}
                 </span>{' '}
@@ -177,9 +176,8 @@ function ZValidationPanel() {
               <div className="font-medium text-gmi-navy">Linjer</div>
               <div className="text-gmi-text-muted text-xs mt-1">
                 <span
-                  className={summary?.missingLineObjects
-                    ? 'font-semibold text-red-700'
-                    : 'font-semibold text-green-700'}
+                  data-validation-tone={summary?.missingLineObjects ? 'error' : 'success'}
+                  className="font-semibold text-[color:var(--validation-text)]"
                 >
                   {summary?.missingLineObjects || 0}
                 </span>{' '}
@@ -195,7 +193,7 @@ function ZValidationPanel() {
 
           {missingPoints.length === 0 &&
             missingLines.length === 0 && (
-              <div className="text-sm text-green-700">
+              <div data-validation-tone="success" className="text-sm text-[color:var(--validation-text)]">
                 Ingen objekter mangler høyde (Z).
               </div>
             )}

@@ -321,11 +321,11 @@ function NewsContent() {
             </p>
             <ul className="mt-3 space-y-3 text-[15px] leading-[1.7] text-gmi-text-muted">
               <li>
-                <strong className="rounded-md bg-red-50 px-2 py-1 text-sm font-semibold text-red-800">FEIL</strong>
+                <strong data-validation-tone="error" className="gmi-validation-panel rounded-md px-2 py-1 text-sm font-semibold">FEIL</strong>
                 {' – forhold som vurderes som klare avvik og normalt bør rettes.'}
               </li>
               <li>
-                <strong className="rounded-md bg-amber-50 px-2 py-1 text-sm font-semibold text-amber-800">SJEKK</strong>
+                <strong data-validation-tone="warning" className="gmi-validation-panel rounded-md px-2 py-1 text-sm font-semibold">SJEKK</strong>
                 {' – forhold som ikke nødvendigvis er feil, men som bør vurderes nærmere.'}
               </li>
             </ul>

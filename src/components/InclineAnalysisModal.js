@@ -325,7 +325,6 @@ function InclineAnalysisPanel() {
           <button
             onClick={() => toggleModal(false)}
             className="gmi-compact-button gmi-focus-ring p-1.5 text-gmi-text-muted"
-            title="Lukk analyse"
             aria-label="Lukk analyse"
           >
             <XIcon size={20} weight="regular" aria-hidden="true" />

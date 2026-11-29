@@ -612,7 +612,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
               </div>
             )}
             {runError && isCurrentRun && (
-              <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-2 text-xs text-red-800 shadow-sm">
+              <div data-validation-tone="error" className="gmi-validation-panel mt-2 rounded-lg border px-2 py-2 text-xs shadow-sm">
                 Validator kunne ikke kjøres for dette laget. Prøv å laste inn datasettet på nytt.
               </div>
             )}

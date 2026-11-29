@@ -186,11 +186,8 @@ function LayerTopplokSection({
         <div className="flex justify-between">
           <span>{results.summary.total} kontrollert</span>
           <span
-            className={
-              results.summary.missing > 0
-                ? 'text-red-600 font-semibold'
-                : 'text-green-600'
-            }
+            data-validation-tone={results.summary.missing > 0 ? 'error' : 'success'}
+            className="font-semibold text-[color:var(--validation-text)]"
           >
             {results.summary.missing} mangler LOK
           </span>
@@ -198,7 +195,7 @@ function LayerTopplokSection({
         {results.summary.orphanLokCount > 0 && (
           <div className="flex justify-between">
             <span>{results.summary.lokCount} LOK funnet</span>
-            <span className="text-yellow-600 font-semibold">
+            <span data-validation-tone="warning" className="font-semibold text-[color:var(--validation-text)]">
               {results.summary.orphanLokCount} uten eier
             </span>
           </div>
@@ -207,24 +204,20 @@ function LayerTopplokSection({
 
       {showResults && hasIssues && (
         <div className="mt-2 border border-gmi-border rounded bg-gmi-surface-soft">
-          <div className="flex border-b">
+          <div className="flex gap-1 border-b border-gmi-border p-0.5" role="group" aria-label="Topplok-resultater">
             <button
+              type="button"
               onClick={() => setActiveTab('missing')}
-              className={`gmi-focus-ring flex-1 py-1 text-[10px] font-medium transition-colors ${
-                activeTab === 'missing'
-                  ? 'bg-white border-b-2 border-red-500 text-red-700'
-                  : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'
-              }`}
+              aria-pressed={activeTab === 'missing'}
+              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-[10px] font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
             >
               Mangler LOK ({results.summary.missing})
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('orphan')}
-              className={`gmi-focus-ring flex-1 py-1 text-[10px] font-medium transition-colors ${
-                activeTab === 'orphan'
-                  ? 'bg-white border-b-2 border-yellow-500 text-yellow-700'
-                  : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'
-              }`}
+              aria-pressed={activeTab === 'orphan'}
+              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-[10px] font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
             >
               LOK uten eier ({results.summary.orphanLokCount})
             </button>
@@ -239,9 +232,11 @@ function LayerTopplokSection({
                     <button
                       key={`missing-${r.pointIndex}`}
                       onClick={() => highlightPoint(r.pointIndex)}
-                      className="gmi-focus-ring w-full text-left text-[10px] p-1.5 rounded hover:bg-red-50 border border-transparent hover:border-red-200"
+                      type="button"
+                      data-validation-tone="error"
+                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-[10px] hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
                     >
-                      <span className="text-red-700 font-medium">
+                      <span className="font-medium text-[color:var(--validation-text)]">
                         {r.fcode}
                       </span>
                       <span className="text-gmi-text-muted">
@@ -259,9 +254,11 @@ function LayerTopplokSection({
                   <button
                     key={`orphan-${r.pointIndex}`}
                     onClick={() => highlightPoint(r.pointIndex)}
-                    className="gmi-focus-ring w-full text-left text-[10px] p-1.5 rounded hover:bg-yellow-50 border border-transparent hover:border-yellow-200"
+                    type="button"
+                      data-validation-tone="warning"
+                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-[10px] hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
                   >
-                    <span className="text-yellow-700 font-medium">
+                    <span className="font-medium text-[color:var(--validation-text)]">
                       {r.fcode}
                     </span>
                     <span className="text-gmi-text-muted">

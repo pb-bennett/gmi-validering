@@ -32,7 +32,6 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
             onClick={onClose}
             className="gmi-compact-button gmi-focus-ring text-gmi-text-muted"
             aria-label="Lukk krav til selvfall"
-            title="Lukk"
           >
             <XIcon size={24} weight="regular" aria-hidden="true" />
           </button>
@@ -111,8 +110,8 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
             </ul>
           </div>
 
-          <div className="bg-amber-50 p-4 rounded-md border border-amber-100">
-            <h3 className="font-semibold text-amber-800 mb-2">
+          <div data-validation-tone="warning" className="gmi-validation-panel rounded-md border p-4">
+            <h3 className="mb-2 font-semibold">
               Krav til overdekning:
             </h3>
             <p className="text-sm text-gmi-text mb-3">
@@ -125,7 +124,7 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
               Innstillingen for minstekrav til overdekning justeres nå
               direkte i profilanalysen.
             </div>
-            <div className="text-xs text-amber-700 bg-amber-100 p-2 rounded">
+            <div className="rounded bg-[color:var(--validation-bg)] p-2 text-xs">
               <strong>Merk:</strong> Terrengdata hentes fra Geonorge
               Høydedata API. Overdekning beregnes som terreng-høyde
               minus rør-høyde.

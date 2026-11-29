@@ -42,9 +42,9 @@ test('Home owns conditional native modal, map connection entry, and callback pat
   const [home, sidebar, manager, card, modal, entry] = await Promise.all([
     read('../src/app/page.js'), read('../src/components/Sidebar.js'), read('../src/components/LayerManager.js'),
     read('../src/components/gemini-wfs/GeminiReferenceCard.js'), read('../src/components/gemini-wfs/GeminiConnectionModal.js'),
-    read('../src/components/gemini-wfs/GeminiConnectionButton.js'),
+    read('../src/components/MapServicesControl.js'),
   ]);
-  assert.match(home, /geminiDialog && <GeminiConnectionModal/); assert.match(home, /<GeminiConnectionButton onOpen=/);
+  assert.match(home, /geminiDialog && <GeminiConnectionModal/); assert.match(home, /<MapServicesControl onOpenWfs=/);
   assert.match(sidebar, /onOpenGemini=\{onOpenGemini\}/); assert.match(manager, /onOpenConnection=\{onOpenGemini\}/);
   assert.match(modal, /method="post" onSubmit=\{submit\}/); assert.match(modal, /<dialog/);
   assert.match(modal, /dialog.showModal\(\)/); assert.match(modal, /opener.focus\(\)/);
@@ -61,4 +61,7 @@ test('Home owns conditional native modal, map connection entry, and callback pat
   }
   assert.doesNotMatch(modal, /useState\(['"](?:username|password)/);
   assert.doesNotMatch(entry, /\.fetch\(|\.refresh\(/);
+  assert.match(entry, /label="Karttjenester"[\s\S]*?expanded=\{open\} controls=\{id\}/);
+  assert.match(entry, /choose\(onOpenWfs\)/);
+  assert.match(entry, /choose\(onOpenWms\)/);
 });

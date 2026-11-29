@@ -35,6 +35,10 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(v){src.set.ca
 
 const MAP = 'window.__maps.find(m => m.getContainer().isConnected)';
 const button = (label, scope = 'document') => `Array.from(${scope}.querySelectorAll('button')).find(e => e.getAttribute('aria-label') === ${JSON.stringify(label)} || e.innerText.trim() === ${JSON.stringify(label)})`;
+const servicesTrigger = button('Karttjenester');
+const services = `document.getElementById(${servicesTrigger}.getAttribute('aria-controls'))`;
+const wfsDialog = 'document.querySelector("dialog[open][aria-labelledby=gemini-va-heading]")';
+const wmsDialog = 'document.querySelector("dialog[open][aria-labelledby=wms-dialog-title]")';
 const picker = 'document.querySelector("[data-file-picker]")';
 const addDialog = 'document.querySelector("dialog[open][aria-labelledby=add-layer-title]")';
 const crsDialog = 'document.querySelector("dialog[open][data-gmi-confirm=crs]")';
@@ -130,9 +134,10 @@ async function session(run) {
       assert.deepEqual(clipped, [], `${label}: every control is inside the viewport`);
     },
     // Opens by keyboard from `opener`; checks name, initial focus, containment, inertness, layout, Escape and restoration.
-    checkModal: async ({ name, opener, dialog, heading, initial, whileOpen }) => {
+    checkModal: async ({ name, opener, dialog, heading, initial, chooseEntry, whileOpen }) => {
       await ui.focus(opener);
       await ui.enter();
+      await chooseEntry?.();
       await ui.waitFor(dialog);
       await pause(250);
       assert.equal(await browser.evaluate(`document.getElementById(${dialog}.getAttribute('aria-labelledby'))?.innerText.trim()`), heading, `${name}: accessible name`);
@@ -317,8 +322,16 @@ suite('F-09: shell dialogs have a name, contain focus, fit laptop viewports, clo
   await ui.resize(sizes[1]);
   await ui.checkModal({ name: 'del-app', opener: `Array.from(document.querySelectorAll('button')).find(e => /^Del( app)?$/.test(e.innerText.trim()) || e.getAttribute('aria-label') === 'Del app')`,
     dialog: 'document.querySelector("dialog[open][aria-labelledby=share-app-title]")', heading: 'Del app' });
-  await ui.checkModal({ name: 'wms', opener: button('Legg til Gemini WMS'), dialog: 'document.querySelector("dialog[open][aria-labelledby=wms-dialog-title]")',
+  await ui.checkModal({ name: 'wms', opener: servicesTrigger, dialog: wmsDialog,
     heading: 'Legg til Gemini WMS', initial: 'document.querySelector("#wms-url")',
+    chooseEntry: async () => {
+      await ui.waitFor(`!${services}.hidden`);
+      await ui.tab();
+      assert.equal(await ui.focused(button('Åpne Gemini WFS')), true);
+      await ui.tab();
+      assert.equal(await ui.focused(button('Legg til Gemini WMS')), true);
+      await ui.enter();
+    },
     whileOpen: async () => {
       await ui.evaluate(`Array.from(document.querySelectorAll('dialog[open] button')).find(e => /Avanserte innstillinger/.test(e.innerText)).click()`);
       for (const size of sizes) { await ui.resize(size); await ui.assertReachable('document.querySelector("dialog[open]")', `wms advanced ${size}`); }
@@ -485,34 +498,57 @@ suite('F-12: map controls fit both laptop widths and expose accessible tooltips'
   await ui.load(alfa);
   for (const size of sizes) {
     await ui.resize(size);
-    const names = ['Åpne Gemini WFS', 'Legg til Gemini WMS', 'Inspiser data', 'Vis bruksstatistikk'];
+    const names = ['Karttjenester', 'Inspiser data', 'Vis bruksstatistikk'];
     for (const label of names) assert.equal(await ui.evaluate(reachable(button(label))), true, `${label} ${size}`);
     const boxes = [];
     for (const label of names) boxes.push(await ui.evaluate(rect(button(label))));
     for (let i = 1; i < boxes.length; i++) assert(boxes[i].left >= boxes[i - 1].right, `${names[i]} follows ${names[i - 1]} at ${size}`);
-    const [gemini, wms, inspect] = names;
+    const [karttjenester, inspect] = names;
+    const zoom = await ui.evaluate(rect('document.querySelector("[data-map-zoom]")'));
+    assert(zoom.right <= boxes[0].left, `Karttjenester follows zoom at ${size}`);
     const shape = (label) => ui.evaluate(`(() => {
       const e = ${button(label)}, css = getComputedStyle(e);
       return [e.getBoundingClientRect().height, css.fontSize, css.borderRadius];
     })()`);
-    assert.deepEqual(await shape(inspect), await shape(gemini));
-    assert.deepEqual(await shape(inspect), await shape(wms));
+    const [serviceHeight, , serviceRadius] = await shape(karttjenester), [inspectHeight, , inspectRadius] = await shape(inspect);
+    assert.deepEqual([serviceHeight, serviceRadius], [inspectHeight, inspectRadius]);
     const visibility = `${ui.card(alfa)}.querySelector('input[aria-label="Vis lag Alfa.gmi"]')`;
     assert.equal(await ui.evaluate(`getComputedStyle(${visibility}).accentColor`), 'rgb(0, 117, 149)');
-    for (const name of ['Lagmarkering', 'Måleverktøy - Mål avstander på kartet', wms]) {
+    for (const name of ['Lagmarkering', 'Måleverktøy - Mål avstander på kartet', karttjenester]) {
       const target = button(name);
       assert.equal(await ui.evaluate(`${target}.hasAttribute('title')`), false);
       assert.equal(await ui.evaluate(reachable(target)), true, `${name} ${size}`);
-      if (name !== wms) {
-        const box = await ui.evaluate(rect(target));
-        assert.deepEqual([box.width, box.height], [36, 36]);
-      }
+      const box = await ui.evaluate(rect(target));
+      const footprint = name === karttjenester ? 30 : 36;
+      assert.deepEqual([box.width, box.height], [footprint, footprint]);
       await ui.hover(target);
       await ui.waitFor(`${target}.dataset.tooltipOpen === 'true' && ${tooltip}?.textContent === ${JSON.stringify(name)}`);
       await ui.away();
     }
-    await ui.shot('kartknapper');
+    await ui.click(servicesTrigger);
+    await ui.waitFor(`!${services}.hidden`);
+    const menu = await ui.evaluate(rect(services));
+    assert(menu.top >= 0 && menu.right <= size[0] && menu.bottom < boxes[0].top, `menu fits above its trigger at ${size}`);
+    for (const label of ['Åpne Gemini WFS', 'Legg til Gemini WMS', inspect, 'Lagmarkering']) {
+      assert.equal(await ui.evaluate(reachable(button(label))), true, `${label} stays reachable at ${size}`);
+    }
+    assert.match(await ui.evaluate(`${services}.textContent`), /Hent VA-data fra Gemini.*Legg til karttjeneste/s);
+    await ui.shot('karttjenester');
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await ui.browser.send('Input.dispatchMouseEvent', { type, x: (zoom.left + zoom.right) / 2, y: (zoom.top + zoom.bottom) / 2, button: 'left', clickCount: 1 });
+    }
+    await ui.waitFor(`${services}.hidden`);
   }
+  await ui.focus(servicesTrigger);
+  await ui.enter();
+  await ui.waitFor(`!${services}.hidden`);
+  await ui.tab();
+  assert.equal(await ui.focused(button('Åpne Gemini WFS')), true);
+  await ui.escape();
+  await ui.waitFor(`${services}.hidden`);
+  assert.equal(await ui.focused(servicesTrigger), true);
+  assert.equal(await ui.evaluate(`${servicesTrigger}.getAttribute('aria-expanded')`), 'false');
+
   const trigger = button('Lagmarkering');
   await ui.tabTo(trigger, 100);
   await ui.waitFor(`${trigger}.dataset.tooltipOpen === 'true'`);
@@ -522,4 +558,128 @@ suite('F-12: map controls fit both laptop widths and expose accessible tooltips'
   await ui.escape();
   await ui.waitFor('!document.getElementById("layer-highlight-panel")');
   assert.equal(await ui.focused(trigger), true);
+});
+
+suite('Topplok uses the shared contrast palette and keeps result choices operable', async (ui) => {
+  const file = await ui.file('Topplok.gmi', gmi({ points: [
+    ['KUM', at(0, 0, 100)], ['LOK', at(0.1, 0, 101)], ['LOK', at(10, 0, 101)],
+  ] }));
+  await ui.load(file);
+  await ui.expand(file);
+  await ui.click(ui.action(file, 'Topplok'));
+  const group = 'document.querySelector(\'[aria-label="Topplok-resultater"]\')';
+  await ui.waitFor(group);
+  const missing = button('Mangler LOK (0)', group), orphan = button('LOK uten eier (1)', group);
+  assert.equal(await ui.evaluate(`${missing}.getAttribute('aria-pressed')`), 'true');
+  await ui.focus(orphan);
+  await ui.enter();
+  await ui.waitFor(`${orphan}.getAttribute('aria-pressed') === 'true'`);
+  assert.equal(await ui.evaluate(`${missing}.getAttribute('aria-pressed')`), 'false');
+  const colors = await ui.evaluate(`(() => {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const luminance = (...layers) => {
+      for (const color of ['white', ...layers]) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = [...ctx.getImageData(0,0,1,1).data].map(value => {
+        const channel = value / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      });
+      return .2126*r + .7152*g + .0722*b;
+    };
+    const results = ${group}.parentElement;
+    return ['success', 'warning'].map(tone => {
+      const result = results.previousElementSibling.querySelector('[data-validation-tone=' + tone + ']');
+      const color = getComputedStyle(result).color;
+      const surfaces = [];
+      for (let element = result; element; element = element.parentElement) {
+        surfaces.unshift(getComputedStyle(element).backgroundColor);
+      }
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--gmi-validation-' + tone + '-text)';
+      result.append(probe);
+      const match = color === getComputedStyle(probe).color;
+      probe.remove();
+      return { text: result.textContent.trim(), match, contrast: (luminance(...surfaces) + .05) / (luminance(color) + .05) };
+    });
+  })()`);
+  assert.deepEqual(colors.map(({ text }) => text), ['0 mangler LOK', '1 uten eier']);
+  for (const { match, contrast } of colors) { assert.equal(match, true); assert(contrast >= 4.5, String(contrast)); }
+  console.log('Topplok computed text contrast:', colors.map(({ text, contrast }) => `${text} ${contrast.toFixed(2)}:1`).join(', '));
+});
+
+suite('Karttjenester preserves saved WFS setup and configured WMS management', async (ui) => {
+  const file = await ui.file('Karttjenester.gmi', ALFA);
+  await ui.load(file);
+  const source = { id: 'synthetic-wfs', name: 'Syntetisk Gemini', url: 'https://synthetic.geminisuite.com/portal/api/proxy/map/test.wfs' };
+  await ui.evaluate(`localStorage.setItem('gmi-gemini-wfs-connection-v1', ${JSON.stringify(JSON.stringify(source))})`);
+  await ui.focus(servicesTrigger);
+  await ui.enter();
+  await ui.waitFor(`!${services}.hidden`);
+  await ui.tab();
+  assert.equal(await ui.focused(button('Åpne Gemini WFS')), true);
+  assert.match(await ui.evaluate(`${services}.innerText`), /Hent VA-data fra Gemini · Konfigurert/);
+  await ui.enter();
+  await ui.waitFor(wfsDialog);
+  assert.equal(await ui.evaluate(`${wfsDialog}.matches(':modal') && ${services}.hidden`), true);
+  assert.equal(await ui.evaluate('document.activeElement.id'), 'gemini-va-username');
+  assert.equal(await ui.evaluate('document.querySelector("#gemini-wfs-url").value'), source.url);
+  await ui.escape();
+  await ui.waitFor(`!${wfsDialog}`);
+  assert.equal(await ui.focused(servicesTrigger), true);
+
+  await ui.evaluate(`(() => {
+    const fetch = window.fetch;
+    window.__wmsRequests = [];
+    window.fetch = (url, options) => {
+      if (!String(url).startsWith('/api/wms-proxy?')) return fetch(url, options);
+      const target = new URL(new URL(url, location.origin).searchParams.get('url'));
+      const operation = target.searchParams.get('request')?.toLowerCase();
+      window.__wmsRequests.push({ operation, authenticated: new Headers(options?.headers).has('x-wms-auth') });
+      if (operation === 'getcapabilities') return Promise.resolve(new Response('<WMS_Capabilities><Capability><Layer><Layer><Name>synthetic-layer</Name></Layer></Layer></Capability></WMS_Capabilities>', { headers: { 'content-type': 'text/xml' } }));
+      const tile = Uint8Array.from(atob('R0lGODlhAQABAAAAACw='), (char) => char.charCodeAt(0));
+      return Promise.resolve(new Response(tile, { headers: { 'content-type': 'image/gif' } }));
+    };
+  })()`);
+  const openWms = async (name) => {
+    await ui.focus(servicesTrigger);
+    await ui.enter();
+    await ui.waitFor(`!${services}.hidden`);
+    await ui.tab();
+    await ui.tab();
+    assert.equal(await ui.focused(button(name)), true);
+    await ui.enter();
+    await ui.waitFor(wmsDialog);
+    assert.equal(await ui.evaluate(`${services}.hidden && document.activeElement.id === 'wms-url'`), true);
+  };
+  await openWms('Legg til Gemini WMS');
+  await ui.evaluate(`(() => {
+    const values = { url: 'https://synthetic.example.invalid/map', username: 'test-user', password: 'test-password' };
+    for (const [name, value] of Object.entries(values)) {
+      const input = document.getElementById('wms-' + name);
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  })()`);
+  await ui.click(button('Legg til', wmsDialog));
+  await ui.waitFor(`!${wmsDialog}`);
+  assert.equal(await ui.focused(servicesTrigger), true);
+  assert.deepEqual(await ui.evaluate('window.__wmsRequests.filter(request => request.operation === "getcapabilities")'), [{ operation: 'getcapabilities', authenticated: true }]);
+
+  await ui.enter();
+  await ui.waitFor(`!${services}.hidden`);
+  assert.match(await ui.evaluate(`${services}.innerText`), /Konfigurert · Endre innstillinger/);
+  await ui.escape();
+  await openWms('Endre WMS-innstillinger');
+  assert.equal(await ui.evaluate('document.querySelector("#wms-url").value'), 'https://synthetic.example.invalid/map');
+  assert.equal(await ui.evaluate('document.querySelector("#wms-password").value'), '');
+  assert(await ui.evaluate(`Boolean(${button('Oppdater', wmsDialog)})`));
+  await ui.click(button('Fjern WMS', wmsDialog));
+  await ui.waitFor(`!${wmsDialog}`);
+  assert.equal(await ui.focused(servicesTrigger), true);
+  await ui.enter();
+  await ui.waitFor(`!${services}.hidden`);
+  assert(await ui.evaluate(`Boolean(${button('Legg til Gemini WMS')})`));
+  assert.equal(await ui.evaluate('localStorage.getItem("gmi-validator-wms-url")'), null);
 });

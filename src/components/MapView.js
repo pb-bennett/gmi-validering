@@ -91,16 +91,16 @@ export default function MapView(props) {
         outlierResults &&
         outlierResults.outliers &&
         outlierResults.outliers.length > 0 && (
-          <div className="absolute top-48 left-1/2 transform -translate-x-1/2 z-1100 bg-white px-4 py-3 rounded-xl shadow-lg border border-amber-200 flex items-center gap-3">
+          <div data-validation-tone="warning" className="gmi-validation-panel gmi-map-validation-prompt absolute top-48 left-1/2 transform -translate-x-1/2 z-1100 px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3">
             <div className="text-sm">
               {outlierLayerName && (
-                <div className="max-w-80 truncate text-xs text-amber-800" title={outlierLayerName}>{outlierLayerName}</div>
+                <div className="max-w-80 truncate text-xs" title={outlierLayerName}>{outlierLayerName}</div>
               )}
-              <div className="font-medium text-amber-900">
+              <div className="font-medium">
                 Fant {outlierResults.outliers.length} avvikere langt
                 unna resten av dataene
               </div>
-              <div className="text-amber-800 text-xs">
+              <div className="text-xs">
                 {outlierResults.summary
                   ? (() => {
                       const avgOutlierDist =
@@ -115,7 +115,7 @@ export default function MapView(props) {
                     })()
                   : 'Langt unna'}
               </div>
-              <div className="text-amber-800">
+              <div>
                 Vil du ignorere dem i kartet?
               </div>
             </div>
@@ -141,18 +141,19 @@ export default function MapView(props) {
       {/* Høydekontroll opens beside the map: an unanswered prompt waits instead of lying half under it. */}
       {!props.analysisSuspended && zValidationPromptOpen && !zValidationOpen && zValidationResults && (
         <div
-          className={`absolute left-1/2 transform -translate-x-1/2 z-1100 bg-white px-4 py-3 rounded-xl shadow-lg border border-amber-200 flex items-center gap-3 ${
+          data-validation-tone="warning"
+          className={`gmi-validation-panel gmi-map-validation-prompt absolute left-1/2 transform -translate-x-1/2 z-1100 px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3 ${
             outlierPromptOpen ? 'top-74' : 'top-48'
           }`}
         >
           <div className="text-sm">
             {zValidationLayerName && (
-              <div className="max-w-80 truncate text-xs text-amber-800" title={zValidationLayerName}>{zValidationLayerName}</div>
+              <div className="max-w-80 truncate text-xs" title={zValidationLayerName}>{zValidationLayerName}</div>
             )}
-            <div className="font-medium text-amber-900">
+            <div className="font-medium">
               Fant objekter uten høyde (Z-verdi)
             </div>
-            <div className="text-amber-800">
+            <div>
               {zValidationResults.summary?.missingPointObjects || 0}{' '}
               punkt og{' '}
               {zValidationResults.summary?.missingLineObjects || 0}{' '}
