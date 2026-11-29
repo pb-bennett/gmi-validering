@@ -59,7 +59,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const [formRevision, setFormRevision] = useState(0);
   const handoff = useStore((state) => state.gmiEditWorkspace?.layerId === layerId ? state.gmiEditWorkspace.handoff : null);
   const [batchInspector, setBatchInspector] = useState(handoff?.mode === 'batch');
-  const [batchInspected, setBatchInspected] = useState(null);
+  const batchHighlightId = useRef(null);
   const selection = useStore((state) => state.gmiEditSelection);
   const [individualBinding, setIndividualBinding] = useState(null);
   const individual = gmiIndividualSelection(view, selection, selected, individualBinding);
@@ -67,17 +67,14 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   useEffect(() => { if (individualBinding) individualStatus.current?.focus(); }, [individualBinding]);
   // A history entry shown in the right inspector (read-only ChangeSet details).
   const [detailId, setDetailId] = useState(null);
-  const closeBatchInspection = useCallback(() => {
-    // The map or table can move the highlight while these details remain open.
-    if (batchInspected && useStore.getState().ui.highlightedFeatureId === tableFeatureId(layerId, batchInspected)) {
+  const closeBatchInspector = useCallback(() => {
+    // A map or zoom interaction may have highlighted another object since the batch table click.
+    if (batchHighlightId.current && useStore.getState().ui.highlightedFeatureId === batchHighlightId.current) {
       setHighlightedFeature(null);
     }
-    setBatchInspected(null);
-  }, [batchInspected, layerId, setHighlightedFeature]);
-  const closeBatchInspector = useCallback(() => {
+    batchHighlightId.current = null;
     setBatchInspector(false);
-    closeBatchInspection();
-  }, [closeBatchInspection]);
+  }, [setHighlightedFeature]);
   const objectDirtyRef = useRef(false), batchDirtyRef = useRef(false), batchResetRef = useRef(null);
   const dirtyRef = useRef(false);
   const onDirtyChange = useCallback((dirty) => { objectDirtyRef.current = dirty; dirtyRef.current = dirty || batchDirtyRef.current; if (!dirty) setSoftFocusNotice(null); onDraftChange?.(dirtyRef.current); }, [onDraftChange]);
@@ -140,7 +137,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const enterHandoff = useEffectEvent(() => {
     if (!handoff) return;
     setIndividualBinding(null);
-    setBatchInspector(handoff.mode === 'batch'); setBatchInspected(null);
+    setBatchInspector(handoff.mode === 'batch'); batchHighlightId.current = null;
     setSelected(handoff.focus); setActiveChangeSetId(null); setDetailId(null); setNotice(null);
     setFormRevision((revision) => revision + 1);
   });
@@ -160,19 +157,24 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     setLayerDataTableTab(layerId, scopeToTableTab(target.scope));
   }, [layerId, openLayerDataTable, setLayerDataTableTab]);
 
-  const select = useCallback((target, changeSetId = null, { individual = false, soft = false } = {}) => {
+  const select = useCallback((target, changeSetId = null, { individual = false, soft = false, toggleActive = false } = {}) => {
     const sameObject = selected && target.scope === selected.scope && target.sourceIndex === selected.sourceIndex;
     const intent = gmiObjectFocusIntent({ soft, batchInspector: batchInspector && !individual, dirty: dirtyRef.current, sameObject: sameObject && !individual });
+    if (intent === 'membership') return;
     if (intent === 'retain') {
       setSoftFocusNotice('Objektet er valgt, men ikke åpnet. Legg til eller forkast rettingen du arbeider med først.');
       return;
     }
     setSoftFocusNotice(null);
     if (intent === 'inspect') {
-      const object = (target.scope === 'line' ? layer?.data?.lines : layer?.data?.points)?.[target.sourceIndex];
-      if (!object) return;
-      setBatchInspected({ ...target, object });
-      highlight(target); syncObjectTable(target); return;
+      const objects = target.scope === 'line' ? layer?.data?.lines : layer?.data?.points;
+      if (!objects?.[target.sourceIndex]) return;
+      const featureId = tableFeatureId(layerId, target);
+      const active = useStore.getState().ui.highlightedFeatureId;
+      batchHighlightId.current = toggleActive && active === featureId ? null : featureId;
+      setHighlightedFeature(batchHighlightId.current);
+      syncObjectTable(target);
+      return;
     }
     // Choosing an object always returns the inspector from ChangeSet details to the editor.
     if (!individual && selected && target.scope === selected.scope && target.sourceIndex === selected.sourceIndex) {
@@ -189,14 +191,14 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       syncObjectTable(target);
     };
     if (intent === 'focus') accept(); else guard(accept);
-  }, [guard, highlight, selected, syncObjectTable, batchInspector, layer, view, closeBatchInspector]);
+  }, [guard, highlight, selected, syncObjectTable, batchInspector, layer, layerId, setHighlightedFeature, view, closeBatchInspector]);
 
   const editIndividually = () => {
     const itinerary = gmiIndividualSelection(view, useStore.getState().gmiEditSelection, null);
     if (itinerary.ok) select(itinerary.targets[0], null, { individual: true });
   };
   const returnToSelection = () => guard(() => {
-    setIndividualBinding(null); setDetailId(null); setBatchInspector(true); setBatchInspected(null);
+    setIndividualBinding(null); setDetailId(null); setBatchInspector(true);
   });
   const stepSelection = (offset) => guard(() => {
     const live = gmiIndividualSelection(view, useStore.getState().gmiEditSelection, selected, individualBinding);
@@ -213,7 +215,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       const selection = useStore.getState().gmiEditSelection;
       const result = gmiSelectionTargets(view, selection);
       if (!result.ok && result.code !== 'line-only') return;
-      setBatchInspector(true); setBatchInspected(null);
+      setBatchInspector(true);
       setIndividualBinding(null);
       useStore.getState().changeGmiEditSelection(layerId, { type: 'show-only', value: true }, selection.binding);
       syncObjectTable({ scope: selection.scope });
@@ -227,7 +229,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const onObjectRequest = useEffectEvent((request) => {
     if (!request || request.layerId !== layerId) return;
     useStore.getState().clearGmiEditObjectRequest(request);
-    select({ scope: request.scope, sourceIndex: request.sourceIndex }, null, { soft: request.soft === true });
+    select({ scope: request.scope, sourceIndex: request.sourceIndex }, null, { soft: request.soft === true, toggleActive: !request.soft });
   });
   useEffect(() => useStore.subscribe((state, previous) => {
     if (state.gmiEditObjectRequest !== previous.gmiEditObjectRequest) onObjectRequest(state.gmiEditObjectRequest);
@@ -410,7 +412,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       </button>
     </footer>
     {inspectorRoot && createPortal(batchInspector && view ? <GmiBatchInspector key={`batch:${formRevision}`} view={view} onDirtyChange={onBatchDirtyChange} registerReset={registerBatchReset}
-      onClose={closeBatchInspector} onRequestClose={() => guard(closeBatchInspector)} inspected={batchInspected} onInspectClose={closeBatchInspection}
+      onClose={closeBatchInspector} onRequestClose={() => guard(closeBatchInspector)}
       renderChangeSet={(changeSet) => renderChangeSet(changeSet, 'staged')}
       onStaged={(changeSet) => { setTab('changes'); setActiveChangeSetId(changeSet.id); setNotice(null); showStagedResult(); }} />
       : detailChangeSet && view ? <div className="gmi-edit-editor">{renderChangeSet(detailChangeSet, 'history')}</div>

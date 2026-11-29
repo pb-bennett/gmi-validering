@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 /** Inspect the actual cells: sticky surfaces must be opaque, including during real pointer hover. */
 export async function assertTableRowFill(browser, rowExpression, { selected, active, hover = true }) {
   const inspect = () => browser.evaluate(`(() => {
-    const row = ${rowExpression}, root = getComputedStyle(document.documentElement);
-    const color = token => { const e = document.createElement('span'); e.style.color = root.getPropertyValue(token); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+    const row = ${rowExpression}, style = getComputedStyle(row);
+    const color = token => { const e = document.createElement('span'); e.style.color = style.getPropertyValue(token); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
     return { selected: row.getAttribute('aria-selected'), active: row.getAttribute('aria-current'),
       checked: row.querySelector('input[type=checkbox]')?.checked, height: row.getBoundingClientRect().height,
       accent: row.querySelector('input') && getComputedStyle(row.querySelector('input')).accentColor,
-      teal: color('--gmi-interactive'), fill: color('--gmi-cyan-soft'),
+      teal: color('--gmi-interactive'), activeFill: color('--gmi-table-active-fill'), selectedFill: color('--gmi-cyan-soft'),
+      baseFill: color('--gmi-surface'),
       cells: [...row.children].map(e => ({ bg: getComputedStyle(e).backgroundColor,
         sticky: getComputedStyle(e).position === 'sticky', width: e.getBoundingClientRect().width,
         status: e.style.backgroundColor || null })),
@@ -26,9 +27,12 @@ export async function assertTableRowFill(browser, rowExpression, { selected, act
     assert(state.cells.some(c => !c.sticky));
     for (const cell of state.cells) {
       if (cell.status) assert(['rgb(254, 242, 242)', 'rgb(255, 251, 235)', 'rgb(240, 253, 244)'].includes(cell.status), 'existing contextual status fill');
-      assert.equal(cell.bg, cell.status || state.fill);
+      assert.equal(cell.bg, cell.status || (active ? state.activeFill : selected ? state.selectedFill : state.baseFill));
     }
-    if (active) assert(state.bar, 'active object keeps its inset marker');
+    if (active) {
+      assert.notEqual(state.activeFill, state.selectedFill, 'active fill distinguishes unchecked and selection-only rows');
+      assert(state.bar, 'active object keeps its inset marker');
+    }
   };
   await check();
   if (!hover) return;

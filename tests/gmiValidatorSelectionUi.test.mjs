@@ -96,8 +96,14 @@ test('H2 production: Validator checkbox hosts, persistence, map halos, lifecycle
         assert.deepEqual(await checked(), []); await noSelection();
         assert.equal(await browser.evaluate(`${grid}.querySelectorAll('[data-table-row] input[type=checkbox]').length`), 2);
         assert.equal(await browser.evaluate('Boolean(document.querySelector(".gmi-edit-table-modes"))'), false);
-        await browser.evaluate(`${grid}.querySelector('[data-table-row="0"]').click()`);
-        assert.deepEqual(await checked(), [], 'row inspection does not select'); await noSelection();
+        const target = `${grid}.querySelector('[data-table-row="0"]')`;
+        if (await browser.evaluate(`${target}.hasAttribute('aria-current')`)) await browser.evaluate(`${target}.click()`);
+        await browser.evaluate(`${target}.click()`);
+        await assertTableRowFill(browser, target, { selected: false, active: true });
+        assert.deepEqual(await checked(), [], 'row activation leaves selection empty'); await noSelection();
+        await browser.evaluate(`${target}.click()`);
+        await assertTableRowFill(browser, target, { selected: false, active: false, hover: false });
+        assert.deepEqual(await checked(), []); await noSelection();
       });
 
       await t.test('same-field FEIL/SJEKK, Utvalg/Alle, search and sort preserve source selection and halos', async () => {

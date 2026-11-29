@@ -700,6 +700,14 @@
   scrollbar-gutter: stable;
 }
 
+[data-gmi-layer-data-table] {
+  --gmi-table-active-fill: color-mix(in srgb, var(--gmi-cyan-soft) 80%, var(--gmi-interactive));
+}
+
+[data-gmi-layer-data-table] [data-table-row][aria-current='true'] {
+  --gmi-text-subtle: var(--gmi-text-muted);
+}
+
 @media (max-height: 1000px) and (min-width: 1024px) {
   .gmi-feature-popup {
     max-height: min(34rem, calc(100cqh - 10rem));

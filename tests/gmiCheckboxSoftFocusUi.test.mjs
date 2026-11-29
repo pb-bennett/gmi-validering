@@ -105,10 +105,12 @@ for (const [width, height] of [[1280, 720], [1366, 768]]) test(`T3 production ${
         await click('Filtrert visning', bar);
         await browser.evaluate(`(() => {const e=${batch}.querySelector('[aria-label="Felt for masseendring"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,'Merknad');e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
         await input(`${batch}.querySelector('[aria-label="Ny verdi"]')`, 'Batch draft');
+        const beforeBatchCheck = await highlight();
         await browser.evaluate(`${box(5)}.click()`);
-        await browser.waitFor(`${batch}.querySelector('.gmi-batch-object-detail summary')?.innerText.includes('Ledning 6')`);
+        assert.equal(await browser.evaluate(`${box(5)}.checked`), true);
+        assert.deepEqual(await highlight(), beforeBatchCheck, 'a batch checkbox changes membership without moving the active highlight');
         assert.equal(await browser.evaluate(`${batch}.querySelector('[aria-label="Ny verdi"]').value`), 'Batch draft');
-        assert.match(await browser.evaluate(`${batch}.querySelector('.gmi-batch-object-detail').innerText`), /skrivebeskyttet/);
+        assert.equal(await browser.evaluate(`Boolean(${batch}.querySelector('[data-gmi-object-detail]'))`), false);
         await noGuard();
         // Close through the ordinary batch guard, stage one correction, then leave history via a check.
         await browser.evaluate(`${batch}.querySelector('[data-gmi-batch-cancel]').click()`); await browser.waitFor(guard); await click('Forkast skjemaet', guard); await browser.waitFor(`!${batch}`);

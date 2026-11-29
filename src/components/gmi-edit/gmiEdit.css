@@ -229,6 +229,7 @@
 .gmi-review-change, .gmi-review-hypothetical { display: block; min-width: 0; max-width: 100%; }
 .gmi-review-change .gmi-edit-lexeme, .gmi-review-hypothetical .gmi-edit-lexeme { white-space: pre; overflow-wrap: normal; }
 .gmi-review-change strong .gmi-edit-lexeme { color: var(--gmi-interactive); font-weight: 700; }
+[data-gmi-layer-data-table] [data-table-row][aria-current='true'] .gmi-review-change strong .gmi-edit-lexeme { color: var(--gmi-text); }
 .gmi-review-change .gmi-edit-lexeme, .gmi-review-hypothetical .gmi-edit-lexeme { font-size: 10.5px; }
 .gmi-review-hypothetical { color: var(--gmi-text-subtle); font-style: italic; }
 .gmi-review-none { color: var(--gmi-text-subtle); }
@@ -300,8 +301,6 @@
 .gmi-edit-legend-item svg, .gmi-batch-finding-list li svg { display: inline; vertical-align: -2px; margin-right: 2px; color: var(--validation-icon); }
 /* S2: transition groups in the dataset list; unchanged existing findings stay available but secondary. */
 .gmi-batch-finding-group { margin: 6px 0 2px; font-weight: 600; color: var(--gmi-text-muted); }
-.gmi-batch-existing-findings > summary { cursor: pointer; color: var(--gmi-text-muted); }
-.gmi-batch-existing-findings .gmi-batch-finding-list li { color: var(--gmi-text-muted); }
 .gmi-severity-none { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--gmi-validation-success-text); }
 .gmi-batch-stale { display: grid; gap: 6px; margin-top: 2px; }
 .gmi-batch-stale p { display: flex; align-items: flex-start; gap: 5px; margin: 0; color: var(--gmi-validation-warning-text); font-size: 11.5px; line-height: 1.4; }
@@ -401,7 +400,6 @@
 .gmi-batch-navigation-actions .gmi-primary-control.gmi-batch-commit:hover:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 82%, var(--gmi-ink)); }
 .gmi-batch-navigation-actions .gmi-primary-control.gmi-batch-commit:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 80%, var(--gmi-ink)); }
 .gmi-batch-back { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.gmi-batch-object-detail > .gmi-batch-back { margin: 2px 0 4px; }
 .gmi-batch-proposal-kicker { border-radius: 3px; }
 .gmi-batch-step-flag { margin-left: 2px; font-size: 10px; font-weight: 600; color: var(--gmi-validation-compact-warning-text); }
 /* A2: collapsed profile, split explanation, preview details and risk-dialog detail disclosures. */

@@ -21,9 +21,10 @@ test('T3 checkbox intent follows accepted membership, source identity and host, 
   assert.equal(gmiCheckboxSoftFocus(null, null, target, binding), false);
 });
 
-test('T3 inspector intent: soft checks inspect batches, retain dirty objects, and never request a guard', () => {
+test('T3 inspector intent: batch checks change membership only; soft editor focus retains dirty objects without a guard', () => {
   for (const dirty of [false, true]) for (const sameObject of [false, true]) {
-    assert.equal(gmiObjectFocusIntent({ soft: true, batchInspector: true, dirty, sameObject }), 'inspect');
+    assert.equal(gmiObjectFocusIntent({ soft: true, batchInspector: true, dirty, sameObject }), 'membership');
+    assert.equal(gmiObjectFocusIntent({ batchInspector: true, dirty, sameObject }), 'inspect');
     assert.equal(gmiObjectFocusIntent({ soft: true, dirty, sameObject }), dirty && !sameObject ? 'retain' : 'focus');
   }
   assert.equal(gmiObjectFocusIntent({ soft: true }), 'focus', 'clean editor or ChangeSet details');

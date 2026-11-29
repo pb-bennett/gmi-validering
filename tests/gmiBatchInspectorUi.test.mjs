@@ -278,7 +278,7 @@ test('G4 production: general points/lines, exact reviewed bytes, gates, cancella
         assert(await browser.evaluate(`(() => { const b = Array.from(${inspector}.querySelectorAll('button')).find(e => e.innerText === 'Legg til endringer'); return !b || b.disabled; })()`));
       });
 
-      await t.test('A1: exclusive Oppsett/Forhåndsvis/Lagt til stages, back navigation, narrowed draft guard and A2 detail', async () => {
+      await t.test('A1: exclusive Oppsett/Forhåndsvis/Lagt til stages, back navigation, narrowed draft guard and table preview', async () => {
         const stageOf = () => browser.evaluate(`${inspector}.dataset.batchStage`);
         const current = () => browser.evaluate(`${inspector}.querySelector('.gmi-batch-steps [aria-current=step]').innerText.replace(/\\s+/g, ' ').trim()`);
         const has = (selector) => browser.evaluate(`Boolean(${inspector}.querySelector(${JSON.stringify(selector)}))`);
@@ -353,13 +353,16 @@ test('G4 production: general points/lines, exact reviewed bytes, gates, cancella
         const back = await browser.evaluate(`(() => { const b = ${inspector}.querySelector('[data-gmi-batch-back-setup]'); return { text: b.innerText.trim(), icon: Boolean(b.querySelector('svg[aria-hidden=true]')), primary: b.classList.contains('gmi-primary-control') }; })()`);
         assert.deepEqual(back, { text: 'Tilbake', icon: true, primary: false });
         await shots('preview');
-        // A2: the inspected object shows only the edited field and its outcome, never an attribute dump.
+        // The row owns its proposal and outcome while the batch preview stays open.
+        if (await browser.evaluate(`${row(0)}.getAttribute('aria-current') === 'true'`)) await browser.evaluate(`${row(0)}.click()`);
         await browser.evaluate(`${row(0)}.click()`);
-        await browser.waitFor(`${inspector}.querySelector('.gmi-batch-object-detail [data-gmi-object-outcome]')`);
-        assert.equal(await has('.gmi-batch-object-detail dl'), false, 'no duplicate attribute list');
-        assert.doesNotMatch(await text(`${inspector}.querySelector('.gmi-batch-object-detail')`), /Dimensjon|Stedfestingsårsak/);
-        assert.match(await text(`${inspector}.querySelector('.gmi-batch-object-detail')`), /Merknad → «A1 test»/);
-        await click('Lukk objektdetaljer', inspector); await browser.waitFor(`!${inspector}.querySelector('.gmi-batch-object-detail')`);
+        await browser.waitFor(`${row(0)}.getAttribute('aria-current') === 'true'`);
+        assert.equal(await has('[data-gmi-object-detail]'), false, 'no duplicate object details');
+        assert.equal(await browser.evaluate(`${row(0)}.dataset.reviewOutcome`), 'change');
+        assert.match(await browser.evaluate(`${row(0)}.querySelector('.gmi-review-change').title`), /→ "A1 test"$/);
+        await browser.evaluate(`${row(0)}.click()`);
+        await browser.waitFor(`!${row(0)}.hasAttribute('aria-current')`);
+        assert.equal(await stageOf(), 'preview');
         // Back to Oppsett genuinely leaves the preview and keeps the whole configuration.
         await click('Tilbake', inspector);
         assert.equal(await stageOf(), 'setup'); assert.match(await current(), /Oppsett$/);
@@ -511,10 +514,11 @@ test('R4 production: exact inspector batch, draft guard, live selection, manual 
         await browser.waitFor(`${inspector}.innerText.includes('Manuelt inkludert: 1')`);
         assert.match(await text(), /2 av 2 ledninger endres/);
         await browser.evaluate(`${row(2)}.click()`);
-        await browser.waitFor(`${inspector}.querySelector('.gmi-batch-object-detail')`);
-        // Row inspection keeps the reviewed proposal (and its draft) intact.
+        await browser.waitFor(`${row(2)}.getAttribute('aria-current') === 'true'`);
+        // Row activation keeps the reviewed proposal (and its draft) intact.
+        assert.equal(await browser.evaluate(`Boolean(${inspector}.querySelector('[data-gmi-object-detail]'))`), false);
+        assert.equal(await browser.evaluate(`${row(2)}.dataset.reviewOutcome`), 'manual');
         assert.equal(await browser.evaluate(`${inspector}.querySelector('.gmi-batch-proposal-value').innerText.trim()`), '11');
-        await click('Lukk objektdetaljer', inspector);
         await click('Legg til endringer', inspector);
         const risk = `document.querySelector('dialog[open][data-gmi-confirm=batch-risk]')`;
         await browser.waitFor(risk); assert.match(await browser.evaluate(`${risk}.innerText`), /1 manuelt inkludert/);

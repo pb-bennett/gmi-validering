@@ -113,7 +113,7 @@ test('S3 one severity symbol mapping is shared by the object editor, batch inspe
   const inspector = await source('components/gmi-edit/GmiBatchInspector.js');
   assert.match(inspector, /<GmiSeverityIcon tone=\{tone\} size=\{14\} \/>\{newCount\(count, label\)\}/, 'severity count pills');
   assert.match(inspector, /<GmiSeverityIcon tone=\{tone\} size=\{16\} \/>\{title\}/, 'risk dialog groups');
-  assert.match(inspector, /<GmiSeverityIcon tone=\{finding\.tone\} size=\{13\} \/><strong>\{finding\.severity\}/, 'inspected-object findings');
+  assert.match(inspector, /<GmiSeverityIcon tone=\{finding\.transition === 'resolved' \? 'success' : finding\.tone\} size=\{13\} \/><strong>\{finding\.label\}/, 'batch-wide detailed findings');
   assert.match(await source('components/LayerDataTable.js'), /<GmiSeverityIcon tone=\{first\.tone\} size=\{13\} \/>/);
   // The compact accent is an alias of the existing yellow-700, not a new colour.
   assert.match(await source('app/globals.css'), /--gmi-validation-compact-warning-text: var\(--gmi-validation-rule-count-warning-text\);/);
@@ -150,7 +150,7 @@ test('S2 SJEKK → FEIL is shown once as «Forverret» but still counts as a new
   assert.equal(transitions.added[0].objectRef.sourceIndex, 2, 'a same-severity reason change stays new + resolved');
   assert.equal(transitions.resolved[0].objectRef.sourceIndex, 2);
   assert.equal(transitions.added.length + transitions.worsened.length, batch.dryRun.introduced.length, 'every introduced finding is shown exactly once');
-  // Per object (Data Table and inspected object).
+  // Per object in the Data Table.
   const [worse] = rows['line:0'].findings;
   assert.deepEqual([worse.transition, worse.label, worse.tone, worse.introduced, worse.previousSeverity], ['worsened', 'Forverret: SJEKK → FEIL', 'error', true, 'SJEKK']);
   assert.equal(rows['line:0'].findings.length, 1, 'the resolved SJEKK is not listed again');

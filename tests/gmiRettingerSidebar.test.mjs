@@ -16,8 +16,8 @@ test('R6B has only Filter/Endringer, with one geometry owner and the existing gu
     assert(workspace.includes(`<${component}`), `${component} is preserved`);
   }
   assert.match(workspace, /clearGmiEditObjectRequest\(request\)/);
-  assert.match(workspace, /select\(\{ scope: request.scope, sourceIndex: request.sourceIndex \}, null, \{ soft: request.soft === true \}\)/);
-  // Checkbox soft focus may retain/inspect without discarding a draft; hard selection still uses the guard.
+  assert.match(workspace, /select\(\{ scope: request.scope, sourceIndex: request.sourceIndex \}, null, \{ soft: request.soft === true, toggleActive: !request.soft \}\)/);
+  // Checkbox soft focus may retain an editor draft; hard editor navigation still uses the guard.
   const select = workspace.slice(workspace.indexOf('const select = useCallback'), workspace.indexOf('const editIndividually'));
   assert.match(select, /const intent = gmiObjectFocusIntent/);
   assert.match(select, /intent === 'retain'[\s\S]*?return;/);

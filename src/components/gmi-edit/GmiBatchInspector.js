@@ -10,7 +10,7 @@ import { checkGmiFieldDraft } from '@/lib/gmiEditFields.mjs';
 import { prepareGmiFieldBatch, buildGmiFieldBatch, getGmiFieldBatchApproval, gmiFieldBatchValues } from '@/lib/gmiFieldBatchPlan.mjs';
 import GmiFieldValueInput from './GmiFieldValueInput';
 import useGmiBatchValidation from './useGmiBatchValidation';
-import { gmiSelectionTargets, gmiInspectorFields, gmiFieldInspectorRows, gmiInspectorMixedFields, gmiBatchDatasetTransitions, gmiObjectFindingTransitions, gmiBatchSkipSummary, gmiCurrentFindingSplit, gmiBatchRiskReasons, GMI_BATCH_OUTCOME_LABELS } from '@/lib/gmiBatchInspectorView.mjs';
+import { gmiSelectionTargets, gmiInspectorFields, gmiFieldInspectorRows, gmiInspectorMixedFields, gmiBatchDatasetTransitions, gmiBatchSkipSummary, gmiCurrentFindingSplit, gmiBatchRiskReasons } from '@/lib/gmiBatchInspectorView.mjs';
 import { gmiEditMessage, gmiLexemeProblem, describeGmiObject, gmiObjectCountLabel } from '@/lib/gmiEditView.mjs';
 import GmiConfirmDialog from './GmiConfirmDialog';
 import GmiSeverityIcon from './GmiSeverityIcon';
@@ -57,7 +57,7 @@ function RiskFindings({ tone, title, findings, collapsible = false }) {
   </div>;
 }
 
-export default function GmiBatchInspector({ view, onDirtyChange, registerReset, onClose, onRequestClose, onStaged, inspected, onInspectClose, renderChangeSet }) {
+export default function GmiBatchInspector({ view, onDirtyChange, registerReset, onClose, onRequestClose, onStaged, renderChangeSet }) {
   'use no memo';
   const selection = useStore((state) => state.gmiEditSelection);
   const [field, setField] = useState(''), [lexeme, setLexeme] = useState(''), [mode, setMode] = useState('fill-missing');
@@ -245,10 +245,6 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
   const problem = proposedLexeme ? gmiLexemeProblem(draft.problem, proposedLexeme) : null;
   const conflicts = plan?.rows?.filter((row) => selection.keys.includes(row.key) && row.changedBy?.length && (row.physical ? row.physical.some(cell => cell.current !== proposedLexeme) : row.current !== proposedLexeme)
     && (!['replace', 'clear'].includes(mode) || (row.canInclude && row.operationMatches))).length || 0;
-  const detail = inspected ? getGmiProposedState(view.session).dataset?.[inspected.scope === 'line' ? 'lines' : 'points']?.[inspected.sourceIndex] : null;
-  const inspectedReview = inspected && review ? review.preview.rows.find((row) => row.scope === inspected.scope && row.sourceIndex === inspected.sourceIndex) : null;
-  const inspectedOutcome = inspected ? tableRows?.[`${inspected.scope}:${inspected.sourceIndex}`] : null;
-  const inspectedTransitions = inspectedReview ? gmiObjectFindingTransitions(inspectedReview) : null;
   const count = selection?.keys.length || 0;
   const countLabel = gmiObjectCountLabel(count, selection?.scope);
   const canPreview = Boolean(field && column && !column.disabled) && !busy && scopeProblem.ok && !problem && (mode === 'clear' || Boolean(lexeme.trim())) && (mode !== 'replace' || matchAvailable);
@@ -418,22 +414,6 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
     </>}
     {busy && <button type="button" className={control} onClick={() => { generation.current++; setBusy(false); setMessage('Forhåndsvisningen er avbrutt.'); }}>Avbryt forhåndsvisning</button>}
     {message && <p role="status" className="gmi-edit-message">{message}</p>}
-    {/* A2: the Data Table owns the object's attributes; the inspector shows only the edited field and its findings. */}
-    {inspected && detail && <details open className="gmi-batch-object-detail" data-gmi-object-detail><summary>{describeGmiObject(inspected.scope, inspected.sourceIndex, detail.id)} · Foreslått nå · skrivebeskyttet</summary>
-      <button type="button" className={control} onClick={onInspectClose}>Lukk objektdetaljer</button>
-      {inspectedReview ? <><p>{inspectedReview.explanation}</p><p data-gmi-object-outcome>Forhåndsvisning: {review.preview.sourceKey} → «{review.preview.lexeme}»{inspectedOutcome ? ` · ${GMI_BATCH_OUTCOME_LABELS[inspectedOutcome.outcome]}` : ''}</p>
-        <p>Original: <Lexeme value={inspectedReview.original} /> · Foreslått nå: <Lexeme value={inspectedReview.current} /></p>
-        {['change', 'manual'].includes(inspectedOutcome?.outcome) ? null : <p className="gmi-edit-muted">Funnene under gjelder bare hvis objektet faktisk endres.</p>}
-        {inspectedTransitions.findings.length ? <ul className="gmi-batch-finding-list" data-gmi-object-findings="changed">{inspectedTransitions.findings.map((finding) => <li key={finding.key} data-validation-tone={finding.tone} data-transition={finding.transition}>
-          <GmiSeverityIcon tone={finding.tone} size={13} /><strong>{finding.label}</strong>{finding.note ? ` (${finding.note})` : ''}: {finding.reason}</li>)}</ul>
-          : <p className="gmi-edit-muted" data-gmi-object-findings="none">Ingen nye funn.</p>}
-        {inspectedTransitions.resolved.length > 0 && <ul className="gmi-batch-finding-list" data-gmi-object-findings="resolved">{inspectedTransitions.resolved.map((finding) => <li key={finding.key} data-validation-tone="success" data-transition="resolved">
-          <GmiSeverityIcon tone="success" size={13} /><strong>Løses</strong> ({finding.severity}): {finding.reason}</li>)}</ul>}
-        {inspectedTransitions.existing.length > 0 && <details className="gmi-batch-existing-findings" data-gmi-object-findings="existing"><summary>Eksisterende funn, uendret ({inspectedTransitions.existing.length})</summary>
-          <ul className="gmi-batch-finding-list">{inspectedTransitions.existing.map((finding) => <li key={finding.key} data-validation-tone={finding.tone} data-transition="existing">
-            <GmiSeverityIcon tone={finding.tone} size={13} /><strong>{finding.severity}</strong>: {finding.reason}</li>)}</ul></details>}</>
-        : <p className="gmi-edit-muted" data-gmi-object-detail-empty>Objektets verdier vises i datatabellen. Forhåndsvis en masseendring for å se hva som endres for objektet.</p>}
-    </details>}
     </div>
     <footer className="gmi-batch-navigation" data-gmi-batch-footer>
       <p id={footerStatusId} className="gmi-edit-muted gmi-batch-navigation-status" role="status">

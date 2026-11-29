@@ -607,11 +607,13 @@ export default function LayerDataTable() {
   const handleRowClick = useCallback(
     (index, objectType) => {
       const featureId = `${objectType}-${layerId}-${index}`;
-      // In Rettinger the table is the object browser: a row click asks the workspace to open that object.
+      // An explicit activation takes over from the pointer's transient map highlight.
+      setHighlightedFeatureIds(null);
+      // Rettinger owns editor navigation and the lifetime of a batch highlight.
       if (!isExactInspection && gmiEditWorkspaceLayerId === layerId) requestGmiEditObject(layerId, tableTabToScope(objectType), index);
-      else setHighlightedFeature(featureId);
+      else setHighlightedFeature(useStore.getState().ui.highlightedFeatureId === featureId ? null : featureId);
     },
-    [layerId, setHighlightedFeature, isExactInspection, gmiEditWorkspaceLayerId, requestGmiEditObject],
+    [layerId, setHighlightedFeature, setHighlightedFeatureIds, isExactInspection, gmiEditWorkspaceLayerId, requestGmiEditObject],
   );
 
   const handleRowHoverStart = useCallback(
@@ -1168,6 +1170,7 @@ export default function LayerDataTable() {
           if (event.target === event.currentTarget && navigationRow) rowVirtualizer.scrollToIndex(navigationIndex, { align: 'auto' });
         }}
         onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setGridHasFocus(false); }}
+        data-gmi-layer-data-table
         className="gmi-focus-ring flex-1 overflow-auto"
         style={{ contain: 'strict' }}
       >
@@ -1263,7 +1266,7 @@ export default function LayerDataTable() {
             {virtualRows.map((virtualRow) => {
               const row = rows[virtualRow.index];
               const isActiveObject = highlightedFeatureId === `${activeTab}-${layerId}-${row.original.__index}`;
-              const rowFill = isActiveObject || selectedKeys.has(gmiSelectionKey(scope, row.original.__index))
+              const rowFill = isActiveObject ? 'bg-[color:var(--gmi-table-active-fill)]' : selectedKeys.has(gmiSelectionKey(scope, row.original.__index))
                 ? 'bg-gmi-cyan-soft' : 'bg-gmi-surface group-hover:bg-gmi-surface-soft';
               return (
                 <div
@@ -1277,7 +1280,8 @@ export default function LayerDataTable() {
                   data-table-revealed={row.id === revealedRowId || undefined}
                   data-review-outcome={batchReview?.rows[gmiSelectionKey(scope, row.original.__index)]?.outcome}
                   data-keyboard-current={gridHasFocus && row.id === navigationRow?.id ? 'true' : undefined}
-                  onClick={() => {
+                  onClick={(event) => {
+                    if (event.target.closest('button, a, input, select, textarea, label')) return;
                     setNavigationRowId(row.id);
                     handleRowClick(row.original.__index, activeTab);
                   }}
@@ -1376,8 +1380,10 @@ export default function LayerDataTable() {
         className="flex shrink-0 items-center justify-end border-t border-gmi-border bg-gmi-surface-soft px-3 py-1 text-[9px] text-gmi-text-subtle"
       >
         <span id="layer-table-keyboard-help">
-          {selectionEnabled && 'Space: velg objekt. Shift+Space eller Shift+klikk: velg område. '}
-          Piltaster: naviger objekter. Enter: åpne. F2: radverktøy, venstre/høyre: bytt verktøy, Escape: tilbake. Dra kolonner for å endre rekkefølge • Klikk for å sortere
+          {selectionEnabled && 'Space: velg. Shift+Space/Shift+klikk: velg område. '}
+          Piltaster: naviger. {(!isExactInspection && gmiEditWorkspaceLayerId === layerId && batchInspectorLayerId !== layerId)
+            ? 'Enter: åpne objekt.' : 'Enter: marker / fjern.'}{' '}
+          F2: radverktøy, venstre/høyre: bytt, Escape: tilbake. Dra kolonner for å flytte • Klikk for å sortere
         </span>
       </div>
     </div>

@@ -43,7 +43,7 @@ export const GMI_EDIT_TABLE_VIEW_BY = Object.freeze({ USER: 'user', AUTO: 'auto'
 
 /** Focus intent is independent of checkbox membership; soft requests never discard a draft. */
 export function gmiObjectFocusIntent({ soft = false, batchInspector = false, dirty = false, sameObject = false }) {
-  if (batchInspector) return 'inspect';
+  if (batchInspector) return soft ? 'membership' : 'inspect';
   if (sameObject) return 'focus';
   if (soft) return dirty ? 'retain' : 'focus';
   return 'guard';
