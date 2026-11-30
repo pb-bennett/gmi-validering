@@ -40,12 +40,15 @@ async function fetchKommuneCoords(kommuneNumber) {
 }
 
 async function getRecordsFromFile() {
-  const filePath =
-    process.env.TRACKING_STORAGE_PATH ||
-    path.join(process.cwd(), 'data', 'usage', 'aggregates.json');
+  const storagePath = process.env.TRACKING_STORAGE_PATH;
 
   try {
-    const raw = await fs.readFile(filePath, 'utf-8');
+    const raw = storagePath
+      ? await fs.readFile(/* turbopackIgnore: true */ storagePath, 'utf-8')
+      : await fs.readFile(
+        path.join(process.cwd(), 'data', 'usage', 'aggregates.json'),
+        'utf-8',
+      );
     const parsed = JSON.parse(raw);
     return Object.values(parsed.records || {}).filter(
       (row) => row.eventType === 'upload_success',
