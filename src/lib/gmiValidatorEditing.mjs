@@ -2,6 +2,7 @@
 import { getGmiDocumentDataset, gmiSourceIntact } from './gmi-edit/index.mjs';
 import { getDatasetRevision } from './validation-v2/datasetRevision.js';
 import { compareGmiValidationRuns } from './validation-v2/findingDiff.js';
+import { resolveEffectiveGmiDataset } from './delivery/effectiveGmiProposal.mjs';
 export { compareGmiValidationRuns } from './validation-v2/findingDiff.js';
 
 export const validatorCheckCount = (summary) => summary.checkFindingCount + summary.indeterminateFindingCount;
@@ -90,9 +91,12 @@ export function gmiValidatorReturnTarget(layerId, handoff, { changeSetCount = 0,
 export function validatorInspectionLayer(registry, layer, basis) {
   if (!basis) return layer;
   if (!layer || basis.layerId !== layer.id) return null;
-  const resolved = registry.resolve(registry.getHandle(layer.id));
+  const handle = registry.getHandle(layer.id);
+  const resolved = registry.resolve(handle);
   if (!resolved.ok || resolved.session !== basis.session) return null;
-  const proposed = registry.proposed(registry.getHandle(layer.id));
-  if (!proposed.ok || getDatasetRevision(proposed.dataset) !== basis.datasetRevision) return null;
-  return { ...layer, data: proposed.dataset };
+  const dataset = basis.effectiveBasis
+    ? resolveEffectiveGmiDataset(basis.effectiveBasis, registry, handle, resolved.session)
+    : registry.proposed(handle).dataset;
+  if (!dataset || getDatasetRevision(dataset) !== basis.datasetRevision) return null;
+  return { ...layer, data: dataset };
 }

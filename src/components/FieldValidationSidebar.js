@@ -3,7 +3,7 @@
 import ValidationV2ErrorBoundary from './validation-v2/ValidationV2ErrorBoundary';
 import ValidationV2Workspace from './validation-v2/ValidationV2Workspace';
 
-export default function FieldValidationSidebar({ sidebarWidth, canDockInspector, onDockedInspectorChange, onOpenContact }) {
+export default function FieldValidationSidebar({ sidebarWidth, canDockInspector, onDockedInspectorChange, onOpenContact, photoExportConfigs }) {
   return (
     <div className="h-full min-h-0 flex flex-col">
       <ValidationV2ErrorBoundary>
@@ -11,6 +11,7 @@ export default function FieldValidationSidebar({ sidebarWidth, canDockInspector,
           sidebarWidth={sidebarWidth}
           canDockInspector={canDockInspector}
           onDockedInspectorChange={onDockedInspectorChange}
+          photoExportConfigs={photoExportConfigs}
         />
       </ValidationV2ErrorBoundary>
       <div className="flex flex-none gap-2 border-t border-gmi-border bg-gmi-surface px-2 py-2 text-xs">

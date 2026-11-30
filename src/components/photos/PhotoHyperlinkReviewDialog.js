@@ -13,6 +13,7 @@ import { gmiObjectLabel } from '@/lib/photos/gmiPhotoSource.mjs';
 import { photoDeliveryStatusText } from '@/lib/photos/photoDeliveryChoice.mjs';
 import { photoCurrentSource } from '@/lib/photos/photoPresentation.mjs';
 import { photoHyperlinkTransferViews } from '@/lib/photos/photoHyperlinkTransferScope.mjs';
+import { resolveEffectiveGmiDataset } from '@/lib/delivery/effectiveGmiProposal.mjs';
 import { detectPhotoLinkReview, emptyPhotoLinkReviewChoices, photoLinkReviewCandidates, photoLinkReviewDataset, photoLinkReviewDecisions,
   photoLinkReviewHandoffIsCurrent, photoLinkReviewProgress, PHOTO_LINK_OUTCOME_LABELS, PHOTO_LINK_REVIEW_STALE, PHOTO_LINK_SHAPE_LABELS,
   reducePhotoLinkReviewChoices } from '@/lib/photos/photoHyperlinkReview.mjs';
@@ -398,9 +399,9 @@ export default function PhotoHyperlinkReviewDialog({ request, onClose, openerRef
     return () => { dialog.close(); if (opener?.isConnected) opener.focus(); };
   }, [openerRef]);
   const current = useMemo(() => loaded?.optionId === option?.id ? loaded : option?.source && !option.layerId ? { optionId: option.id, source: option.source, binding: null } : null, [loaded, option]);
-  const dataset = useMemo(() => datasetKind === 'proposed' ? proposed?.dataset
-    : option?.layerId ? layers[option.layerId]?.data : current?.source ? photoLinkReviewDataset(current.source) : null,
-  [datasetKind, proposed, option?.layerId, layers, current?.source]);
+  const dataset = datasetKind === 'proposed' ? (request.effectiveBasis
+    ? resolveEffectiveGmiDataset(request.effectiveBasis, gmiEditSessions, view?.handle, view?.session) : proposed?.dataset)
+    : option?.layerId ? layers[option.layerId]?.data : current?.source ? photoLinkReviewDataset(current.source) : null;
   const { photos, delivery, transferViews } = useMemo(() => {
     // Session publications may change accepted positions or decisions without changing layer counts/identity.
     void gmiStatuses;   // delivery locks and transfer views also follow Rettinger publications

@@ -476,7 +476,7 @@ export function renderValidationV2Diagnostic(diagnostic) {
   switch (diagnostic.wordingKey) {
     case 'TEMA_SCHEMA_COEXISTENCE': return 'Både Tema og S_FCODE finnes i skjemaet. Kolonnene beskriver samme identitet; kontroller hvorfor begge er levert.';
     case 'POSITIONING_CAUSE_SHARED_NYTT_YEAR': return `${objectCountText(count)} har Stedfestingsårsak som må kontrolleres mot et delt NYTT-år i leveringen.`;
-    case 'S_HYPERLINK_LOK_TOP': return `${objectCountText(count)} kumlokk med Tema LOK eller TOP har bilder. Gemini VA støtter ikke bilder på disse objektene. Fjern bildelenken fra de berørte objektene.`;
+    case 'S_HYPERLINK_LOK_TOP': return `${objectCountText(count)} kumlokk med Tema LOK eller TOP har bilder. Gemini VA støtter ikke bilder på disse objektene.`;
     case 'NON_NEW_REQUIRED_VALUE_MISSING': return nonNewMissingText(count, name);
     default: break;
   }

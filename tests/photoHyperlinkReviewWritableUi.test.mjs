@@ -84,6 +84,68 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
       const fotoRows = () => browser.evaluate(`JSON.stringify(Array.from(document.querySelectorAll('.photo-workspace-list li[data-photo-id]')).map(e=>e.innerText))`);
       const rowsBefore = await fotoRows();
 
+      await t.test('C1: Validator applies a saved exclusion without export and restores FEIL when the link is kept again', async () => {
+        const foto = listRow('SYNT_TOPP_1.png');
+        const dataset = 'document.querySelector("#validation-v2-dataset")';
+        const panel = 'document.querySelector("[data-validator-dataset]")';
+        const count = `document.querySelector('button[aria-label^="S_HYPERLINK:"] [data-validation-count-slot=error]')`;
+        const setChoice = async (destination, row = foto) => {
+          await browser.evaluate(`${row}.querySelector('.photo-workspace-row').click()`);
+          const control = `document.querySelector('.photo-workspace-inspector .photo-delivery-section [data-destination=${destination}]')`;
+          await browser.waitFor(control);
+          await browser.evaluate(`${control}.click()`);
+          await browser.waitFor(`${control}?.getAttribute('aria-checked') === 'true'`);
+        };
+        const openValidator = async () => {
+          await click(browser, 'Lukk FOTO');
+          const layerControl = `document.querySelector('input[aria-label^="Vis lag "]')?.parentElement.querySelector('button[aria-expanded]')`;
+          await browser.waitFor(layerControl);
+          await browser.evaluate(`if (${layerControl}.getAttribute('aria-expanded') === 'false') ${layerControl}.click()`);
+          await browser.waitFor('document.querySelector("button[aria-label=Validator]")');
+          await click(browser, 'Validator');
+          await browser.waitFor(`${dataset}?.querySelector('option[value=proposed]:enabled')`);
+          await browser.evaluate(`(() => { const s=${dataset}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s,'proposed'); s.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+          await browser.waitFor(`${panel}?.dataset.validatorDataset === 'proposed'`);
+          await browser.evaluate(`Array.from(document.querySelectorAll('button')).find(e => /^Punkter\\s+\\d+$/.test(e.textContent.trim()))?.click()`);
+        };
+        const reopenFoto = async () => {
+          await click(browser, 'Lukk Validator');
+          await browser.waitFor('document.querySelector("[data-photo-layer-open]")');
+          await browser.evaluate('document.querySelector("[data-photo-layer-open]").click()');
+          await browser.waitFor(foto);
+        };
+        await setChoice('excluded');
+        await openValidator();
+        await browser.waitFor(`${panel}?.innerText.includes('Foreslått GMI for samlet levering') && ${count}?.textContent.trim() === ''`);
+        for (const [width, height] of [[1280, 720], [1366, 768]]) {
+          await size(width, height);
+          assert(await browser.evaluate(`${panel}.scrollWidth <= ${panel}.clientWidth + 1`));
+          await shot(`c1-proposal-${width}x${height}`);
+        }
+        await reopenFoto();
+        await setChoice('gmi');
+        await openValidator();
+        await browser.waitFor(`${count}?.textContent.trim() === '1'`);
+        await reopenFoto();
+
+        const sibling = listRow('SYNT_KUM_1.png');
+        await setChoice('excluded', sibling);
+        await openValidator();
+        await browser.waitFor(`${panel}?.innerText.includes('Foreslått GMI for samlet levering') && ${count}?.textContent.trim() === '1'`);
+        const rule = `document.querySelector('button[aria-label^="S_HYPERLINK:"]')`;
+        await browser.evaluate(`if (${rule}.getAttribute('aria-expanded') !== 'true') ${rule}.click()`);
+        await click(browser, 'Vis detaljer: S_HYPERLINK');
+        const finding = `Array.from(document.querySelectorAll('button[aria-label*="objekter i tabell:"]')).find(e => e.closest('[data-validation-tone]')?.dataset.validationTone === 'error')`;
+        await browser.waitFor(finding);
+        await browser.evaluate(`${finding}.click()`);
+        await browser.waitFor(`document.querySelector('[data-table-geometry="punkter"] [data-table-row="0"]')`);
+        await click(browser, 'Gjennomgå i FOTO');
+        await browser.waitFor(`${dialog}?.querySelector('.photo-link-list button')?.innerText.includes('Punkt 293')`);
+        await click(browser, 'Avslutt gjennomgang', dialog);
+        await reopenFoto();
+        await setChoice('gmi', sibling);
+      });
+
       await t.test('pairing: no automatic recipient; the evidence map shows source, recipient and photograph only, with others on request', async () => {
         await openReview(); await openLok();
         assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-target input:checked').length`), 0);

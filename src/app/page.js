@@ -1018,6 +1018,7 @@ export default function Home() {
                 sidebarWidth={sidebarWidth}
                 canDockInspector={canDockInspector}
                 onDockedInspectorChange={setDockedInspectorOpen}
+                photoExportConfigs={photoExportConfigs}
                 onOpenContact={(event) => openAppInfo('contact', event.currentTarget)}
               />
             ) : (

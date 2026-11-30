@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+import { DATE, cell, transferFixture, w } from './helpers/photoHyperlinkTransferFixtures.mjs';
+import { syntheticContext } from './helpers/photoExportFixtures.mjs';
+import { buildDeliveryGmiProposal, captureDeliverySnapshot } from '../src/lib/delivery/index.mjs';
+import { watchEffectiveGmiProposal } from '../src/lib/delivery/effectiveGmiProposal.mjs';
+import { validateGmiDataset } from '../src/lib/gmi-edit/index.mjs';
+import { validatorInspectionLayer } from '../src/lib/gmiValidatorEditing.mjs';
+import { getDatasetRevision } from '../src/lib/validation-v2/datasetRevision.js';
+
+const names = ['synt-a.png', 'synt-b.png', 'synt-c.png'];
+const config = { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext };
+const fixture = (tema, options) => transferFixture([
+  { number: 91, fcode: tema, hyperlink: cell(...names.map((name, index) => w(index + 1, name))) },
+  { number: 92, fcode: 'KUM', hyperlink: '' },
+], { names, ...options });
+const linkFails = (dataset) => validateGmiDataset(dataset, { layerId: 'survey', referenceDate: '2026-11-30' }).ruleResults
+  .find(({ rule }) => rule.ruleId === 'innmaling.point.attachment-link.policy').findings
+  .some(({ state, objectRef }) => state === 'FAIL' && objectRef.sourceIndex === 0);
+const photo = (f, name) => f.photos().find(({ originalFilename }) => originalFilename === name);
+const choice = (f, names, value) => assert(f.session.setDeliveryIntent(f.layerId, names.map((name) => photo(f, name).id), value).ok);
+const watch = (f) => {
+  const states = [];
+  const stop = watchEffectiveGmiProposal({ ...f.owners, session: f.history(),
+    configFor: () => config, onChange: (state) => states.push(state) });
+  const wait = async (status) => {
+    for (let retry = 0; retry < 160 && states.at(-1)?.status !== status; retry++) await delay(10);
+    const state = states.at(-1);
+    assert.equal(state?.status, status, JSON.stringify(state?.errors));
+    return state;
+  };
+  return { states, stop, wait };
+};
+
+for (const tema of ['LOK', 'TOP']) {
+  test(tema + ': verified proposal follows three exact FOTO choices and invalidates exact-object inspections in both directions', async (t) => {
+    const f = await fixture(tema, { placeAtGmi: true });
+    choice(f, names, 'keep-link');
+    for (const name of names) {
+      assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo(f, name).id, degrees: 0 }]).ok);
+    }
+    const observation = watch(f);
+    t.after(() => { observation.stop(); f.session.clear(); });
+    assert.equal(observation.states.at(-1).status, 'corrections');
+    const session = f.history(), original = f.layers.survey;
+    assert(linkFails(f.registry.proposed(f.handle).dataset));
+    choice(f, names, 'transfer');
+    const effective = await observation.wait('verified');
+    assert.equal(effective.dataset.points[0].attributes.S_HYPERLINK, null);
+    assert(!linkFails(effective.dataset));
+    assert(linkFails(original.data));
+    assert.equal(f.history(), session);
+    const inspection = { layerId: 'survey', session, datasetRevision: getDatasetRevision(effective.dataset), effectiveBasis: effective.basis };
+    assert.equal(validatorInspectionLayer(f.registry, original, inspection).data, effective.dataset);
+    assert.equal(validatorInspectionLayer(f.registry, original, { ...inspection, effectiveBasis: {} }), null);
+    choice(f, [names[0]], 'keep-link');
+    assert.equal(validatorInspectionLayer(f.registry, original, inspection), null);
+    choice(f, [names[1]], 'exclude');
+    const mixed = await observation.wait('verified');
+    assert.equal(mixed.dataset.points[0].attributes.S_HYPERLINK, w(1, names[0]));
+    assert(linkFails(mixed.dataset));
+    choice(f, names, 'transfer');
+    assert(!linkFails((await observation.wait('verified')).dataset));
+    assert.equal(validatorInspectionLayer(f.registry, original, inspection), null, 'an old basis never revives');
+    assert.deepEqual(f.registry.originalBytes(f.handle).bytes, f.bytes);
+  });
+}
+
+test('unplaced GML blocks the whole coordinated proposal including another exclusion; restored placement triggers automatic verification', async (t) => {
+  const f = await fixture('LOK');
+  const observation = watch(f);
+  t.after(() => { observation.stop(); f.session.clear(); });
+  choice(f, [names[0]], 'transfer');
+  choice(f, names.slice(1), 'exclude');
+  const unready = await observation.wait('blocked');
+  assert(unready.errors.some((item) => item.code === 'selected-photo-not-exported' && item.filename === names[0]));
+  assert(linkFails(f.registry.proposed(f.handle).dataset));
+  const target = photo(f, names[0]);
+  assert.equal(f.session.acceptCandidates(f.layerId, [{ photoId: target.id, candidateId: 'gmi-position:' + target.occurrence.key }]).length, 1);
+  assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: target.id, degrees: 0 }]).ok);
+  assert(!linkFails((await observation.wait('verified')).dataset));
+});
+
+test('a pending proof cannot publish after choices change and return to the same selection', { timeout: 4000 }, async (t) => {
+  const f = await fixture('LOK', { placeAtGmi: true });
+  const retained = photo(f, names[2]);
+  const file = f.session.getAssetFile(retained.assetId);
+  const read = file.arrayBuffer.bind(file);
+  let entered, release, reads = 0;
+  const reading = new Promise((resolve) => { entered = resolve; });
+  const paused = new Promise((resolve) => { release = resolve; });
+  file.arrayBuffer = async () => {
+    if (++reads === 1) { entered(); await paused; }
+    return read();
+  };
+  const observation = watch(f);
+  t.after(() => { release(); observation.stop(); f.session.clear(); });
+  choice(f, [names[0]], 'exclude');
+  await reading;
+  choice(f, [names[0]], 'keep-link');
+  choice(f, [names[0]], 'exclude');
+  const latest = await observation.wait('verified');
+  release();
+  // The first read resumes after the second operation has issued its proof.
+  await delay(35);
+  assert.equal(observation.states.at(-1), latest);
+  assert.equal(observation.states.filter(({ status }) => status === 'verified').length, 1);
+});
+
+test('a draft leaves the proposal current and loss of the bound source cannot silently discard unresolved intent', async (t) => {
+  const f = await fixture('LOK', { placeAtGmi: true });
+  const observation = watch(f);
+  t.after(() => { observation.stop(); f.session.clear(); });
+  choice(f, names, 'exclude');
+  const current = await observation.wait('verified');
+  const draft = f.session.beginSourceWorkflow(f.layerId);
+  assert(draft);
+  assert(current.isLive());
+  assert.equal(observation.states.at(-1), current);
+  f.session.endSourceWorkflow(draft);
+  assert(f.session.removeGmiSource(f.layerId, f.source().id, { confirmed: true }));
+  const state = await observation.wait('blocked');
+  assert(state.errors.some(({ code }) => code === 'loaded-gmi-binding-required'));
+  assert(!current.isLive());
+  assert(linkFails(f.registry.proposed(f.handle).dataset));
+  assert.equal(f.photos().length, 3);
+});
+
+test('a move plus FOTO removals recomposes from the original through undo, redo and discard', async (t) => {
+  const f = await fixture('LOK', { placeAtGmi: true });
+  t.after(() => f.session.clear());
+  assert(f.commit([f.move(91, names[0], 92)]).ok);
+  choice(f, names.slice(1), 'exclude');
+  const compose = () => buildDeliveryGmiProposal(captureDeliverySnapshot(f.owners), config, { now: () => DATE });
+  const moved = await compose();
+  assert(moved.ok, JSON.stringify(moved.errors));
+  assert(!linkFails(moved.dataset));
+  assert.equal(moved.dataset.points[1].attributes.S_HYPERLINK, w(1, names[0]));
+  assert(f.registry.undo(f.handle).ok);
+  assert(!moved.isLive());
+  const undone = await compose();
+  assert(undone.ok, JSON.stringify(undone.errors));
+  assert(linkFails(undone.dataset));
+  assert(f.registry.redo(f.handle).ok);
+  const redone = await compose();
+  assert.equal(redone.gmiFingerprint, moved.gmiFingerprint);
+  assert(f.registry.discard(f.handle, f.history().changeSets.at(-1).id).ok);
+  assert(!redone.isLive());
+  assert.equal((await compose()).gmiFingerprint, undone.gmiFingerprint);
+  assert.deepEqual(f.registry.originalBytes(f.handle).bytes, f.bytes);
+});

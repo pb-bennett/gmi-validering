@@ -10,7 +10,7 @@ import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
 import { DATE, LOK_SLU, cell, gmiText, transferFixture, w } from './helpers/photoHyperlinkTransferFixtures.mjs';
 import { latin1Bytes } from './helpers/gmiHyperlinkRemovalFixtures.mjs';
 import { commitPhotoHyperlinkTransfer, photoHyperlinkTransferBasis } from '../src/lib/photos/photoHyperlinkTransfer.mjs';
-import { captureDeliverySnapshot, buildDeliveryPlan, getDeliveryGmiBytes, getDeliveryGml, recordDeliveryDownload, deliveryTransferredUnplaced } from '../src/lib/delivery/index.mjs';
+import { captureDeliverySnapshot, buildDeliveryPlan, buildDeliveryGmiProposal, getDeliveryGmiBytes, getDeliveryGml, recordDeliveryDownload, deliveryTransferredUnplaced } from '../src/lib/delivery/index.mjs';
 import { buildDeliveryPackage } from '../src/lib/delivery/deliveryPackage.mjs';
 import { deliveryCorrectionCounts, deliveryFieldCorrectionCount, deliveryReport, deliverySummary, deliveryMessage, deliveryDiagnostics } from '../src/lib/delivery/deliveryWizard.mjs';
 import { deriveRevisionPhotoSource, verifyRevisionAssociations } from '../src/lib/delivery/deliveryRevision.mjs';
@@ -119,6 +119,18 @@ test('one composition: a cell that loses a moved reference, receives one and los
   const before = originalBytes(f), fotoBefore = f.fotoState();
   const combined = ready(await plan(f, 'combined'), 'combined');
   const bytes = getDeliveryGmiBytes(combined);
+  for (const mode of ['combined', 'split']) {
+    const snapshot = capture(f, mode, mode === 'split' ? { includeFieldChanges: false } : {});
+    const config = { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext };
+    const proposal = await buildDeliveryGmiProposal(snapshot, { ...config, label: 'unusable/outer/filename' }, { now: () => DATE });
+    assert(proposal.ok, JSON.stringify(proposal.errors));
+    const artifact = ready(await build(snapshot));
+    const zip = unzipSync(new Uint8Array(await (await buildDeliveryPackage(artifact)).arrayBuffer()));
+    const unpacked = zip[artifact.naming.gmiFilename];
+    assert.equal(proposal.gmiFingerprint, await computeGmiSourceFingerprint(unpacked));
+    assert.deepEqual(proposal.dataset.points, new GMIParser(decodeGmiBytes(unpacked)).toObject().points);
+    assert.equal(proposal.dataset.points[2].attributes.Merknad, mode === 'combined' ? 'Rettet merknad' : 'Punkt 3');
+  }
   assert.deepEqual(linksOf(bytes), [
     cell(w(1, 'SYNT_LOK_A.png', 'Feltmåler A'), w(2, 'SYNT_KUM_1.png')),     // lost B (moved) and C (GML), received KUM_1
     cell(w(1, 'SYNT_LOK_B.png', 'Feltmåler A')),                              // lost SLU_1 (Ikke), received B

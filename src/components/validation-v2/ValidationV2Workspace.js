@@ -7,6 +7,7 @@ import PhotoIconButton from '@/components/photos/PhotoIconButton';
 import useStore from '@/lib/store';
 import { loadedGmiSources } from '@/lib/photos/loadedGmiSource.mjs';
 import { preparePhotoLinkReviewHandoff } from '@/lib/photos/photoHyperlinkReview.mjs';
+import { deliveryMessage } from '@/lib/delivery/deliveryWizard.mjs';
 import { validateGmiDataset } from '@/lib/gmi-edit/index.mjs';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import useGmiEditLayer from '@/components/gmi-edit/useGmiEditLayer';
@@ -34,6 +35,7 @@ import { buildValidatorFieldInspectionRequest } from '@/lib/validation-v2/tableI
 import ValidationV2RuleList from './ValidationV2RuleList';
 import ValidationV2FieldInfoModal from './ValidationV2FieldInfoModal';
 import ValidationV2FieldInspector from './ValidationV2FieldInspector';
+import useEffectiveGmiProposal from './useEffectiveGmiProposal';
 
 const EMPTY_RULE_RESULTS = Object.freeze([]);
 
@@ -59,7 +61,7 @@ function UnknownFields({ diagnostics }) {
   );
 }
 
-export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, onDockedInspectorChange }) {
+export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, onDockedInspectorChange, photoExportConfigs }) {
   'use no memo';
   const referenceDate = useStore((state) => state.gmiValidatorReferenceDate);
   const datasetPreferences = useStore((state) => state.gmiValidatorDatasets);
@@ -105,18 +107,21 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
     : availableLayerIds[0] || '';
   const importedLayer = layers[selectedLayerId];
   const { view: editView, descriptor } = useGmiEditLayer(selectedLayerId, {
-    autoOpen: Boolean(inspection?.selectionContext && inspection.layerId === selectedLayerId
-      && inspectionTable?.isOpen && inspectionTable.layerId === selectedLayerId),
+    autoOpen: isGmiLayer(importedLayer),
   });
   const proposed = useMemo(() => {
     if (!editView) return null;
     try { return gmiEditSessions.proposed(editView.handle); }
     catch { return { ok: false }; }
   }, [editView]);
-  const datasetKind = datasetPreferences[selectedLayerId] === 'proposed' && proposed?.ok ? 'proposed' : 'original';
+  const wantsProposed = datasetPreferences[selectedLayerId] === 'proposed';
+  const effective = useEffectiveGmiProposal(wantsProposed ? editView?.handle : null, editView?.session, photoExportConfigs);
+  const effectiveBasis = effective?.status === 'verified' ? effective.basis : null;
+  const proposedDataset = effectiveBasis ? effective.dataset : proposed?.dataset;
+  const datasetKind = wantsProposed && proposed?.ok ? 'proposed' : 'original';
   const datasetLabel = datasetKind === 'proposed' ? 'Foreslått' : 'Original';
-  const selectedLayer = useMemo(() => datasetKind === 'proposed' ? { ...importedLayer, data: proposed.dataset } : importedLayer,
-    [importedLayer, datasetKind, proposed]);
+  const selectedLayer = useMemo(() => datasetKind === 'proposed' ? { ...importedLayer, data: proposedDataset } : importedLayer,
+    [importedLayer, datasetKind, proposedDataset]);
   const selectedRevision = selectedLayer?.data
     ? getDatasetRevision(selectedLayer.data)
     : null;
@@ -307,7 +312,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
     const isDependencyNote = diagnostic.type === ValidationV2DiagnosticType.DEPENDENCY_UNRESOLVED;
     openObjectTable({
       ...inspectionRequest,
-      ...(datasetKind === 'proposed' ? { editBasis: { layerId: selectedLayerId, session: editView.session, datasetRevision: selectedRevision } } : {}),
+      ...(datasetKind === 'proposed' ? { editBasis: { layerId: selectedLayerId, session: editView.session, datasetRevision: selectedRevision, effectiveBasis } } : {}),
       context: {
         title: `${datasetLabel} · ${diagnostic.field.displayName}`,
         reason: isDependencyNote
@@ -317,7 +322,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
         source: 'validation-v2-diagnostic',
       },
     });
-  }, [openObjectTable, selectedLayerId, selectedRevision, selectedValidatorField, result, selectedLayer, datasetKind, datasetLabel, editView]);
+  }, [openObjectTable, selectedLayerId, selectedRevision, selectedValidatorField, result, selectedLayer, datasetKind, datasetLabel, editView, effectiveBasis]);
 
   const selectLayer = (event) => {
     setRequestedLayerId(event.target.value);
@@ -396,7 +401,8 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
   const reviewPhotoLinks = (presentation) => {
     const handoff = photoLinkHandoff(presentation);
     if (!handoff.ok) { setCorrectionError(handoff.message); return; }
-    useStore.setState({ gmiPhotoReviewRequest: handoff.request });
+    useStore.setState({ gmiPhotoReviewRequest: datasetKind === 'proposed' && effectiveBasis
+      ? { ...handoff.request, effectiveBasis, photoLayerId: effective.photoLayerId } : handoff.request });
   };
   // A request for a layer only is fulfilled once that layer is selected; it must not steer a later visit.
   useEffect(() => {
@@ -453,8 +459,19 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
             <option value="original">Original</option><option value="proposed" disabled={!proposed?.ok}>Foreslått</option>
           </select></div>
           <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-date" className="text-[11px] font-medium text-gmi-text" title="Datoen kontrollen regnes mot, for eksempel alder på datafangst og fremtidige datoer. Ikke filens opprettelses- eller innmålingsdato.">Kontrolldato</label><input id="validation-v2-date" type="date" aria-label="Kontrolldato" value={referenceDate} onChange={(event) => { if (event.target.value) useStore.getState().setGmiValidatorReferenceDate(event.target.value); }} className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-xs" /></div>
-          {datasetKind === 'proposed' ? <p role="status" className="mt-1 rounded border border-gmi-border p-1">Du kontrollerer den foreslåtte kopien. Originalleveransen er uendret.</p>
-            : !proposed?.ok && <p className="mt-1 text-gmi-text-subtle">Foreslått er utilgjengelig: {editView ? 'den foreslåtte kopien kunne ikke verifiseres.' : descriptor?.state === 'unloaded' ? 'Åpne laget i Rettinger for å opprette en økt.' : 'ingen gyldig Rettinger-økt for dette laget.'}</p>}
+          {datasetKind === 'proposed' ? <>
+            <p role="status" className="mt-1 rounded border border-gmi-border p-1">{effectiveBasis
+              ? 'Foreslått GMI for samlet levering.' : effective?.status === 'blocked'
+                ? 'Viser bare rettinger. Avklar leveringsgrunnlaget i FOTO før du retter bildelenkene.'
+                : effective?.status === 'pending' ? 'Viser bare rettinger mens FOTO-valgene kontrolleres …'
+                  : 'Du kontrollerer den foreslåtte kopien. Originalleveransen er uendret.'}</p>
+            {effective?.status === 'blocked' && <ul aria-label="Leveringshindringer" tabIndex={0}
+              className="gmi-focus-ring mt-1 max-h-24 overflow-y-auto break-words text-gmi-text-muted">
+              {[...new Set(effective.errors.map((item) => [item.objectLabel, item.filename, deliveryMessage(item)].filter(Boolean).join(' · ')))]
+                .map((message) => <li key={message}>{message}</li>)}
+            </ul>}
+          </> : !proposed?.ok && <p className="mt-1 text-gmi-text-subtle">{descriptor?.state === 'unloaded' || descriptor?.state === 'loading'
+            ? 'Leser grunnlaget for Foreslått …' : 'Foreslått er utilgjengelig. Den foreslåtte kopien kunne ikke verifiseres.'}</p>}
           {correctionError && <p role="alert">{correctionError}</p>}
         </div>}
       </div>

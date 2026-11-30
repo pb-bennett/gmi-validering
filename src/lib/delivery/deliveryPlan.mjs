@@ -34,7 +34,8 @@ function deliveryDiagnosticContext(snapshot, item) {
   const candidates = intent ? [...intent.transfers, ...intent.exclusions, ...intent.retained, ...intent.included, ...intent.unresolved, ...intent.linksWithoutOccurrence] : [];
   const reference = snapshot.source?.references.find((ref) => ref.id === item.referenceId);
   const entry = candidates.find((row) => (item.selectionKey && row.occurrenceKey === item.selectionKey)
-    || (item.photoId && row.photoId === item.photoId) || (item.referenceId && row.referenceIds?.includes(item.referenceId)));
+    || ((item.photoId || item.occurrenceId) && row.photoId === (item.photoId || item.occurrenceId))
+    || (item.referenceId && row.referenceIds?.includes(item.referenceId)));
   const assetId = item.assetId ?? entry?.assetId;
   const asset = snapshot.photo?.assets.find((row) => row.assetId === assetId);
   const objectKey = item.objectKey ?? entry?.objectKey ?? reference?.objectKey;
@@ -234,19 +235,12 @@ const transferSummary = (entry, checked, extra = {}) => Object.freeze({ transfer
   movedReferences: entry.transferSet.transfers.reduce((sum, item) => sum + item.referenceIds.length, 0), ...extra,
   occurrenceMapping: checked.occurrenceMapping });
 
-/** Opaque, reviewable result. Blocked plans never expose revised GMI bytes. */
-export async function buildDeliveryPlan(snapshot, configuration = {}, { now = () => new Date(), validateGml = () => true } = {}) {
-  const basis = snapshots.get(snapshot);
-  if (!basis) throw new DeliveryError('invalid-snapshot');
-  const errors = [], warnings = [], date = now();
+// Shared proof for coordinated proposals and packages. Only the package caller supplies artifact naming.
+async function preflightDelivery(snapshot, basis, configuration, { date, filename, validateGml }) {
+  const errors = [], warnings = [];
   const error = (code, detail = {}) => errors.push({ code, ...detail });
-  let gmiBytes = null, gmiFingerprint = null, gmiSummary = null, removal = null, photoPlan = null, xml = null, attachments = [], assets = [];
-  // One clock read and one set of filename choices name every artifact; an unusable name fails closed here.
-  const filename = exportFilenameOptions(configuration);
-  let names;
-  try { names = photoExportNames({ date, ...filename }); }
-  catch (failure) { throw failure instanceof ExportFilenameError ? new DeliveryError(failure.code) : failure; }
-  const naming = { ...names, gmiFilename: `${names.basename}.gmi` };
+  let gmiBytes = null, gmiDocument = null, gmiFingerprint = null, gmiSummary = null, removal = null;
+  let photoPlan = null, xml = null, attachments = [], assets = [];
   let transferState = null;
   try {
     const { registry, handle, gmi } = basis;
@@ -394,8 +388,8 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
                 deliveryRemovedReferences: composition.counts.deliveryRemovedReferences, verification: result.verification.composition });
             }
             gmiBytes = result.bytes;
+            gmiDocument = result.document;
             gmiSummary = { fieldEditCount: result.fieldEditCount, removalCounts: result.counts, verification: result.verification,
-              diff: diffGmiDatasets(getGmiDocumentDataset(gmi.document), getGmiDocumentDataset(result.document)),
               changeSets: snapshot.includeFieldChanges ? gmi.session.changeSets.map((item) => ({ id: item.id, label: item.label }))
                 : gmi.session.changeSets.filter((item) => isGmiHyperlinkTransferSet(item)).map((item) => ({ id: item.id, label: item.label })),
               hyperlinkTransfer };
@@ -413,12 +407,44 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
     // Diagnostics never copy file contents or raw parser/provider messages.
     error(failure instanceof DeliveryError ? failure.code : 'delivery-generation-failed');
   }
+  return { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState };
+}
+
+/** Validate the coordinated GMI without creating a package or attesting to a download. */
+export async function buildDeliveryGmiProposal(snapshot, { profile, crs, context } = {}, { now = () => new Date() } = {}) {
+  const basis = snapshots.get(snapshot);
+  if (!basis || ![DELIVERY_MODES.COMBINED, DELIVERY_MODES.SPLIT].includes(snapshot.mode)) throw new DeliveryError('invalid-snapshot');
+  const result = await preflightDelivery(snapshot, basis, { profile, crs, context }, { date: now(), validateGml: () => true });
+  const errors = result.errors.map((item) => deliveryDiagnosticContext(snapshot, item));
+  if (!snapshot.isLive() && !errors.some(({ code }) => code === 'stale-plan')) errors.push({ code: 'stale-plan' });
+  if (!result.gmiDocument && !errors.length) errors.push({ code: 'verification-failed' });
+  return errors.length ? freezeExportData({ ok: false, errors }) : Object.freeze({
+    ok: true, dataset: getGmiDocumentDataset(result.gmiDocument), gmiFingerprint: result.gmiFingerprint, isLive: snapshot.isLive,
+  });
+}
+
+/** Opaque, reviewable result. Blocked plans never expose revised GMI bytes. */
+export async function buildDeliveryPlan(snapshot, configuration = {}, { now = () => new Date(), validateGml = () => true } = {}) {
+  const basis = snapshots.get(snapshot);
+  if (!basis) throw new DeliveryError('invalid-snapshot');
+  const date = now();
+  // One clock read and one set of filename choices name every artifact; an unusable name fails closed here.
+  const filename = exportFilenameOptions(configuration);
+  let names;
+  try { names = photoExportNames({ date, ...filename }); }
+  catch (failure) { throw failure instanceof ExportFilenameError ? new DeliveryError(failure.code) : failure; }
+  const naming = { ...names, gmiFilename: `${names.basename}.gmi` };
+  const { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState }
+    = await preflightDelivery(snapshot, basis, configuration, { date, filename, validateGml });
+  if (!snapshot.isLive() && !errors.some(({ code }) => code === 'stale-plan')) errors.push({ code: 'stale-plan' });
+  const summary = !errors.length && gmiDocument
+    ? { ...gmiSummary, diff: diffGmiDatasets(getGmiDocumentDataset(basis.gmi.document), getGmiDocumentDataset(gmiDocument)) } : gmiSummary;
   const accounting = deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, errors, transferState);
   const plan = freezeExportData({ kind: 'delivery-plan', mode: snapshot.mode, status: errors.length ? 'blocked' : 'ready', naming,
     filename: snapshot.mode === 'gmi-only' ? naming.gmiFilename : naming.zipFilename,
     mimeType: snapshot.mode === 'gmi-only' ? 'application/octet-stream' : 'application/zip',
     errors: errors.map((item) => deliveryDiagnosticContext(snapshot, item)), warnings: warnings.map((item) => deliveryDiagnosticContext(snapshot, item)), attachments, photoPlan,
-    photoDelivery: accounting.details, gmiSummary: errors.length ? null : gmiSummary, gmiFingerprint: errors.length ? null : gmiFingerprint,
+    photoDelivery: accounting.details, gmiSummary: errors.length ? null : summary, gmiFingerprint: errors.length ? null : gmiFingerprint,
     counts: { features: photoPlan?.occurrences.length ?? 0, attachments: attachments.length,
       transferredOccurrences: snapshot.intent?.transfers.length ?? 0,
       ...accounting.counts },

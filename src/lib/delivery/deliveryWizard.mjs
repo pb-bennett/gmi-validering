@@ -57,6 +57,7 @@ export function deliveryWizardStatus(state) {
 
 const messages = {
   'loaded-gmi-binding-required': 'Koble fotolaget til den samme GMI-filen lastet inn som kartlag. Velg et tilknyttet fotolag, eller bruk Kun GMI / Kun GML med bilder.',
+  'proposal-photo-layer-ambiguous': 'Flere fotolag er knyttet til GMI-laget. Leveringsvalgene kan ikke avgrenses til ett fotolag.',
   'field-exclusion-required': 'Bekreft i Innhold at feltrettingene skal utelates, eller velg Samlet levering.',
   'retained-photo-unresolved': 'En bildelenke som beholdes i GMI mangler en entydig originalfil. Last inn riktig bilde og kontroller koblingen i FOTO.',
   'missing-attachment': 'En nødvendig originalfil mangler eller er tom. Last inn bildet på nytt i FOTO.',
