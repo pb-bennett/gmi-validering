@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { chromePath, openTestChrome } from './helpers/chromeHarness.mjs';
+import { gmiText } from './helpers/gmiPhotoFixtures.mjs';
+import { addImportFiles, createLayerWithPlacement, waitForThumbnails } from './helpers/photoImportWizard.mjs';
+import { gpsPng } from './helpers/photoGpsFixtures.mjs';
+import { clickSourceControl, setPhotoFiles } from './helpers/photoSourceWorkflow.mjs';
+
+const app = process.env.PHOTO_UI_URL;
+const screenshots = process.env.PHOTO_NAMING_SCREENSHOT_DIR;
+
+test('sidebar shows FOTO below its GMI source and supports keyboard renaming at both laptop sizes', { skip: !app || !chromePath, timeout: 150000 }, async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'gmi-photo-naming-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const stem = 'SOMBYGGET DEL1 – Syntetisk langt filnavn for kontroll av avkorting og tilgjengelighet';
+  const source = path.join(directory, stem + '.gmi');
+  const photo = path.join(directory, 'a.png');
+  await writeFile(source, Buffer.from(gmiText([{ hyperlink: 'h:1(link:"a.png") ' }]), 'latin1'));
+  await writeFile(photo, gpsPng());
+  if (screenshots) await mkdir(screenshots, { recursive: true });
+  const browser = await openTestChrome();
+  t.after(() => browser.close());
+  const click = (label, scope = 'document') => clickSourceControl(browser, label, scope);
+  const survey = 'document.querySelector("[data-gmi-photo-action]")?.closest(".border-b-2")?.parentElement';
+  const card = 'document.querySelector("section[aria-label^=Fotokartlag]")';
+  const rename = `${card}.querySelector('button[aria-label^="Endre navn"]')`;
+  const dialog = 'document.querySelector("dialog[open]:has(input[required])")';
+  const press = async (key, code, windowsVirtualKeyCode, text) => {
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+  };
+  const capture = async (name) => {
+    if (!screenshots) return;
+    const { data } = await browser.send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(path.join(screenshots, name + '.png'), Buffer.from(data, 'base64'));
+  };
+  await browser.send('Page.navigate', { url: app + '?testmodus=1' });
+  await browser.waitFor('document.querySelector(\'button[aria-label="Lukk Om appen"]\')');
+  await click('Lukk Om appen');
+  await setPhotoFiles(browser, 'input[type=file]', [source]);
+  await browser.waitFor(survey);
+  await click('Koble bilder til GMI-laget', survey);
+  await browser.waitFor('document.querySelector("dialog.photo-collection-dialog[open]")');
+  await addImportFiles(browser, [photo]);
+  await waitForThumbnails(browser);
+  await createLayerWithPlacement(browser, 'gmi-layer');
+  await click('Lukk FOTO');
+  await browser.waitFor(card);
+  assert(await browser.evaluate(`${survey}.nextElementSibling === ${card}`));
+  const name = 'Bilder – ' + stem;
+  assert.equal(await browser.evaluate(`${card}.querySelector('span.truncate').title`), name);
+  for (const [width, height] of [[1280, 720], [1366, 768]]) {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    assert(await browser.evaluate(`(() => {
+      const label = ${card}.querySelector('span.truncate');
+      const list = ${card}.parentElement;
+      return label.scrollWidth > label.clientWidth && label.clientWidth > 0 && list.scrollWidth === list.clientWidth;
+    })()`));
+    await browser.evaluate(`${card}.querySelector('[data-photo-layer-open]').focus()`);
+    await press('Tab', 'Tab', 9);
+    assert(await browser.evaluate(`document.activeElement === ${rename} && ${rename}.matches(':focus-visible')`));
+    await capture(`sidebar-${width}x${height}`);
+    await press('Enter', 'Enter', 13, '\r');
+    await browser.waitFor(dialog);
+    assert(await browser.evaluate(`document.activeElement === ${dialog}.querySelector('input')`));
+    assert(await browser.evaluate(`(() => {
+      const bounds = ${dialog}.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.top >= 0 && bounds.right <= ${width} && bounds.bottom <= ${height};
+    })()`));
+    await capture(`rename-${width}x${height}`);
+    await press('Escape', 'Escape', 27);
+    await browser.waitFor(`!${dialog}`);
+    assert(await browser.evaluate(`document.activeElement === ${rename}`));
+  }
+  await press('Enter', 'Enter', 13, '\r');
+  await browser.waitFor(dialog);
+  await browser.evaluate(`${dialog}.querySelector('input').select()`);
+  await browser.send('Input.insertText', { text: '  ' });
+  assert(await browser.evaluate(`${dialog}.querySelector('button[type=submit]').disabled`));
+  await browser.evaluate(`${dialog}.querySelector('input').select()`);
+  await browser.send('Input.insertText', { text: ' Egne bilder ' });
+  await press('Enter', 'Enter', 13, '\r');
+  await browser.waitFor(`!${dialog}`);
+  assert.equal(await browser.evaluate(`${card}.getAttribute('aria-label')`), 'Fotokartlag Egne bilder');
+  assert(await browser.evaluate(`${survey}.nextElementSibling === ${card}`));
+  const checkbox = `${card}.querySelector('input[type=checkbox]')`;
+  await browser.evaluate(`${checkbox}.focus()`);
+  await press(' ', 'Space', 32, ' ');
+  assert.equal(await browser.evaluate(`${checkbox}.checked`), false);
+  await press(' ', 'Space', 32, ' ');
+  assert.equal(await browser.evaluate(`${checkbox}.checked`), true);
+  await click('Åpne FOTO', card);
+  await browser.waitFor('document.querySelector(".photo-workspace-collection h1")?.textContent === "Egne bilder"');
+  await click('Lukk FOTO');
+  await click('Fjern lag', survey);
+  await click('Fjern', 'document.querySelector(\'dialog[data-gmi-confirm="remove-layer"]\')');
+  await browser.waitFor(`!${survey}`);
+  assert.equal(await browser.evaluate(`${card}.getAttribute('aria-label')`), 'Fotokartlag Egne bilder');
+  await click('Åpne FOTO', card);
+  await browser.waitFor('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length === 1');
+});

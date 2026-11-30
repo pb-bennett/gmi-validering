@@ -63,6 +63,8 @@ for (const kind of ['none', 'exif', 'gml', 'gmi']) test(`${kind}: preview/commit
   const preview = session.previewImport({ loadedReview, placement });
   const result = session.completeImport({ loadedReview, placement, preview });
   assert(result.ok); assert.equal(result.outcome.placed, preview.outcome.placed); assert.equal(result.outcome.total, preview.outcome.total);
+  assert.equal(result.layer.name, 'Bilder');
+  assert.equal(result.layer.sourceGmiLayerId, null);
   assert.equal(result.outcome.placed, kind === 'none' ? 0 : 1);
   assert.equal(result.delivery?.gml ?? 0, preview.delivery?.gml ?? 0);
   assert.equal(result.delivery?.gml ?? 0, ['exif', 'gml'].includes(kind) ? 1 : 0);

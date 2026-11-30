@@ -879,10 +879,8 @@ export function createPhotoSession({
     if (!target && !review.includedIds.length) return { ok: false, error: 'empty-import' };
     // Re-associating a transferred photograph's GMI source would re-derive the occurrences the transfer was verified on.
     if (target && transferLockedSource(target.id, review.source.id)) return transferRefused({}, PHOTO_HYPERLINK_TRANSFER_SOURCE_LOCK_TEXT);
-    let name = 'Bilder', suffix = 1;
-    while ([...layers.values()].some((layer) => layer.name === name)) name = `Bilder (${++suffix})`;
     const ids = Object.freeze([...(target?.photoIds || []), ...review.includedIds]);
-    const base = target || { id: `photo-layer-${createId()}`, type: 'FOTO', name, visible: true, createdAt: Date.now(), spatialSources: [] };
+    const base = target || newPhotoLayer(loadedImport.binding);
     const layer = Object.freeze({ ...base, photoIds: ids, photoCount: ids.length });
     let plan;
     try {
@@ -903,19 +901,25 @@ export function createPhotoSession({
     return { ok: true, layer: layers.get(layer.id), sourceId: review.source.id };
   }
 
+  function newPhotoLayer(binding = null) {
+    const stem = binding?.filename?.replace(/\.gmi$/i, '').trim();
+    const baseName = stem ? `Bilder – ${stem}` : 'Bilder';
+    const names = new Set(Array.from(layers.values(), (layer) => layer.name));
+    let name = baseName, suffix = 1;
+    while (names.has(name)) name = `${baseName} (${++suffix})`;
+    // The collection's origin is independent of later positioning sources and fingerprint rebinding.
+    return { id: `photo-layer-${createId()}`, type: 'FOTO', name, sourceGmiLayerId: binding?.layerId ?? null,
+      visible: true, createdAt: Date.now(), spatialSources: [] };
+  }
+
   function createLayerCore({ captureTimeWrites = [], gmlCaptureRows = [] } = {}) {
     if (loadedImport || draftTargetLayerId || !importIds.length || ['pending', 'error'].includes(positioning.state)) return null;
     const source = positioning.source;
     const attached = source ? attachSource(source, importIds) : null;
-    let suffix = 1;
-    let name = 'Bilder';
-    const names = new Set(Array.from(layers.values(), (layer) => layer.name));
-    while (names.has(name)) name = `Bilder (${++suffix})`;
     const layer = Object.freeze({
-      id: `photo-layer-${createId()}`, type: 'FOTO', name,
+      ...newPhotoLayer(),
       photoIds: Object.freeze([...importIds]), photoCount: importIds.length, assetCount: importIds.length,
       assetIdsByPhotoId: Object.freeze(Object.fromEntries(importIds.map((id) => [id, records.get(id).assetId]))),
-      visible: true, createdAt: Date.now(),
       spatialSources: Object.freeze(attached ? [attached] : []),
       ...photoSpatialCounts(importIds.map((id) => records.get(id))),
     });
@@ -2008,6 +2012,16 @@ export function createPhotoSession({
       if (!layer) return null;
       release(skipped); transferDraft(); publish();
       return layers.get(layer.id);
+    },
+    renameLayer(id, name) {
+      const layer = layers.get(id);
+      const trimmed = typeof name === 'string' ? name.trim() : '';
+      if (!layer || !trimmed) return false;
+      if (layer.name !== trimmed) {
+        layers.set(id, Object.freeze({ ...layer, name: trimmed }));
+        publish();
+      }
+      return true;
     },
     setLayerVisibility(id, visible) {
       const layer = layers.get(id);

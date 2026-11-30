@@ -12,8 +12,24 @@ export function getLayerType(layer) {
 // Presentation seam only. Photo layers never enter survey selectors or feature pipelines.
 // Photo imports are newest-first; the existing authoritative survey order is unchanged.
 export function getWorkspaceLayerEntries(surveyLayers, surveyOrder, photoLayers) {
+  const gmiIds = new Set(surveyOrder.filter((id) => getLayerType(surveyLayers[id]) === 'GMI'));
+  const photosBySource = new Map();
+  const independent = [];
+  for (const layer of photoLayers) {
+    const entry = { id: layer.id, kind: 'photo', layer };
+    const sourceId = layer.sourceGmiLayerId;
+    if (!gmiIds.has(sourceId)) {
+      independent.push(entry);
+      continue;
+    }
+    if (!photosBySource.has(sourceId)) photosBySource.set(sourceId, []);
+    photosBySource.get(sourceId).push({ ...entry, associated: true });
+  }
   return [
-    ...photoLayers.map((layer) => ({ id: layer.id, kind: 'photo', layer })),
-    ...surveyOrder.filter((id) => surveyLayers[id]).map((id) => ({ id, kind: 'survey', layer: surveyLayers[id] })),
+    ...independent,
+    ...surveyOrder.filter((id) => surveyLayers[id]).flatMap((id) => [
+      { id, kind: 'survey', layer: surveyLayers[id] },
+      ...(photosBySource.get(id) || []),
+    ]),
   ];
 }

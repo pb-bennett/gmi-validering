@@ -121,7 +121,7 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
       {/* Layer list */}
       <div className="flex-1 overflow-y-auto overflow-x-visible pb-6">
         {entries.map((entry) => entry.kind === 'photo' ? (
-          <PhotoLayerCard key={entry.id} layer={entry.layer} onOpen={onOpenPhotoLayer} />
+          <PhotoLayerCard key={entry.id} layer={entry.layer} associated={entry.associated} onOpen={onOpenPhotoLayer} />
         ) : (
           <LayerPanel
             key={entry.id}
