@@ -435,6 +435,72 @@ async function readDownload(directory, name) {
   throw new Error(`Download did not arrive: ${name}`);
 }
 
+test('production FOTO transfers a pipe midpoint to GML and downloads a source-preserving combined ZIP',
+  { skip: !chromePath || !app, timeout: 120000 }, async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'gmi-line-delivery-ui-'));
+    const survey = path.join(directory, 'Syntetisk ledningsleveranse.gmi');
+    const image = path.join(directory, 'shared.png');
+    const photograph = gpsPng({ captureTime: '2026:05:12 14:33:02' });
+    const hyperlink = 'h:1(link:"Attachments\\shared.png") ';
+    const points = [{ hyperlink }];
+    const lines = [{ hyperlink, merknad: 'Rør i grøft' }];
+    const original = latin1Bytes(buildGmiText({ points, lines }));
+    const revised = latin1Bytes(buildGmiText({ points, lines: [{ ...lines[0], hyperlink: '' }] }));
+    const rows = "Array.from(document.querySelectorAll('.photo-workspace-list li[data-photo-id]'))";
+    const pointRow = `${rows}.find(row => row.innerText.includes('SYNT-R1'))`;
+    const lineRow = `${rows}.find(row => !row.innerText.includes('SYNT-R1'))`;
+    const inspector = 'document.querySelector(".photo-workspace-inspector")';
+    const gml = `${section}.querySelector('[role=radio][data-destination=gml]')`;
+    const browser = await openTestChrome();
+    try {
+      await writeFile(survey, original); await writeFile(image, photograph);
+      await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
+      const closer = 'document.querySelector(\'button[aria-label="Lukk Om appen"]\')';
+      await browser.waitFor(closer); await browser.evaluate(`${closer}.click()`);
+      await browser.waitFor('document.querySelector("input[type=file]")');
+      await setPhotoFiles(browser, 'input[type=file]', [survey]);
+      const importPhotos = 'document.querySelector(\'button[aria-label="Koble bilder til GMI-laget"]\')';
+      await browser.waitFor(importPhotos); await browser.evaluate(`${importPhotos}.click()`);
+      await browser.waitFor(importDialog);
+      await setPhotoFiles(browser, 'input[aria-label="Velg bildefiler"]', [image]);
+      await waitForThumbnails(browser);
+      await clickImport(browser, 'Neste');
+      await clickImport(browser, 'Opprett fotolag');
+      await browser.waitFor(`${rows}.length === 2 && ${pointRow}`);
+      await browser.evaluate(`${lineRow}.querySelector('.photo-workspace-row').click()`);
+      await browser.waitFor(`${inspector}.innerText.includes('GMI – ledningsmidtpunkt (anslått)') && ${gml}`);
+      assert.equal(await browser.evaluate(`${gml}.getAttribute('aria-disabled')`), null);
+      await browser.evaluate(`${section}.querySelector('[role=radio][data-destination=gmi]').focus()`);
+      await pressKey(browser, 'ArrowRight', KEYS.ArrowRight);
+      await browser.waitFor(`${gml}.getAttribute('aria-checked') === 'true'`);
+      assert.equal(await browser.evaluate(`${pointRow}.querySelector('.photo-delivery-pill').innerText`), 'GMI');
+      await click(browser, 'Eksporter…', 'document');
+      await browser.waitFor(dialog); await choose(browser, 'combined');
+      await review(browser);
+      assert.equal(await status(browser), 'ready', await browser.evaluate(`${dialog}.innerText`));
+      assert(await browser.evaluate(`${dialog}.querySelector('[data-diagnostic-code=estimated-pipe-position]') !== null`));
+      await click(browser, 'Neste');
+      await assertPackageOnly(browser);
+      await screenshot(browser, 'a4-pipe-transfer');
+      const entries = unzipSync((await downloaded(browser, directory, 'Last ned ZIP')).bytes);
+      assert.deepEqual(entries[Object.keys(entries).find((name) => name.endsWith('.gmi'))], revised);
+      const xml = strFromU8(entries[Object.keys(entries).find((name) => name.endsWith('.gml'))]);
+      const { photos } = assertGeminiConventions(xml);
+      assert.equal(photos.length, 1);
+      const field = (name) => photos[0].getElementsByTagNameNS('*', name)[0].textContent;
+      assert.match(field('pos'), /^581943\.500000 6566008\.500000 /);
+      assert.equal(field('fotograferingstidspunkt'), '2026-05-12T14:33:02');
+      assert.equal(field('fotolink'), 'Attachments\\shared.png');
+      assert.deepEqual(Buffer.from(entries['Attachments/shared.png']), photograph);
+      assert.deepEqual(new Uint8Array(await readFile(survey)), original);
+    } finally {
+      await browser.close();
+      const resolved = path.resolve(directory);
+      if (path.dirname(resolved) !== path.resolve(tmpdir()) || !path.basename(resolved).startsWith('gmi-line-delivery-ui-')) throw new Error('Unsafe temporary directory');
+      await rm(resolved, { recursive: true, force: true });
+    }
+  });
+
 test('FOTO-first combined export uses automatic and manual verified bindings and follows the selected photo layer',
   { skip: !chromePath || !app, timeout: 240000 }, async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'gmi-rebinding-ui-'));

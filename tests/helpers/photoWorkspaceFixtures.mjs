@@ -26,7 +26,7 @@ export async function createWorkspaceFixtures(prefix = 'photo-workspace-edit-') 
 }
 
 // Opens the app, imports the photos with EXIF placement and attaches the GMI so the repeated asset has two occurrences.
-export async function openWorkspace(browser, app, fixtures, { width = 1920, height = 1080 } = {}) {
+export async function openWorkspace(browser, app, fixtures, { width = 1920, height = 1080, expectedPhotoCount = 5 } = {}) {
   await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await browser.send('Page.navigate', { url: `${app}?testmodus=1` });
   await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
@@ -38,5 +38,5 @@ export async function openWorkspace(browser, app, fixtures, { width = 1920, heig
   await browser.waitFor('document.querySelector(".photo-collection-dialog[open]")?.dataset.exifPending === "0"', 60000);
   await createLayerWithPlacement(browser, 'exif');
   await stagePhotoSource(browser, fixtures.gmi, 'gmi'); await savePhotoSource(browser, 'gmi'); await closePhotoSources(browser);
-  await browser.waitFor('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length === 5');
+  await browser.waitFor(`document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length === ${expectedPhotoCount}`);
 }

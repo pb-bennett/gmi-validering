@@ -267,7 +267,6 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
                 {association.objectKey === occurrenceObjectKey && <span className="photo-inspector-badge">Denne plasseringen</span>}</p>
               <p>{[object.tema && `TEMA ${object.tema}`, object.type && `Type ${object.type}`, object.geometryScope === 'line' ? 'Ledning' : 'Punkt'].filter(Boolean).join(' · ')}</p>
               {identifiers.length > 0 && <p>{identifiers.map(([key, value]) => `${key} ${value}`).join(' · ')}</p>}
-              {object.geometryScope === 'line' && <p className="photo-inspector-note">Kobling uten posisjon (ledning)</p>}
               <p className="photo-inspector-note break-all">Kilde: {sourceFilename}</p>
               <details><summary>Tekniske detaljer</summary><p className="break-all">GUID: {object.guid || 'Ikke oppgitt'}</p></details>
             </li>;

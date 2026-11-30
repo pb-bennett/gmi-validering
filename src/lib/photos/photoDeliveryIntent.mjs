@@ -63,8 +63,7 @@ export const PHOTO_DELIVERY_REASON_TEXT = Object.freeze({
   'occurrence-changed': 'Plasseringen er koblet til et annet GMI-objekt enn da valget ble gjort.',
   'decision-type-changed': 'Bildet ble valgt uten GMI-lenke, men plasseringen er nå koblet til GMI.',
   'link-removed': 'Plasseringen hadde et leveringsvalg for en GMI-lenke som ikke finnes lenger. Velg Ikke med eller GML for å avklare.',
-  'linked-without-occurrence': 'Bildet er koblet til et GMI-objekt uten egen plassering i FOTO (for eksempel en ledning). Lenken beholdes i GMI.',
-  'line-link-retained': 'Bildet er koblet til en ledning. Lenken beholdes i GMI.',
+  'linked-without-occurrence': 'Bildet er koblet til et GMI-objekt uten egen plassering i FOTO. Lenken beholdes i GMI.',
 });
 
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -99,7 +98,6 @@ export function photoOccurrenceAssociation(layer, record) {
     || edge.referenceIds.some((id) => resolutions[id]?.status !== 'confident' || resolutions[id]?.photoId !== occurrence.assetId)) {
     return result('association-changed', edge);
   }
-  if (source.objectsByKey?.[occurrence.objectKey]?.geometryScope === 'line') return result('line-link-retained', edge);
   return result('confident', edge);
 }
 
@@ -271,7 +269,7 @@ export function buildPhotoDeliverySnapshot(layer, records, decisions, { generati
       linksWithoutOccurrence.push(Object.freeze({ sourceId: source.id, sourceFingerprint: source.fingerprint, objectKey: edge.objectKey,
         assetId: edge.photoId, occurrenceKey: key, referenceIds: Object.freeze(sorted(edge.referenceIds)),
         geometryScope: object?.geometryScope ?? null, objectLabel: object ? gmiObjectLabel(object) : null,
-        reason: object?.geometryScope === 'line' ? 'line-object' : (layer.dismissedGmiPlacements || []).includes(key) ? 'placement-removed' : 'no-occurrence' }));
+        reason: (layer.dismissedGmiPlacements || []).includes(key) ? 'placement-removed' : 'no-occurrence' }));
     }
     return Object.freeze({
       sourceId: source.id,

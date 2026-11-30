@@ -123,7 +123,7 @@ test('Direct delivery cycle: equal badges, canonical inspector sync, shared plac
     } finally { await browser.close(); await fixtures.cleanup(); }
   });
 
-test('Retained line links still explain atomic inspector refusal',
+test('A dismissed line occurrence retains its GMI link and blocks whole-photo exclusion atomically',
   { skip: !chromePath || !app, timeout: 120000 }, async () => {
     const fixtures = await createWorkspaceFixtures('photo-exclusion-blocked-'), browser = await openTestChrome();
     await writeFile(fixtures.gmi, gmiText([
@@ -132,9 +132,19 @@ test('Retained line links still explain atomic inspector refusal',
       { scope: 'line', guid: '00000000-0000-4000-8000-000000000009', label: 'Ledning', hyperlink: 'h:1(link:"shared.png") ' },
     ]));
     try {
-      await openWorkspace(browser, app, fixtures, { width: 1366, height: 768 });
-      const ids = await browser.evaluate(`Array.from(document.querySelectorAll('.photo-workspace-list li[data-photo-id]')).map(e=>({id:e.dataset.photoId,name:e.querySelector('.photo-workspace-filename').innerText}))`);
-      const shared = ids.find((item) => item.name === 'shared.png').id, single = ids.find((item) => item.name === 'IMG_2.png').id;
+      await openWorkspace(browser, app, fixtures, { width: 1366, height: 768, expectedPhotoCount: 6 });
+      const ids = await browser.evaluate(`Array.from(document.querySelectorAll('.photo-workspace-list li[data-photo-id]')).map(e=>({id:e.dataset.photoId,name:e.querySelector('.photo-workspace-filename').innerText,text:e.innerText}))`);
+      const line = ids.find((item) => item.text.includes('Ledning')).id;
+      const shared = ids.find((item) => item.name === 'shared.png' && item.id !== line).id;
+      const single = ids.find((item) => item.name === 'IMG_2.png').id;
+      await click(browser, 'Fjern bilder fra laget…', 'document');
+      await browser.waitFor(`${collection}.dataset.mode === 'remove'`);
+      await browser.evaluate(`${row(line)}.querySelector('input').click()`);
+      await browser.evaluate(`Array.from(document.querySelectorAll('.photo-removal-actions button')).find(b=>b.innerText.startsWith('Fjern 1')).click()`);
+      const removeDialog = 'document.querySelector(".photo-remove-confirmation[open]")';
+      await browser.waitFor(removeDialog);
+      await click(browser, 'Fjern fra lag', removeDialog);
+      await browser.waitFor(`!${row(line)} && !${removeDialog}`);
       await browser.evaluate(`${row(shared)}.querySelector('.photo-workspace-row').click()`);
       await click(browser, 'Ta ut alle plasseringer av bildet', 'document.querySelector(".photo-exclusion-inspector")');
       await browser.waitFor(dialog);

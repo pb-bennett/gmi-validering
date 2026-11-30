@@ -11,6 +11,8 @@ import { planAttachmentNames } from '../src/lib/photos/export/attachmentNames.mj
 import { exportFixture } from './helpers/photoExportFixtures.mjs';
 import { deliveryReport } from '../src/lib/delivery/deliveryWizard.mjs';
 import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
+import { buildGmiText, latin1Bytes } from './helpers/gmiHyperlinkRemovalFixtures.mjs';
+import { isEstimatedPipePosition } from '../src/lib/photos/photoSpatial.mjs';
 
 const archive = async (plan) => unzipSync(new Uint8Array(await (await buildDeliveryPackage(plan)).arrayBuffer()));
 const ready = (plan) => assert.equal(plan.status, 'ready', JSON.stringify(plan.errors));
@@ -103,6 +105,73 @@ test('each transfer maps to a separate GML record even for a shared photograph',
     assert.equal(p.counts.features, 2); assert.equal(p.attachments.length, 1);
     assert(!strFromU8(getDeliveryGmiBytes(p)).includes('shared.png'));
     assert.notEqual(p.photoPlan.occurrences[0].guid, p.photoPlan.occurrences[1].guid);
+  } finally { f.session.clear(); }
+});
+
+test('pipe midpoint transfer exports only the selected line occurrence and patches only its GMI hyperlink', async () => {
+  const shared = 'h:1(link:"Attachments\\shared.png") ';
+  const other = 'h:1(link:"Attachments\\only.png" sign:"Syntetisk") ';
+  const points = [{ hyperlink: shared }];
+  const lines = [
+    { hyperlink: other + 'h:2(link:"Attachments\\shared.png") ', merknad: 'Rør i grøft' },
+    { hyperlink: shared },
+  ];
+  const f = await deliveryFixture({ points, lines, unplaced: true });
+  const configuration = { profile: 'legacy2019' };
+  try {
+    const pipe = f.photos().find((photo) => photo.originalFilename === 'shared.png'
+      && photo.occurrence.object.geometryScope === 'line' && photo.occurrence.object.sourceIndex === 0);
+    const siblings = f.photos().filter((photo) => photo.assetId === pipe.assetId && photo.id !== pipe.id);
+    assert.deepEqual(siblings.map((photo) => photo.occurrence.object.geometryScope).sort(), ['line', 'point']);
+    assert(f.session.setDeliveryIntent(f.layerId, [pipe.id], 'transfer').ok);
+    await blocked(await f.plan('combined', configuration), 'selected-photo-not-exported');
+
+    const ticket = f.session.beginSourceWorkflow(f.layerId);
+    const positionPlan = f.session.reviewSourceWorkflowPositions(ticket);
+    const requests = positionPlan.rows.map((row) => ({ photoId: row.photoId, candidateId: row.options.find((option) => option.kind === 'gmi').id }));
+    assert(f.session.commitSourceWorkflow(ticket, { plan: positionPlan, requests }).ok);
+    f.session.endSourceWorkflow(ticket);
+    assert(isEstimatedPipePosition(f.session.getPhoto(pipe.id).spatial.current));
+    assert(f.session.setCaptureMetadata(f.layerId, [pipe.id], 'captureTime', null).ok);
+    const missingTime = await f.plan('combined', configuration);
+    await blocked(missingTime, 'capture-time-required');
+    assert.throws(() => getDeliveryGml(missingTime), { code: 'blocked-plan' });
+    assert(f.session.setCaptureMetadata(f.layerId, [pipe.id], 'captureTime', '2026-05-12T14:33:02').ok);
+
+    const standalone = await f.plan('photos-only', configuration);
+    ready(standalone);
+    assert.equal(standalone.counts.features, 4, 'Kun GML uses its independent scope');
+    assert.equal(getDeliveryGmiBytes(standalone), null);
+    f.stage();
+    await blocked(await f.plan('split', configuration), 'field-exclusion-required');
+    const split = await f.plan('split', configuration, { includeFieldChanges: false });
+    const combined = await f.plan('combined', configuration);
+    const revisedLines = [{ ...lines[0], hyperlink: other }, lines[1]];
+    const expected = [
+      latin1Bytes(buildGmiText({ points, lines: revisedLines })),
+      latin1Bytes(buildGmiText({ points: [{ ...points[0], merknad: 'Corrected synthetic note' }], lines: revisedLines })),
+    ];
+    for (const [index, plan] of [split, combined].entries()) {
+      ready(plan);
+      const entries = await archive(plan);
+      assert.deepEqual(entries[plan.naming.gmiFilename], expected[index], 'all non-target GMI bytes are preserved');
+      const xml = strFromU8(entries[plan.naming.gmlFilename]);
+      assert(validateDeliveryGml(xml, plan.photoPlan));
+      assert.match(xml, /<gml:pos>581943\.500 6566008\.500<\/gml:pos>/);
+      assert.match(xml, /2026-05-12T14:33:02/);
+      assert.deepEqual(plan.photoPlan.occurrences.map((row) => row.occurrenceId), [pipe.id]);
+      assert(plan.warnings.some((row) => row.code === 'estimated-pipe-position'));
+      assert.deepEqual(Object.keys(entries).filter((name) => name.startsWith('Attachments/')).sort(), ['Attachments/only.png', 'Attachments/shared.png']);
+      assert.deepEqual(entries['Attachments/shared.png'], new Uint8Array(await f.session.getAssetFile(pipe.assetId).arrayBuffer()));
+    }
+    assert(f.session.setDeliveryIntent(f.layerId, [pipe.id], 'keep-link').ok);
+    assert.throws(() => getDeliveryGmiBytes(combined), { code: 'stale-plan' });
+    const restored = await f.plan('split', configuration, { includeFieldChanges: false });
+    ready(restored);
+    assert.equal(getDeliveryGml(restored), null);
+    assert.deepEqual(getDeliveryGmiBytes(restored), f.bytes);
+    assert.deepEqual(getGmiSourceBytes(f.registry.getSession(f.handle).session.document), f.bytes);
+    assert.deepEqual(new Uint8Array(await f.file.arrayBuffer()), f.bytes);
   } finally { f.session.clear(); }
 });
 

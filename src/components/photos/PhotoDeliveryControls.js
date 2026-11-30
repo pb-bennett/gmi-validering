@@ -20,7 +20,7 @@ const proposedNote = (photo) => photo.staged?.direction && !photo.staged?.positi
   ? 'Foreslått GML fordi retningen er endret. Retningen kan bare leveres i GML. Lagres sammen med retningen; GMI-objektet beholdes som opphav.'
   : photo.staged?.direction
     ? 'Foreslått GML fordi plasseringen og retningen er endret. Lagres sammen med endringene; GMI-objektet beholdes som opphav.'
-    : 'Foreslått GML fordi plasseringen er flyttet fra GMI-punktet. Lagres sammen med plasseringen; GMI-objektet beholdes som opphav.';
+    : 'Foreslått GML fordi bildet er flyttet fra GMI-posisjonen. Forslaget lagres sammen med plasseringen. GMI-objektet beholdes som opphav.';
 
 export const photoPlacementName = (photo) => photo.occurrence?.object ? gmiObjectContext(photo.occurrence.object) : 'uten GMI-objekt';
 

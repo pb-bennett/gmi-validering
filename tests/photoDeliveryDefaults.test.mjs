@@ -121,15 +121,15 @@ for (const workflow of ['source wizard', 'direct positioning']) test(`${workflow
     ? session.applySourceWorkflowPositions(ticket, session.reviewSourceWorkflowPositions(ticket), requests)
     : session.applyPhotoPositioning(layer.id, { kind: 'exif', memberIds: photos.map((photo) => photo.id), requests });
   assert(result.ok);
-  // B1.1 (approved contract change): the GMI-linked photo accepts an EXIF position away from its GMI object, so its
-  // untouched GMI default becomes an automatic GML transfer that preserves the accepted position.
-  assert.deepEqual(new Set(result.deliveryIds), new Set([id('gps.png'), id('linked.png')]));
-  assert.deepEqual({ gml: result.delivery.gml, gmi: result.delivery.gmi, keptExplicit: result.delivery.keptExplicit }, { gml: 2, gmi: 0, keptExplicit: 0 });
+  // Accepting an EXIF position away from the GMI point or midpoint transfers the untouched GMI default.
+  assert.deepEqual(new Set(result.deliveryIds), new Set([id('gps.png'), id('linked.png'), id('line.png')]));
+  assert.deepEqual({ gml: result.delivery.gml, gmi: result.delivery.gmi, keptExplicit: result.delivery.keptExplicit }, { gml: 3, gmi: 0, keptExplicit: 0 });
   const entries = session.getLayerDelivery(layer.id).byPhotoId;
   assert.equal(entries[id('gps.png')].status, 'include');
   assert.equal(entries[id('linked.png')].status, 'transfer');
   assert.equal(entries[id('linked.png')].automatic, true);
-  assert.equal(entries[id('line.png')].status, 'keep-link');
+  assert.equal(entries[id('line.png')].status, 'transfer');
+  assert.equal(entries[id('line.png')].automatic, true);
   assert.equal(entries[id('line.png')].canInclude, false);
   assert.equal(entries[excluded].status, 'not-selected');
   assert.equal(entries[id('no-gps.png')].status, 'not-selected');

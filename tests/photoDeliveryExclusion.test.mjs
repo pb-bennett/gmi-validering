@@ -93,16 +93,17 @@ test('unsafe and stale session selections refuse all writes; reviewed confirmati
   } finally { f.session.clear(); }
 });
 
-test('line links and removed FOTO placements block whole-photo exclusion without skipping the retained link', async () => {
+test('removed point and line placements block whole-photo exclusion without skipping the retained link', async () => {
   for (const line of [false, true]) {
     const f = await deliveryFixture(line ? { lines: [{ hyperlink: 'h:1(link:"Attachments\\shared.png") ' }] } : {});
     try {
       const [a, b] = f.photos().filter((photo) => photo.occurrence);
-      if (!line) f.session.removeLayerPhotos(f.layerId, [b.id], { confirmed: true });
+      const removed = line ? f.photos().find((photo) => photo.occurrence?.object.geometryScope === 'line') : b;
+      assert.deepEqual(f.session.removeLayerPhotos(f.layerId, [removed.id], { confirmed: true }), [removed.id]);
       const before = f.session.getPhotoDeliverySnapshot(f.layerId);
       const result = f.session.setPhotoDeliveryExclusion(f.layerId, [a.id]);
       assert.equal(result.ok, false);
-      assert(result.blocked.some((item) => item.reason === (line ? 'line-link-retained' : 'links-without-occurrence')));
+      assert(result.blocked.some((item) => item.reason === 'links-without-occurrence'));
       assert.equal(f.session.getPhotoDeliverySnapshot(f.layerId).stateKey, before.stateKey);
       assert(f.session.setPhotoDeliveryExclusion(f.layerId, [a.id], { scope: 'occurrences' }).ok);
       assert.equal(f.session.getLayerDelivery(f.layerId).assets[a.assetId].status, 'partial');

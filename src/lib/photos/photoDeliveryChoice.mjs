@@ -23,7 +23,7 @@ export function planPhotoExclusion(delivery, layer, photoIds, { scope = 'photo',
   const fail = (photoId, reason) => blocked.push({ photoId, reason, text: PHOTO_DELIVERY_REASON_TEXT[reason]
     || ({ 'stale-occurrence': 'Plasseringen finnes ikke lenger i fotolaget.',
       'invalid-selection': 'Velg minst én gyldig plassering.',
-      'links-without-occurrence': 'Bildet har GMI-lenker uten FOTO-plassering, for eksempel en ledning eller en fjernet plassering. Lenken og filen beholdes.' })[reason]
+      'links-without-occurrence': 'Bildet har GMI-lenker uten FOTO-plassering. Lenken og filen beholdes.' })[reason]
     || 'Leveringsvalget må gjennomgås før bildet kan endres.' });
   if (!layer || !delivery || !['photo', 'occurrences'].includes(scope) || typeof include !== 'boolean'
     || !Array.isArray(photoIds) || !photoIds.length || new Set(photoIds).size !== photoIds.length) fail(null, 'invalid-selection');
@@ -165,7 +165,7 @@ export function photoOriginGmiPosition(photo) {
   if (!occurrence?.key) return null;
   const candidate = photo.spatial?.candidates?.find((item) => item.kind === 'gmi' && item.provenance?.key === occurrence.key
     && item.sourceId === occurrence.sourceId);
-  return occurrence.object?.geometryScope !== 'line' && isPhotoPosition(candidate?.position) ? candidate.position : null;
+  return isPhotoPosition(candidate?.position) ? candidate.position : null;
 }
 
 // A GMI-linked occurrence in its untouched GMI default that can still be transferred to GML.
@@ -195,7 +195,7 @@ export const photoRotationProposesTransfer = (entry) => isUntouchedGmiDefault(en
 
 /**
  * Whether moving a default GMI occurrence to `position` proposes GMI → GML: only when the new position is further from
- * the originating GMI point than the shared positioning tolerance. Returning to the GMI point proposes nothing.
+ * the originating GMI position than the shared positioning tolerance. Returning to that position proposes nothing.
  */
 export function photoMoveProposesTransfer(photo, entry, position) {
   if (!isUntouchedGmiDefault(entry)) return false;
@@ -207,7 +207,7 @@ export function photoMoveProposesTransfer(photo, entry, position) {
 /**
  * B1.1: the automatic delivery consequence of accepting `position` for one occurrence, under the same tolerance and the
  * same «never replace a stored or explicit choice» rule as the defaults above. Every occurrence is judged against its
- * own originating GMI point, so repeated photographs are decided per placement. Only the distance counts: a new
+ * own originating GMI position, so repeated photographs are decided per placement. Only the distance counts: a new
  * coordinate source at a compatible position changes nothing.
  * - 'transfer': an untouched GMI default moves away from its GMI object and becomes GML (automatic).
  * - 'restore': an automatic GML transfer comes back to its GMI object and returns to the GMI default.
@@ -218,7 +218,7 @@ export function photoMoveProposesTransfer(photo, entry, position) {
  *
  * Batch 2C: `rotated` means the same commit accepts a changed direction. A rotation of an untouched GMI default is a
  * 'transfer' like a move (the direction can only be delivered in GML), with or without a position; `position` may then
- * be null. A return to the GMI point never restores GMI for a photo whose direction the user set (now or before),
+ * be null. A return to the original GMI position never restores GMI for a photo whose direction the user set (now or before),
  * because the GMI delivery would drop that direction.
  */
 export function photoPositionDeliveryEffect(photo, entry, position, { includeUnlinked = false, rotated = false } = {}) {

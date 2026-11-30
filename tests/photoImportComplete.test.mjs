@@ -336,7 +336,7 @@ test('mixed GMI references retain precedence and links while a valid estimated m
   assert(isEstimatedPipePosition(pipePhoto.spatial.current));
   assert.equal(invalidPhoto.spatial.current, null);
   assert.equal(session.getLayerDelivery(layerId).byPhotoId[pipePhoto.id].status, 'keep-link');
-  assert.equal(session.setDeliveryIntent(layerId, [pipePhoto.id], 'transfer').ok, false);
+  assert(session.setDeliveryIntent(layerId, [pipePhoto.id], 'transfer').ok);
   assert(session.fillMissingPhotoValues(layerId, 'direction', 45).ok);
 
   const config = { profile: 'legacy2019', crs: 'EPSG:25832' };
@@ -364,6 +364,7 @@ test('mixed GMI references retain precedence and links while a valid estimated m
   assert.deepEqual(invalidPlan.errors.map(({ code }) => code), ['no-placed-photos']);
   assert.throws(() => serializePhotoExport(invalidPlan), /blokkerende feil/);
 
+  assert(session.setDeliveryIntent(layerId, [pipePhoto.id], 'keep-link').ok);
   const move = session.applyPhotoEdits(session.beginPhotoEdits(layerId), [{ photoId: pipePhoto.id, position }]);
   assert(move.ok);
   assert.equal(move.transferIds.length, 0);

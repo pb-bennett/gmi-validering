@@ -14,12 +14,13 @@ import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const point = (longitude = 10) => ({ crs: 'EPSG:4326', longitude, latitude: 60 });
 const KUM1 = '00000000-0000-4000-8000-000000000001', KUM2 = '00000000-0000-4000-8000-000000000002', KUM3 = '00000000-0000-4000-8000-000000000003';
-// Kum 1 and Kum 2 share a.jpg; Kum 3 has b.jpg; a line links c.jpg (no FOTO occurrence); d.jpg has no GMI reference.
+const LINE = '00000000-0000-4000-8000-000000000010';
+// Kum 1 and Kum 2 share a.jpg; Kum 3 has b.jpg; a line links c.jpg; d.jpg has no GMI reference.
 const OBJECTS = [
   { guid: KUM1, label: 'Kum 1', hyperlink: 'h:1(link:"Attachments\\a.jpg") ', xyz: '581930 6566000 1' },
   { guid: KUM2, label: 'Kum 2', hyperlink: 'h:1(link:"Attachments\\a.jpg") ', xyz: '582030 6566100 1' },
   { guid: KUM3, label: 'Kum 3', hyperlink: 'h:1(link:"Attachments\\b.jpg") ', xyz: '582050 6566120 1' },
-  { scope: 'line', guid: '00000000-0000-4000-8000-000000000010', label: 'Ledning', hyperlink: 'h:1(link:"Attachments\\c.jpg") ' },
+  { scope: 'line', guid: LINE, label: 'Ledning', hyperlink: 'h:1(link:"Attachments\\c.jpg") ' },
 ];
 
 async function setup() {
@@ -50,14 +51,14 @@ test('one click toggles GMI -> GML -> Ikke -> GMI for exactly one occurrence; a 
   const f = await setup();
   const kum1 = f.byObject(KUM1), kum2 = f.byObject(KUM2);
   assert.equal(kum1.assetId, kum2.assetId, 'one physical photograph, two placements');
-  assert.deepEqual(f.destinations(), { [KUM1]: 'gmi', [KUM2]: 'gmi', [KUM3]: 'gmi', 'c.jpg': 'gmi', 'd.jpg': 'excluded' });
+  assert.deepEqual(f.destinations(), { [KUM1]: 'gmi', [KUM2]: 'gmi', [KUM3]: 'gmi', [LINE]: 'gmi', 'd.jpg': 'excluded' });
   const counts = () => photoDeliveryDestinationCounts(f.session.getLayerDelivery(f.layer.id));
   assert.deepEqual(counts(), { gmi: 4, gml: 0, excluded: 0, notSelected: 1, review: 0 });
 
   let result = f.toggle(kum1);
   assert(result.ok); assert.deepEqual(result.changedIds, [kum1.id]);
   assert.equal(result.entry.status, 'transfer');
-  assert.deepEqual(f.destinations(), { [KUM1]: 'gml', [KUM2]: 'gmi', [KUM3]: 'gmi', 'c.jpg': 'gmi', 'd.jpg': 'excluded' }, 'Kum 2 is untouched');
+  assert.deepEqual(f.destinations(), { [KUM1]: 'gml', [KUM2]: 'gmi', [KUM3]: 'gmi', [LINE]: 'gmi', 'd.jpg': 'excluded' }, 'Kum 2 is untouched');
   assert.deepEqual(counts(), { gmi: 3, gml: 1, excluded: 0, notSelected: 1, review: 0 });
   result = f.toggle(kum2);
   assert.deepEqual(result.changedIds, [kum2.id]);
@@ -76,9 +77,9 @@ test('one click toggles GMI -> GML -> Ikke -> GMI for exactly one occurrence; a 
   assert.deepEqual(snapshot.removalSelections.map((item) => item.key), [kum2.occurrence.key]);
 });
 
-test('unlinked placements toggle «Ikke med» <-> GML and never offer GMI; line-linked photos stay in GMI', async () => {
+test('unlinked placements toggle «Ikke med» <-> GML and line occurrences use the same choices as point occurrences', async () => {
   const f = await setup();
-  const unlinked = f.byName('d.jpg'), line = f.byName('c.jpg');
+  const unlinked = f.byName('d.jpg'), line = f.byObject(LINE);
   assert.deepEqual(photoDeliveryOptions(f.entry(unlinked)).map(({ key, label, active }) => [key, label, active]), [['excluded', 'Ikke', true], ['gml', 'GML', false]]);
   assert(!photoDeliveryOptions(f.entry(unlinked)).some((item) => item.key === 'gmi'), 'no invalid GMI destination');
   assert.equal(f.toggle(unlinked).entry.status, 'include');
@@ -86,13 +87,12 @@ test('unlinked placements toggle «Ikke med» <-> GML and never offer GMI; line-
   assert.equal(f.toggle(unlinked).entry.status, 'not-selected');
 
   const lineEntry = f.entry(line);
-  assert(lineEntry.linkedWithoutOccurrence);
-  assert.deepEqual(photoDeliveryOptions(lineEntry).map(({ key, active, disabled }) => [key, active, disabled]), [['gmi', true, true]]);
-  assert.equal(photoDeliveryToggleTarget(lineEntry), null);
-  const blocked = f.toggle(line);
-  assert.equal(blocked.ok, false); assert.equal(blocked.error, 'not-changeable');
-  assert.match(blocked.reason, /Lenken beholdes i GMI/);
-  assert.equal(f.entry(line).status, 'keep-link');
+  assert.equal(lineEntry.association.geometryScope, 'line');
+  assert.deepEqual(photoDeliveryOptions(lineEntry).map(({ key, active, disabled }) => [key, active, disabled]),
+    [['gmi', true, false], ['gml', false, false], ['excluded', false, false]]);
+  assert.equal(f.toggle(line).entry.status, 'transfer');
+  assert.equal(f.toggle(line).entry.status, 'exclude');
+  assert.equal(f.toggle(line).entry.status, 'keep-link');
 });
 
 test('transfer unavailable or needing review: clicks never write an invalid decision and review requires an explicit inspector choice', async () => {

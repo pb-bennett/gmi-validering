@@ -125,16 +125,20 @@ test('FOTO delivery intent: compact inspector toggle, direct-click planning, ind
       await select('Kum 1');
       assert.equal(await browser.evaluate(`${option('gml')}.getAttribute('aria-checked')`), 'true', 'the decision survives inspector navigation');
 
-      // Unlinked photo: «Ikke med» / GML, never an invalid GMI destination. Line-only link: fixed GMI.
+      // Unlinked photos offer «Ikke med» and GML. A line occurrence can switch from its GMI default to GML and back.
       await select('d.png');
       assert.deepEqual(await browser.evaluate(`Array.from(${section}.querySelectorAll('[role=radio]')).map((b) => b.innerText.trim())`), ['Ikke', 'GML']);
       await browser.evaluate(`${option('gml')}.click()`);
       await browser.waitFor(`${option('gml')}.getAttribute('aria-checked') === 'true'`);
       assert.equal(await pill('d.png'), 'GML');
       await select('c.png');
-      assert(await browser.evaluate(`${option('gml')}.title.includes('Lenken beholdes i GMI')
-        && ${option('gml')}.getAttribute('aria-disabled') === 'true'
-        && ${option('excluded')}.getAttribute('aria-disabled') === 'true' && ${option('gmi')}.getAttribute('aria-checked') === 'true'`));
+      assert(await browser.evaluate(`${option('gml')}.getAttribute('aria-disabled') !== 'true'
+        && ${option('gmi')}.getAttribute('aria-checked') === 'true'`));
+      await browser.evaluate(`${option('gml')}.click()`);
+      await browser.waitFor(`${option('gml')}.getAttribute('aria-checked') === 'true'`);
+      assert.equal(await pill('c.png'), 'GML');
+      await browser.evaluate(`${option('gmi')}.click()`);
+      await browser.waitFor(`${option('gmi')}.getAttribute('aria-checked') === 'true'`);
 
       // Delivery controls are available directly in ordinary browsing.
       assert.equal(await browser.evaluate('document.querySelectorAll(".photo-delivery-bar").length'), 0);
@@ -181,11 +185,10 @@ test('FOTO delivery intent: compact inspector toggle, direct-click planning, ind
       await pressKey(' ', 32, 'Space');
       await browser.waitFor(`${rowOf('Kum 2')}.querySelector('.photo-delivery-pill')?.innerText === 'GMI'`);
       await planRow('d.png', 'GML');
-      // A line-only link cannot change: explained, nothing written.
-      assert.equal(await browser.evaluate(`${rowOf('c.png')}.querySelector('.photo-delivery-row-button').getAttribute('aria-disabled')`), 'true');
-      assert.match(await browser.evaluate(`${rowOf('c.png')}.querySelector('.photo-delivery-row-button').title`), /Lenken beholdes i GMI/);
-      await browser.evaluate(`${rowOf('c.png')}.querySelector('.photo-delivery-row-button').click()`);
-      assert.equal(await pill('c.png'), 'GMI');
+      // The row control cycles line occurrences independently as well.
+      await planRow('c.png', 'GML');
+      await planRow('c.png', 'Ikke');
+      await planRow('c.png', 'GMI');
       assert.deepEqual(await Promise.all(['Kum 1', 'Kum 2', 'Kum 3', 'd.png'].map(pill)), ['GML', 'GMI', 'GML', 'GML']);
       assert.equal(await browser.evaluate('document.querySelectorAll("button button").length'), 0);
       for (const [width, height] of [[1280, 720], [1366, 768]]) {

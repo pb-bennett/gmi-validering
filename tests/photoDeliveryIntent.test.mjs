@@ -55,16 +55,16 @@ async function setup({ names = ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'], objects = D
   return { session, layer, bytes, byObject, byName, photos, delivery, status, setLive: (value) => { live = value; } };
 }
 
-test('defaults: GMI-linked occurrences keep their link, unlinked occurrences are not included, line-only links stay in the GMI', async () => {
+test('defaults: point and line occurrences keep their GMI links and unlinked occurrences are not included', async () => {
   const { delivery, status, byObject, byName } = await setup();
   for (const guid of [KUM1, KUM2, KUM3]) assert.equal(status(byObject(guid)), 'keep-link');
   assert.equal(status(byName('d.jpg')[0]), 'not-selected');
   const [c] = byName('c.jpg');
   const entry = delivery().byPhotoId[c.id];
   assert.equal(entry.status, 'keep-link');
-  assert.equal(entry.association.state, 'line-link-retained');
+  assert.equal(entry.association.state, 'confident');
   assert.equal(entry.canInclude, false);
-  assert.equal(entry.canTransfer, false);
+  assert.equal(entry.canTransfer, true);
   const { summary } = delivery();
   assert.deepEqual(summary.occurrences, { 'keep-link': 5, transfer: 0, exclude: 0, include: 0, 'not-selected': 1, review: 0 });
   assert.deepEqual(summary.assets, { 'keep-link': 3, transfer: 0, exclude: 0, include: 0, 'not-selected': 1, review: 0 });

@@ -8,7 +8,7 @@ import { gpsPng } from './helpers/photoGpsFixtures.mjs';
 import { gmiText } from './helpers/gmiPhotoFixtures.mjs';
 import { clickSourceControl } from './helpers/photoSourceWorkflow.mjs';
 import { clickImport, chooseImportPlacement, createLayerWithoutPlacement, createLayerWithPlacement, waitForThumbnails, importDialog } from './helpers/photoImportWizard.mjs';
-import { dragSelectedMarker, enterEditMode, saveEdits } from './helpers/photoWorkspace.mjs';
+import { commandBar, dragSelectedMarker, enterEditMode, saveEdits } from './helpers/photoWorkspace.mjs';
 import { buildPreview, canDownload, closeExport, exportDialog, openExport, showReview } from './helpers/photoExportWizard.mjs';
 const app=process.env.PHOTO_UI_URL;
 const screenshotRoot=process.env.PHOTO_SCREENSHOT_DIR || path.join(tmpdir(),'photo-import-wizard-acceptance');
@@ -106,10 +106,16 @@ test('unified import wizard: all entry contexts, sources, exceptions, lifecycle 
  await closeExport(browser);
  await enterEditMode(browser);
  await dragSelectedMarker(browser, 30, 20);
+ const linePill = `${lineRow}.querySelector('.photo-delivery-pill')`;
+ await browser.waitFor(`${linePill}.innerText === 'GML'`);
+ await browser.evaluate(`${commandBar}.querySelector('[aria-label="Angre"]').click()`);
+ await browser.waitFor(`${linePill}.innerText === 'GMI'`);
+ await browser.evaluate(`${commandBar}.querySelector('[aria-label="Gjør om"]').click()`);
+ await browser.waitFor(`${linePill}.innerText === 'GML'`);
  await saveEdits(browser);
  await browser.waitFor(`${inspector}.innerText.includes('GMI · justert')`);
  assert.notEqual(await browser.evaluate(coordinates), beforeMove);
- assert.equal(await browser.evaluate(`${lineRow}.querySelector('.photo-delivery-pill').innerText`), 'GMI');
+ assert.equal(await browser.evaluate(`${linePill}.innerText`), 'GML');
  await click('Lukk FOTO');await open();await add();await browser.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await browser.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await browser.waitFor('!document.querySelector(".photo-collection-dialog")');await open();assert.equal(await browser.evaluate(`${importDialog}.querySelectorAll('.photo-collection-card').length`),0);await clickImport(browser,'Avbryt');
  // A general import can attach an already loaded source after photo selection.
  await open();await add();await chooseImportPlacement(browser,'gmi');await clickImport(browser,'Bruk loaded-source.gmi');await browser.waitFor(`${importDialog}.innerText.includes('loaded-source.gmi')`);await createLayerWithPlacement(browser,'gmi');
