@@ -166,6 +166,22 @@ export function createPhotoSession({
   // photograph (every occurrence of a moved asset) or source are refused here, whoever calls them; everything else
   // in the layer stays available. Undo/discard in Rettinger lifts the lock. A failing guard fails closed.
   let transferGuard = hyperlinkTransferGuard;
+  let gmiCorrectionView;
+  let presentedLinkMoves;
+  const correctionFor = (source) => gmiCorrectionView?.(source?.loadedBinding) ?? null;
+  const correctionKeys = (sources = []) => sources.map((source) => correctionFor(source)?.revision ?? null);
+  function projectGmiObject(objects, object) {
+    const revised = objects?.[object?.objectKey];
+    return revised && revised.sourceIndex === object.sourceIndex && revised.parserId === object.parserId
+      && revised.guid === object.guid ? revised : object;
+  }
+  function projectGmiSource(source) {
+    if (!source || source.kind !== 'gmi') return source;
+    const objects = correctionFor(source)?.objects();
+    if (!objects) return source;
+    return { ...source, objectsByKey: Object.fromEntries(Object.entries(source.objectsByKey)
+      .map(([key, object]) => [key, projectGmiObject(objects, object)])) };
+  }
   const FAILED_GUARD = Object.freeze({ active: true, failed: true, assetIds: Object.freeze([]), sourceIds: Object.freeze([]) });
   function transferLock(layerId) {
     if (!transferGuard) return null;
@@ -599,6 +615,8 @@ export function createPhotoSession({
 
   function planGmiAssociations(layer, source, associationLedger, occurrenceId = () => createId()) {
     const layerId = layer.id, sourceId = source.id;
+    const moveOwner = correctionFor(source)?.moveOwner;
+    if (moveOwner && moveOwner !== layerId) throw new Error(PHOTO_HYPERLINK_TRANSFER_ACTIVE);
     const existing = layer.spatialSources.some((item) => item.id === sourceId);
     const additions = [], replacements = new Map(), memberList = [...layer.photoIds];
     const dismissed = new Set(layer.dismissedGmiPlacements || []);
@@ -614,6 +632,9 @@ export function createPhotoSession({
           .filter((record) => record.assetId === assetId);
         let record = peers.find((item) => item.occurrence?.key === key);
         if (record?.occurrence.sourceId === sourceId) continue;
+        if (record && ['transfer', 'exclude'].includes(deliveryDecisions.get(record.id)?.intent)) {
+          throw new Error('review-changed');
+        }
         record = record || peers.find((item) => !item.occurrence) || makeOccurrence(assetId, occurrenceId(assetId, key));
         const { occurrence, candidate } = cachedSourceValue(associationLedger, `${layerId}|${sourceId}|${key}`, () => {
           const occurrence = immutable({ key, assetId, sourceId, sourceFingerprint: source.fingerprint,
@@ -745,6 +766,7 @@ export function createPhotoSession({
     if (review.recheck && !current) return failed('source-removed');
     const loaded = review.loadedInput;
     if (loaded && !loaded.isLive(loaded.binding)) return failed('loaded-source-unavailable');
+    if (Object.hasOwn(review, 'correctionRevision') && review.correctionRevision !== correctionFor(loaded ? { loadedBinding: loaded.binding } : review.source)?.revision) return failed('review-changed');
     if (review.recheck && current !== review.source) return failed('review-changed');
     if (review.rebinding) {
       const verified = verifiedGmiBinding(current, loaded.source, loaded.binding, loaded.isLive);
@@ -756,7 +778,7 @@ export function createPhotoSession({
     if (!current && matchingGmiSources(layer, source.fingerprint).length) return failed('duplicate-source');
     let plan;
     try { plan = planGmiAssociations(layer, source, associationLedger, occurrenceId); }
-    catch { return failed('invalid-source'); }
+    catch (error) { return failed(error.message === PHOTO_HYPERLINK_TRANSFER_ACTIVE ? error.message : 'invalid-source'); }
     commitGmiPlan(plan);
     const objects = new Set([...plan.additions, ...plan.replacements.values()].map((record) => record.occurrence?.objectKey).filter(Boolean));
     return { ok: true, added: plan.additions.length, updated: plan.replacements.size, objects: objects.size };
@@ -821,7 +843,7 @@ export function createPhotoSession({
   // The live identities a draft view was derived from: its layer, each member occurrence and asset, and their delivery state.
   function draftLiveKey(layerId) {
     const layer = layers.get(layerId);
-    return [generation, layer, ...(layer?.photoIds || []).flatMap((id) => {
+    return [generation, layer, ...correctionKeys(layer?.spatialSources), ...(layer?.photoIds || []).flatMap((id) => {
       const record = records.get(id);
       return [record, assets.get(record?.assetId), deliveryDecisions.get(id), deliveryChoiceIds.has(id)];
     })];
@@ -871,6 +893,7 @@ export function createPhotoSession({
     const guard = loadedPlans.get(review), target = layers.get(draftTargetLayerId);
     const same = (a, b) => a.length === b.length && a.every((id, index) => id === b[index]);
     if (!guard || guard.operation !== loadedImport || loadedImport?.state !== 'ready'
+      || guard.correctionRevision !== correctionFor(review.source)?.revision
       || !loadedImport.isLive(loadedImport.binding) || guard.positioning !== positioning
       || review.targetLayerId !== draftTargetLayerId
       || !same(guard.draftIds, importIds) || !same(guard.eligibleIds, appendPolicy()?.appendableIds || importIds)
@@ -954,6 +977,15 @@ export function createPhotoSession({
       transferGuard = typeof provider === 'function' ? provider : null;
       return previous;
     },
+    setGmiCorrectionView(provider, linkMoves) { gmiCorrectionView = provider; presentedLinkMoves = linkMoves; },
+    projectGmiSource,
+    projectPhotoOrigin(layer, photo) {
+      const occurrence = photo.occurrence;
+      if (!occurrence || photo.hyperlinkTransfer?.status === 'proposed') return photo;
+      const source = layer?.spatialSources.find(({ id }) => id === occurrence.sourceId);
+      const object = projectGmiObject(correctionFor(source)?.objects(), occurrence.object);
+      return object !== occurrence.object ? { ...photo, occurrence: { ...occurrence, object } } : photo;
+    },
     /** Read-only: the protected occurrence ids among `photoIds` (default: the whole layer), the protected sources and texts. */
     getHyperlinkTransferLock(layerId, photoIds = null) {
       const scope = transferLock(layerId);
@@ -1024,7 +1056,8 @@ export function createPhotoSession({
       const skipped = new Set(appendPolicy()?.skippedIds);
       const excludedPhotos = importIds.filter((id) => !included.has(id)).map((id) => ({ ...records.get(id),
         importExclusionReason: skipped.has(id) ? 'Finnes allerede i fotolaget og hoppes over.' : 'Ikke nevnt i GMI-filen.' }));
-      const rows = previewImportPlacement({ plan, placement, gmiReview: loadedReview, excludedPhotos });
+      const rows = previewImportPlacement({ plan, placement, gmiReview: loadedReview
+        ? { ...loadedReview, source: projectGmiSource(loadedReview.source) } : null, excludedPhotos });
       const preview = { rows, outcome: summarizeImportOutcome(rows, loadedReview), captureSuggestions: draftCaptureSuggestions(incoming),
         gmlCaptureTimes: draftGmlCapturePlan(incoming), delivery };
       importPreviews.set(preview, { draftToken, ids: [...importIds], positioning, loadedImport, loadedReview, target, eligible: [...incoming],
@@ -1142,6 +1175,8 @@ export function createPhotoSession({
         : { source: existing || loadedImport.source };
       if (verified.error) return Object.freeze({ error: verified.error });
       const { source } = verified;
+      const moveOwner = correctionFor(source)?.moveOwner;
+      if (moveOwner && moveOwner !== target?.id) return Object.freeze({ error: PHOTO_HYPERLINK_TRANSFER_ACTIVE });
       const associationLedger = reviewGmiPhotoSource(source, photos);
       // Ambiguous candidates are possibly referenced; excluding unrelated files must
       // never turn an ambiguous pair into an automatic single-file association.
@@ -1155,7 +1190,7 @@ export function createPhotoSession({
         pathCount: photos.filter((photo) => photo.sourceRelativePath).length, assetCount: photos.length,
         targetLayerId: target?.id || null, includeUnreferenced });
       loadedPlans.set(review, { operation: loadedImport, draftIds: [...importIds], eligibleIds: [...eligibleIds],
-        target, members: target?.photoIds, sources: target?.spatialSources, positioning });
+        target, members: target?.photoIds, sources: target?.spatialSources, positioning, correctionRevision: correctionFor(source)?.revision });
       return review;
     },
     // One checkpoint/publication for ownership + links + occurrence evidence.
@@ -1210,9 +1245,11 @@ export function createPhotoSession({
           captureDecision: writes ? Object.freeze({ complete: Boolean(decision.complete), partial: Boolean(decision.partial), conflicts: decision.conflicts === 'gml' ? 'gml' : 'keep' }) : null,
           capturePlanSignature: plan ? gmlCapturePlanSignature(plan) : null };
       } else {
+        if (review.correctionRevision !== correctionFor(review.loadedInput ? { loadedBinding: review.loadedInput.binding } : review.source)?.revision) return failed('review-changed');
         if (expectedReview.associationLedger !== review.associationLedger) return failed('review-changed');
         const occurrenceIds = new Map();
-        op = { kind: 'gmi', review: Object.freeze({ source: review.source, recheck: review.recheck, loadedInput: review.loadedInput, rebinding: review.rebinding || null }),
+        op = { kind: 'gmi', review: Object.freeze({ source: review.source, recheck: review.recheck, loadedInput: review.loadedInput, rebinding: review.rebinding || null,
+          correctionRevision: review.correctionRevision }),
           associationLedger: review.associationLedger,
           // Stable across replays, so the reviewed positions keep naming the same new occurrences.
           occurrenceId: (_assetId, key) => { if (!occurrenceIds.has(key)) occurrenceIds.set(key, createId()); return occurrenceIds.get(key); } };
@@ -1303,10 +1340,20 @@ export function createPhotoSession({
       });
       // Batch 1B.2B: a transferred photograph is offered no position (its accepted position is what the transfer recorded).
       const locked = new Set(transferLockedIds(ticket.layerId, planned.rows.map((row) => row.photoId)));
-      const plan = locked.size ? Object.freeze({ ...planned, rows: Object.freeze(planned.rows.map((row) => locked.has(row.photoId)
-        ? Object.freeze({ ...row, options: Object.freeze([]), defaultChoice: '', transferLocked: true }) : row)) }) : planned;
+      const sources = view.state.layers.get(ticket.layerId).spatialSources;
+      const objectViews = new Map(sources.map((source) => [source.id, correctionFor(source)?.objects()]));
+      const moves = locked.size ? new Map(presentedLinkMoves?.(ticket.layerId)
+        ?.filter((photo) => photo.hyperlinkTransfer?.status === 'proposed').map((photo) => [photo.id, photo])) : null;
+      const plan = Object.freeze({ ...planned, rows: Object.freeze(planned.rows.map((row) => {
+        const occurrence = row.occurrence;
+        const object = projectGmiObject(objectViews.get(occurrence?.sourceId), occurrence?.object);
+        const projected = object && object !== occurrence.object ? { ...row, occurrence: { ...occurrence, object } } : row;
+        const moved = moves?.get(row.photoId);
+        return locked.has(row.photoId) ? Object.freeze({ ...projected, ...(moved && { occurrence: moved.occurrence,
+          current: moved.spatial.current, currentKind: 'gmi' }), options: Object.freeze([]), defaultChoice: '', transferLocked: true }) : projected;
+      })) });
       // Any change to the sources the plan was made from makes it stale, as before.
-      workflowReviews.set(plan, { ticket, view, sources: view.state.layers.get(ticket.layerId).spatialSources });
+      workflowReviews.set(plan, { ticket, view, sources, corrections: correctionKeys(sources) });
       return plan;
     },
     // B2/B2a: the wizard's single save. The complete next state (draft and selected positions) is planned on copies;
@@ -1324,6 +1371,7 @@ export function createPhotoSession({
       const view = draftView(ticket), layerId = ticket.layerId;
       if (!view.outcome.ok) return failed(view.outcome.error);
       if (reviewed && ((draft.ops.length && reviewed.view !== view)
+        || !sameIdentities(reviewed.corrections, correctionKeys(reviewed.sources))
         || reviewed.sources !== view.state.layers.get(layerId).spatialSources)) return failed('review-changed');
       let planned;
       try {
@@ -1770,14 +1818,14 @@ export function createPhotoSession({
             throw Object.assign(new Error('source-association-ambiguous'), { code: 'source-association-ambiguous' });
           const verified = verifiedGmiBinding(attached, loadedInput.source, loadedInput.binding, loadedInput.isLive);
           if (verified.error) throw Object.assign(new Error(verified.error), { code: verified.error });
-          sourceReviews.set(layerId, Object.freeze({ state: 'ready', source: attached, errorCode: null, recheck: true,
+          sourceReviews.set(layerId, Object.freeze({ state: 'ready', source: attached, errorCode: null, recheck: true, correctionRevision: correctionFor(verified.source)?.revision,
             loadedInput, rebinding: verified.source !== attached ? verified.source.loadedBinding : null }));
           publish(); return true;
         }
         if (attached) {
           throw Object.assign(new Error('duplicate-source'), { code: 'duplicate-source', attachedSourceId: attached.id });
         }
-        sourceReviews.set(layerId, Object.freeze({ state: 'ready', source, errorCode: null, recheck: false, loadedInput }));
+        sourceReviews.set(layerId, Object.freeze({ state: 'ready', source, errorCode: null, recheck: false, loadedInput, correctionRevision: correctionFor(source)?.revision }));
         publish(); return true;
       } catch (error) {
         if (generation !== ownerGeneration || !layers.has(layerId) || sourceRequests.get(layerId) !== request) return false;
@@ -1794,7 +1842,7 @@ export function createPhotoSession({
         sourceReviews.set(layerId, Object.freeze({ state: 'error', source: null, errorCode: PHOTO_HYPERLINK_TRANSFER_ACTIVE, attachedSourceId: sourceId }));
         publish(); return false;
       }
-      sourceReviews.set(layerId, Object.freeze({ state: 'ready', source, errorCode: null, recheck: true }));
+      sourceReviews.set(layerId, Object.freeze({ state: 'ready', source, errorCode: null, recheck: true, correctionRevision: correctionFor(source)?.revision }));
       publish(); return true;
     },
     cancelLayerSourceReview(layerId) {

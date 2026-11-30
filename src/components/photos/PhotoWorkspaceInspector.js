@@ -19,6 +19,7 @@ import { formatPhotoCaptureTime, formatPhotoCoordinates, formatPhotoMoveDistance
 import PhotoIconButton from './PhotoIconButton';
 import PhotoExclusionActions from './PhotoExclusionActions';
 import PhotoDeliveryControls from './PhotoDeliveryControls';
+import { deliveryMessage } from '@/lib/delivery/deliveryWizard.mjs';
 import './photoCollectionPanel.css';
 
 function formatSize(size) {
@@ -126,7 +127,7 @@ function Section({ title, scope, children, className = '' }) {
 // contextual action that opens the focused metadata dialog. Nothing is edited inside the inspector itself.
 // Photo first: the default view is the photo, its status chips, coordinates and concise capture data.
 // Provenance, evidence, associations, file details and raw diagnostics are kept, one click away.
-export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = layer, siblings = [], editing = false, delivery = null, onSelect, onLocate, onEditMetadata, onOpenViewer, onDeliveryResult }) {
+export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = layer, siblings = [], editing = false, delivery = null, proposal, onSelect, onLocate, onEditMetadata, onOpenViewer, onDeliveryResult }) {
   if (!photo) return <section className="photo-collection-inspector photo-workspace-inspector-body" aria-label="Bilde som vises">
     <h2 className="truncate text-sm font-semibold text-gmi-navy">Velg et bilde</h2>
     <Preview photo={null} />
@@ -180,6 +181,10 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
     <HyperlinkTransferSection transfer={transfer} />
 
     <PhotoDeliveryControls photo={photo} layerId={layer.id} entry={delivery?.byPhotoId[photo.id]} assetDelivery={delivery?.assets[photo.assetId]} onResult={(result) => onDeliveryResult?.(photo.id, result)} />
+    {proposal?.status === 'blocked' && ['transfer', 'exclude', 'review'].includes(delivery?.byPhotoId[photo.id]?.status) &&
+      <p className="photo-inspector-note" role="status">{proposal.errors.some((item) => item.photoId === photo.id || item.assetId === photo.assetId)
+        ? deliveryMessage(proposal.errors.find((item) => item.photoId === photo.id || item.assetId === photo.assetId))
+        : 'Leveringsvalget er lagret. Løs leveringshindringene i FOTO før endringen kan brukes i Foreslått.'}</p>}
 
     {siblings.length > 1 && !editing && !transfer?.locked && <PhotoExclusionActions key={photo.id} inspector layerId={layer.id} selectedIds={[photo.id]} visibleIds={[photo.id]} delivery={delivery} />}
 

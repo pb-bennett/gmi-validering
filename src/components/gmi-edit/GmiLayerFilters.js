@@ -8,7 +8,7 @@ import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import { gmiProposedViewForStatus, GMI_EDIT_TABLE_VIEWS } from '@/lib/gmiEditView.mjs';
 
 /** Display context only: shared layer actions own the filters in both workspaces. */
-export default function GmiLayerFilters({ layerId, layer, status }) {
+export default function GmiLayerFilters({ layerId, layer, status, effective }) {
   'use no memo';
   const [section, setSection] = useLayerFilterDisclosure(layerId, 'section', null);
   const geometry = useStore((state) => state.ui.layerDataTable?.activeTabByLayer?.[layerId] || 'punkter');
@@ -20,7 +20,7 @@ export default function GmiLayerFilters({ layerId, layer, status }) {
   const proposed = useMemo(() => requestedView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL
     ? gmiProposedViewForStatus(gmiEditSessions, status) : null, [requestedView, status]);
   const proposedBasis = requestedView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && proposed?.ok;
-  const dataset = proposedBasis ? proposed.dataset : layer.data;
+  const dataset = proposedBasis ? effective?.dataset ?? proposed.dataset : layer.data;
   const toggle = (name) => setSection(section === name ? null : name);
   const filtered = Boolean(layer.hiddenCodes?.length || layer.hiddenTypes?.length || layer.feltHiddenValues?.length);
 

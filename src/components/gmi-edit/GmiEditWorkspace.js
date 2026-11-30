@@ -35,7 +35,7 @@ function tableFeatureId(layerId, target) {
  * list, undo/redo and the revised-GMI download. The object editor is
  * portalled into the right inspector slot rendered by the page.
  */
-export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit, onGuardChange, onDraftChange }) {
+export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit, onGuardChange, onDraftChange, effective, configs, onConfigCommit }) {
   // Opted out of the React Compiler: it turns optional chains on nullable session views (`view?.x`)
   // into non-optional memo dependencies and crashes before a session exists. Derived values are
   // memoized explicitly per published editing revision instead.
@@ -383,7 +383,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       {notice && <p ref={noticeRef} tabIndex={-1} className="gmi-edit-message gmi-edit-notice" data-tone={notice.tone} role="status">{notice.text}
         {noticeRedo && <>{' '}<button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-redo="notice" onClick={redoInContext}>Gjør om</button></>}</p>}
     </header>
-    <GmiFullValidation view={view} layerId={layerId} guard={guard} />
+    <GmiFullValidation view={view} layerId={layerId} guard={guard} effective={effective} />
     <div className="gmi-edit-tabs" role="tablist" aria-label="Rettinger">
       <button type="button" role="tab" aria-selected={tab === 'filter'} className="gmi-focus-ring" onClick={() => setTab('filter')}>Filter</button>
       <button type="button" role="tab" aria-selected={tab === 'changes'} className="gmi-focus-ring" onClick={() => setTab('changes')}>
@@ -392,7 +392,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       {!tableOpenOnLayer && <PhotoIconButton icon={TableIcon} size={16} label="Åpne datatabell" className="gmi-edit-tab-tool" onClick={() => openLayerDataTable(layerId)} />}
     </div>
     <div className="gmi-edit-body">
-      {tab === 'filter' ? <GmiLayerFilters layerId={layerId} layer={layer} status={status} />
+      {tab === 'filter' ? <GmiLayerFilters layerId={layerId} layer={layer} status={status} effective={effective} />
         : <GmiChangeList changeSets={view?.changeSets || []} redoCount={view?.redo.length || 0} effective={view?.effective}
           redoLabel={view?.redo.length ? labelOf(view.redo.at(-1).id) : null} onRedo={editable && view?.summary.canRedo ? redoInContext : undefined} activeChangeSetId={activeChangeSetId}
           detailChangeSetId={batchInspector ? null : detailChangeSet?.id || null} editable={editable} onSelectObject={(target, id) => select(target, id)}
@@ -429,7 +429,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       </nav>}<GmiObjectEditor key={`${selectedKey}:${view?.handle.sessionId || descriptor?.state}:${formRevision}`} view={view} status={descriptor}
       object={selectedObject} scope={selected?.scope} sourceIndex={selected?.sourceIndex} onDirtyChange={onDirtyChange} onLocate={locate} onStaged={showStagedResult}
       validatorCheck={validatorCheck} onShowChangeSet={(id) => { setTab('changes'); setActiveChangeSetId(id); }} /></>, inspectorRoot)}
-    {exportOpen && view && <GmiExportDialog layerId={layerId} view={view} status={status} onClose={() => setExportOpen(false)} />}
+    {exportOpen && view && <GmiExportDialog layerId={layerId} configs={configs} onConfigCommit={onConfigCommit} onClose={() => setExportOpen(false)} />}
     {handoffError && <p role="alert">{handoffError}</p>}
     {pending && <GmiConfirmDialog title={pending.title} confirmLabel={pending.confirmLabel} testId="workspace"
       onCancel={() => setPending(null)} onConfirm={() => { const run = pending.run; setPending(null); run(); }}>{pending.body}</GmiConfirmDialog>}

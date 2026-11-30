@@ -418,8 +418,12 @@ export async function buildDeliveryGmiProposal(snapshot, { profile, crs, context
   const errors = result.errors.map((item) => deliveryDiagnosticContext(snapshot, item));
   if (!snapshot.isLive() && !errors.some(({ code }) => code === 'stale-plan')) errors.push({ code: 'stale-plan' });
   if (!result.gmiDocument && !errors.length) errors.push({ code: 'verification-failed' });
+  let linkSource;
   return errors.length ? freezeExportData({ ok: false, errors }) : Object.freeze({
     ok: true, dataset: getGmiDocumentDataset(result.gmiDocument), gmiFingerprint: result.gmiFingerprint, isLive: snapshot.isLive,
+    getLinkSource: () => snapshot.isLive() ? (linkSource ??= deriveRevisionPhotoSource(result.gmiDocument, {
+      sourceId: snapshot.source.id, fingerprint: result.gmiFingerprint, assets: snapshot.photo.assets,
+    })) : null,
   });
 }
 

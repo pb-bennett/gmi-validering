@@ -36,6 +36,8 @@ import ValidationV2RuleList from './ValidationV2RuleList';
 import ValidationV2FieldInfoModal from './ValidationV2FieldInfoModal';
 import ValidationV2FieldInspector from './ValidationV2FieldInspector';
 import useEffectiveGmiProposal from './useEffectiveGmiProposal';
+import usePhotoSession from '@/components/photos/usePhotoSession';
+import { committedDeliveryPhotoLayer } from '@/lib/photos/photoExportConfig.mjs';
 
 const EMPTY_RULE_RESULTS = Object.freeze([]);
 
@@ -61,7 +63,7 @@ function UnknownFields({ diagnostics }) {
   );
 }
 
-export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, onDockedInspectorChange, photoExportConfigs }) {
+export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, onDockedInspectorChange, photoExportConfigs, onDeliveryScope }) {
   'use no memo';
   const referenceDate = useStore((state) => state.gmiValidatorReferenceDate);
   const datasetPreferences = useStore((state) => state.gmiValidatorDatasets);
@@ -116,6 +118,10 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
   }, [editView]);
   const wantsProposed = datasetPreferences[selectedLayerId] === 'proposed';
   const effective = useEffectiveGmiProposal(wantsProposed ? editView?.handle : null, editView?.session, photoExportConfigs);
+  const { photoLayers } = usePhotoSession();
+  const scopeLayers = editView ? photoLayers.filter((layer) => layer.spatialSources.some(({ loadedBinding }) =>
+    loadedBinding?.inputId === editView.handle.inputId && loadedGmiSources.isLive(loadedBinding))) : [];
+  const scopeId = committedDeliveryPhotoLayer(photoExportConfigs, selectedLayerId);
   const effectiveBasis = effective?.status === 'verified' ? effective.basis : null;
   const proposedDataset = effectiveBasis ? effective.dataset : proposed?.dataset;
   const datasetKind = wantsProposed && proposed?.ok ? 'proposed' : 'original';
@@ -460,9 +466,16 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
           </select></div>
           <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-date" className="text-[11px] font-medium text-gmi-text" title="Datoen kontrollen regnes mot, for eksempel alder på datafangst og fremtidige datoer. Ikke filens opprettelses- eller innmålingsdato.">Kontrolldato</label><input id="validation-v2-date" type="date" aria-label="Kontrolldato" value={referenceDate} onChange={(event) => { if (event.target.value) useStore.getState().setGmiValidatorReferenceDate(event.target.value); }} className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-xs" /></div>
           {datasetKind === 'proposed' ? <>
+            {scopeLayers.length > 1 && <label className="mt-1 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5">
+              Fotolag<select className="gmi-compact-field min-w-0 px-1.5 py-1 text-xs" value={scopeLayers.some(({ id }) => id === scopeId) ? scopeId : ''}
+                onChange={(event) => onDeliveryScope?.(event.target.value, { deliverySurveyId: selectedLayerId })}>
+                <option value="" disabled>Velg fotolag</option>
+                {scopeLayers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>}
             <p role="status" className="mt-1 rounded border border-gmi-border p-1">{effectiveBasis
               ? 'Foreslått GMI for samlet levering.' : effective?.status === 'blocked'
-                ? 'Viser bare rettinger. Avklar leveringsgrunnlaget i FOTO før du retter bildelenkene.'
+                ? 'Viser bare rettinger. Leveringsvalgene er lagret. Løs leveringshindringene i FOTO.'
                 : effective?.status === 'pending' ? 'Viser bare rettinger mens FOTO-valgene kontrolleres …'
                   : 'Du kontrollerer den foreslåtte kopien. Originalleveransen er uendret.'}</p>
             {effective?.status === 'blocked' && <ul aria-label="Leveringshindringer" tabIndex={0}

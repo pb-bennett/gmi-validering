@@ -151,7 +151,7 @@ layerTest('wizard → hub → wizard: settings stay, the hub says where it leads
   assert.equal(await hasFocus(browser, toolsTrigger), true, 'focus goes back to the original opener');
   await openExport(browser);
   assert.doesNotMatch(await footerStatus(browser), /Kontrollen er oppdatert/, 'the note belongs to the return alone');
-  assert.equal(await label(browser), 'Nord');
+  assert.equal(await label(browser), '', 'closing export discards uncommitted settings');
 
   // Format and CRS too. A target changed in the hub is the same setting, so that is what comes back.
   await chooseFormat(browser, 'legacy2019');
@@ -168,7 +168,7 @@ layerTest('wizard → hub → wizard: settings stay, the hub says where it leads
   await returnToExport(browser);
   assert.equal(await selectedFormat(browser), 'asbuilt52');
   assert.equal(await deliveryState(browser), 'blocked', 'recalculated for the target chosen in the hub');
-  assert.equal(await label(browser), 'Nord');
+  assert.equal(await label(browser), '', 'the reopened draft keeps its own (empty) label through the hub');
 });
 
 // Acceptance defect: with the hub opened from export, choosing another Mål showed `Gå til eksport` and `Lukk`. The target is
@@ -486,7 +486,7 @@ layerTest('a failed commit ends the journey, by the bar and by the boundary: not
     await clickSourceControl(browser, 'Gå til eksport', hub);
     await browser.waitFor(`${exportDialog} && !${hub}`);
     assert.equal(await excluded(browser), LEFT_OUT, context);
-    assert.equal(await label(browser), 'Svikt', `${context}: settings stay`);
+    assert.equal(await label(browser), '', `${context}: the ended journey discards its settings draft`);
   };
   await openExport(browser);
   await setLabel(browser, 'Svikt');
@@ -674,7 +674,7 @@ layerTest('the hub on its own: Gå til eksport, not Tilbake, on every return, an
   await realClick(browser, hubGo);
   await browser.waitFor(`${exportDialog} && !${hub}`);
   await onDelivery(browser, 'Gå til eksport');
-  assert.equal(await label(browser), 'Egen');
+  assert.equal(await label(browser), '', 'standalone hub uses committed settings');
   assert.doesNotMatch(await footerStatus(browser), /Kontrollen er oppdatert/, 'going is not a return');
   assert.equal(await hasFocus(browser, `${exportDialog}.querySelector('[data-export-heading]')`), true);
 
@@ -697,7 +697,7 @@ layerTest('another tool ends the journey, only after the boundary, and nothing c
     await browser.waitFor(`!${hub}`);
   };
 
-  // Passing the boundary ends it. Export opens as an ordinary opening, and the choices are still there.
+  // Passing the boundary ends it. Export opens with committed settings.
   await openExport(browser);
   await setLabel(browser, 'Verktøy');
   await closeExport(browser);
@@ -705,7 +705,7 @@ layerTest('another tool ends the journey, only after the boundary, and nothing c
   await openTool(browser, 'Eksporter…');
   await browser.waitFor(`${exportDialog} && !${commandBar}`);
   assert.doesNotMatch(await footerStatus(browser), /Kontrollen er oppdatert/);
-  assert.equal(await label(browser), 'Verktøy', 'settings stay in config');
+  assert.equal(await label(browser), '', 'uncommitted settings are discarded');
   await closeExport(browser);
   assert.equal(await hasFocus(browser, toolsTrigger), true);
   await assertEnded('Eksporter…');

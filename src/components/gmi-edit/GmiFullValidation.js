@@ -8,10 +8,10 @@ import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import {
   GMI_VALIDATOR_DATASET_BY, buildGmiValidationComparison, gmiValidatorDefaultDataset, isCurrentGmiComparison, validatorCheckCount,
 } from '@/lib/gmiValidatorEditing.mjs';
-import { getGmiDocumentDataset } from '@/lib/gmi-edit/index.mjs';
+import { getGmiDocumentDataset, validateGmiDataset } from '@/lib/gmi-edit/index.mjs';
 import { describeGmiObject } from '@/lib/gmiEditView.mjs';
 
-export default function GmiFullValidation({ view, layerId, guard }) {
+export default function GmiFullValidation({ view, layerId, guard, effective }) {
   'use no memo';
   const referenceDate = useStore((state) => state.gmiValidatorReferenceDate);
   const [comparison, setComparison] = useState(null), [error, setError] = useState(null), [busy, setBusy] = useState(false);
@@ -21,13 +21,14 @@ export default function GmiFullValidation({ view, layerId, guard }) {
     const object = view ? getGmiDocumentDataset(view.document)?.[scope === 'line' ? 'lines' : 'points']?.[sourceIndex] : null;
     return describeGmiObject(scope, sourceIndex, object?.id ?? null);
   };
-  const current = isCurrentGmiComparison(comparison, view?.session, referenceDate);
+  const current = isCurrentGmiComparison(comparison, view?.session, referenceDate)
+    && comparison.deliveryBasis === effective && (!effective?.isLive || effective.isLive());
   // H4: without a dataset, keep the user's explicit choice; otherwise Foreslått when corrections exist.
   // `by: 'user'` marks the explicit Original/Foreslått column buttons.
   const inspect = (dataset = null, ruleId = null, geometryScope = null, by = GMI_VALIDATOR_DATASET_BY.AUTO) => guard(() => {
     const state = useStore.getState();
     const choice = dataset ? { dataset, by } : gmiValidatorDefaultDataset({ stored: state.gmiValidatorDatasets[layerId],
-      storedBy: state.gmiValidatorDatasetsBy[layerId], changeSetCount: state.gmiEditStatus[layerId]?.changeSetCount || 0 });
+      storedBy: state.gmiValidatorDatasetsBy[layerId], changeSetCount: state.gmiEditStatus[layerId]?.changeSetCount || Number(effective?.status === 'verified') });
     state.openGmiValidator(layerId, choice.dataset, ruleId, geometryScope, { by: choice.by });
   });
   const run = async () => {
@@ -36,10 +37,14 @@ export default function GmiFullValidation({ view, layerId, guard }) {
     await new Promise((resolve) => setTimeout(resolve, 0));
     try {
       if (gmiEditSessions.getSession(view.handle).session !== session) throw new Error('Økten er endret. Kontroller på nytt.');
-      const validation = gmiEditSessions.revalidate(view.handle, { referenceDate });
+      let validation = gmiEditSessions.revalidate(view.handle, { referenceDate });
+      if (validation.ok && effective?.status === 'verified' && effective.isLive()) {
+        validation = { ...validation, proposed: { ...validation.proposed, dataset: effective.dataset },
+          revised: validateGmiDataset(effective.dataset, { layerId, referenceDate }) };
+      }
       const next = buildGmiValidationComparison(session, validation, referenceDate);
       if (!next.ok) throw new Error('Foreslått kunne ikke verifiseres eller valideres. Ingen sammenligning er tilgjengelig.');
-      setComparison(next);
+      setComparison({ ...next, deliveryBasis: effective });
     } catch (failure) { setError(failure.message); }
     finally { setBusy(false); }
   };
@@ -50,6 +55,7 @@ export default function GmiFullValidation({ view, layerId, guard }) {
     </div>
     <p className="gmi-edit-muted">Full kontroll av hele datasettet · <span title="Datoen kontrollen regnes mot, for eksempel alder på datafangst og fremtidige datoer. Ikke filens opprettelses- eller innmålingsdato.">Kontrolldato: {referenceDate}</span>. Skjemautkast er ikke med. Rådgivende; blokkerer ikke eksport.</p>
     {error && <p role="alert" className="gmi-validation-accent" data-validation-tone="error">{error}</p>}
+    {['pending', 'blocked'].includes(effective?.status) && <p role="status">Kontrollen viser bare rettinger. Følg opp leveringsvalgene i FOTO.</p>}
     {comparison && !current && <p role="status">Kontrollen er utdatert. Kontroller endringer på nytt.</p>}
     {current && <div data-gmi-full-comparison>
       <table className="w-full text-left"><thead><tr><th>Kontrollresultat</th><th><button type="button" className="gmi-edit-link" onClick={() => inspect('original', null, null, GMI_VALIDATOR_DATASET_BY.USER)}>Original</button></th><th><button type="button" className="gmi-edit-link" onClick={() => inspect('proposed', null, null, GMI_VALIDATOR_DATASET_BY.USER)}>Foreslått</button></th></tr></thead><tbody>

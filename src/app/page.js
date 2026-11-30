@@ -41,6 +41,8 @@ import DataDisplayModal from '@/components/DataDisplayModal';
 import ZValidationModal from '@/components/ZValidationModal';
 import InclineAnalysisModal from '@/components/InclineAnalysisModal';
 import FieldValidationSidebar from '@/components/FieldValidationSidebar';
+import useGmiEditLayer from '@/components/gmi-edit/useGmiEditLayer';
+import useEffectiveGmiProposal from '@/components/validation-v2/useEffectiveGmiProposal';
 import GmiEditWorkspace, { GMI_EDIT_INSPECTOR_ROOT_ID } from '@/components/gmi-edit/GmiEditWorkspace';
 import GmiConfirmDialog, { UnsavedGmiLayers } from '@/components/gmi-edit/GmiConfirmDialog';
 import { gmiEditRemovalBlock } from '@/lib/gmiEditSessions.mjs';
@@ -196,6 +198,7 @@ export default function Home() {
   // a trip to the map ends the handoff when it comes back to the hub, and this only when the hub goes back to export.
   const [photoExportReturn, setPhotoExportReturn] = useState(null);
   const [photoExportResumed, setPhotoExportResumed] = useState(false);
+  const [photoExportDraft, setPhotoExportDraft] = useState(null);
   const photoToolOpenerRef = useRef(null);
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
   const [photoBoundary, setPhotoBoundary] = useState(null);
@@ -215,6 +218,14 @@ export default function Home() {
   const workspaceLayer = photoLayers.find((layer) => layer.id === photoWorkspace.layerId);
   // Rettinger (GMI field corrections) is a sibling of the FOTO and Validator workspaces; FOTO wins if both are requested.
   const gmiEditActive = !workspaceLayer && Boolean(gmiEditLayerId && surveyLayers[gmiEditLayerId]);
+  const tableSurveyId = useStore((state) => state.ui.layerDataTable?.isOpen ? state.ui.layerDataTable.layerId : null);
+  const deliveryLayerId = gmiEditActive ? gmiEditLayerId : !workspaceLayer && !fieldValidationOpen ? tableSurveyId : null;
+  const { view: deliveryEditView } = useGmiEditLayer(deliveryLayerId);
+  const effectiveDelivery = useEffectiveGmiProposal(deliveryEditView?.handle, deliveryEditView?.session, photoExportConfigs);
+  const fotoSurveyIds = [...new Set(workspaceLayer?.spatialSources.filter((source) =>
+    source.loadedBinding && loadedGmiSources.isLive(source.loadedBinding)).map((source) => source.loadedBinding.layerId))];
+  const { view: fotoDeliveryView } = useGmiEditLayer(fotoSurveyIds.length === 1 ? fotoSurveyIds[0] : null, { autoOpen: true });
+  const fotoProposal = useEffectiveGmiProposal(fotoDeliveryView?.handle, fotoDeliveryView?.session, photoExportConfigs);
   const validatorActive = !workspaceLayer && !gmiEditActive && fieldValidationOpen;
   // Navigation ends the read-only review and discards its component-local proposals.
   useEffect(() => { closePhotoLinkReview(); }, [photoWorkspace.layerId, gmiEditLayerId, fieldValidationOpen, activeViewTab, closePhotoLinkReview]);
@@ -257,8 +268,17 @@ export default function Home() {
   const workspaceTransfer = photoTransfers.get(photoWorkspace.layerId) || null;
   // photoLayers is a new array on every publish, so every derived photo list follows the session snapshot.
   const workspacePhotos = useMemo(() => photoLayers.some((layer) => layer.id === photoWorkspace.layerId)
-    ? applyPhotoHyperlinkTransfer(photoSession.getLayerPhotos(photoWorkspace.layerId), workspaceTransfer?.presentation) : [],
-  [photoLayers, photoWorkspace.layerId, workspaceTransfer]);
+    ? applyPhotoHyperlinkTransfer(photoSession.getLayerPhotos(photoWorkspace.layerId), workspaceTransfer?.presentation)
+      .map((photo) => fotoDeliveryView ? photoSession.projectPhotoOrigin(workspaceLayer, photo) : photo) : [],
+  [photoLayers, photoWorkspace.layerId, workspaceLayer, workspaceTransfer, fotoDeliveryView]);
+  const workspaceLinks = useMemo(() => {
+    const layer = photoHyperlinkTransferLinkLayer(workspaceLayer, workspaceTransfer?.transfers);
+    if (!layer) return null;
+    const source = fotoProposal?.photoLayerId === layer.id ? fotoProposal.getLinkSource?.() : null;
+    return { ...layer, spatialSources: layer.spatialSources.map((item) => item.id === source?.id
+      ? { ...item, objectsByKey: source.objectsByKey, references: source.references, associationLedger: source.associationLedger }
+      : fotoDeliveryView ? photoSession.projectGmiSource(item) : item) };
+  }, [workspaceLayer, workspaceTransfer, fotoProposal, fotoDeliveryView]);
   const photoEditing = Boolean(workspaceLayer) && photoWorkspace.mode === 'edit' && photoEditIsActive(photoEdit);
   const effectiveWorkspacePhotos = useMemo(() => photoEditing ? workspacePhotos.map((photo) => effectivePhoto(photo, photoEdit)) : workspacePhotos,
     [photoEditing, workspacePhotos, photoEdit]);
@@ -339,7 +359,7 @@ export default function Home() {
     if (flow.restore.activePhotoId) dispatchPhotoWorkspace({ type: 'active', photoId: flow.restore.activePhotoId });
     return flow;
   };
-  const endPhotoExportTrip = () => { closePhotoExportFlow(); setPhotoExportReturn(null); };
+  const endPhotoExportTrip = () => { closePhotoExportFlow(); setPhotoExportReturn(null); setPhotoExportDraft(null); };
   // Runs after the Save/Discard boundary is settled. The hub then reads canonical photos when it mounts, so a saved
   // value counts and a discarded one never did. With the layer gone there is nothing to come back to.
   const returnToPhotoCompletion = () => {
@@ -415,7 +435,7 @@ export default function Home() {
   // choosing Fortsett redigering leaves the handoff as it was. The way back to export ends with a live handoff, and not
   // otherwise: the hub's own step to the map comes through here too, before any handoff exists.
   const requestWorkspaceAction = (action = () => {}, { keepFlow = false } = {}) => {
-    const run = keepFlow ? action : () => { if (closePhotoExportFlow()) setPhotoExportReturn(null); action(); };
+    const run = keepFlow ? action : () => { if (closePhotoExportFlow()) { setPhotoExportReturn(null); setPhotoExportDraft(null); } action(); };
     if (photoWorkspace.mode === 'remove') dispatchPhotoWorkspace({ type: 'mode', mode: 'browse' });
     if (photoWorkspace.mode !== 'edit') { run(); return; }
     if (!changedPhotoIds(photoEdit).length) { endPhotoEditSession(); run(); return; }
@@ -475,6 +495,7 @@ export default function Home() {
     setPhotoViewerOpen(false);
     changePhotoExportFlow(null);
     setPhotoExportReturn(null);
+    setPhotoExportDraft(null);
     dispatchPhotoWorkspace({ type: 'enter', layerId: id, photoId, photoIds: layer.photoIds });
     useStore.getState().setActiveViewTab('map');
     if (fit) requestPhotoFit(id);
@@ -509,15 +530,17 @@ export default function Home() {
     setPhotoImport({ kind: 'append', targetLayerId: workspaceLayer.id });
   });
   const changePhotoExportConfig = (layerId, patch) => setPhotoExportConfigs((configs) => updatePhotoExportConfig(configs, layerId, patch));
-  const openCompletePhotoDetails = (opener) => requestWorkspaceAction(() => { photoToolOpenerRef.current = opener; setPhotoExportReturn(null); setPhotoCompletionEntry(null); setPhotoDialog('complete'); });
+  const openCompletePhotoDetails = (opener) => requestWorkspaceAction(() => { photoToolOpenerRef.current = opener; setPhotoExportReturn(null); setPhotoExportDraft(null); setPhotoCompletionEntry(null); setPhotoDialog('complete'); });
   // Swap, never stack. The wizard unmounts and takes its plan with it, so what comes back is always Leveranse, recalculated.
-  const openCompletionFromExport = () => requestWorkspaceAction(() => {
+  const openCompletionFromExport = (draft) => requestWorkspaceAction(() => {
+    setPhotoExportDraft(draft);
     setPhotoExportReturn({ layerId: workspaceLayer.id });
     setPhotoCompletionEntry(null);
     setPhotoDialog('complete');
     ignoreFollowUpClick();
   });
   const openExportFromCompletion = ({ resumed }) => {
+    if (!resumed && !completionFromExport) setPhotoExportDraft(null);
     setPhotoExportReturn(null);
     setPhotoExportResumed(resumed);
     setPhotoDialog('export');
@@ -552,7 +575,7 @@ export default function Home() {
     });
     // During a handoff this is the way back, so the task it came from is not lost.
     else if (tool === 'complete') { if (photoExportFlow) leavePhotoEditMode(); else openCompletePhotoDetails(opener); }
-    else if (tool === 'export') requestWorkspaceAction(() => { photoToolOpenerRef.current = opener; setPhotoExportReturn(null); setPhotoExportResumed(false); setPhotoDialog('export'); });
+    else if (tool === 'export') requestWorkspaceAction(() => { photoToolOpenerRef.current = opener; setPhotoExportReturn(null); setPhotoExportDraft(null); setPhotoExportResumed(false); setPhotoDialog('export'); });
     else if (tool === 'remove') requestWorkspaceAction(() => dispatchPhotoWorkspace({ type: 'mode', mode: 'remove' }));
   };
   const closePhotos = () => {
@@ -849,16 +872,25 @@ export default function Home() {
       {photoImport && <PhotoImportWizard context={photoImport} onClose={closePhotos} onComplete={completePhotoImport} openerRef={photoTriggerRef}
         loadedSources={loadedGmiLayers} onLoadedSource={attachLoadedGmi} />}
       {sourceWorkflowLayer && !photoImport && <PhotoPositioningWizard layer={sourceWorkflowLayer}
+        linkLayer={workspaceLinks?.id === sourceWorkflowLayer.id ? workspaceLinks : null}
         photos={photoSession.getLayerPhotos(sourceWorkflowLayer.id)} review={sourceReviews[sourceWorkflowLayer.id]} draft={sourceWorkflowDrafts?.[sourceWorkflowLayer.id] || null}
         initialSourceId={photoSourceWorkflow.sourceId} focusedPhotoId={photoSourceWorkflow.photoId}
         loadedSources={loadedGmiLayers} loadedSourceInput={loadedGmiInput} onApplied={onPhotoPositionsApplied} onClose={closePhotoSources} />}
-      {workspaceLayer && !photoImport && photoDialog === 'info' && <PhotoSourcesInfoDialog layer={workspaceLayer} photos={workspacePhotos}
+      {workspaceLayer && !photoImport && photoDialog === 'info' && <PhotoSourcesInfoDialog layer={workspaceLinks} photos={workspacePhotos}
         onClose={() => setPhotoDialog(null)} onOpenSources={() => { setPhotoDialog(null); openPhotoSources(); }} />}
-      {workspaceLayer && !photoImport && photoDialog === 'export' && <PhotoExportWizard key={workspaceLayer.id} layer={workspaceLayer} photos={workspacePhotos}
-        config={photoExportConfigFor(photoExportConfigs, workspaceLayer.id)} onConfigChange={(patch) => changePhotoExportConfig(workspaceLayer.id, patch)} openerRef={photoToolOpenerRef}
-        resumed={photoExportResumed} onOpenCompletion={openCompletionFromExport} onClose={() => setPhotoDialog(null)} />}
+      {workspaceLayer && !photoImport && photoDialog === 'export' && <PhotoExportWizard key={workspaceLayer.id} layer={workspaceLayer}
+        configs={photoExportConfigs} draft={photoExportDraft} onConfigCommit={changePhotoExportConfig} openerRef={photoToolOpenerRef}
+        resumed={photoExportResumed} onOpenCompletion={openCompletionFromExport} onClose={() => { setPhotoExportDraft(null); setPhotoDialog(null); }} />}
       {workspaceLayer && !photoImport && photoDialog === 'complete' && <PhotoCompletionDialog key={workspaceLayer.id} layer={workspaceLayer} photos={workspacePhotos}
-        config={photoExportConfigFor(photoExportConfigs, workspaceLayer.id)} onConfigChange={(patch) => changePhotoExportConfig(workspaceLayer.id, patch)} openerRef={photoToolOpenerRef}
+        config={(completionFromExport ? photoExportDraft?.configs.get(workspaceLayer.id) : null) ?? photoExportConfigFor(photoExportConfigs, workspaceLayer.id)}
+        onConfigChange={(patch) => {
+          if (!completionFromExport) changePhotoExportConfig(workspaceLayer.id, patch);
+          else setPhotoExportDraft((draft) => {
+            const configs = new Map(draft.configs);
+            configs.set(workspaceLayer.id, { ...(configs.get(workspaceLayer.id) ?? photoExportConfigFor(photoExportConfigs, workspaceLayer.id)), ...patch });
+            return { ...draft, configs };
+          });
+        }} openerRef={photoToolOpenerRef}
         entry={photoCompletionEntry} fromExport={completionFromExport} onOpenMap={openPhotoCompletionMap} onOpenSources={openPhotoCompletionSources}
         onOpenExport={() => openExportFromCompletion({ resumed: false })} onClose={completionFromExport ? () => openExportFromCompletion({ resumed: true }) : () => setPhotoDialog(null)} />}
       {workspaceLayer && !photoImport && photoViewerOpen && activeWorkspacePhoto?.dimensions && <PhotoWorkspaceViewer photo={activeWorkspacePhoto}
@@ -1013,12 +1045,14 @@ export default function Home() {
               delivery={shownDelivery} deliveryAnnouncement={photoDeliveryAnnouncement} onToggleDelivery={toggleWorkspaceDelivery}
               onExit={exitPhotoWorkspace} onTool={runWorkspaceTool} onSelect={(photoId, options = { pan: true }) => selectWorkspacePhoto(photoId, options)} />
               : gmiEditActive ? <GmiEditWorkspace key={gmiEditLayerId} layerId={gmiEditLayerId} inspectorRoot={gmiEditInspector}
+                effective={effectiveDelivery} configs={photoExportConfigs} onConfigCommit={changePhotoExportConfig}
                 onGuardChange={registerGmiEditGuard} onDraftChange={setGmiEditDraft} /> : fieldValidationOpen ? (
               <FieldValidationSidebar
                 sidebarWidth={sidebarWidth}
                 canDockInspector={canDockInspector}
                 onDockedInspectorChange={setDockedInspectorOpen}
                 photoExportConfigs={photoExportConfigs}
+                onDeliveryScope={changePhotoExportConfig}
                 onOpenContact={(event) => openAppInfo('contact', event.currentTarget)}
               />
             ) : (
@@ -1035,7 +1069,7 @@ export default function Home() {
               />
             )}
             bottomDockOpen={!workspaceLayer && layerDataTableOpen}
-            bottomDock={<LayerDataTable />}
+            bottomDock={<LayerDataTable deliveryLayerId={deliveryLayerId} effective={effectiveDelivery} />}
             expandedTable={gmiEditActive && gmiEditTableExpanded}
             primary={(
               <div className={`flex h-full min-h-0 min-w-0 flex-1${workspaceLayer ? ' photo-workspace-primary' : ''}`}>
@@ -1159,7 +1193,7 @@ export default function Home() {
           {workspaceLayer ? <aside className="photo-workspace-inspector" aria-label="Bildeinspektør">
             {!photoImport && <PhotoWorkspaceInspector key={activeWorkspacePhoto?.assetId || 'empty'} photo={activeWorkspacePhoto} layer={workspaceLayer}
               siblings={activeSiblings} editing={photoEditing} delivery={shownDelivery} onDeliveryResult={reportDeliveryChange}
-              linkLayer={photoHyperlinkTransferLinkLayer(workspaceLayer, workspaceTransfer?.transfers)}
+              linkLayer={workspaceLinks} proposal={fotoProposal}
               onSelect={(photoId) => selectWorkspacePhoto(photoId, { pan: true })} onLocate={locatePhoto}
               onEditMetadata={() => requestWorkspaceAction(() => setPhotoDialog('metadata'))} onOpenViewer={() => setPhotoViewerOpen(true)} />}
           </aside> : gmiEditActive ? <aside id={GMI_EDIT_INSPECTOR_ROOT_ID} key={gmiEditLayerId} ref={setGmiEditInspector} className="gmi-edit-inspector" aria-label="Objektinspektør" />

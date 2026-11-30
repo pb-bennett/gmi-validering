@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { chromePath, openTestChrome } from './helpers/chromeHarness.mjs';
 import { gmiText } from './helpers/gmiPhotoFixtures.mjs';
 import { gpsPng } from './helpers/photoGpsFixtures.mjs';
-import { setPhotoFiles, clickSourceControl } from './helpers/photoSourceWorkflow.mjs';
+import { setPhotoFiles, clickSourceControl, openPhotoSources, closePhotoSources, sourceWizard } from './helpers/photoSourceWorkflow.mjs';
 import { waitForThumbnails } from './helpers/photoImportWizard.mjs';
 
 const app = process.env.PHOTO_UI_URL;
@@ -115,6 +115,16 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
           await browser.waitFor(foto);
         };
         await setChoice('excluded');
+        const exportDialog = 'document.querySelector(".delivery-wizard[open]")';
+        await click(browser, 'Eksporter…');
+        await browser.waitFor(`${exportDialog}?.querySelector('input[value=combined]:checked')`);
+        await browser.evaluate(`${exportDialog}.querySelector('input[value=gmi-only]').click()`);
+        const ack = `${exportDialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
+        await browser.waitFor(ack);
+        assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-advance]').disabled`), true);
+        await browser.evaluate(`${ack}.click()`);
+        await browser.waitFor(`!${exportDialog}.querySelector('[data-export-advance]').disabled`);
+        await click(browser, 'Lukk eksport', exportDialog);
         await openValidator();
         await browser.waitFor(`${panel}?.innerText.includes('Foreslått GMI for samlet levering') && ${count}?.textContent.trim() === ''`);
         for (const [width, height] of [[1280, 720], [1366, 768]]) {
@@ -243,6 +253,12 @@ FOTO list: ${await fotoRows()}`); });
         assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-saved-note').innerText`), /Lagret i Rettinger: flyttet til SLU · Punkt 108 i Foreslått/);
         await shot('save-reopened-1366x768');
         await click(browser, 'Avslutt gjennomgang', dialog); await browser.waitFor(`!${dialog}`);
+        await openPhotoSources(browser);
+        for (let step = 0; step < 3 && await browser.evaluate(`${sourceWizard}.dataset.step !== '3'`); step++) {
+          await click(browser, 'Neste', sourceWizard);
+        }
+        await browser.waitFor(`${sourceWizard}.dataset.step === '3' && ${sourceWizard}.innerText.includes('SYNT-S8')`);
+        await closePhotoSources(browser);
         await click(browser, 'Lukk FOTO');
         await browser.waitFor('!document.querySelector(".photo-workspace-shell")');
       });

@@ -467,7 +467,7 @@ export function renderValidationV2Diagnostic(diagnostic) {
       : `${objectCountText(count)} har Datafangstdato som`;
     const reason = diagnostic.reasonCodes || [];
     if (reason.includes(RuleReasonCode.DATE_FUTURE)) return `${subject} ligger i fremtiden. Kontroller datoen.`;
-    if (reason.includes(RuleReasonCode.DATE_BEFORE_INSTALLATION)) return `${subject} ligger før Anleggsår. Kontroller datoen og anleggsåret.`;
+    if (reason.includes(RuleReasonCode.DATE_BEFORE_INSTALLATION)) return `${subject} ligger før Anleggsår. Dette kan være riktig for anleggsprosjekter som går over flere kalenderår. Kontroller datoen og anleggsåret.`;
     if (reason.includes(RuleReasonCode.DATE_OLDER_THAN_FIVE_YEARS)) return `${subject} er mer enn fem år gammel. Kontroller om datoen er riktig.`;
     if (reason.includes(RuleReasonCode.DATE_FORMAT_INVALID)) return 'Datafangstdato er ikke en gyldig dato. Bruk DD.MM.ÅÅÅÅ, ÅÅÅÅMMDD eller ÅÅÅÅ-MM-DD.';
   }

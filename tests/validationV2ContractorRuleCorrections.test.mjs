@@ -72,7 +72,7 @@ test('ISO dates retain future, installation-year and exact five-year boundaries 
     [{ Datafangstdato: '2026-11-08' }, 'FAIL', 'DATE_FUTURE'],
     [{ Datafangstdato: '2021-11-07' }, 'PASS', null],
     [{ Datafangstdato: '2021-11-06' }, 'CHECK', 'DATE_OLDER_THAN_FIVE_YEARS'],
-    [{ Datafangstdato: '2025-12-31', Anleggsår: '2026' }, 'FAIL', 'DATE_BEFORE_INSTALLATION'],
+    [{ Datafangstdato: '2025-12-31', Anleggsår: '2026' }, 'CHECK', 'DATE_BEFORE_INSTALLATION'],
     [{ Datafangstdato: '2026-01-01', Anleggsår: '2026' }, 'PASS', null],
     [{ Datafangstdato: '2026-05-28', Anleggsår: 'BAD' }, 'PASS', null],
     [{ Datafangstdato: '' }, 'FAIL', 'REQUIRED_VALUE_MISSING'],

@@ -4,6 +4,7 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { estimatedPipePositionLabel } from '@/lib/photos/photoPresentation.mjs';
 import { photoPositionDeliveryLines } from '@/lib/photos/photoPositionDeliveryPresentation.mjs';
 import PhotoGmiSummary from './PhotoGmiSummary';
+import { photoSession } from '@/lib/photos/photoSession.mjs';
 import PhotoGmlSummary from './PhotoGmlSummary';
 import { readErrors } from '@/lib/photos/photoImportPresentation.mjs';
 const reasons = { ambiguous: 'Flere bilder har samme navn – kobles ikke automatisk.', 'linked-no-position': 'GMI-objektet mangler brukbar punktposisjon.', 'not-referenced': 'Ikke nevnt i GMI-filen.', excluded: 'Bildet tas ikke med.', 'no-position': 'Ingen brukbar posisjon fra den valgte kilden.', 'questionable-gps': 'GPS-posisjonen ser feil ut (0°, 0°).' };
@@ -35,7 +36,7 @@ export default function PhotoImportReviewStep({ preview, review, session, contex
     {outcome.missingReferences.length > 0 && <details><summary>GMI-filen viser til {outcome.missingReferences.length} bilder som ikke er valgt.</summary><ul>{outcome.missingReferences.map((ref) => <li key={ref.id}>{ref.referenceRaw}</li>)}</ul><p>Gå tilbake for å legge dem til.</p></details>}
     {outcome.repeatedPhotos > 0 && <p>{outcome.repeatedPhotos} bilder brukes av flere objekter og får én plassering per objekt.</p>}
     {placedRows.length > 0 && <details><summary>Vis plasseringer uten merknad ({placedRows.length})</summary><ul>{placedRows.map(row)}</ul></details>}
-    <details><summary>Tekniske detaljer</summary>{review ? <PhotoGmiSummary source={review.source} ledger={review.associationLedger} /> : state.placement.kind === 'gml' ? <PhotoGmlSummary {...session.positioning} /> : <p>{outcome.placed} bilder med brukbar GPS.</p>}</details>
+    <details><summary>Tekniske detaljer</summary>{review ? <PhotoGmiSummary source={photoSession.projectGmiSource(review.source)} ledger={review.associationLedger} /> : state.placement.kind === 'gml' ? <PhotoGmlSummary {...session.positioning} /> : <p>{outcome.placed} bilder med brukbar GPS.</p>}</details>
     <p className="text-xs text-gmi-text-muted">Fotolaget finnes bare i denne økten.</p>
   </section>;
 }

@@ -43,7 +43,7 @@ test('shared Datafangstdato explanations follow the evaluated reason and preserv
   const rule = getValidationRule('innmaling.common.capture-date.required');
   const outcomes = result.outcomes.filter((outcome) => outcome.ruleId === rule.ruleId);
   assert.deepEqual(outcomes.map(({ state, reasonCode }) => [state, reasonCode]), [
-    ['FAIL', 'DATE_FUTURE'], ['FAIL', 'DATE_FORMAT_INVALID'], ['FAIL', 'DATE_BEFORE_INSTALLATION'],
+    ['FAIL', 'DATE_FUTURE'], ['FAIL', 'DATE_FORMAT_INVALID'], ['CHECK', 'DATE_BEFORE_INSTALLATION'],
     ['CHECK', 'DATE_OLDER_THAN_FIVE_YEARS'], ['PASS', null], ['FAIL', 'REQUIRED_VALUE_MISSING'],
   ]);
   const render = (index) => {
@@ -54,7 +54,7 @@ test('shared Datafangstdato explanations follow the evaluated reason and preserv
   };
   assert.equal(render(0), 'Datafangstdato er 19.11.2026, som ligger i fremtiden. Kontroller datoen.');
   assert.match(render(1), /ikke en gyldig dato.*DD.MM.ÅÅÅÅ/);
-  assert.match(render(2), /ligger før Anleggsår/);
+  assert.match(render(2), /ligger før Anleggsår.*flere kalenderår/);
   assert.match(render(3), /mer enn fem år gammel/);
   assert.match(render(5), /mangler Datafangstdato/);
   for (const index of [1, 2, 3, 5]) assert.doesNotMatch(render(index), /fremtiden/);

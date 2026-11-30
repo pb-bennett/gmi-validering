@@ -5,7 +5,9 @@ import { DATE, cell, transferFixture, w } from './helpers/photoHyperlinkTransfer
 import { syntheticContext } from './helpers/photoExportFixtures.mjs';
 import { buildDeliveryGmiProposal, captureDeliverySnapshot } from '../src/lib/delivery/index.mjs';
 import { watchEffectiveGmiProposal } from '../src/lib/delivery/effectiveGmiProposal.mjs';
-import { validateGmiDataset } from '../src/lib/gmi-edit/index.mjs';
+import { createGmiObjectCorrection, validateGmiDataset } from '../src/lib/gmi-edit/index.mjs';
+import { bindPhotoGmiCorrectionView } from '../src/lib/photos/photoGmiCorrectionView.mjs';
+import { bindPhotoHyperlinkTransferGuard } from '../src/lib/photos/photoHyperlinkTransferScope.mjs';
 import { validatorInspectionLayer } from '../src/lib/gmiValidatorEditing.mjs';
 import { getDatasetRevision } from '../src/lib/validation-v2/datasetRevision.js';
 
@@ -149,4 +151,44 @@ test('a move plus FOTO removals recomposes from the original through undo, redo 
   assert(!redone.isLive());
   assert.equal((await compose()).gmiFingerprint, undone.gmiFingerprint);
   assert.deepEqual(f.registry.originalBytes(f.handle).bytes, f.bytes);
+});
+
+test('FOTO presents verified Rettinger labels and refuses a position confirmation reviewed before a correction', async (t) => {
+  const f = await fixture('LOK');
+  t.after(() => f.session.clear());
+  bindPhotoGmiCorrectionView(f.session, f.registry);
+  const ticket = f.session.beginSourceWorkflow(f.layerId);
+  const before = f.session.reviewSourceWorkflowPositions(ticket);
+  const target = photo(f, names[0]);
+  const request = { photoId: target.id, candidateId: 'gmi-position:' + target.occurrence.key };
+  const correction = createGmiObjectCorrection(f.history(), { scope: 'point', sourceIndex: 0,
+    values: { AnleggsID: 'RETTET-ID' }, mode: 'overwrite', label: 'Synthetic' });
+  assert(correction.ok, JSON.stringify(correction.rejections));
+  assert(f.registry.stage(f.handle, correction.changeSet).ok);
+  assert.equal(f.session.commitSourceWorkflow(ticket, { plan: before, requests: [request] }).error, 'review-changed');
+  const revised = f.session.reviewSourceWorkflowPositions(ticket);
+  assert.equal(revised.rows.find(({ photoId }) => photoId === target.id).occurrence.object.identifiers.AnleggsID, 'RETTET-ID');
+  assert.equal(f.session.projectGmiSource(f.source()).objectsByKey[target.occurrence.objectKey].identifiers.AnleggsID, 'RETTET-ID');
+  assert(f.session.commitSourceWorkflow(ticket, { plan: revised, requests: [request] }).ok);
+  assert.equal(photo(f, names[0]).occurrence.key, target.occurrence.key);
+  assert.equal(photo(f, names[0]).occurrence.object, target.occurrence.object);
+});
+
+test('position review uses the verified moved owner and keeps its original position option locked through undo', async (t) => {
+  const f = await fixture('LOK');
+  t.after(() => f.session.clear());
+  bindPhotoGmiCorrectionView(f.session, f.registry);
+  bindPhotoHyperlinkTransferGuard(f.session, f.registry);
+  const photoId = photo(f, names[0]).id;
+  assert(f.commit([f.move(91, names[0], 92)]).ok);
+  const ticket = f.session.beginSourceWorkflow(f.layerId);
+  const row = () => f.session.reviewSourceWorkflowPositions(ticket).rows.find((item) => item.photoId === photoId);
+  assert.equal(row().occurrence.object.parserId, 92);
+  assert(row().current);
+  assert.equal(row().options.length, 0);
+  assert.equal(row().transferLocked, true);
+  assert(f.registry.undo(f.handle).ok);
+  assert.equal(row().occurrence.object.parserId, 91);
+  assert(row().options.some(({ kind }) => kind === 'gmi'));
+  assert.equal(f.photos().length, 3);
 });

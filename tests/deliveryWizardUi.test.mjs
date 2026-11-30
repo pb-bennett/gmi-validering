@@ -785,7 +785,8 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
 
       await t.test('automatic combined names and report share the revision basename; Kun GML stays unlabelled', async () => {
         const field = `${dialog}.querySelector('[data-export-filename-editor] input[type=text]')`;
-        assert.equal(await browser.evaluate(`${field}.value`), '');
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="combined"]').checked`), true);
+        assert.equal(await browser.evaluate(`${field}.value`), 'Syntetisk M10');
         await choose(browser, 'combined');
         await browser.waitFor(`${field}.value === 'Syntetisk M10'`);
         await review(browser); assert.equal(await status(browser), 'ready');
@@ -805,7 +806,10 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       });
 
       await t.test('FOTO entry point preserves all placed occurrences, Gemini IDs and original attachment bytes', async () => {
+        const omission = `${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
         assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="photos-only"]').checked`), true);
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
+        await browser.evaluate(`${omission}.click()`);
         await setValue(browser, `${dialog}.querySelector('[data-export-filename-editor] input[type=text]')`, 'M10');
         const facts = await pack(browser); assert.equal(await currentStep(browser), '3. Pakke / Last ned');
         assert.match(facts.GML, /^2 /);
@@ -1000,7 +1004,10 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       });
 
       await t.test('GMI-only keeps both links and includes the exact corrected field', async () => {
-        await choose(browser, 'gmi-only'); await pack(browser);
+        await choose(browser, 'gmi-only');
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
+        await browser.evaluate(`${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]').click()`);
+        await pack(browser);
         for (const [width, height] of laptopViewports) {
           await setViewport(browser, width, height);
           const inventory = await browser.evaluate(`(() => {
@@ -1103,6 +1110,8 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
           for (const mode of ['gmi-only', 'photos-only']) {
             await choose(browser, mode);
             assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /bruker ikke disse valgene/);
+            assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
+            await browser.evaluate(`${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]').click()`);
             await review(browser); assert.equal(await status(browser), 'ready');
             assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /bruker ikke disse valgene/);
             await back(browser);
@@ -1131,7 +1140,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         await click(browser, 'Lukk eksport');
       });
       await t.test('changed attachment bytes invalidate review rather than allowing retry of an obsolete package', async () => {
-        await click(browser, 'Eksporter…', 'document'); await browser.waitFor(dialog); await pack(browser);
+        await click(browser, 'Eksporter…', 'document'); await browser.waitFor(dialog); await choose(browser, 'combined'); await pack(browser);
         await browser.evaluate(`(() => {window.__m10Read=Blob.prototype.arrayBuffer;Blob.prototype.arrayBuffer=function(){return this.type==='image/jpeg'?Promise.resolve(new Uint8Array([0]).buffer):window.__m10Read.call(this);};})()`);
         await click(browser, 'Last ned ZIP');
         await browser.waitFor(`${dialog}.dataset.exportPhase === 'stale'`);
@@ -1141,7 +1150,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         await click(browser, 'Tilbake og kontroller på nytt'); await pack(browser); await click(browser, 'Lukk eksport');
       });
       await t.test('closing during packaging suppresses late browser downloads and Escape restores opener focus', async () => {
-        await click(browser, 'Eksporter…', 'document'); await browser.waitFor(dialog); await pack(browser);
+        await click(browser, 'Eksporter…', 'document'); await browser.waitFor(dialog); await choose(browser, 'combined'); await pack(browser);
         await browser.evaluate(`(() => {window.__m10Downloads=[];window.__m10NativeClick=HTMLAnchorElement.prototype.click;
           HTMLAnchorElement.prototype.click=function(){window.__m10Downloads.push(this.download);return window.__m10NativeClick.call(this);};
           window.__m10Read=Blob.prototype.arrayBuffer;window.__m10Pending=[];

@@ -185,7 +185,7 @@ function PositioningSummary({ plan, selected, selectionUnit, repeats, optionLabe
 // list and source cards as the import wizard. One transaction (B): sources, removals, links, capture times and position
 // choices are staged in the session-owned draft of this workflow's ticket. Only «Lagre endringer» writes, atomically;
 // the wizard then shows what was saved. Cancel or close before that discards the draft and leaves the layer as it was.
-export default function PhotoPositioningWizard({ layer, photos, review, draft = null, initialSourceId, focusedPhotoId, loadedSources = [], loadedSourceInput, onApplied, onClose }) {
+export default function PhotoPositioningWizard({ layer, linkLayer, photos, review, draft = null, initialSourceId, focusedPhotoId, loadedSources = [], loadedSourceInput, onApplied, onClose }) {
   const dialogRef = useRef(null), inputRef = useRef(null), ticketRef = useRef(null), heading = useRef(null), content = useRef(null);
   const editedIds = useRef(new Set());
   const [step, setStep] = useState(initialSourceId ? 2 : 1);
@@ -370,7 +370,9 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
                   label={`${index + 1}. ${sourceLabels[source.kind]}`}>
                   <p className="photo-source-filename">{source.filename}{op && <span className="photo-source-staged-tag" data-staged-op={op.kind}>{opTag(op)}</span>}</p>
                   {op?.kind === 'remove-gmi' && <p data-staged-removal>{source.filename} fjernes når du lagrer endringene.</p>}
-                  <details><summary>Kildedetaljer</summary>{source.kind === 'gmi' ? <PhotoGmiSummary source={source} /> : <PhotoGmlSummary source={source} ledger={source.ledger} />}</details>
+                  <details><summary>Kildedetaljer</summary>{source.kind === 'gmi' ? <PhotoGmiSummary
+                    source={linkLayer?.spatialSources.find(({ id }) => id === source.id) ?? photoSession.projectGmiSource(source)} />
+                    : <PhotoGmlSummary source={source} ledger={source.ledger} />}</details>
                   <div className="photo-import-source-actions flex flex-wrap gap-2">
                     {op ? <button type="button" className={photoSourceButton} onClick={() => undoOp(op.id)}>Angre</button> : <>
                       <button type="button" className={photoSourceButton} disabled={Boolean(review) || transferLocked} onClick={() => recheck(source.id)}>Kontroller på nytt</button>
@@ -418,7 +420,7 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
             {ready && <>
               {review.rebinding ? <p>Kilden kobles til GMI-laget «{review.rebinding.filename}».</p>
                 : review.recheck && <p>Kilden finnes i laget. Treffene kontrolleres på nytt.</p>}
-              {review.source.kind === 'gmi' ? <><PhotoGmiSummary source={review.source} ledger={review.associationLedger} />
+              {review.source.kind === 'gmi' ? <><PhotoGmiSummary source={photoSession.projectGmiSource(review.source)} ledger={review.associationLedger} />
                 <p>Hvert objekt får en egen plassering som du kan kontrollere i neste steg.</p><p>Kilden beholdes også uten treff. Flere bilder kan kobles ved en senere kontroll.</p></>
                 : <><PhotoGmlSummary source={review.source} ledger={review.ledger} />
                   <PhotoGmlCaptureTimeChoices plan={capturePlan} choices={captureDecision} onChange={(patch) => setCaptureChoice({ ...captureDecision, ...patch })}

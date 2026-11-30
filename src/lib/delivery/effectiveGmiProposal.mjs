@@ -4,14 +4,16 @@ const issued = new WeakMap();
 const CORRECTIONS = Object.freeze({ status: 'corrections' });
 const blocked = (errors) => ({ status: 'blocked', errors });
 
-function proposalScope(photoSession, handle) {
+function proposalScope(photoSession, handle, preferredLayerId) {
   const candidates = [];
   let liveCount = 0;
+  let preferredLive = false;
   for (const layer of photoSession.getSnapshot().photoLayers) {
     const sources = layer.spatialSources.filter((source) => source.kind === 'gmi' && source.fingerprint === handle.fingerprint);
     const bound = sources.filter(({ loadedBinding }) => loadedBinding?.layerId === handle.layerId
       && loadedBinding.inputId === handle.inputId && loadedBinding.live !== false);
     if (bound.length) liveCount++;
+    if (bound.length === 1 && layer.id === preferredLayerId) preferredLive = true;
     // A known foreign input with identical bytes must never donate its decisions.
     const relevantSources = sources.filter(({ loadedBinding }) => !loadedBinding || loadedBinding.layerId === handle.layerId);
     const lostSource = !relevantSources.length && layer.photoIds.some((id) => {
@@ -27,6 +29,8 @@ function proposalScope(photoSession, handle) {
       candidates.push({ id: layer.id, live: bound.length === 1 });
     }
   }
+  if (preferredLive) return candidates.some(({ id }) => id === preferredLayerId)
+    ? { photoLayerId: preferredLayerId } : CORRECTIONS;
   if (!candidates.length) return CORRECTIONS;
   if (candidates.length !== 1 || liveCount > 1) return { code: 'proposal-photo-layer-ambiguous' };
   if (!candidates[0].live) return { code: 'loaded-gmi-binding-required' };
@@ -37,14 +41,14 @@ function proposalScope(photoSession, handle) {
  * Observe committed FOTO state for one immutable Rettinger session. Once invalidated,
  * an issued basis stays stale even if later FOTO edits restore the same bytes.
  */
-export function watchEffectiveGmiProposal({ registry, handle, session, photoSession, configFor, onChange }) {
+export function watchEffectiveGmiProposal({ registry, handle, session, photoSession, configFor, preferredLayerId, onChange }) {
   let active = null;
   let scopeKey;
   let disposed = false;
   const refresh = () => {
     if (disposed) return;
     if (registry.resolve(handle).session !== session) { active = null; return; }
-    const scope = proposalScope(photoSession, handle);
+    const scope = proposalScope(photoSession, handle, preferredLayerId);
     const key = scope.photoLayerId ?? scope.code ?? null;
     if (key === scopeKey && (!active || active.snapshot.isLive())) return;
     scopeKey = key;
@@ -68,7 +72,8 @@ export function watchEffectiveGmiProposal({ registry, handle, session, photoSess
       if (!proposal.ok) { onChange(blocked(proposal.errors)); return; }
       const basis = Object.freeze({});
       issued.set(basis, { registry, handle, session, dataset: proposal.dataset, isLive });
-      onChange({ status: 'verified', basis, dataset: proposal.dataset, isLive, photoLayerId: scope.photoLayerId });
+      onChange({ status: 'verified', basis, dataset: proposal.dataset, isLive, photoLayerId: scope.photoLayerId,
+        getLinkSource: () => isLive() ? proposal.getLinkSource() : null });
     }).catch(() => {
       if (isLive()) onChange(blocked([{ code: 'delivery-generation-failed' }]));
     });

@@ -36,6 +36,8 @@ import { getContextualColumnWidth, getContextualOrdinaryColumnWidth, getOrdinary
 import { BATCH_REVIEW_COLUMNS, createBatchReviewColumnAccessors, getBatchReviewColumnWidths } from '@/lib/gmiTableReviewPresentation.mjs';
 import { GMI_BATCH_OUTCOME_LABELS } from '@/lib/gmiBatchInspectorView.mjs';
 import { gmiValidatorReturnTarget, validatorInspectionLayer } from '@/lib/gmiValidatorEditing.mjs';
+import { diffGmiDatasets } from '@/lib/gmi-edit/diff.mjs';
+import { indexGmiChangedCells } from '@/lib/gmiEditView.mjs';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import { Lexeme } from '@/components/gmi-edit/GmiObjectEditor';
 import { GMI_EDIT_TABLE_VIEWS, gmiEditMessage, describeGmiEditStatus, gmiObjectKey, gmiProposedViewForStatus, tableTabToScope,
@@ -164,7 +166,8 @@ const ChangedCell = React.memo(function ChangedCell({ change, children }) {
   const original = change.original === '' ? 'tom' : change.original;
   const proposed = change.proposed === '' ? 'tom' : change.proposed;
   return (
-    <span className="gmi-edit-table-cell-changed" data-gmi-changed-cell title={`Original: ${original} → Foreslått: ${proposed}`}>
+    <span className="gmi-edit-table-cell-changed" data-gmi-changed-cell data-gmi-delivery-cell={change.delivery || undefined}
+      title={`Original: ${original} → ${change.delivery ? 'FOTO · Samlet levering' : 'Foreslått'}: ${proposed}`}>
       {children}
     </span>
   );
@@ -185,7 +188,7 @@ const ZoomButton = React.memo(function ZoomButton({ onClick }) {
   );
 });
 
-export default function LayerDataTable() {
+export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
   const layers = useStore((state) => state.layers);
   const layerDataTable = useStore((state) => state.ui.layerDataTable);
   const inspection = useStore((state) => state.objectTableInspection);
@@ -316,8 +319,20 @@ export default function LayerDataTable() {
     [gmiEditModesAvailable, viewControls.effectiveView, gmiEditStatus],
   );
   const tableView = gmiEditModesAvailable && proposedView?.ok ? viewControls.effectiveView : GMI_EDIT_TABLE_VIEWS.ORIGINAL;
-  const proposedData = tableView === GMI_EDIT_TABLE_VIEWS.ORIGINAL ? null : proposedView.dataset;
-  const changedByObject = tableView === GMI_EDIT_TABLE_VIEWS.ORIGINAL ? null : proposedView.changed.byObject;
+  const proposedData = tableView === GMI_EDIT_TABLE_VIEWS.ORIGINAL ? null
+    : (layerId === deliveryLayerId ? effective?.dataset : null) ?? proposedView.dataset;
+  const changedView = useMemo(() => {
+    if (!proposedData) return null;
+    if (proposedData === proposedView.dataset) return proposedView.changed;
+    const delivery = diffGmiDatasets(proposedView.dataset, proposedData).changes;
+    const cells = new Set(delivery.map(({ scope, sourceIndex, field }) => JSON.stringify([scope, sourceIndex, field])));
+    return indexGmiChangedCells(diffGmiDatasets(importedLayer.data, proposedData).changes
+      .map((cell) => {
+        const key = JSON.stringify([cell.scope, cell.sourceIndex, cell.field]);
+        return { ...cell, key, delivery: cells.has(key) };
+      }));
+  }, [proposedView, proposedData, importedLayer]);
+  const changedByObject = changedView?.byObject ?? null;
 
   const activeTab = isExactInspection
     ? inspection.geometryScope === 'point' ? 'punkter' : 'ledninger'
@@ -992,7 +1007,7 @@ export default function LayerDataTable() {
         {tableView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && (
           <span className="gmi-edit-table-banner" role="status" title={tableView === GMI_EDIT_TABLE_VIEWS.PROPOSED ? 'Foreslått kopi – originalen er uendret' : undefined}>
             {/* Narrow tables keep the short form so the toolbar stays on one line. */}
-            {tableView === GMI_EDIT_TABLE_VIEWS.PROPOSED ? <>Foreslått kopi<span className={inRettinger ? 'hidden min-[1700px]:inline' : undefined}> – originalen er uendret</span></> : `Kun endrede · ${proposedView.changed.byKey.size} felt`}
+            {tableView === GMI_EDIT_TABLE_VIEWS.PROPOSED ? <>Foreslått kopi<span className={inRettinger ? 'hidden min-[1700px]:inline' : undefined}> – originalen er uendret</span></> : `Kun endrede · ${changedView.byKey.size} felt`}
           </span>
         )}
         {columnFocus && (

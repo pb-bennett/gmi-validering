@@ -366,7 +366,7 @@ const POLICY_METADATA = Object.freeze({
   measurementMethod: ['Målemetode er påkrevd. Kode 96 gir OK; andre godkjente XY-koder gir Sjekk.', []],
   heightMeasurementMethod: ['MålemetodeHøyde er påkrevd. Kode 96 gir OK; andre godkjente koder og særtilfellet 97 gir Sjekk.', []],
   verticalLevel: ['Vertikalnivå er påkrevd. For LOK og GUT gir OVER_GRUNN og PÅ_GRUNN_VANNOVERF OK, mens UNDER_GRUNN gir Sjekk. For andre Tema gir UNDER_GRUNN og PÅ_GRUNN_VANNOVERF OK; øvrige godkjente koder gir Sjekk.', []],
-  captureDate: ['Datafangstdato er påkrevd, må være en reell dato i format DD.MM.YYYY, YYYYMMDD eller YYYY-MM-DD og kan ikke ligge i fremtiden eller før et brukbart Anleggsår.', ['En gyldig dato eldre enn fem år gir Sjekk. Nøyaktig femårsdato gir OK.']],
+  captureDate: ['Datafangstdato er påkrevd, må være en reell dato i format DD.MM.YYYY, YYYYMMDD eller YYYY-MM-DD og kan ikke ligge i fremtiden.', ['En dato før Anleggsår gir Sjekk og kan være riktig for anleggsprosjekter som går over flere kalenderår.', 'En gyldig dato eldre enn fem år gir Sjekk. Nøyaktig femårsdato gir OK.']],
   surveyedBy: ['Innmålt_av er påkrevd. Vanlig ikke-tom tekst gir OK; avtalte plassholdere gir Sjekk.', []],
   caseNumber: ['Saksnummer er valgfritt. Vanlig tekst eller tall gir OK; avtalte plassholdere gir Sjekk.', []],
   horizontalAccuracy: ['Nøyaktighet er et påkrevd heltall i cm. 1–3 gir OK, 0 og verdier over 3 gir Sjekk, og negativt eller feil format gir Feil.', []],
