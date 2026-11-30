@@ -1,27 +1,21 @@
-import { NextResponse } from 'next/server';
 import {
   isSupabaseConfigured,
   getClient,
-} from '@/lib/tracking/supabase';
-import { incrementAggregateInSupabase } from '@/lib/tracking/supabase';
+  incrementAggregateInSupabase,
+} from '../../../../lib/tracking/supabase.js';
 
-const getKeepaliveSecret = (request, query) => {
+const respond = (body, status = 200) => Response.json(body, {
+  status,
+  headers: { 'Cache-Control': 'no-store' },
+});
+
+const getKeepaliveSecret = (request) => {
   const authHeader = request.headers.get('authorization');
   if (authHeader?.startsWith('Bearer ')) {
     return authHeader.slice(7).trim();
   }
 
-  const headerSecret = request.headers.get('x-keepalive-secret');
-  if (headerSecret) {
-    return headerSecret.trim();
-  }
-
-  const querySecret = query.get('secret');
-  if (querySecret) {
-    return querySecret.trim();
-  }
-
-  return '';
+  return request.headers.get('x-keepalive-secret')?.trim() || '';
 };
 
 export async function GET(request) {
@@ -33,48 +27,38 @@ export async function GET(request) {
       process.env.TRACKING_KEEPALIVE_SECRET || '';
 
     if (write) {
-      const providedSecret = getKeepaliveSecret(request, query);
+      const providedSecret = getKeepaliveSecret(request);
       if (!expectedSecret || providedSecret !== expectedSecret) {
-        return NextResponse.json(
+        return respond(
           {
             ok: false,
             error: 'Unauthorized keepalive request',
             keepaliveConfigured: Boolean(expectedSecret),
           },
-          { status: 401 },
+          401,
         );
       }
     }
 
     const configured = isSupabaseConfigured();
     if (!configured) {
-      return NextResponse.json({
+      return respond({
         ok: false,
         configured: false,
         keepaliveConfigured: Boolean(expectedSecret),
-        message:
-          'Supabase not configured (SUPABASE_URL/SERVICE_ROLE missing)',
+        message: 'Tracking storage is not configured',
       });
     }
 
     // Try a simple read against the aggregates table
     try {
       const client = getClient();
-      const { data, error } = await client
+      const { error } = await client
         .from('aggregates')
-        .select('date')
+        .select('date', { head: true })
         .limit(1);
       if (error) {
-        // Table might not exist yet — surface the error
-        const msg =
-          error.message || 'Unknown error querying aggregates';
-        return NextResponse.json({
-          ok: false,
-          configured: true,
-          keepaliveConfigured: Boolean(expectedSecret),
-          canQuery: false,
-          error: msg,
-        });
+        throw error;
       }
 
       let wrote = false;
@@ -98,27 +82,23 @@ export async function GET(request) {
         );
       }
 
-      return NextResponse.json({
+      return respond({
         ok: true,
         configured: true,
         keepaliveConfigured: Boolean(expectedSecret),
         canQuery: true,
-        sample: data?.[0] || null,
         wrote,
       });
-    } catch (err) {
-      return NextResponse.json({
+    } catch {
+      return respond({
         ok: false,
         configured: true,
         keepaliveConfigured: Boolean(expectedSecret),
         canQuery: false,
-        error: String(err?.message || err),
+        error: 'Tracking storage check failed',
       });
     }
-  } catch (error) {
-    return NextResponse.json(
-      { ok: false, error: String(error?.message || error) },
-      { status: 500 },
-    );
+  } catch {
+    return respond({ ok: false, error: 'Tracking health check failed' }, 500);
   }
 }

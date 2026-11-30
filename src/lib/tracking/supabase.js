@@ -48,7 +48,7 @@ export const incrementAggregateInSupabase = async (payload) => {
   });
 
   if (error) {
-    console.error('Supabase tracking error:', error);
+    console.error('Supabase tracking increment failed');
     return false;
   }
 
