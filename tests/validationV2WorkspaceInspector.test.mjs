@@ -43,7 +43,7 @@ test('workspace shell places a full-height left list beside a shared upper row a
   assert.match(shell, /height: '62%', flex: '0 0 62%'/);
   assert.match(shell, /height: '38%'/);
   assert.match(page, /bottomDockOpen=\{!workspaceLayer && layerDataTableOpen\}/);
-  assert.match(page, /bottomDock=\{<LayerDataTable \/>\}/);
+  assert.match(page, /bottomDock=\{<LayerDataTable\b[^>]*\/>\}/);
   assert.match(page, /id="validation-v2-field-inspector-root" className="contents"/);
   assert.match(page, /<MapView onZoomChange=\{setZoomLevel\}[\s\S]*?\/>/);
   assert.match(page, /<Viewer3D \/>/);

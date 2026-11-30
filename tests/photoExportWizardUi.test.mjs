@@ -160,7 +160,7 @@ layerTest('normal path: Gemini is chosen, the screens agree, and the same packag
   await closeExport(browser);
 });
 
-layerTest('format, CRS and label stay for the session, a choice is never folded away, and blockers hold Neste', async (browser) => {
+layerTest('format, CRS and label stay in the draft, closing discards them, and blockers hold Neste', async (browser) => {
   await openExport(browser);
   await setLabel(browser, '  Grøft / nord  ');
   const affixes = () => browser.evaluate(`(() => { const e = ${exportDialog}.querySelector('[data-export-filename-editor]');
@@ -187,11 +187,19 @@ layerTest('format, CRS and label stay for the session, a choice is never folded 
   assert.match(await browser.evaluate(`${exportDialog}.querySelector('.photo-import-footer [role=status]').innerText`), /Rett det som mangler for å gå videre/);
   assert.doesNotMatch(await browser.evaluate(`${exportDialog}.querySelector('[data-export-completion]').className`), /gmi-primary-control/, 'the completion shortcut stays secondary to the footer action');
 
-  await closeExport(browser);
-  await openExport(browser);
+  await openCompletionFromExport(browser);
+  await returnToExport(browser);
   assert.equal(await selectedFormat(browser), 'legacy2019');
   assert.equal(await browser.evaluate(`${crs}.value`), 'EPSG:25833');
   assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-filename-editor] input[type=text]').value`), 'Nord');
+
+  await closeExport(browser);
+  await openExport(browser);
+  assert.equal(await selectedFormat(browser), 'gemini-legacy2019');
+  assert.equal(await browser.evaluate(crs), null, 'Gemini uses a fixed CRS');
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-filename-editor] input[type=text]').value`), '');
+  await chooseFormat(browser, 'legacy2019');
+  assert.equal(await browser.evaluate(`${crs}.value`), 'EPSG:25832', 'the edited CRS was discarded');
   assert.equal(await browser.evaluate(`JSON.stringify({ ...localStorage, ...sessionStorage }).includes('Nord')`), false, 'nothing reaches browser storage');
 });
 

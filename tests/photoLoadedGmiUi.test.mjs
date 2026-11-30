@@ -120,6 +120,20 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         return label;
       };
       const TIME_FIELDS = (date, time, zone = '') => [['input[type=date]', date], ['input[type=time]', time], ['select', zone]];
+      const acknowledgeStandaloneScope = async () => {
+        const omission = `${exportDialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
+        if (await browser.evaluate(`Boolean(${omission}) && !${omission}.checked`)) {
+          assert.equal(await canAdvance(browser), false, 'the scope needs an explicit acknowledgement');
+          await browser.evaluate(`${omission}.click()`);
+        }
+      };
+      const openStandaloneExport = async () => {
+        await openExport(browser);
+        const mode = `${exportDialog}.querySelector('input[name$="-delivery-mode"][value="photos-only"]')`;
+        await browser.evaluate(`${mode}.click()`);
+        await browser.waitFor(`${mode}.checked && ${exportDialog}.querySelector('[data-delivery-state]')`);
+        await acknowledgeStandaloneScope();
+      };
       await t.test('ordinary loaded GMI exposes a usable photo action; reference state is connected through the real form', async () => {
         assert.equal(await browser.evaluate('document.querySelector("button[aria-label=\\\"Koble bilder til GMI-laget\\\"]").getAttribute("aria-disabled")'), null);
         await browser.evaluate(`document.querySelector('button[aria-label="Karttjenester"]').click()`);
@@ -164,7 +178,8 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await selectRow(rows[0]);
         await editMetadata({ time: 'other', timeValue: { date: '2025-01-02', time: '01:02:03' } });
         await setDirection(90);
-        await openExport(browser);
+        // Saved delivery choices can default to Samlet. These checks exercise the standalone GML package.
+        await openStandaloneExport();
         await chooseFormat(browser, 'legacy2019');
         const count = (code) => browser.evaluate(`Number(${exportDialog}.querySelector('[data-diagnostic-code="${code}"] summary')?.textContent.split('—').at(-1).trim()||0)`);
         assert.equal(await deliveryState(browser),'blocked');
@@ -178,6 +193,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert.equal(await fillInHub('photographer', [['input', ' Fallback   Artist ']]),'Bruk på 2 valgte bilder');
         assert.equal(await fillInHub('direction', [['input[type=number]', '0']]),'Bruk på 2 valgte plasseringer');
         await returnToExport(browser);
+        await acknowledgeStandaloneScope();
         assert.equal(await selectedFormat(browser),'legacy2019','the format survives the trip to the hub');
         assert.equal(await count('capture-time-required'),0); assert.equal(await count('direction-required'),0);
         await buildPreview(browser);
@@ -232,8 +248,8 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert.equal(await browser.evaluate('photoWfsCalls'), 2);
       });
       await t.test('experimental dual export: explicit profiles, ready Legacy, truthful-context controls, shared originals and WFS isolation', async () => {
-        await openExport(browser);
-        assert.equal(await selectedFormat(browser), 'legacy2019', 'the format chosen earlier is kept for the session');
+        await openStandaloneExport();
+        assert.equal(await selectedFormat(browser), 'gemini-legacy2019', 'closing the earlier draft discarded the Standard format choice');
         await chooseFormat(browser, 'gemini-legacy2019');
         assert(await canAdvance(browser), 'Gemini needs no explicit choice');
         await chooseFormat(browser, 'legacy2019'); await buildPreview(browser); await showReview(browser);
@@ -267,6 +283,11 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-zip]'))`), false, 'a new label needs a new plan: going back to change it discarded the one with the old name');
         assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-filename-suffix]').textContent`), '.zip');
         assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-filename-editor] input[type=text]').value`), '  Grøft / nord  ');
+        await closeExport(browser);
+        await openStandaloneExport();
+        assert.equal(await selectedFormat(browser), 'legacy2019', 'downloading committed the Standard format');
+        assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-filename-editor] input[type=text]').value`), '');
+        await setLabel(browser, '  Grøft / nord  ');
         await chooseFormat(browser, 'gemini-legacy2019'); await buildPreview(browser); await showReview(browser);
         assert.match(await browser.evaluate(`${exportDialog}.querySelector('[data-diagnostic-code="compatibility-z"]').textContent`), /^Gemini-filen bruker EPSG:5972 og skriver høydeverdien 0 \(Z=0\).*angir ingen målt høyde\./);
         assert.equal(await browser.evaluate(`${exportDialog}.querySelectorAll('[data-diagnostic-code="capture-time-required"]').length`), 0);
@@ -292,6 +313,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await fillContextInHub(browser, { surveyDate: '2026-05-12', datasetName: 'Synthetic export dataset', projectName: 'Synthetic export project', horizontalMethod: '99', verticalMethod: '99', surveyReason: 'nytt', surveyConditions: 'åpenGrøft' });
         await browser.waitFor(`${hub}.querySelector('[data-task="context"] .photo-completion-task-done')`);
         await returnToExport(browser);
+        await acknowledgeStandaloneScope();
         assert.equal(await selectedFormat(browser), 'asbuilt52');
         assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-diagnostic-code="invalid-context"]'))`), false, 'the wizard uses what the hub accepted');
         await setLabel(browser, 'AsBuilt');

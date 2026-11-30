@@ -399,9 +399,12 @@ export default function PhotoHyperlinkReviewDialog({ request, onClose, openerRef
     return () => { dialog.close(); if (opener?.isConnected) opener.focus(); };
   }, [openerRef]);
   const current = useMemo(() => loaded?.optionId === option?.id ? loaded : option?.source && !option.layerId ? { optionId: option.id, source: option.source, binding: null } : null, [loaded, option]);
+  const standaloneSource = !option?.layerId ? current?.source : null;
+  // The review key uses dataset identity. Keep the same revision for the same retained FOTO source.
+  const standaloneDataset = useMemo(() => standaloneSource ? photoLinkReviewDataset(standaloneSource) : null, [standaloneSource]);
   const dataset = datasetKind === 'proposed' ? (request.effectiveBasis
     ? resolveEffectiveGmiDataset(request.effectiveBasis, gmiEditSessions, view?.handle, view?.session) : proposed?.dataset)
-    : option?.layerId ? layers[option.layerId]?.data : current?.source ? photoLinkReviewDataset(current.source) : null;
+    : option?.layerId ? layers[option.layerId]?.data : standaloneDataset;
   const { photos, delivery, transferViews } = useMemo(() => {
     // Session publications may change accepted positions or decisions without changing layer counts/identity.
     void gmiStatuses;   // delivery locks and transfer views also follow Rettinger publications

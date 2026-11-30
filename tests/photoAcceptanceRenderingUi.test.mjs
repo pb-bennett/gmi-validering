@@ -87,7 +87,7 @@ browserTest('rendered hub: the missing-time explanation follows Mål, and Standa
   }
   assert.match(await browser.evaluate(`${hub}.querySelector('[data-completion-status]').innerText`), /må rettes før eksport/, 'Standard blocks on the missing time');
   await screenshot(browser, 'hub-standard-missing-time');
-  // The hub on its own renders the same panel.
+  // The wizard retains the hub's target for the active draft.
   await clickSourceControl(browser, 'Tilbake til eksport', hub);
   // M10 blocks at Innhold, before export control: keep the missing-time explanation and a route to completion.
   await browser.waitFor(`${exportDialog}?.querySelector('[data-delivery-state="blocked"]')`);
@@ -102,7 +102,9 @@ browserTest('rendered hub: the missing-time explanation follows Mål, and Standa
   await openTool(browser, 'Fullfør opplysninger…');
   await browser.waitFor(hub);
   await showTimeTask(browser);
-  assert.equal(await missingHint(browser), expected.legacy2019, 'standalone hub, Standard kept');
+  assert.equal(await missingHint(browser), expected['gemini-legacy2019'], 'closing export discards the draft target');
+  await setSelect(browser, `${hub}.querySelector('.photo-completion-target select')`, 'legacy2019');
+  assert.equal(await missingHint(browser), expected.legacy2019, 'the standalone hub also explains the Standard blocker');
 });
 
 browserTest('rendered M10 done screen: download initiation, filename, schema warning and package actions; repeat download is unchanged', async (browser, directory) => {

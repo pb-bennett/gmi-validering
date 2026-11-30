@@ -127,6 +127,7 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
       const before = await unchanged();
       await t.test('FOTO choices remain temporary, duplicate/reference and target evidence are inspectable; both laptop sizes', async () => {
         await openTools();
+        assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-source-controls select').selectedOptions[0].textContent`), / · FOTO-kilde$/);
         assert(await browser.evaluate(`${dialog}.innerText.includes('2 referanse(r)') && ${dialog}.innerText.includes('Samme bilde finnes allerede på mottakeren')`));
         assert(await browser.evaluate(`${dialog}.innerText.includes('Punktobjekter i samme kilde (91)')`));
         // Search label and field are stacked with the module's field spacing.
@@ -148,7 +149,14 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
         assert.deepEqual(await browser.evaluate(`Array.from(${dialog}.querySelectorAll('.photo-link-group[data-active] .photo-link-outcomes label')).map(e=>e.textContent.trim())`),
           ['Behold uendret', 'Flytt til punktobjekt', 'Lever som GML', 'Ikke med i leveransen']);
         await browser.evaluate(`${dialog}.querySelector('[aria-label="Bilder"]').scrollIntoView({block:'start'})`);
-        for (const [width, height] of [[1280, 720], [1366, 768]]) await screenshotLayout(width, height, 'foto-pairing');
+        for (const [width, height] of [[1280, 720], [1366, 768]]) {
+          await screenshotLayout(width, height, 'foto-pairing');
+          // The shell subscribes to window resize. Check the draft after the viewport update has rendered.
+          await browser.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+          assert.equal(await progress(), 'Valgt: 1 · Avklart: 0 · Uavklart: 1', `selection survives resizing to ${width}×${height}`);
+          assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-group-select input:checked').length`), 1);
+          assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-recipient-line')?.innerText ?? ''`), /KUM · Punkt 66/);
+        }
         assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('button').length>0 && Array.from(${dialog}.querySelectorAll('button')).some(e=>/Lagre|Utfør|Legg til retting/.test(e.textContent))`), false);
         assert(await browser.evaluate(`${dialog}.querySelector('.photo-collection-original img')?.src.startsWith('blob:')`));
         for (const [width, height] of [[1280, 720], [1366, 768]]) await screenshotLayout(width, height, 'foto-selected');

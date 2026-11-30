@@ -209,12 +209,21 @@ test('H2 production: Validator checkbox hosts, persistence, map halos, lifecycle
         await browser.waitFor('document.querySelector("[data-gmi-selection-unavailable]")?.innerText.includes("men ikke rettes")');
         assert.equal(await browser.evaluate(`${grid}.querySelectorAll('input[type=checkbox]').length`), 0); await noSelection();
         await shot('h2-read-only-1366x768');
-        await choose('document.querySelector("#validation-v2-layer")', idOf('Synthetic unreadable.gmi'));
-        await browser.evaluate(`window.h2ArrayBuffer = File.prototype.arrayBuffer; File.prototype.arrayBuffer = () => Promise.reject(new Error('Synthetic unreadable source'));`);
-        await geometry('Ledninger'); await field(); await diagnostic();
-        await browser.waitFor('document.querySelector("[data-gmi-selection-unavailable]")?.innerText.includes("kunne ikke leses")');
-        assert.equal(await browser.evaluate(`${grid}.querySelectorAll('input[type=checkbox]').length`), 0); await noSelection();
-        await browser.evaluate('File.prototype.arrayBuffer = window.h2ArrayBuffer');
+        // Validator now reads the source as soon as the layer changes. Fail only this file's read.
+        await browser.evaluate(`window.h2ArrayBuffer = File.prototype.arrayBuffer;
+          File.prototype.arrayBuffer = function () {
+            return this.name === 'Synthetic unreadable.gmi'
+              ? Promise.reject(new Error('Synthetic unreadable source'))
+              : window.h2ArrayBuffer.call(this);
+          };`);
+        try {
+          await choose('document.querySelector("#validation-v2-layer")', idOf('Synthetic unreadable.gmi'));
+          await geometry('Ledninger'); await field(); await diagnostic();
+          await browser.waitFor('document.querySelector("[data-gmi-selection-unavailable]")?.innerText.includes("kunne ikke leses")');
+          assert.equal(await browser.evaluate(`${grid}.querySelectorAll('input[type=checkbox]').length`), 0); await noSelection();
+        } finally {
+          await browser.evaluate('File.prototype.arrayBuffer = window.h2ArrayBuffer');
+        }
         await click('Lukk Validator');
         const originalId = idOf('Synthetic H2.gmi');
         await browser.evaluate(`Array.from(document.querySelectorAll('[data-gmi-edit-action]')).find(e => e.dataset.gmiEditAction === ${JSON.stringify(originalId)}).click()`);

@@ -98,7 +98,8 @@ test('M5C production: Original, exact Validator handoff, reviewed batch, full re
       const original = await browser.evaluate('document.querySelector("#validation-v2-geometry-panel")?.innerText');
       await t.test('defaults to Original; a changed control date drops a stale selection; the exact scope hands off to an empty batch', async () => {
         assert.equal(await browser.evaluate(`${dataset}.value`), 'original');
-        assert.equal(await browser.evaluate(`${dataset}.querySelector('[value=proposed]').disabled`), true);
+        // C1 opens a verified basis before any correction so saved FOTO decisions can be evaluated.
+        await browser.waitFor(`!${dataset}.querySelector('[value=proposed]').disabled`);
         await legacyAbsent();
         // A genuine basis change (reference date) after selecting fails closed: the object table built from the old
         // result closes with its selection, so no stale handoff can be made. Validator stays open.
@@ -289,11 +290,12 @@ test('M5C production: Original, exact Validator handoff, reviewed batch, full re
         const first = identities.find((e) => e.text === 'Syntetisk M5C.gmi').value;
         const second = identities.find((e) => e.text === 'Syntetisk annet lag.gmi').value;
         await choose(selectLayer, second);
-        await browser.waitFor(`${dataset}.value === 'original' && ${dataset}.querySelector('[value=proposed]').disabled`);
+        await browser.waitFor(`${dataset}.value === 'original'`);
+        await browser.waitFor(`!${dataset}.querySelector('[value=proposed]').disabled`);
         await openSdr();
         await legacyAbsent();
         assert.equal(await browser.evaluate(`Boolean(${bar})`), false, 'no selection carried over from the first layer');
-        await shot('m5c-other-layer-unavailable');
+        await shot('m5c-other-layer-original');
         await choose(selectLayer, first);
         await browser.waitFor(`${dataset}.value === 'proposed'`);
       });
