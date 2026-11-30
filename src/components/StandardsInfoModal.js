@@ -161,10 +161,10 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
 
           <div className="mt-4 text-xs text-gmi-text-subtle border-t border-gmi-border pt-2">
             <p>
-              Merk: Analysen markerer ledninger med "Advarsel" (Gult)
+              Merk: Analysen markerer ledninger med &quot;Advarsel&quot; (Gult)
               dersom fallet er under minimumskravet, men over 0.
               Ledninger med motfall (negativt fall) markeres med
-              "Feil" (Rødt).
+              &quot;Feil&quot; (Rødt).
             </p>
           </div>
         </div>

@@ -594,6 +594,12 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
   const dragStartRef = useRef({ x: 0, y: 0 });
   const transformStartRef = useRef({ x: 0, y: 0 });
   const [tooltip, setTooltip] = useState(null);
+  const [profileTarget, setProfileTarget] = useState({ lineIndex: result.lineIndex, layerId: analysisLayerId });
+  if (profileTarget.lineIndex !== result.lineIndex || profileTarget.layerId !== analysisLayerId) {
+    setProfileTarget({ lineIndex: result.lineIndex, layerId: analysisLayerId });
+    setTransform({ x: 0, y: 0, k: 1 });
+    setTooltip(null);
+  }
   const tooltipRef = useRef(null);
   const [tooltipSize, setTooltipSize] = useState({
     width: 0,
@@ -669,10 +675,8 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
     return () => resizeObserver.disconnect();
   }, []);
 
-  // Reset zoom and hover when the line or its layer changes: a removed plot sends no mouse-leave.
+  // Clear shared hover when the line or its layer changes: a removed plot sends no mouse-leave.
   useEffect(() => {
-    setTransform({ x: 0, y: 0, k: 1 });
-    setTooltip(null);
     setHoveredAnalysisPoint(null);
     setHoveredAnalysisSegment(null);
     setHoveredTerrainPoint(null);

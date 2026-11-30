@@ -112,7 +112,7 @@ export default function TerrainFetcher() {
   ]);
 
   // Main processing loop — handles base queue then layer queues
-  const processQueue = useCallback(async () => {
+  const processQueue = useCallback(async function drainTerrainQueue() {
     if (isFetchingRef.current) return;
 
     const state = useStore.getState();
@@ -133,7 +133,7 @@ export default function TerrainFetcher() {
       if (!line || !line.coordinates || line.coordinates.length < 2) {
         setTerrainStatus(lineIndex, 'error', 'Ugyldig geometri');
         isFetchingRef.current = false;
-        setTimeout(processQueue, 10);
+        setTimeout(drainTerrainQueue, 10);
         return;
       }
 
@@ -163,7 +163,7 @@ export default function TerrainFetcher() {
       }
 
       isFetchingRef.current = false;
-      setTimeout(processQueue, 50);
+      setTimeout(drainTerrainQueue, 50);
       return;
     }
 
@@ -196,7 +196,7 @@ export default function TerrainFetcher() {
           'Ugyldig geometri',
         );
         isFetchingRef.current = false;
-        setTimeout(processQueue, 10);
+        setTimeout(drainTerrainQueue, 10);
         return;
       }
 
@@ -231,7 +231,7 @@ export default function TerrainFetcher() {
       }
 
       isFetchingRef.current = false;
-      setTimeout(processQueue, 50);
+      setTimeout(drainTerrainQueue, 50);
       return;
     }
   }, [

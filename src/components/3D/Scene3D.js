@@ -44,7 +44,7 @@ export default function Scene3D({
   const layers = useStore((state) => state.layers);
 
   // Helper function to check if an item is hidden by type filter (global or per-layer)
-  const isHiddenByType = (item) => {
+  const isHiddenByType = useCallback((item) => {
     const typeVal =
       item.type || item.attributes?.Type || '(Mangler Type)';
     const fcode = item.fcode;
@@ -70,10 +70,10 @@ export default function Scene3D({
       );
 
     return globalHidden || layerHidden;
-  };
+  }, [hiddenTypes]);
 
   // Helper function to check if an item is hidden by code filter (global or per-layer)
-  const isHiddenByCode = (item) => {
+  const isHiddenByCode = useCallback((item) => {
     const fcode = item.fcode;
 
     // Check global hidden codes
@@ -84,10 +84,10 @@ export default function Scene3D({
     const layerHidden = layerHiddenCodes.includes(fcode);
 
     return globalHidden || layerHidden;
-  };
+  }, [hiddenCodes]);
 
   // Helper function to check if an item is hidden by Felt filter
-  const isHiddenByFeltFilter = (item, objectType) => {
+  const isHiddenByFeltFilter = useCallback((item, objectType) => {
     const attrs = item.attributes || {};
     const layerFeltHidden = item._layerFeltHiddenValues || [];
     if (
@@ -126,7 +126,7 @@ export default function Scene3D({
           : String(featureValue);
       return normalizedValue === hidden.value;
     });
-  };
+  }, [feltFilterActive, feltHiddenValues]);
 
   // Helper function to check if an item is highlighted by Felt hover
   const isHighlightedByFelt = (item, objectType) => {
@@ -185,10 +185,10 @@ export default function Scene3D({
     });
   }, [
     allPipes,
-    hiddenCodes,
-    hiddenTypes,
     feltFilterActive,
-    feltHiddenValues,
+    isHiddenByCode,
+    isHiddenByType,
+    isHiddenByFeltFilter,
   ]);
 
   // Filter point data based on active filter mode (Tema or Felt)
@@ -212,10 +212,10 @@ export default function Scene3D({
     };
   }, [
     allPointData,
-    hiddenCodes,
-    hiddenTypes,
     feltFilterActive,
-    feltHiddenValues,
+    isHiddenByCode,
+    isHiddenByType,
+    isHiddenByFeltFilter,
   ]);
 
   // Combine all point types for click detection
@@ -228,7 +228,7 @@ export default function Scene3D({
   }, [pointData]);
 
   // Compute 3D marker position when hovering profile plot
-  const hoveredProfileMarker = useMemo(() => {
+  const hoveredProfileMarker = (() => {
     if (!hoveredTerrainPoint || selectedPipeIndex === null)
       return null;
     const activeData = analysisLayerId
@@ -298,14 +298,7 @@ export default function Scene3D({
     }
 
     return null;
-  }, [
-    hoveredTerrainPoint,
-    selectedPipeIndex,
-    analysisLayerId,
-    data,
-    layers,
-    center,
-  ]);
+  })();
 
   // Focus camera on selected object when it changes
   useEffect(() => {

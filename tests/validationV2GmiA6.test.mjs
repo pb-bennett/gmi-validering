@@ -192,7 +192,7 @@ test('zero-applicable rules are not passed, while A5 status precedence and neutr
     (ruleResult) => ruleResult.rule.ruleId === 'innmaling.common.height-reference.valid',
   );
   assert.equal(heightRequiredPass.passCount, 2);
-  assert.equal(getValidationV2RuleStatus(heightRequiredPass).label, 'Pass');
+  assert.equal(getValidationV2RuleStatus(heightRequiredPass).label, 'OK');
 
   const failLayer = makeLayer('fail');
   failLayer.data.points[0].attributes.Tema = null;
@@ -229,7 +229,7 @@ test('zero-applicable rules are not passed, while A5 status precedence and neutr
     notEvaluatedCount: 1,
     indeterminateCount: 0,
   });
-  assert.equal(mixedStatus.label, 'Pass');
+  assert.equal(mixedStatus.label, 'OK');
 
   const source = await readFile(
     new URL('../src/components/validation-v2/ValidationV2Workspace.js', import.meta.url),

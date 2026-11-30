@@ -1,6 +1,7 @@
 import { createLayerWithoutPlacement, waitForThumbnails } from './helpers/photoImportWizard.mjs';
 import { assertGeminiConventions } from './helpers/geminiPhotoConventions.mjs';
 import { strFromU8 } from 'fflate';
+import { DOMParser } from '@xmldom/xmldom';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -142,8 +143,9 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
       await browser.waitFor('document.querySelector(".photo-import-review")');
       await t.test('outcomes and exceptions at both desktop sizes; diagnostics collapsed and no GMI picker', async () => {
         assert.equal(await browser.evaluate('document.querySelectorAll(".photo-import-figures dd")[0].textContent'), '7');
-        assert.equal(await browser.evaluate('document.querySelectorAll(".photo-import-figures dd")[1].textContent'), '3');
-        assert(await browser.evaluate('document.querySelector("[aria-label=\\\"Trenger kontroll\\\"]")!==null'));
+        assert.equal(await browser.evaluate('document.querySelectorAll(".photo-import-figures dd")[1].textContent'), '4');
+        const attention = await browser.evaluate('document.querySelector(\'[aria-label="Trenger kontroll"]\')?.textContent');
+        assert.match(attention, /line\.png[\s\S]*GMI – ledningsmidtpunkt \(anslått\)/);
         assert.equal(await browser.evaluate('document.querySelector(".photo-import-steps").innerText.includes("Plassering")'),false);
         assert.equal(await browser.evaluate('document.querySelector(".photo-import-review details").open'),false);
         for(const [width,height] of [[1920,1080],[1280,720]]) {
@@ -153,7 +155,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         }
       });
       await click(browser,'Opprett fotolag','document.querySelector(".photo-collection-dialog")');
-      await browser.waitFor('!document.querySelector(".photo-collection-dialog") && document.querySelectorAll(".photo-camera-marker").length===4');
+      await browser.waitFor('!document.querySelector(".photo-collection-dialog") && document.querySelectorAll(".photo-camera-marker").length===5');
       assert.equal(await browser.evaluate('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length'),8);
       assert.equal(await browser.evaluate('new Set(Array.from(document.querySelectorAll(".photo-workspace-list img")).map(e=>e.src)).size'),7);
       await t.test('bulk export readiness: evidence first, manual fallback, correct ownership, preserved values and zero remaining metadata blockers', async () => {
@@ -166,15 +168,15 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await chooseFormat(browser, 'legacy2019');
         const count = (code) => browser.evaluate(`Number(${exportDialog}.querySelector('[data-diagnostic-code="${code}"] summary')?.textContent.split('—').at(-1).trim()||0)`);
         assert.equal(await deliveryState(browser),'blocked');
-        assert.equal(await count('capture-time-required'),1,'only the photo no source has a time for');
+        assert.equal(await count('capture-time-required'),2,'both placed photos without source times need a time');
         assert.equal(await count('direction-required'),0,'source directions and defaults are already in place');
         assert.equal(await browser.evaluate(`${exportDialog}.querySelectorAll('[data-manual-fill]').length`),0,'corrections belong to the hub');
         assert(!await canAdvance(browser)); assert(!await canDownload(browser));
         await openCompletionFromExport(browser);
-        assert.equal(await fillInHub('captureTime', TIME_FIELDS('2026-09-17', '10:30:02.125', '+02:00')),'Bruk på 1 valgt bilde','a photo without a position is not in the hub');
+        assert.equal(await fillInHub('captureTime', TIME_FIELDS('2026-09-17', '10:30:02.125', '+02:00')),'Bruk på 2 valgte bilder','photos without a position are outside the task');
         await browser.waitFor(`${hub}.querySelector('[data-task="photographer"] .photo-completion-task-count')`);
-        assert.equal(await fillInHub('photographer', [['input', ' Fallback   Artist ']]),'Bruk på 1 valgt bilde');
-        assert.equal(await fillInHub('direction', [['input[type=number]', '0']]),'Bruk på 1 valgt plassering');
+        assert.equal(await fillInHub('photographer', [['input', ' Fallback   Artist ']]),'Bruk på 2 valgte bilder');
+        assert.equal(await fillInHub('direction', [['input[type=number]', '0']]),'Bruk på 2 valgte plasseringer');
         await returnToExport(browser);
         assert.equal(await selectedFormat(browser),'legacy2019','the format survives the trip to the hub');
         assert.equal(await count('capture-time-required'),0); assert.equal(await count('direction-required'),0);
@@ -237,11 +239,11 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await chooseFormat(browser, 'legacy2019'); await buildPreview(browser); await showReview(browser);
         assert.equal(await browser.evaluate(`${exportDialog}.querySelectorAll('[data-diagnostic-code="capture-time-required"], [data-diagnostic-code="direction-required"]').length`),0);
         const summary = await browser.evaluate(`Object.fromEntries(Array.from(${exportDialog}.querySelectorAll('.delivery-summary > div')).map(row => [row.querySelector('dt').innerText, row.querySelector('dd').innerText]))`);
-        assert.equal(summary.GML, '4 poster i GML');
-        assert.equal(summary.Vedlegg, '3 filer');
+        assert.equal(summary.GML, '5 poster i GML');
+        assert.equal(summary.Vedlegg, '4 filer');
         assert.match(await browser.evaluate(`${exportDialog}.querySelector('[data-diagnostic-code="shared-attachments"]').textContent`), /^1 originalbilde brukes i flere GML-poster\./);
-        assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('3 bilder · 4 plasseringer i GML-filen')`));
-        assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('4 plasseringer uten posisjon utelatt')`));
+        assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('4 bilder · 5 plasseringer i GML-filen')`));
+        assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('3 plasseringer uten posisjon utelatt')`));
         assert(!(await browser.evaluate(`${exportDialog}.textContent.includes('Ikke testet med import')`)), 'Batch 1B.4B: no import-test status');
         const unlabelled = await previewNames(browser);
         assert.match(unlabelled.zip, /^\d{8}-\d{4}\.zip$/);
@@ -249,10 +251,15 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         const legacy = await downloadZip(browser, directory);
         assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-package-state="done"] [data-downloaded-filename]').innerText`), legacy.zip, 'the done screen names the real file');
         assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-guidance]'))`), false, 'and gives no import steps');
-        assert.equal(Object.keys(legacy.entries).length,4);
+        assert.equal(Object.keys(legacy.entries).length,5);
         assert.deepEqual(Object.keys(legacy.entries)[0], legacy.gml);
         const legacyXml=strFromU8(legacy.entries[legacy.gml]);
-        assert.equal((legacyXml.match(/<app:Skråfoto /g)||[]).length,4); assert(legacyXml.includes('<app:fotograf>Batch Artist</app:fotograf>'));
+        assert.equal((legacyXml.match(/<app:Skråfoto /g)||[]).length,5); assert(legacyXml.includes('<app:fotograf>Batch Artist</app:fotograf>'));
+        const legacyDoc = new DOMParser().parseFromString(legacyXml, 'application/xml');
+        const lineFeature = [...legacyDoc.getElementsByTagNameNS('*', 'Skråfoto')].find((feature) =>
+          feature.getElementsByTagNameNS('*', 'fotolink')[0]?.textContent === 'Attachments/line.png');
+        assert.ok(lineFeature);
+        assert.equal(lineFeature.getElementsByTagNameNS('*', 'pos')[0]?.textContent, '581940.000 6566002.500');
         for (const degrees of [0,90,359.875]) assert(legacyXml.includes(`<app:retningsverdi>${degrees}</app:retningsverdi>`));
         assert(legacyXml.includes('2026-09-17T10:30:02.125+02:00'));
         for(const [name,data] of Object.entries(legacy.entries))if(!name.endsWith('.gml'))assert.deepEqual(data,Uint8Array.from(Buffer.from(/\/(flat|line)\.png$/.test(name)?unresolvedBytes:bytes,'base64')));
@@ -271,7 +278,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assertGeminiConventions(geminiXml);
         assert(geminiXml.includes('2026-09-17T10:30:02</app:fotograferingstidspunkt>'));
         assert(!geminiXml.includes('fotoinformasjon'));
-        assert.equal(Object.keys(gemini.entries).length, 4);
+        assert.equal(Object.keys(gemini.entries).length, 5);
         for (const [name, data] of Object.entries(gemini.entries)) if (name !== gemini.gml) assert.deepEqual(data, legacy.entries[name]);
         await chooseFormat(browser, 'asbuilt52');
         assert(await browser.evaluate(`${exportDialog}.textContent.includes('Datafangstdato: oppgi')`));
@@ -302,7 +309,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert.match(modern.zip, /^\d{8}-\d{4}-AsBuilt\.zip$/);
         const modernXml=strFromU8(modern.entries[modern.gml]);assert(!modernXml.includes('<app:fotoinformasjon>')); assert(modernXml.includes('Synthetic export dataset'));
         for (const value of ['Synthetic export project', '2026-05-12', 'åpenGrøft', 'nytt']) assert(modernXml.includes(value), value);
-        assert.equal((modernXml.match(/<app:Skråfoto /g)||[]).length,4);
+        assert.equal((modernXml.match(/<app:Skråfoto /g)||[]).length,5);
         for(const [name,data] of Object.entries(modern.entries))if(!name.endsWith('.gml'))assert.deepEqual(data,Uint8Array.from(Buffer.from(/\/(flat|line)\.png$/.test(name)?unresolvedBytes:bytes,'base64')));
         assert.equal(await browser.evaluate('photoWfsCalls'),2);
         await closeExport(browser);
@@ -330,7 +337,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await click(browser, 'Legg til i fotolaget', 'document.querySelector(".photo-collection-dialog")');
         await browser.waitFor('!document.querySelector(".photo-collection-dialog")');
         assert.equal(await browser.evaluate('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length'), 8);
-        assert.equal(await browser.evaluate('document.querySelectorAll(".photo-camera-marker").length'), 4);
+        assert.equal(await browser.evaluate('document.querySelectorAll(".photo-camera-marker").length'), 5);
         assert.equal(await browser.evaluate('photoWfsCalls'), 2);
         assert.equal(await browser.evaluate(inspectorFact('Opptak', 'Fotograf')),expectedPhotographerAfterAppend);
       });

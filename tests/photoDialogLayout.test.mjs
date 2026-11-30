@@ -33,8 +33,9 @@ test('rendered FOTO dialog retains accepted desktop geometry and responsive pane
   try {
     await browser.send('Emulation.setDeviceMetricsOverride', desktop);
     await browser.send('Page.navigate', { url: applicationUrl + '/?testmodus=1' });
-    await browser.waitFor(`document.querySelector('button[aria-label="Lukk"]')`);
-    await browser.evaluate(`document.querySelector('button[aria-label="Lukk"]').click()`);
+    const closeAppInfo = 'document.querySelector(\'button[aria-label="Lukk Om appen"]\')';
+    await browser.waitFor(closeAppInfo);
+    await browser.evaluate(`${closeAppInfo}.click()`);
     await click('Bilder');
     await browser.waitFor('document.querySelector(".photo-collection-dialog[open]")');
     await checkViewports('empty importer');

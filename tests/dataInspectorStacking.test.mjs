@@ -24,7 +24,8 @@ test('Datautforsker is a viewport-fixed sibling of the workspace, above app chro
   assert.match(appInfo, /fixed inset-0 z-\[10050\]/);
   assert.match(globalCss, /\.file-drop-overlay \{ position: fixed; inset: 10px; z-index: 10005;/);
   assert.match(page, /fixed inset-0 z-\[10001\]/);
-  assert.match(page, /zIndex: 10002/);
+  assert.match(page, /className=\{`statistics-button\$\{[^}]+\} gmi-compact-button gmi-focus-ring`\}/);
+  assert.match(globalCss, /\.statistics-button\.gmi-compact-button\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*10002;/);
   assert.match(legend, /absolute bottom-20 right-4 z-1000/);
   assert.match(toolbar, /absolute inset-x-2 top-2 z-\[1200\]/);
 });

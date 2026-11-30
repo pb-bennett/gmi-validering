@@ -244,7 +244,7 @@ test('unified source workflow: GMI/GML checkpoints, mixed positions, manual curr
       await browser.evaluate(`document.querySelector('button[aria-label="Om appen, versjon 1.2.0"]').click()`);
       await browser.waitFor('document.querySelector(".app-info-dialog")');
       await click(browser, 'Nytt', 'document.querySelector(".app-info-dialog")');
-      await browser.waitFor('document.querySelector(".app-info-dialog").innerText.includes("Nytt og mer helhetlig grensesnitt")');
+      await browser.waitFor('document.querySelector("#app-info-tab-news[aria-selected=true]") && document.querySelector("#app-info-news-heading").textContent.trim() === "GMI Validator 2.0"');
       await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await browser.waitFor('!document.querySelector(".app-info-dialog")');
       assert.equal(await browser.evaluate('document.querySelector(".photo-workspace-active").dataset.photoId'), activePhoto);

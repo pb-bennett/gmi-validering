@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import useStore from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
@@ -8,6 +8,9 @@ import {
   getTerrainStats,
   resetTerrainStats,
 } from '@/lib/analysis/terrain';
+
+const emptyHeapStats = { used: null, limit: null, pct: null, maxSeen: null };
+const emptyLayerStats = { totalQueue: 0, loading: 0, done: 0, error: 0 };
 
 /**
  * Estimate the size of an object in bytes (rough approximation)
@@ -71,18 +74,16 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
   const [stats, setStats] = useState(null);
   const [lastSnapshot, setLastSnapshot] = useState(null);
   const [lastEvent, setLastEvent] = useState(null);
-  const [heapStats, setHeapStats] = useState({
-    used: null,
-    limit: null,
-    pct: null,
-    maxSeen: null,
-  });
-  const [layerTerrainStats, setLayerTerrainStats] = useState({
-    totalQueue: 0,
-    loading: 0,
-    done: 0,
-    error: 0,
-  });
+  const [heapStats, setHeapStats] = useState(emptyHeapStats);
+  const [layerTerrainStats, setLayerTerrainStats] = useState(emptyLayerStats);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    if (!isOpen) {
+      setHeapStats(emptyHeapStats);
+      setLayerTerrainStats(emptyLayerStats);
+    }
+  }
 
   const terrainData = useStore((state) => state.terrain.data);
   const fetchQueue = useStore((state) => state.terrain.fetchQueue);
@@ -157,12 +158,25 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
     return { maxJump, largeJumps, topJumps };
   })();
 
-  // Refresh stats periodically when panel is open
+  const refreshRuntimeEntries = useCallback(() => {
+    try {
+      const snapshots = JSON.parse(localStorage.getItem('gmi:dev:runtime:snapshots') || '[]');
+      const events = JSON.parse(localStorage.getItem('gmi:dev:runtime:events') || '[]');
+      setLastSnapshot(Array.isArray(snapshots) && snapshots.length ? snapshots.at(-1) : null);
+      setLastEvent(Array.isArray(events) && events.length ? events.at(-1) : null);
+    } catch {
+      setLastSnapshot(null);
+      setLastEvent(null);
+    }
+  }, []);
+
+  // Refresh stats and runtime entries together while the panel is open.
   useEffect(() => {
     if (!isOpen) return;
 
     const updateStats = () => {
       setStats(getTerrainStats());
+      refreshRuntimeEntries();
 
       const current = useStore.getState();
       const ids = current.layerOrder || [];
@@ -200,24 +214,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
     updateStats();
     const interval = setInterval(updateStats, 2000);
     return () => clearInterval(interval);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) return;
-
-    setHeapStats({
-      used: null,
-      limit: null,
-      pct: null,
-      maxSeen: null,
-    });
-    setLayerTerrainStats({
-      totalQueue: 0,
-      loading: 0,
-      done: 0,
-      error: 0,
-    });
-  }, [isOpen]);
+  }, [isOpen, refreshRuntimeEntries]);
 
   // Count terrain data states
   const dataStats = useMemo(() => {
@@ -251,36 +248,6 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
     );
   }, [isOpen, terrainData]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    try {
-      const snapshotsRaw = localStorage.getItem(
-        'gmi:dev:runtime:snapshots',
-      );
-      const eventsRaw = localStorage.getItem(
-        'gmi:dev:runtime:events',
-      );
-
-      const snapshots = snapshotsRaw ? JSON.parse(snapshotsRaw) : [];
-      const events = eventsRaw ? JSON.parse(eventsRaw) : [];
-
-      setLastSnapshot(
-        Array.isArray(snapshots) && snapshots.length > 0
-          ? snapshots[snapshots.length - 1]
-          : null,
-      );
-      setLastEvent(
-        Array.isArray(events) && events.length > 0
-          ? events[events.length - 1]
-          : null,
-      );
-    } catch {
-      setLastSnapshot(null);
-      setLastEvent(null);
-    }
-  }, [isOpen, stats]);
-
   if (!isOpen || !stats) return null;
 
   return (
@@ -293,6 +260,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
               onClick={() => {
                 resetTerrainStats();
                 setStats(getTerrainStats());
+                refreshRuntimeEntries();
               }}
               className="gmi-focus-ring flex items-center gap-1 rounded px-1 py-0.5 text-gmi-text-on-dark hover:bg-gmi-navy hover:text-white"
               title="Reset stats"

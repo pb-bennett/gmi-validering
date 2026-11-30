@@ -56,8 +56,8 @@ test('direction labels use Norwegian compass letters and spoken words', async ()
   assert.equal(photoDirectionLabel(22.5), '23° NØ');
   assert.equal(photoDirectionLabel(360), '0° N');
   assert.equal(photoDirectionSpokenLabel(1), '1 grad, nord');
-  const module = await readFile(new URL('../src/lib/photos/photoDirection.mjs', import.meta.url), 'utf8');
-  for (const english of ["'NE'", "'SE'", "'SW'", "'NW'", "'E'", "'W'"]) assert(!module.includes(english), english);
+  const source = await readFile(new URL('../src/lib/photos/photoDirection.mjs', import.meta.url), 'utf8');
+  for (const english of ["'NE'", "'SE'", "'SW'", "'NW'", "'E'", "'W'"]) assert(!source.includes(english), english);
 });
 
 test('a default is recorded as one; begin/end writes nothing; staged north applies and publishes exactly once', async () => {

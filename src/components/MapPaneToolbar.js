@@ -71,7 +71,7 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
   const compact = paneMode === MapToolbarMode.NARROW;
 
   useEffect(() => {
-    if (!overflowOpen) return undefined;
+    if (!hasOverflow || !overflowOpen) return undefined;
     const closeOnEscape = (event) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -87,12 +87,15 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
       document.removeEventListener('keydown', closeOnEscape);
       document.removeEventListener('pointerdown', closeOnOutsidePointer);
     };
-  }, [overflowOpen]);
+  }, [hasOverflow, overflowOpen]);
 
   useEffect(() => {
-    if (hasOverflow || !overflowOpen) return;
-    setOverflowOpen(false);
-    requestAnimationFrame(() => resetButtonRef.current?.focus());
+    if (hasOverflow || !overflowOpen) return undefined;
+    const frame = requestAnimationFrame(() => {
+      setOverflowOpen(false);
+      resetButtonRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [hasOverflow, overflowOpen]);
 
   const reset = () => {

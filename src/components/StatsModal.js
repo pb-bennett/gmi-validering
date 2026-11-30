@@ -312,19 +312,16 @@ export default function StatsModal({ isOpen, onClose }) {
     chartMode,
   ]);
 
+  if (!isOpen && kommuneSelectorOpen) setKommuneSelectorOpen(false);
+
   useEffect(() => {
-    if (!isOpen) {
-      setKommuneSelectorOpen(false);
-      return undefined;
-    }
+    if (!isOpen || !kommuneSelectorOpen) return undefined;
     const handler = (event) => {
       if (!kommuneSelectorRef.current?.contains(event.target)) {
         setKommuneSelectorOpen(false);
       }
     };
-    if (kommuneSelectorOpen) {
-      document.addEventListener('pointerdown', handler);
-    }
+    document.addEventListener('pointerdown', handler);
     return () => document.removeEventListener('pointerdown', handler);
   }, [isOpen, kommuneSelectorOpen]);
 

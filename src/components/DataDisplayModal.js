@@ -5,7 +5,6 @@ import useModalDialog, { MODAL_OVERLAY_RESET } from './useModalDialog';
 import {
   Fragment,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -81,21 +80,20 @@ export default function DataDisplayModal() {
 
   const targetLayerId = target?.layerId || null;
 
-  useEffect(() => {
-    if (!targetLayerId && layerOrder.length > 0) {
-      setSelectedLayerId(
-        (prev) => prev || layerOrder[layerOrder.length - 1],
-      );
-    }
-  }, [targetLayerId, layerOrder]);
+  if (!targetLayerId && !selectedLayerId && layerOrder.length > 0) {
+    setSelectedLayerId(layerOrder[layerOrder.length - 1]);
+  }
 
-  // Reset point terrain when layer changes
-  useEffect(() => {
+  const effectiveLayerId = targetLayerId || selectedLayerId || null;
+  const [pointTerrainScope, setPointTerrainScope] = useState({ targetLayerId, selectedLayerId });
+  if (pointTerrainScope.targetLayerId !== targetLayerId || pointTerrainScope.selectedLayerId !== selectedLayerId) {
+    setPointTerrainScope({ targetLayerId, selectedLayerId });
     setPointTerrainHeights({});
+  }
+  useEffect(() => {
     pointTerrainKeyRef.current = null;
   }, [targetLayerId, selectedLayerId]);
 
-  const effectiveLayerId = targetLayerId || selectedLayerId || null;
   const activeLayer = effectiveLayerId
     ? layers[effectiveLayerId]
     : null;
@@ -115,12 +113,9 @@ export default function DataDisplayModal() {
   const targetTerrain = targetLine
     ? activeTerrainData?.[target.index]
     : null;
-  const targetAnalysis = useMemo(() => {
-    if (!targetLine) return null;
-    return activeAnalysisResults?.find(
-      (result) => result.lineIndex === target.index,
-    );
-  }, [activeAnalysisResults, targetLine, target?.index]);
+  const targetAnalysis = targetLine
+    ? activeAnalysisResults?.find((result) => result.lineIndex === target.index)
+    : null;
 
   // Fetch terrain heights for points on demand (local state only)
   useEffect(() => {
@@ -139,7 +134,6 @@ export default function DataDisplayModal() {
         : `points-tab-${effectiveLayerId}`;
 
     if (pointTerrainKeyRef.current === fetchKey) return;
-    pointTerrainKeyRef.current = fetchKey;
 
     const epsg = activeData?.header?.COSYS_EPSG || 25832;
     const coordsToFetch = [];
@@ -165,11 +159,15 @@ export default function DataDisplayModal() {
     if (!coordsToFetch.length) return;
 
     let cancelled = false;
-    setFetchingPointTerrain(true);
-
-    fetchTerrainHeights(coordsToFetch, epsg)
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return null;
+        pointTerrainKeyRef.current = fetchKey;
+        setFetchingPointTerrain(true);
+        return fetchTerrainHeights(coordsToFetch, epsg);
+      })
       .then((results) => {
-        if (cancelled) return;
+        if (cancelled || !results) return;
         setPointTerrainHeights((prev) => {
           const next = { ...prev };
           indexMap.forEach((ptIdx, i) => {
