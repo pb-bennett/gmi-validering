@@ -105,7 +105,7 @@ export function deliveryMessage(item) {
 // C1.5: accepted filename-derived, estimated and technically completed capture times are the user's decisions: Informasjon.
 const informational = new Set(['experimental-mapping', 'direction-assumption', 'compatibility-import', 'compatibility-z', 'compatibility-time', 'compatibility-metadata',
   'associations-omitted', 'shared-attachments', 'retained-path-outside-attachments',
-  'capture-time-filename', 'capture-time-estimated', 'capture-time-technical']);
+  'capture-time-filename', 'capture-time-estimated', 'capture-time-technical', 'estimated-pipe-position']);
 export function deliveryDiagnostics(plan) {
   const groups = { errors: [], warnings: [], info: [] };
   for (const item of plan.errors) groups.errors.push({ ...item, text: deliveryMessage(item) });

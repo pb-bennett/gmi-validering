@@ -4,6 +4,12 @@ import { createPhotoSession } from '../src/lib/photos/photoSession.mjs';
 import { gmiFile } from './helpers/gmiPhotoFixtures.mjs';
 import { completionGml } from './helpers/photoCompletionFixtures.mjs';
 import { evidenceSession } from './helpers/photoEvidenceFixtures.mjs';
+import { isEstimatedPipePosition } from '../src/lib/photos/photoSpatial.mjs';
+import { buildPhotoExportPlan, capturePhotoExportSnapshot } from '../src/lib/photos/export/photoExportPlan.mjs';
+import { photoExportReadiness } from '../src/lib/photos/export/photoExportReadiness.mjs';
+import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
+import { buildDeliveryPlan, captureDeliverySnapshot, getDeliveryGml } from '../src/lib/delivery/deliveryPlan.mjs';
+import { deliveryDiagnostics } from '../src/lib/delivery/deliveryWizard.mjs';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const position = { crs: 'EPSG:4326', latitude: 60, longitude: 10 };
 const deferred = () => { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; };
@@ -283,8 +289,92 @@ for (const scenario of ['line','missing-crs','ambiguous','unreferenced-exclude',
  const placement={kind,exifFallback:scenario==='fallback'},loadedReview=kind==='gmi'?session.reviewLoadedGmiImport({includeUnreferenced:scenario!=='unreferenced-exclude'}):null;
  const preview=session.previewImport({placement,loadedReview});
  if(scenario==='unreferenced-exclude'){assert.equal(preview.outcome.total,0);assert.equal(session.completeImport({placement,loadedReview,preview}).ok,false);}
- else {const result=session.completeImport({placement,loadedReview,preview});assert(result.ok);assert.equal(result.outcome.placed,preview.outcome.placed);assert.equal(result.outcome.placed,scenario==='fallback'?1:0);}
+ else {
+  const result=session.completeImport({placement,loadedReview,preview});assert(result.ok);
+  assert.equal(result.outcome.placed,preview.outcome.placed);
+  assert.equal(result.outcome.placed,['line','fallback'].includes(scenario)?1:0);
+  if (['line','fallback'].includes(scenario)) {
+   assert.equal(preview.rows[0].canUseExifFallback, true);
+   assert.equal(preview.rows[0].estimated, scenario === 'line');
+   assert.equal(preview.outcome.attention.length, scenario === 'line' ? 1 : 0);
+   const [photo] = session.getLayerPhotos(result.layer.id);
+   assert.equal(isEstimatedPipePosition(photo.spatial.current), scenario === 'line');
+   if (scenario === 'fallback') assert.deepEqual(photo.spatial.current.position, position);
+  }
+ }
  session.clear();
+});
+
+test('mixed GMI references retain precedence and links while a valid estimated midpoint exports directly to GML', async () => {
+  const session = await setup();
+  const hyperlink = 'h:1(link:"a.jpg") ';
+  const valid = { scope: 'line', hyperlink, xyz: '581910 6566005 0' };
+  const invalid = { scope: 'line', hyperlink, xyz: '581950 6566005 1' };
+  const file = gmiFile([{ hyperlink }, valid, invalid]);
+  const original = new Uint8Array(await file.arrayBuffer());
+  await session.setDraftGmiSource({ file });
+  const loadedReview = session.reviewLoadedGmiImport();
+  const fallback = session.previewImport({ loadedReview, placement: { kind: 'gmi', exifFallback: true } });
+  assert.equal(fallback.outcome.placed, 1);
+  assert.equal(fallback.outcome.attention.length, 0);
+
+  const placement = { kind: 'gmi' };
+  const preview = session.previewImport({ loadedReview, placement });
+  assert.equal(preview.outcome.autoLinked, 1);
+  assert.equal(preview.outcome.repeatedPhotos, 1);
+  assert.equal(preview.outcome.placed, 0, 'one occurrence has no usable geometry');
+  assert.equal(preview.rows[0].estimated, true);
+  assert.match(preview.rows[0].reason, /Ledningen mangler brukbar geometri/);
+  const result = session.completeImport({ loadedReview, placement, preview });
+  assert(result.ok);
+  const layerId = result.layer.id;
+  const [pointPhoto, pipePhoto, invalidPhoto] = session.getLayerPhotos(layerId);
+  assert.equal(new Set([pointPhoto, pipePhoto, invalidPhoto].map((photo) => photo.occurrence.key)).size, 3);
+  assert.notDeepEqual(pointPhoto.spatial.current.position, position);
+  assert(isEstimatedPipePosition(pipePhoto.spatial.current));
+  assert.equal(invalidPhoto.spatial.current, null);
+  assert.equal(session.getLayerDelivery(layerId).byPhotoId[pipePhoto.id].status, 'keep-link');
+  assert.equal(session.setDeliveryIntent(layerId, [pipePhoto.id], 'transfer').ok, false);
+  assert(session.fillMissingPhotoValues(layerId, 'direction', 45).ok);
+
+  const config = { profile: 'legacy2019', crs: 'EPSG:25832' };
+  const readiness = () => photoExportReadiness(session.getLayerPhotos(layerId), config);
+  const exportPlan = (options) => buildPhotoExportPlan(capturePhotoExportSnapshot(session, layerId), config, options);
+  assert(readiness().blocking.some((error) => error.code === 'capture-time-required'));
+  assert(session.fillMissingPhotoValues(layerId, 'captureTime', '2026-08-01T10:00:00').ok);
+  assert.equal(readiness().levels.generation, 'possible');
+  const delivery = await buildDeliveryPlan(captureDeliverySnapshot({ mode: 'photos-only', photoSession: session, photoLayerId: layerId }), config);
+  assert.equal(delivery.status, 'ready', JSON.stringify(delivery.errors));
+  const diagnostics = deliveryDiagnostics(delivery);
+  assert.deepEqual(diagnostics.info.filter((item) => item.code === 'estimated-pipe-position').map((item) => item.occurrenceId), [pipePhoto.id]);
+  assert(!diagnostics.warnings.some((item) => item.code === 'estimated-pipe-position'));
+  const plan = delivery.photoPlan;
+  assert.deepEqual(plan.excluded, [{ occurrenceId: invalidPhoto.id, reason: 'unplaced' }]);
+  const pipe = plan.occurrences.find((row) => row.occurrenceId === pipePhoto.id);
+  assert(isEstimatedPipePosition(pipe.current));
+  assert.equal(pipe.positionProvenance.source.method, pipePhoto.spatial.current.basis.method);
+  assert.deepEqual(pipe.point, { easting: '581930.000', northing: '6566005.000' });
+  const gml = getDeliveryGml(delivery);
+  assert.match(gml, /<gml:pos>581930\.000 6566005\.000<\/gml:pos>/);
+  assert.doesNotMatch(gml, /gmi-line-midpoint|estimated-pipe-position|ledningsmidtpunkt/);
+
+  const invalidPlan = await exportPlan({ occurrenceIds: [invalidPhoto.id] });
+  assert.deepEqual(invalidPlan.errors.map(({ code }) => code), ['no-placed-photos']);
+  assert.throws(() => serializePhotoExport(invalidPlan), /blokkerende feil/);
+
+  const move = session.applyPhotoEdits(session.beginPhotoEdits(layerId), [{ photoId: pipePhoto.id, position }]);
+  assert(move.ok);
+  assert.equal(move.transferIds.length, 0);
+  assert.deepEqual(session.getPhoto(pipePhoto.id).spatial.current.position, position);
+  assert.equal(session.getPhoto(pipePhoto.id).spatial.current.basis.kind, 'manual');
+  assert.strictEqual(session.getPhoto(pointPhoto.id).spatial.current, pointPhoto.spatial.current);
+  assert.equal(session.getLayerDelivery(layerId).byPhotoId[pipePhoto.id].status, 'keep-link');
+  const movedPlan = await exportPlan();
+  assert.deepEqual(movedPlan.errors, []);
+  assert.notDeepEqual(movedPlan.occurrences.find((row) => row.occurrenceId === pipePhoto.id).point, pipe.point);
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), original);
+  assert.equal(session.getGmiPhotoAssociations(layerId, pipePhoto.id).length, 3);
+  session.clear();
 });
 test('completeImport retains loaded binding liveness and rejects a vanished initiating source before Commit A',async()=>{
  const {parseGmiPhotoSource}=await import('../src/lib/photos/gmiPhotoSource.mjs');

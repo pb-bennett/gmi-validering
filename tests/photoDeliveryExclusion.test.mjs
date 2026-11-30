@@ -101,7 +101,8 @@ test('line links and removed FOTO placements block whole-photo exclusion without
       if (!line) f.session.removeLayerPhotos(f.layerId, [b.id], { confirmed: true });
       const before = f.session.getPhotoDeliverySnapshot(f.layerId);
       const result = f.session.setPhotoDeliveryExclusion(f.layerId, [a.id]);
-      assert.equal(result.ok, false); assert(result.blocked.some((item) => item.reason === 'links-without-occurrence'));
+      assert.equal(result.ok, false);
+      assert(result.blocked.some((item) => item.reason === (line ? 'line-link-retained' : 'links-without-occurrence')));
       assert.equal(f.session.getPhotoDeliverySnapshot(f.layerId).stateKey, before.stateKey);
       assert(f.session.setPhotoDeliveryExclusion(f.layerId, [a.id], { scope: 'occurrences' }).ok);
       assert.equal(f.session.getLayerDelivery(f.layerId).assets[a.assetId].status, 'partial');

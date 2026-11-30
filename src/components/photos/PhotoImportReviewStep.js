@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Session thumbnails. */
 import { WarningIcon } from '@phosphor-icons/react';
+import { estimatedPipePositionLabel } from '@/lib/photos/photoPresentation.mjs';
 import { photoPositionDeliveryLines } from '@/lib/photos/photoPositionDeliveryPresentation.mjs';
 import PhotoGmiSummary from './PhotoGmiSummary';
 import PhotoGmlSummary from './PhotoGmlSummary';
@@ -12,14 +13,19 @@ export default function PhotoImportReviewStep({ preview, review, session, contex
   if (review?.error) return <section className="photo-import-review">{targetPicker}<p role="alert">{readErrors[review.error]}</p></section>;
   if (!outcome) return <p role="status">Klargjør kontroll …</p>;
   const delivery = photoPositionDeliveryLines(preview.delivery);
-  const row = (item) => <li key={item.assetId} tabIndex={item.status === 'placed' ? undefined : 0} className="photo-import-result">{item.thumbnailUrl && <img src={item.thumbnailUrl} alt="" />}<div><strong>{item.filename}</strong><p>{item.status === 'placed' ? item.objects.join(' · ') : <span className="inline-flex items-start gap-1" data-validation-tone="warning"><WarningIcon size={14} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />{item.reason || reasons[item.status]}</span>}</p></div></li>;
+  const placedRows = preview.rows.filter((item) => item.status === 'placed' && !item.estimated);
+  const row = (item) => {
+    const needsCheck = item.status !== 'placed' || item.estimated;
+    const message = [item.status !== 'placed' && (item.reason || reasons[item.status]), item.estimated && estimatedPipePositionLabel].filter(Boolean).join(' ');
+    return <li key={item.assetId} tabIndex={needsCheck ? 0 : undefined} className="photo-import-result">{item.thumbnailUrl && <img src={item.thumbnailUrl} alt="" />}<div><strong>{item.filename}</strong><p>{needsCheck ? <span className="inline-flex items-start gap-1" data-validation-tone="warning"><WarningIcon size={14} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />{message}</span> : item.objects.join(' · ')}</p></div></li>;
+  };
   return <section className="photo-import-review">
     <p className="photo-import-outcome">{review ? `${outcome.autoLinked} av ${outcome.total} bilder ble koblet automatisk` : `${outcome.placed} av ${outcome.total} bilder får posisjon fra ${state.placement.kind === 'exif' ? 'EXIF-data' : 'GML-filen'}`}</p>
     {outcome.attention.length > 0 && <p className="font-semibold">{outcome.attention.length} {outcome.attention.length === 1 ? 'bilde' : 'bilder'} trenger kontroll</p>}
     <dl className="photo-import-figures">{[['Bilder', outcome.total], ['Plassert', outcome.placed], ['Uten posisjon', outcome.unplaced]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {targetPicker}
-    {review?.unreferencedIds.length > 0 && <label className="block my-3"><input type="checkbox" checked={state.includeUnreferenced} onChange={(event) => onInclude(event.target.checked)} /> Ta med bilder som ikke er nevnt i GMI-filen</label>}
-    {['gmi', 'gml'].includes(state.placement.kind) && preview.rows.some((row) => row.canUseExifFallback) && <label className="block my-3"><input type="checkbox" checked={state.placement.exifFallback} onChange={(event) => onFallback(event.target.checked)} /> Bruk GPS fra bildet når {state.placement.kind.toUpperCase()} mangler posisjon</label>}
+    {review?.unreferencedIds.length > 0 && <label className="block my-3"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={state.includeUnreferenced} onChange={(event) => onInclude(event.target.checked)} /> Ta med bilder som ikke er nevnt i GMI-filen</label>}
+    {['gmi', 'gml'].includes(state.placement.kind) && preview.rows.some((row) => row.canUseExifFallback) && <label className="block my-3"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={state.placement.exifFallback} onChange={(event) => onFallback(event.target.checked)} /> Bruk GPS fra bildet når {state.placement.kind === 'gmi' ? 'GMI mangler punktposisjon' : 'GML mangler posisjon'}</label>}
     {delivery.length > 0 && <section aria-label="Levering">
       <h4>Levering</h4>
       <ul>{delivery.map(({ key, text }) => <li key={key} data-import-delivery={key}>{text}</li>)}</ul>
@@ -28,7 +34,7 @@ export default function PhotoImportReviewStep({ preview, review, session, contex
     {outcome.attention.length > 0 && <section aria-label="Trenger kontroll"><h4>Trenger kontroll</h4><ul>{outcome.attention.map(row)}</ul></section>}
     {outcome.missingReferences.length > 0 && <details><summary>GMI-filen viser til {outcome.missingReferences.length} bilder som ikke er valgt.</summary><ul>{outcome.missingReferences.map((ref) => <li key={ref.id}>{ref.referenceRaw}</li>)}</ul><p>Gå tilbake for å legge dem til.</p></details>}
     {outcome.repeatedPhotos > 0 && <p>{outcome.repeatedPhotos} bilder brukes av flere objekter og får én plassering per objekt.</p>}
-    <details><summary>Vis automatiske koblinger ({preview.rows.filter((item) => item.status === 'placed').length})</summary><ul>{preview.rows.filter((item) => item.status === 'placed').map(row)}</ul></details>
+    {placedRows.length > 0 && <details><summary>Vis plasseringer uten merknad ({placedRows.length})</summary><ul>{placedRows.map(row)}</ul></details>}
     <details><summary>Tekniske detaljer</summary>{review ? <PhotoGmiSummary source={review.source} ledger={review.associationLedger} /> : state.placement.kind === 'gml' ? <PhotoGmlSummary {...session.positioning} /> : <p>{outcome.placed} bilder med brukbar GPS.</p>}</details>
     <p className="text-xs text-gmi-text-muted">Fotolaget finnes bare i denne økten.</p>
   </section>;

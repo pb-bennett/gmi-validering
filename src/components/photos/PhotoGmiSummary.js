@@ -16,7 +16,6 @@ export default function PhotoGmiSummary({ source, ledger = source.associationLed
     {source.loadedBinding && <p>{source.loadedBinding.live ? 'Koblet til lastet GMI-lag.' : 'Det opprinnelige GMI-laget er ikke lenger tilgjengelig. Lagrede koblinger og bildeposisjoner beholdes.'}</p>}
     {gmiRepeatedPhotoReferences(source, ledger).map((group) => <p key={group.assetId} className="photo-repeat-warning" role="status">
       <strong>Gjentas</strong> · {group.references[0]?.filename} er referert fra {group.count} GMI-objekter.
-      {' '}{group.objects.filter((object) => object.geometryScope === 'point').length} punktplasseringer. Linjer gir bare koblinger.
     </p>)}
     <dl aria-label="Oppsummering av bildereferanser">
       {[

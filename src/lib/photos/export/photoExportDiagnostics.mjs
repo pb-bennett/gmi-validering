@@ -18,6 +18,7 @@ const labels = {
   'invalid-crs': 'Ugyldig koordinatsystem',
   'invalid-context': 'Leveranseopplysninger mangler',
   'no-placed-photos': 'Ingen plasserte bilder',
+  'estimated-pipe-position': 'Anslått ledningsmidtpunkt',
   'capture-time-required': 'Mangler godtatt opptakstid',
   'capture-time-precision': 'Opptaksdato finnes, men klokkeslettet er ufullstendig',
   'direction-required': 'Mangler godtatt retning',

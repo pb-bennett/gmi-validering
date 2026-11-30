@@ -1,4 +1,5 @@
 import { PHOTO_EXPORT_PROFILES, EXPORT_CONTEXT_FIELDS, fullCaptureTime, isXmlText, validateExportContext } from './exportContract.mjs';
+import { isEstimatedPipePosition } from '../photoSpatial.mjs';
 
 const freeze = (table) => Object.freeze(Object.fromEntries(Object.entries(table).map(([key, value]) => [key, Object.freeze(value)])));
 
@@ -73,6 +74,8 @@ export function evaluatePhotoExportRules({ profile, crs, context, assets, occurr
   }
   for (const row of placed) {
     const name = `${byAsset.get(row.assetId)?.originalFilename || row.assetId} (${row.occurrenceId})`;
+    if (isEstimatedPipePosition(row.current)) warnings.push({ code: 'estimated-pipe-position', occurrenceId: row.occurrenceId,
+      message: 'Anslått ledningsmidtpunkt brukes som bildeposisjon.' });
     if (row.direction && !isValidExportDirection(row.direction)) error('invalid-direction', `${name}: ugyldig godtatt retning.`, row.occurrenceId);
     if (requirement.direction === 'required' && !row.direction) error('direction-required', `${name}: godtatt retning kreves for denne eksportprofilen.`, row.occurrenceId);
   }

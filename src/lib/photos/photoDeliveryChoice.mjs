@@ -64,7 +64,7 @@ export function planPhotoExclusion(delivery, layer, photoIds, { scope = 'photo',
 /**
  * The valid destinations of one occurrence, in display order. A GMI-linked occurrence offers GMI, GML and exclusion; one without
  * a GMI reference offers «Ikke med» and GML and never an invalid GMI destination. A photo linked from a GMI object without
- * its own FOTO placement (a line) stays in GMI.
+ * its own FOTO placement stays in GMI.
  */
 export function photoDeliveryOptions(entry) {
   if (!entry) return [];
@@ -165,7 +165,7 @@ export function photoOriginGmiPosition(photo) {
   if (!occurrence?.key) return null;
   const candidate = photo.spatial?.candidates?.find((item) => item.kind === 'gmi' && item.provenance?.key === occurrence.key
     && item.sourceId === occurrence.sourceId);
-  return isPhotoPosition(candidate?.position) ? candidate.position : null;
+  return occurrence.object?.geometryScope !== 'line' && isPhotoPosition(candidate?.position) ? candidate.position : null;
 }
 
 // A GMI-linked occurrence in its untouched GMI default that can still be transferred to GML.

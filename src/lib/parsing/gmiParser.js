@@ -193,6 +193,7 @@ export class GMIParser {
    */
   _parseCoordinates(startIndex) {
     const coordinates = [];
+    let hasInvalidCoordinates = false;
     let j = startIndex;
     while (
       j < this.lines.length &&
@@ -218,6 +219,7 @@ export class GMIParser {
             z: coords.length > 2 ? coords[2] : null,
           });
         } else {
+          hasInvalidCoordinates = true;
           recordWarning(
             this.warnings,
             this.warningSummary,
@@ -228,7 +230,7 @@ export class GMIParser {
       }
       j++;
     }
-    return { coordinates, nextIndex: j };
+    return { coordinates, nextIndex: j, hasInvalidCoordinates };
   }
 
   /**
@@ -404,9 +406,10 @@ export class GMIParser {
                 lineFeature.guid = propLine.split(' ')[1];
               } else if (propLine === '/XYZ') {
                 i++;
-                const { coordinates, nextIndex } =
+                const { coordinates, nextIndex, hasInvalidCoordinates } =
                   this._parseCoordinates(i);
                 lineFeature.coordinates = coordinates;
+                if (hasInvalidCoordinates) lineFeature.hasInvalidCoordinates = true;
                 i = nextIndex - 1; // -1 because outer loop will increment
                 break;
               }

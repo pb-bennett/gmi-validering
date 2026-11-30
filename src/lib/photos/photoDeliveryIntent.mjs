@@ -64,6 +64,7 @@ export const PHOTO_DELIVERY_REASON_TEXT = Object.freeze({
   'decision-type-changed': 'Bildet ble valgt uten GMI-lenke, men plasseringen er nå koblet til GMI.',
   'link-removed': 'Plasseringen hadde et leveringsvalg for en GMI-lenke som ikke finnes lenger. Velg Ikke med eller GML for å avklare.',
   'linked-without-occurrence': 'Bildet er koblet til et GMI-objekt uten egen plassering i FOTO (for eksempel en ledning). Lenken beholdes i GMI.',
+  'line-link-retained': 'Bildet er koblet til en ledning. Lenken beholdes i GMI.',
 });
 
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -98,11 +99,12 @@ export function photoOccurrenceAssociation(layer, record) {
     || edge.referenceIds.some((id) => resolutions[id]?.status !== 'confident' || resolutions[id]?.photoId !== occurrence.assetId)) {
     return result('association-changed', edge);
   }
+  if (source.objectsByKey?.[occurrence.objectKey]?.geometryScope === 'line') return result('line-link-retained', edge);
   return result('confident', edge);
 }
 
 // GMI evidence about an asset that has no GMI occurrence of its own: a confident
-// edge without a positioned occurrence (line objects), or an ambiguous reference.
+// edge without a FOTO occurrence, or an ambiguous reference.
 function unlinkedAssetEvidence(layer, assetId) {
   let confident = false, ambiguous = false;
   for (const source of layer?.spatialSources || []) {
@@ -257,7 +259,7 @@ export function buildPhotoDeliverySnapshot(layer, records, decisions, { generati
   }
   for (const list of [transfers, exclusions, retained, included, notSelected, unresolved]) list.sort(order);
 
-  // Confident links that have no FOTO occurrence (line objects, removed placements):
+  // Confident links that have no FOTO occurrence (for example, after removing a placement):
   // they always stay in the GMI and cannot be transferred from FOTO.
   const linksWithoutOccurrence = [];
   const sources = (layer.spatialSources || []).filter((source) => source.kind === 'gmi').map((source) => {

@@ -3,7 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- Session-owned blob URLs: the thumbnail, then its display preview. */
 import { useEffect, useState } from 'react';
 import { CaretLeftIcon, CaretRightIcon, ImageIcon, XIcon } from '@phosphor-icons/react';
-import { photoCaptureTime, formatPhotoCaptureTime } from '@/lib/photos/photoPresentation.mjs';
+import { estimatedPipePositionLabel, photoCaptureTime, formatPhotoCaptureTime } from '@/lib/photos/photoPresentation.mjs';
+import { isEstimatedPipePosition } from '@/lib/photos/photoSpatial.mjs';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { photoPositionSourceDescription, photoPositionSourceKind, photoPositionSourcePresentation, photoSourceGlyph } from '@/lib/photos/photoMarkerPresentation.mjs';
 import { photoDirectionLabel } from '@/lib/photos/photoDirection.mjs';
@@ -34,6 +35,8 @@ export default function PhotoMapPopup({ photo: topPhoto, stack = null, onOpen, o
   const acceptedTime = photo.captureMetadata?.captureTime;
   const captureTime = acceptedTime?.provenance?.estimated ? formatPhotoCaptureTime(acceptedTime.value, acceptedTime.provenance)?.text : photoCaptureTime(photo);
   const source = photoPositionSourcePresentation(photoPositionSourceKind(photo));
+  const placementLabel = isEstimatedPipePosition(photo.spatial.current) ? estimatedPipePositionLabel
+    : photo.spatial.current ? photoPositionSourceDescription(source.kind) : 'Uplassert';
   const imageUrl = useDisplayPreview(photo);
   useEffect(() => { onLayout?.(); }, [photo.id, onLayout]);
   const page = (step) => setIndex((value) => (value + step + members.length) % members.length);
@@ -46,7 +49,7 @@ export default function PhotoMapPopup({ photo: topPhoto, stack = null, onOpen, o
       <p className="photo-map-popup-title font-semibold">{photo.originalFilename}</p>
       <p className="photo-map-popup-placement">
         <span style={{ color: source.color }} dangerouslySetInnerHTML={{ __html: photoSourceGlyph(source.kind, 15) }} />
-        <span>{photo.spatial.current ? photoPositionSourceDescription(source.kind) : 'Uplassert'}</span>
+        <span>{placementLabel}</span>
         {photo.direction?.current && <span className="photo-map-popup-direction">{photoDirectionLabel(photo.direction.current.degrees)}</span>}
       </p>
       <PhotoOccurrenceContext occurrence={photo.occurrence} count={photo.repeatGroup?.occurrenceCount} index={photo.repeatGroup?.occurrenceIndex} objectCount={photo.repeatGroup?.referringObjectCount} compact />

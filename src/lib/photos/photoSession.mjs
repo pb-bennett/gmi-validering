@@ -14,7 +14,7 @@ import { captureCompletionSignature, planCaptureCompletion, selectedCaptureCompl
 import { localCalendarDate, planFilenameCaptureSuggestions, selectedFilenameCaptureWrites } from './photoFilenameCaptureTime.mjs';
 import { gmlCaptureDecisionWrites, gmlCapturePlanSignature, planGmlCaptureTimeReconciliation, selectedGmlCaptureRows } from './photoGmlCaptureReconciliation.mjs';
 import { duplicatePhotoNames, photoAppendPolicy, prunePhotoSource, reviewPhotoSource } from './photoPositionSources.mjs';
-import { equivalentGmiPhotoEvidence, gmiPhotoAssociations, gmiPointPosition, parseGmiPhotoSource, pruneGmiPhotoSource, reviewGmiPhotoSource } from './gmiPhotoSource.mjs';
+import { equivalentGmiPhotoEvidence, gmiPhotoAssociations, gmiObjectPhotoPosition, parseGmiPhotoSource, pruneGmiPhotoSource, reviewGmiPhotoSource } from './gmiPhotoSource.mjs';
 import { photoSourceEvidenceSignature, planPhotoSourcePositions, selectedPhotoSourcePositions } from './photoPositioning.mjs';
 import { PHOTO_DELIVERY_INTENTS, buildPhotoDeliverySnapshot, photoDeliveryEntry, photoLayerDelivery } from './photoDeliveryIntent.mjs';
 import { photoDirectionChangeIsMeaningful, photoPositionDeliveryEffect, planPhotoExclusion } from './photoDeliveryChoice.mjs';
@@ -605,7 +605,7 @@ export function createPhotoSession({
     try {
       for (const association of Object.values(associationLedger.associationsById)) {
         const object = source.objectsByKey[association.objectKey];
-        const position = gmiPointPosition(source, object);
+        const position = gmiObjectPhotoPosition(source, object);
         if (!position) continue;
         const assetId = association.photoId;
         const key = JSON.stringify([source.fingerprint, object.objectKey, assetId]);

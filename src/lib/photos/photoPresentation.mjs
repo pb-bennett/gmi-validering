@@ -1,13 +1,16 @@
 import { evidenceValuesConflict } from './photoEvidenceAdoption.mjs';
 import { isEstimatedCaptureTime } from './photoEstimatedDates.mjs';
+import { isEstimatedPipePosition } from './photoSpatial.mjs';
 
+export const estimatedPipePositionLabel = 'GMI – ledningsmidtpunkt (anslått)';
 export const photoSourceLabel = (kind) => ({ gml: 'GML', exif: 'EXIF', manual: 'Manuell', gmi: 'GMI', filename: 'Tolket fra filnavn' })[kind] || kind || 'Ukjent';
 export const photoMetadataOrigin = (accepted, basis = accepted?.provenance) => !accepted ? null : basis?.estimated ? 'estimated'
   : basis?.kind === 'default' ? 'default' : basis?.kind === 'manual' ? 'manual' : basis?.kind === 'filename' ? 'filename' : 'source';
 export function photoCurrentSource(photo) {
   const current = photo.spatial.current;
   const basis = photo.spatial.candidates.find((candidate) => candidate.id === current?.basis?.candidateId);
-  return current ? photoSourceLabel(basis?.kind || current.basis.kind) : null;
+  return isEstimatedPipePosition(current) ? estimatedPipePositionLabel
+    : current ? photoSourceLabel(basis?.kind || current.basis.kind) : null;
 }
 export function photoCaptureTime(photo) {
   return photo.captureMetadata?.captureTime?.value.iso || null;

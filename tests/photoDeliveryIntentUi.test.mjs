@@ -132,8 +132,9 @@ test('FOTO delivery intent: compact inspector toggle, direct-click planning, ind
       await browser.waitFor(`${option('gml')}.getAttribute('aria-checked') === 'true'`);
       assert.equal(await pill('d.png'), 'GML');
       await select('c.png');
-      assert(await browser.evaluate(`${section}.innerText.includes('Lenken beholdes i GMI') && ${section}.querySelectorAll('[role=radio]').length === 1
-        && ${option('gmi')}.getAttribute('aria-disabled') === 'true' && ${option('gmi')}.getAttribute('aria-checked') === 'true'`));
+      assert(await browser.evaluate(`${option('gml')}.title.includes('Lenken beholdes i GMI')
+        && ${option('gml')}.getAttribute('aria-disabled') === 'true'
+        && ${option('excluded')}.getAttribute('aria-disabled') === 'true' && ${option('gmi')}.getAttribute('aria-checked') === 'true'`));
 
       // Delivery controls are available directly in ordinary browsing.
       assert.equal(await browser.evaluate('document.querySelectorAll(".photo-delivery-bar").length'), 0);

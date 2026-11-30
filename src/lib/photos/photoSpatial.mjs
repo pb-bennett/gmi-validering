@@ -21,12 +21,17 @@ export function createPhotoCandidate(candidate) {
   return immutable(candidate);
 }
 
+export const GMI_LINE_MIDPOINT = 'gmi-line-midpoint';
+export const isEstimatedPipePosition = (current) => current?.basis?.method === GMI_LINE_MIDPOINT;
+
 export function acceptPhotoCandidate(spatial, candidateId, acceptance = 'explicit-candidate', acceptedAt = Date.now()) {
   const candidate = spatial.candidates.find((item) => item.id === candidateId);
   if (candidate?.status !== 'viable' || !isPhotoPosition(candidate.position)) return null;
   return Object.freeze({
     ...spatial,
-    current: immutable({ position: candidate.position, basis: { kind: 'candidate', candidateId }, acceptance, acceptedAt }),
+    current: immutable({ position: candidate.position,
+      basis: { kind: 'candidate', candidateId, ...(candidate.method === GMI_LINE_MIDPOINT ? { method: candidate.method } : {}) },
+      acceptance, acceptedAt }),
   });
 }
 

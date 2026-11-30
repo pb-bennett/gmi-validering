@@ -88,13 +88,13 @@ test('relative paths disambiguate duplicate basenames, case/NFC fallback survive
   env.session.clear();
 });
 
-test('one original/two coincident POINT placements/LINE association: one job pair, exact candidates, explicit positions and final-owner release', async () => {
+test('one original/two coincident POINT placements/one LINE placement: one job pair, exact candidates, explicit positions and final-owner release', async () => {
   const env = await setup([linked('a.png'), linked('a.png'), linked('a.png', { scope: 'line' })]); await env.begin();
   const file = image('a.png'); const [id] = env.session.importFiles([file]).acceptedIds;
   let publications = 0; const stop = env.session.subscribe(() => publications++);
   const result = env.session.applyLoadedGmiImport(env.session.reviewLoadedGmiImport()); assert(result.ok);
   assert.equal(publications, 1); stop();
-  assert.equal(result.layer.assetCount, 1); assert.equal(result.layer.photoCount, 2); assert.equal(result.layer.placedCount, 0);
+  assert.equal(result.layer.assetCount, 1); assert.equal(result.layer.photoCount, 3); assert.equal(result.layer.placedCount, 0);
   const photos = env.session.getLayerPhotos(result.layer.id);
   assert.equal(photos[0].assetId, photos[1].assetId);
   assert.equal(env.session.getFile(photos[1].id), file);
@@ -104,13 +104,15 @@ test('one original/two coincident POINT placements/LINE association: one job pai
   const ticket = env.session.beginSourceWorkflow(result.layer.id);
   const plan = env.session.reviewSourceWorkflowPositions(ticket);
   assert(env.session.applySourceWorkflowPositions(ticket, plan, plan.rows.map((row) => ({ photoId: row.photoId, candidateId: row.defaultChoice }))).ok);
-  assert.equal(env.session.getLayer(result.layer.id).placedCount, 2);
+  assert.equal(env.session.getLayer(result.layer.id).placedCount, 3);
   for (let n = 0; n < 30 && env.counts().thumbnails === 0; n++) await tick();
   assert.deepEqual(env.counts(), { thumbnails: 1, gps: 1 });
   env.session.removeLayerPhotos(result.layer.id, [id], { confirmed: true });
   assert.equal(env.session.getFile(photos[1].id), file); assert.equal(env.revoked.length, 0);
   env.session.removeLayerPhotos(result.layer.id, [photos[1].id], { confirmed: true });
-  assert.equal(env.session.getFile(photos[1].id), null); assert.equal(env.revoked.length, 1);
+  assert.equal(env.session.getFile(photos[2].id), file); assert.equal(env.revoked.length, 0);
+  env.session.removeLayerPhotos(result.layer.id, [photos[2].id], { confirmed: true });
+  assert.equal(env.session.getFile(photos[2].id), null); assert.equal(env.revoked.length, 1);
   env.session.clear();
 });
 

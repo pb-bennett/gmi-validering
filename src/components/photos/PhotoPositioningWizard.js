@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckIcon, CircleNotchIcon, XIcon } from '@phosphor-icons/react';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { photoPositionDistance, PHOTO_POSITION_TOLERANCE_METRES, photoSourceEvidenceSignature, photoSourcePositionChoices, photoSourceProposalKinds, selectedPhotoSourcePositions } from '@/lib/photos/photoPositioning.mjs';
-import { photoSourceLabel } from '@/lib/photos/photoPresentation.mjs';
+import { estimatedPipePositionLabel, photoSourceLabel } from '@/lib/photos/photoPresentation.mjs';
+import { GMI_LINE_MIDPOINT, isEstimatedPipePosition } from '@/lib/photos/photoSpatial.mjs';
 import { readErrors } from '@/lib/photos/photoImportPresentation.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT, PHOTO_HYPERLINK_TRANSFER_SOURCE_LOCK_TEXT } from '@/lib/photos/photoHyperlinkTransferLock.mjs';
 import { EMPTY_GML_CAPTURE_DECISION } from '@/lib/photos/photoGmlCaptureReconciliation.mjs';
@@ -121,7 +122,7 @@ function farthestPair(row) {
   }));
   return pair;
 }
-const shortSourceName = (candidate, optionLabel) => candidate.kind === 'exif' ? 'EXIF GPS' : candidate.kind === 'gmi' ? 'GMI' : optionLabel(candidate);
+const shortSourceName = (candidate, optionLabel) => candidate.kind === 'gmi' && candidate.method !== GMI_LINE_MIDPOINT ? 'GMI' : optionLabel(candidate);
 
 // Why a row is listed in Kontroll. Each reason explains itself once, and each row says what was compared and how far apart.
 // Only what is shown changes: the selection and the apply rule are the wizard's own and are untouched here.
@@ -323,7 +324,8 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
     if (saved) onApplied?.(saved);
     onClose();
   };
-  const optionLabel = (candidate) => candidate.kind === 'exif' ? 'EXIF GPS' : candidate.kind === 'gmi' ? 'GMI – objektposisjon' :
+  const optionLabel = (candidate) => candidate.method === GMI_LINE_MIDPOINT ? estimatedPipePositionLabel
+    : candidate.kind === 'exif' ? 'EXIF GPS' : candidate.kind === 'gmi' ? 'GMI – objektposisjon' :
     `GML: ${candidate.sourceFilename || layer.spatialSources.find((source) => source.id === candidate.sourceId)?.filename} (${(draftReview?.sources || layer.spatialSources).findIndex((source) => source.id === candidate.sourceId) + 1})`;
   const goBack = (target) => { setStep(target); setError(''); };
   const requestClose = () => {
@@ -399,7 +401,7 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
             {(layer.spatialSources.length > 0 || newOps.length > 0 || viableExif > 0) && <p className="photo-positioning-note" data-positioning-optional-source>Du kan gå videre med kildene som allerede finnes.</p>}
             <fieldset className="photo-positioning-add" disabled={Boolean(review)}><legend className="sr-only">Hva vil du hente?</legend>
               {['gmi', 'gml'].map((value) => <PhotoSourceOption key={value} name="photo-external-source" value={value} label={addLabels[value]}
-                hint={value === 'gmi' ? 'Kobler bilder til objekter og gir posisjoner fra punktobjekter. Linjer gir bare koblinger.' : 'Bildeposisjoner fra en Terrain GML-fil.'}
+                hint={value === 'gmi' ? 'Kobler bilder til objekter og foreslår punktposisjon eller anslått ledningsmidtpunkt.' : 'Bildeposisjoner fra en Terrain GML-fil.'}
                 checked={kind === value} onChange={setKind}>
                 {kind === value && <div className="photo-import-source-actions flex flex-wrap gap-2">
                   {value === 'gmi' && loadedSources.map((item) => <button type="button" className={photoSourceButton} key={item.id} onClick={() => stageLoadedSource(item.id)}>Bruk {item.name}</button>)}
@@ -417,7 +419,7 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
               {review.rebinding ? <p>Kilden kobles til GMI-laget «{review.rebinding.filename}».</p>
                 : review.recheck && <p>Kilden finnes i laget. Treffene kontrolleres på nytt.</p>}
               {review.source.kind === 'gmi' ? <><PhotoGmiSummary source={review.source} ledger={review.associationLedger} />
-                <p>Hvert punktobjekt gir en egen plassering som du kan bekrefte i neste steg. Linjer gir bare koblinger.</p><p>Kilden beholdes også uten treff. Flere bilder kan kobles ved en senere kontroll.</p></>
+                <p>Hvert objekt får en egen plassering som du kan kontrollere i neste steg.</p><p>Kilden beholdes også uten treff. Flere bilder kan kobles ved en senere kontroll.</p></>
                 : <><PhotoGmlSummary source={review.source} ledger={review.ledger} />
                   <PhotoGmlCaptureTimeChoices plan={capturePlan} choices={captureDecision} onChange={(patch) => setCaptureChoice({ ...captureDecision, ...patch })}
                     thumbnailFor={(assetId) => photos.find((photo) => (photo.assetId || photo.id) === assetId)?.preview?.thumbnailUrl || null} /></>}
@@ -453,13 +455,13 @@ export default function PhotoPositioningWizard({ layer, photos, review, draft = 
                   {row.thumbnailUrl ? <img src={row.thumbnailUrl} alt="" loading="lazy" /> : <span className="photo-positioning-thumbnail">Bilde</span>}
                   <div className="photo-positioning-filename"><strong>{row.filename}</strong>
                     <PhotoOccurrenceContext occurrence={row.occurrence} count={row.occurrenceCount} index={row.occurrenceIndex} objectCount={row.objectCount} />
-                    <small>{row.current ? `Gjeldende: ${photoSourceLabel(row.currentKind)}` : 'Uplassert'}{row.currentSourceFilename ? ` · ${row.currentSourceFilename}` : ''}</small>
+                    <small>{row.current ? `Gjeldende: ${isEstimatedPipePosition(row.current) ? estimatedPipePositionLabel : photoSourceLabel(row.currentKind)}` : 'Uplassert'}{row.currentSourceFilename ? ` · ${row.currentSourceFilename}` : ''}</small>
                     {row.objectCount > 0 && <small>GMI: koblet til {row.objectCount} {row.objectCount === 1 ? 'objekt' : 'objekter'}</small>}
                     {row.exifState === 'pending' && <small>Leser GPS …</small>}
                     {row.exifState === 'no-gps' && <small>Ingen GPS-data</small>}
                     {['invalid', 'error', 'unsupported-format'].includes(row.exifState) && <small>EXIF GPS: Kan ikke brukes</small>}
                     {!row.options.length && <small>{row.transferLocked ? PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT : 'Ingen brukbar posisjon tilgjengelig'}</small>}
-                    {row.gmiUnavailable && <small>GMI-posisjon utilgjengelig: {row.gmiUnavailable === 'missing-crs' ? 'Kilden mangler et kjent koordinatsystem.' : row.gmiUnavailable === 'unsupported-crs' ? 'Koordinatsystemet støttes ikke.' : 'Punktgeometrien kan ikke brukes.'}</small>}
+                    {row.gmiUnavailable && <small>GMI-posisjon utilgjengelig: {row.gmiUnavailable === 'missing-crs' ? 'Kilden mangler et kjent koordinatsystem.' : row.gmiUnavailable === 'unsupported-crs' ? 'Koordinatsystemet støttes ikke.' : 'Objektets geometri kan ikke brukes.'}</small>}
                   </div>
                   <label className="photo-position-choice">Posisjon
                     <select className="gmi-focus-ring" aria-label={`Velg posisjon for ${row.filename}`} value={choices[row.photoId] || ''} onChange={(event) => { editedIds.current.add(row.photoId); setChoices({ ...choices, [row.photoId]: event.target.value }); }}>

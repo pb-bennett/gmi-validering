@@ -20,7 +20,7 @@ import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const point = (longitude = 10) => ({ crs: 'EPSG:4326', longitude, latitude: 60 });
 const KUM1 = '00000000-0000-4000-8000-000000000001', KUM2 = '00000000-0000-4000-8000-000000000002', KUM3 = '00000000-0000-4000-8000-000000000003';
-// Kum 1 and Kum 2 share a.jpg; Kum 3 has b.jpg; a line links a.jpg and c.jpg (no FOTO occurrence); d.jpg is unlinked.
+// Kum 1 and Kum 2 share a.jpg; Kum 3 has b.jpg; a line links a.jpg and c.jpg; d.jpg is unlinked.
 const DEFAULT_OBJECTS = [
   { guid: KUM1, label: 'Kum 1', hyperlink: 'h:1(link:"Attachments\\a.jpg" sign:"Måler") h:2(link:"Attachments\\b2.jpg") ', xyz: '581930 6566000 1' },
   { guid: KUM2, label: 'Kum 2', hyperlink: 'h:1(link:"Attachments\\a.jpg") ', xyz: '582030 6566100 1' },
@@ -62,11 +62,11 @@ test('defaults: GMI-linked occurrences keep their link, unlinked occurrences are
   const [c] = byName('c.jpg');
   const entry = delivery().byPhotoId[c.id];
   assert.equal(entry.status, 'keep-link');
-  assert.equal(entry.reason, 'linked-without-occurrence');
+  assert.equal(entry.association.state, 'line-link-retained');
   assert.equal(entry.canInclude, false);
   assert.equal(entry.canTransfer, false);
   const { summary } = delivery();
-  assert.deepEqual(summary.occurrences, { 'keep-link': 4, transfer: 0, exclude: 0, include: 0, 'not-selected': 1, review: 0 });
+  assert.deepEqual(summary.occurrences, { 'keep-link': 5, transfer: 0, exclude: 0, include: 0, 'not-selected': 1, review: 0 });
   assert.deepEqual(summary.assets, { 'keep-link': 3, transfer: 0, exclude: 0, include: 0, 'not-selected': 1, review: 0 });
   assert.equal(summary.active, false);
 });
@@ -104,10 +104,9 @@ test('invalid and stale identities are rejected atomically; reapplying a value i
     [() => session.setDeliveryIntent(layer.id, [kum1.id, kum1.id], 'transfer'), 'invalid-selection'],
     [() => session.setDeliveryIntent(layer.id, [kum1.id, 'gone'], 'transfer'), 'stale-occurrence'],
     [() => session.setDeliveryIntent(layer.id, [kum1.id, d.id], 'transfer'), 'not-gmi-linked'],
-    [() => session.setDeliveryIntent(layer.id, [c.id], 'keep-link'), 'not-gmi-linked'],
     [() => session.setCombinedDeliveryInclusion(layer.id, [d.id], 'yes'), 'invalid-inclusion'],
     [() => session.setCombinedDeliveryInclusion(layer.id, [d.id, kum1.id], true), 'gmi-linked-occurrence'],
-    [() => session.setCombinedDeliveryInclusion(layer.id, [c.id], true), 'linked-without-occurrence'],
+    [() => session.setCombinedDeliveryInclusion(layer.id, [c.id], true), 'gmi-linked-occurrence'],
   ];
   for (const [run, error] of cases) {
     const result = run();
@@ -249,10 +248,10 @@ test('M9 snapshot: deterministic, stale-detectable, and its removal selections a
   assert(session.isPhotoDeliverySnapshotCurrent(snapshot));
   const source = session.getLayer(layer.id).spatialSources.find((item) => item.kind === 'gmi');
   assert.deepEqual(snapshot.sources.map((item) => [item.sourceId, item.fingerprint, item.live, item.transferCount, item.retainedCount]),
-    [[source.id, source.fingerprint, true, 2, 1]]);
-  assert.deepEqual(snapshot.counts, { excludedOccurrences: 0, excludedEntirelyAssets: 0, partialAssets: 0, transferOccurrences: 2, retainedOccurrences: 1, includedOccurrences: 1, unresolvedOccurrences: 0,
-    linksWithoutOccurrence: 2, transferredAssets: 2, includedAssets: 1 });
-  assert.deepEqual(snapshot.linksWithoutOccurrence.map((item) => item.reason), ['line-object', 'line-object']);
+    [[source.id, source.fingerprint, true, 2, 3]]);
+  assert.deepEqual(snapshot.counts, { excludedOccurrences: 0, excludedEntirelyAssets: 0, partialAssets: 0, transferOccurrences: 2, retainedOccurrences: 3, includedOccurrences: 1, unresolvedOccurrences: 0,
+    linksWithoutOccurrence: 0, transferredAssets: 2, includedAssets: 1 });
+  assert.equal(snapshot.retained.filter((item) => item.geometryScope === 'line').length, 2);
   for (const selection of snapshot.removalSelections) {
     assert.equal(selection.key, gmiHyperlinkSelectionKey(selection), 'occurrence key = M7 selection key');
     assert.equal(selection.key, photoDeliveryOccurrenceKey(selection));
@@ -283,16 +282,16 @@ test('workspace filter and counts by delivery status; occurrences and assets cou
   session.setCombinedDeliveryInclusion(layer.id, [byName('d.jpg')[0].id], true);
   const view = (deliveryFilter) => photoWorkspaceView(photos(), { filter: { ...DEFAULT_PHOTO_FILTER, delivery: deliveryFilter } }, { delivery: delivery() });
   // Listed choices follow the destinations (GML = overføres + uten lenke); the finer statuses still filter exactly.
-  assert.deepEqual(view('all').counts.delivery, { all: 5, 'keep-link': 3, gml: 2, 'not-delivered': 0, partial: 0, review: 0 });
+  assert.deepEqual(view('all').counts.delivery, { all: 6, 'keep-link': 4, gml: 2, 'not-delivered': 0, partial: 0, review: 0 });
   assert.equal(view('gml').rows.length, 2);
   assert.deepEqual(view('transfer').rows.map((photo) => photo.id), [byObject(KUM1).id]);
   assert.deepEqual(view('include').rows.map((photo) => photo.originalFilename), ['d.jpg']);
-  assert.equal(view('keep-link').rows.length, 3);
+  assert.equal(view('keep-link').rows.length, 4);
   assert.deepEqual(view('transfer').summary, ['Levering: Overføres til GML']);
   assert.deepEqual(view('gml').summary, ['Levering: GML']);
   assert.equal(view('transfer').filterActive, true);
   // Without delivery entries only "all" matches (no accidental filtering elsewhere).
-  assert.equal(photoWorkspaceView(photos(), { filter: DEFAULT_PHOTO_FILTER }).rows.length, 5);
+  assert.equal(photoWorkspaceView(photos(), { filter: DEFAULT_PHOTO_FILTER }).rows.length, 6);
 });
 
 test('standalone FOTO export, original GMI bytes and Rettinger state are unaffected by delivery decisions', async () => {
@@ -300,7 +299,8 @@ test('standalone FOTO export, original GMI bytes and Rettinger state are unaffec
   const ticket = session.beginSourceWorkflow(layer.id);
   const plan = session.reviewSourceWorkflowPositions(ticket);
   assert(session.applySourceWorkflowPositions(ticket, plan, plan.rows.flatMap((row) => {
-    const option = row.options.find((item) => item.kind === 'gmi') || row.options.find((item) => item.kind === 'exif');
+    const option = row.options.find((item) => item.kind === 'gmi' && row.occurrence?.object.geometryScope === 'point')
+      || row.options.find((item) => item.kind === 'exif');
     return option ? [{ photoId: row.photoId, candidateId: option.id }] : [];
   })).ok);
   session.endSourceWorkflow(ticket);

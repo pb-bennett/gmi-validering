@@ -71,29 +71,32 @@ test('GMI point placements: two checkpoints, shared image/resource, exact object
       await click(browser, 'Neste');
       assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('.photo-positioning-selection strong').innerText`), '3 valgt');
       await stagePhotoSource(browser, sourceFile, 'gmi');
-      // B: the GMI source and its new occurrence are staged; Plassering already offers the draft's four placements.
+      // B: the GMI source and its new occurrences are staged; Plassering offers all five draft placements.
       await includePhotoSource(browser, 'gmi');
       assert.equal(await browser.evaluate(markers), 0);
       assert.equal(await browser.evaluate('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length'), 3, 'no occurrence is added before Lagre endringer');
       await browser.waitFor(`${sourceWizard}.querySelector('section[aria-label="Kontroller posisjoner"]')`);
-      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('.photo-positioning-selection strong').innerText`), '4 valgt');
+      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('.photo-positioning-selection strong').innerText`), '5 valgt');
       assert(!await browser.evaluate(`${sourceWizard}.innerText.includes('Foreslå GML for viste')`));
       const rows = await browser.evaluate(`Array.from(${sourceWizard}.querySelectorAll('li[data-photo-id]')).map(row=>({id:row.dataset.photoId,filename:row.querySelector('strong').innerText,options:Array.from(row.querySelector('select').options).map(option=>option.text)}))`);
-      const repeated = rows.filter((row) => row.filename === 'a.png');
+      const repeated = rows.filter((row) => row.filename === 'a.png' && row.options.includes('GMI – objektposisjon'));
+      assert.equal(rows.filter((row) => row.filename === 'a.png').length, 3);
       assert.equal(repeated.length, 2);
       for (const row of repeated) { assert(row.options.includes('GMI – objektposisjon')); assert(row.options.includes('EXIF GPS')); }
-      assert(!rows.find((row) => row.filename === 'line.png').options.includes('GMI – objektposisjon'));
+      assert(rows.find((row) => row.filename === 'line.png').options.includes('GMI – ledningsmidtpunkt (anslått)'));
       assert(await browser.evaluate(`${sourceWizard}.innerText.includes('Flere plasseringer')`));
       assert(await browser.evaluate(`${sourceWizard}.innerText.includes('Kum A') && ${sourceWizard}.innerText.includes('Kum B')`));
       assert(await browser.evaluate(`Array.from(${sourceWizard}.querySelectorAll('li[data-photo-id]')).filter(row=>row.querySelector('select').selectedOptions[0].text==='GMI – objektposisjon').length===3`));
       await click(browser, 'Oppdater kontrollen');
-      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('.photo-positioning-selection strong').innerText`), '4 valgt');
+      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('.photo-positioning-selection strong').innerText`), '5 valgt');
       for (const [width, height] of [[1366, 768], [1024, 620]]) {
         await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
         assert(await browser.evaluate(`(() => {const content=${sourceWizard}.querySelector('.photo-positioning-content');return content.scrollWidth<=content.clientWidth+1;})()`));
       }
-      // The line-only photo has EXIF as its sole option; leave it unplaced here.
-      await browser.evaluate(`(() => {const row=Array.from(${sourceWizard}.querySelectorAll('li[data-photo-id]')).find(row=>row.querySelector('strong').innerText==='line.png');const select=row.querySelector('select');select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      // Leave the two estimates unplaced here so the later point-specific checks stay isolated.
+      for (const row of rows.filter((item) => item.options.includes('GMI – ledningsmidtpunkt (anslått)'))) {
+        await browser.evaluate(`(() => {const select=${sourceWizard}.querySelector('li[data-photo-id="${row.id}"] select');select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      }
       await click(browser, 'Neste');
       assert.equal(await browser.evaluate(markers), 0, 'summary still writes no accepted positions');
       assert.match(await browser.evaluate(`${sourceWizard}.querySelector('[data-kontroll="positions"]').innerText`), /3 plasseringer valgt/);
@@ -117,7 +120,7 @@ test('GMI point placements: two checkpoints, shared image/resource, exact object
           && Number(getComputedStyle(pane).zIndex)>Number(getComputedStyle(survey).zIndex)
           && Number(getComputedStyle(pane).zIndex)<Number(getComputedStyle(document.querySelector('.leaflet-tooltip-pane')).zIndex);
       })()`), 'photo icons above loaded GMI markers, below tooltip/popups');
-      assert(await browser.evaluate('document.querySelector(".photo-workspace-collection header").innerText.includes("3 bilder · 4 plasseringer") && document.querySelector(".photo-workspace-collection header").innerText.includes("1 uplassert")'));
+      assert(await browser.evaluate('document.querySelector(".photo-workspace-collection header").innerText.includes("3 bilder · 5 plasseringer") && document.querySelector(".photo-workspace-collection header").innerText.includes("2 uplassert")'));
       const [a, b] = repeated.map((row) => row.id);
       // Kum A shares exact coordinates with b.png: clicking a stack whose member is active cycles,
       // so start from a photo outside the stack to test plain marker selection.
@@ -177,13 +180,14 @@ test('GMI point placements: two checkpoints, shared image/resource, exact object
       await openPhotoSources(browser);
       await click(browser, 'Kontroller på nytt');
       await savePhotoSource(browser, 'gmi'); await closePhotoSources(browser);
-      assert.equal(await browser.evaluate('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length'), 4);
+      assert.equal(await browser.evaluate('document.querySelectorAll(".photo-workspace-list li[data-photo-id]").length'), 5);
       await removeOccurrence(a);
       assert.equal(await browser.evaluate(markers), 2);
       await select(b);
       assert.equal(await imageUrl(), original);
       assert.equal(await browser.evaluate('window.__assetUrls.size'), 1);
       await removeOccurrence(b);
+      await removeOccurrence(rows.find((row) => row.filename === 'a.png' && !row.options.includes('GMI – objektposisjon')).id);
       assert.equal(await browser.evaluate(`window.__assetUrls.has(${JSON.stringify(original)})`), false);
       assert.equal(await browser.evaluate(markers), 1);
     } finally {

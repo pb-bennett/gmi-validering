@@ -162,6 +162,26 @@ export function calculateLineLength(coordinates) {
   return totalLength;
 }
 
+/** Return the midpoint by accumulated 2D length, or null for an unusable polyline. */
+export function lineMidpoint2D(coordinates) {
+  if (!Array.isArray(coordinates) || coordinates.some((point) =>
+    !Number.isFinite(point?.x) || !Number.isFinite(point?.y))) return null;
+  const halfLength = calculateLineLength(coordinates) / 2;
+  if (!Number.isFinite(halfLength) || halfLength <= 0) return null;
+
+  let traversed = 0;
+  for (let i = 1; i < coordinates.length; i++) {
+    const start = coordinates[i - 1], end = coordinates[i];
+    const length = distance2D(start, end);
+    if (length > 0 && traversed + length >= halfLength) {
+      const { x, y } = interpolatePoint(start, end, (halfLength - traversed) / length);
+      return { x, y };
+    }
+    traversed += length;
+  }
+  return null;
+}
+
 /**
  * Generate profile points for a line, including all original vertices
  * plus sampled points per segment. Spacing is <= interval and aligned

@@ -12,10 +12,10 @@ import { photoDeliveryDestination, photoDeliveryStatusText } from '@/lib/photos/
 import { photoPositionDistance } from '@/lib/photos/photoPositioning.mjs';
 import { gmiObjectContext } from '@/lib/photos/photoImportOutcome.mjs';
 import { gmiPhotoAssociations } from '@/lib/photos/gmiPhotoSource.mjs';
-import { isPhotoPosition } from '@/lib/photos/photoSpatial.mjs';
+import { isEstimatedPipePosition, isPhotoPosition } from '@/lib/photos/photoSpatial.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT, photoTransferObjectLabel } from '@/lib/photos/photoHyperlinkTransferScope.mjs';
 import { formatPhotoCaptureTime, formatPhotoCoordinates, formatPhotoMoveDistance, photoCaptureTimeStatus, photoDirectionEvidenceText, photoDirectionSourceLabel, photoMetadataConflict,
-  photoMetadataSourceLabel, photoPlacementBasisLabel, photoSourceLabel } from '@/lib/photos/photoPresentation.mjs';
+  estimatedPipePositionLabel, photoMetadataSourceLabel, photoPlacementBasisLabel, photoSourceLabel } from '@/lib/photos/photoPresentation.mjs';
 import PhotoIconButton from './PhotoIconButton';
 import PhotoExclusionActions from './PhotoExclusionActions';
 import PhotoDeliveryControls from './PhotoDeliveryControls';
@@ -135,7 +135,7 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
   // Provenance, like the list and «Plasseringskilde» on the map: a moved GMI point reads «GMI · justert», never «Manuell».
   const source = photoPositionSourcePresentation(photoPositionProvenanceKind(photo));
   const transfer = photo.hyperlinkTransfer || null;
-  const sourceLabel = `${source.label}${photoPositionAdjusted(photo) ? ' · justert' : ''}${transfer?.status === 'proposed' ? ' · foreslått' : ''}`;
+  const sourceLabel = `${isEstimatedPipePosition(photo.spatial.current) ? estimatedPipePositionLabel : source.label}${photoPositionAdjusted(photo) ? ' · justert' : ''}${transfer?.status === 'proposed' ? ' · foreslått' : ''}`;
   const basis = photo.spatial.candidates.find((candidate) => candidate.id === current?.basis?.candidateId);
   const direction = photo.direction?.current || null;
   const capture = photo.captureMetadata || {};

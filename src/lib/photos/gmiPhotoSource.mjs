@@ -3,9 +3,10 @@ import { decodeGmiBytes } from '../parsing/gmiDecoding.js';
 import { GMI_SOURCE_LEXEMES } from '../parsing/gmiLexicalEvidence.js';
 import { extractHyperlinkOccurrences } from '../hyperlinkFilenames.mjs';
 import { createPhotoReferenceResolver, photoReferenceKey } from './photoReferenceMatching.mjs';
-import { immutable } from './photoSpatial.mjs';
+import { GMI_LINE_MIDPOINT, immutable } from './photoSpatial.mjs';
 import { classifyPhotoFile } from './imagePreview.mjs';
 import { projectPhotoCoordinate } from '../map/coordinateProjection.js';
+import { lineMidpoint2D } from '../analysis/lineSampling.js';
 
 export const MAX_PHOTO_GMI_BYTES = 10 * 1024 * 1024;
 
@@ -73,6 +74,7 @@ export function createGmiPhotoSource(parser, fingerprint = null) {
     // Copy lexical evidence explicitly before immutable() drops symbol keys.
     objectsByKey[objectKey] = { objectKey, guid: object.guid || null, geometryScope, parserId: object.id,
       sourceIndex, attributes, rawFields, hyperlinkRaw, rawGeometry: object.coordinates, extent: object.extent,
+      ...(object.hasInvalidCoordinates ? { hasInvalidCoordinates: true } : {}),
       tema: attributes.S_FCODE ?? attributes.TEMA ?? null,
       temaEvidence: { S_FCODE: attributes.S_FCODE ?? null, TEMA: attributes.TEMA ?? null,
         rawS_FCODE: rawFields.S_FCODE ?? null, rawTEMA: rawFields.TEMA ?? null },
@@ -94,16 +96,29 @@ export function createGmiPhotoSource(parser, fingerprint = null) {
   return immutable({ kind: 'gmi', fingerprint, header: parser.header, crsContext: parser.toObject().crsContext, objectsByKey, references, issues });
 }
 
-// Only parsed source points qualify. Never use display geometry or line heuristics.
+// Hyperlink review and transfer use only parsed source points.
 export function gmiPointPosition(source, object) {
   if (object.geometryScope !== 'point') return null;
-  const context = source.crsContext;
   const raw = object.rawGeometry;
   if (!Array.isArray(raw) || raw.length !== 1) return { status: 'invalid', position: null, errorCode: 'invalid-geometry' };
+  return projectGmiPosition(source.crsContext, raw[0]);
+}
+
+export function gmiObjectPhotoPosition(source, object) {
+  if (object.geometryScope !== 'line') return gmiPointPosition(source, object);
+  const raw = object.rawGeometry;
+  const method = GMI_LINE_MIDPOINT;
+  const midpoint = object.hasInvalidCoordinates ? null : lineMidpoint2D(raw);
+  if (!midpoint || (Number(source.crsContext?.epsg) === 4326 && raw.some(({ x, y }) => Math.abs(x) > 180 || Math.abs(y) > 90))) {
+    return { status: 'invalid', position: null, errorCode: 'invalid-geometry', method };
+  }
+  return { ...projectGmiPosition(source.crsContext, midpoint), method };
+}
+
+function projectGmiPosition(context, { x, y, z }) {
   if (context?.crsStatus !== 'declared' || !context.epsg) return {
     status: 'invalid', position: null, errorCode: context?.crsStatus === 'unsupported' ? 'unsupported-crs' : 'missing-crs',
   };
-  const { x, y, z } = raw[0];
   return { ...projectPhotoCoordinate(`EPSG:${context.epsg}`, z === null || z === undefined ? [x, y] : [x, y, z]),
     crsResolution: { sourceCrs: `EPSG:${context.epsg}`, method: 'gmi-source-declaration', axisOrder: 'easting-northing-height' } };
 }

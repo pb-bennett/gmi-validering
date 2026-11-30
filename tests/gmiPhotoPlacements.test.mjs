@@ -4,7 +4,8 @@ import { createPhotoSession } from '../src/lib/photos/photoSession.mjs';
 import { buildPhotoMapFeatures } from '../src/lib/photos/photoMapFeatures.mjs';
 import { photoPositionSourceKind, photoPositionSourcePresentation } from '../src/lib/photos/photoMarkerPresentation.mjs';
 import { gmiFile, gmiText, realGrammarFamilies, sevenGuid, sharedFilename, sharedGuids } from './helpers/gmiPhotoFixtures.mjs';
-import { gmiPointPosition, parseGmiPhotoSource } from '../src/lib/photos/gmiPhotoSource.mjs';
+import { gmiObjectPhotoPosition, gmiPointPosition, parseGmiPhotoSource } from '../src/lib/photos/gmiPhotoSource.mjs';
+import { GMI_LINE_MIDPOINT } from '../src/lib/photos/photoSpatial.mjs';
 import { projectCoordinateToWgs84 } from '../src/lib/map/coordinateProjection.js';
 import { photoSourcePositionChoices, photoSourceProposalKinds, selectedPhotoSourcePositions } from '../src/lib/photos/photoPositioning.mjs';
 import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
@@ -177,16 +178,18 @@ for (const declaration of ['', 'COSYS_EPSG 99999', 'COSYS_EPSG invalid']) test(`
   session.clear();
 });
 
-test('line-only repeats remain associations with no guessed midpoint, vertex or centroid', async () => {
+test('line-only repeats retain the links and get a distinct estimated candidate per object', async () => {
   const context = await setup(), ticket = await save(context, gmiFile(objects(3, 'line')));
   const { session, layer, ids } = context, photo = session.getPhoto(ids[0]);
-  assert.equal(session.getLayerPhotos(layer.id).length, 1);
+  assert.equal(session.getLayerPhotos(layer.id).length, 3);
   assert.equal(photo.repeatGroup.referringObjectCount, 3);
   assert.equal(photo.repeatGroup.pointObjectCount, 0);
   assert(photo.repeatGroup.repeated);
   assert.equal(session.getGmiPhotoAssociations(layer.id, ids[0]).length, 3);
-  assert(!session.reviewSourceWorkflowPositions(ticket).rows[0].options.some((option) => option.kind === 'gmi'));
-  assert.equal(photo.occurrence, null);
+  const plan = session.reviewSourceWorkflowPositions(ticket);
+  assert(plan.rows.every((row) => row.options.find((option) => option.id === row.defaultChoice)?.method === GMI_LINE_MIDPOINT));
+  apply(context, ticket);
+  assert.equal(new Set(session.getLayerPhotos(layer.id).map((item) => item.spatial.current.position.longitude)).size, 3);
   session.clear();
 });
 
@@ -202,11 +205,11 @@ test('a point object with missing or multiple source coordinates cannot use a fi
   }
 });
 
-test('point + line retains every edge; identical point coordinates still have separate occurrences and exact raw provenance', async () => {
+test('point + line retains separate occurrences and exact raw provenance even for coincident positions', async () => {
   const context = await setup();
   await save(context, gmiFile([...objects(2).map((object) => ({ ...object, xyz: '581930 6566000 1' })), ...objects(1, 'line')]));
   const { session, layer } = context, photos = session.getLayerPhotos(layer.id);
-  assert.equal(photos.length, 2);
+  assert.equal(photos.length, 3);
   for (const photo of photos) {
     assert.equal(session.getGmiPhotoAssociations(layer.id, photo.id).length, 3);
     assert.equal(photo.repeatGroup.pointObjectCount, 2);
@@ -214,11 +217,41 @@ test('point + line retains every edge; identical point coordinates still have se
     assert.equal(photo.occurrence.ownerLayerId, layer.id);
     assert.equal(photo.occurrence.references.length, 1);
     assert.equal(photo.occurrence.references[0].rawMember, 'link:"a.jpg"');
-    assert.equal(photo.occurrence.object.geometryScope, 'point');
+    assert.equal(photo.occurrence.object.geometryScope, photo === photos[2] ? 'line' : 'point');
     assert(photo.occurrence.sourceFingerprint.startsWith('sha256:'));
-    assert.equal(photo.occurrence.object.sourceIndex, photos.indexOf(photo));
+    assert.equal(photo.occurrence.object.sourceIndex, photo === photos[2] ? 0 : photos.indexOf(photo));
   }
   session.clear();
+});
+
+test('line midpoint uses source 2D chainage and strict projection', async () => {
+  const vertices = [
+    ['581930 6566005 100\n581970 6566005 0', 581950, 6566005],
+    ['581930 6566015 1000\n581930 6566005 2000\n581930 6566005 3000\n581990 6566005 1', 581955, 6566005],
+  ];
+  for (const [xyz, x, y] of vertices) {
+    // The fixture appends 581950 6566005 as its then-final vertex.
+    const file = new File([gmiText([{ scope: 'line', xyz, hyperlink: link() }]).replace('\n581950 6566005 2', '')], 'line.gmi');
+    const source = await parseGmiPhotoSource(file);
+    const object = Object.values(source.objectsByKey)[0];
+    const candidate = gmiObjectPhotoPosition(source, object);
+    const [longitude, latitude] = projectCoordinateToWgs84(source, x, y);
+    assert.equal(candidate.method, GMI_LINE_MIDPOINT);
+    assert.deepEqual(candidate.position, { crs: 'EPSG:4326', longitude, latitude });
+    assert.equal(gmiPointPosition(source, object), null);
+  }
+});
+
+test('line geometry fails closed for missing, one-vertex, coincident and malformed coordinates', async () => {
+  for (const xyz of ['', '581930 6566000 1', '581930 6566000 1\n581930 6566000 2',
+    '581930 6566000 1\ninvalid vertex\n581950 6566005 2', '581930 6566000 1\nInfinity 6566005 2']) {
+    const body = gmiText([{ scope: 'line', hyperlink: link() }]).replace('581930 6566000 1\n581950 6566005 2', xyz);
+    const source = await parseGmiPhotoSource(new File([body], 'bad-line.gmi'));
+    const result = gmiObjectPhotoPosition(source, Object.values(source.objectsByKey)[0]);
+    assert.equal(result.errorCode, 'invalid-geometry', xyz);
+    assert.equal(result.position, null);
+    assert.equal(source.references.length, 1);
+  }
 });
 
 for (const kind of ['exif', 'gml']) test(`shared ${kind} evidence applies independently and never collapses GMI occurrences`, async () => {
