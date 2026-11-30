@@ -97,6 +97,7 @@ export function createGmiEditSessions({
   const entries = new Map();      // layerId -> entry
   const notices = new Map();      // layerId -> invalidation status (layer still present)
   const handles = new WeakMap();  // handle -> entry
+  const listeners = new Set();
   let sequence = 0, revision = 0;
 
   // ------------------------------------------------------------- status
@@ -136,7 +137,12 @@ export function createGmiEditSessions({
 
   function publish(entry) {
     entry.revision = ++revision;
-    onChange(entry.layerId, statusOf(entry));
+    notify(entry.layerId, statusOf(entry));
+  }
+
+  function notify(layerId, status) {
+    onChange(layerId, status);
+    for (const listener of listeners) listener();
   }
 
   function remove(entry, notice = null) {
@@ -146,10 +152,10 @@ export function createGmiEditSessions({
     if (entry.document) cache.invalidate(entry.document);
     if (notice) {
       notices.set(entry.layerId, notice);
-      onChange(entry.layerId, notice);
+      notify(entry.layerId, notice);
     } else {
       notices.delete(entry.layerId);
-      onChange(entry.layerId, null);
+      notify(entry.layerId, null);
     }
   }
 
@@ -447,6 +453,7 @@ export function createGmiEditSessions({
   };
 
   return Object.freeze({
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     describe,
     open,
     getHandle,

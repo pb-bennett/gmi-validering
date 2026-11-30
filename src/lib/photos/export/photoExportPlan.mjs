@@ -46,7 +46,7 @@ export function formatExportCoordinate(value) {
   return text === '-0.000' ? '0.000' : text;
 }
 
-export async function buildPhotoExportPlan(snapshot, configuration, { transform = proj4, now = () => new Date(), occurrenceIds = null, attachments: plannedAttachments = null } = {}) {
+export async function buildPhotoExportPlan(snapshot, configuration, { transform = proj4, now = () => new Date(), occurrenceIds = null, attachments: plannedAttachments = null, signal } = {}) {
   const profile = configuration.profile, gemini = profile === 'gemini-legacy2019';
   const crs = gemini ? 'EPSG:5972' : configuration.crs;
   const horizontalCrs = gemini ? 'EPSG:25832' : crs;
@@ -91,10 +91,14 @@ export async function buildPhotoExportPlan(snapshot, configuration, { transform 
   }
   catch (e) { error('attachment-naming', e.message); }
   for (const asset of assets) {
+    signal?.throwIfAborted();
     asset.exportFilename = attachments.find((item) => item.assetId === asset.assetId)?.filename || null;
     if (!asset.file || typeof asset.file.arrayBuffer !== 'function' || !asset.file.size) error('missing-file', `${asset.originalFilename}: originalfil mangler eller er tom.`);
     else {
-      try { asset.checksum = await digestHex(await asset.file.arrayBuffer()); }
+      try {
+        const bytes = await asset.file.arrayBuffer();
+        if (!signal?.aborted) asset.checksum = await digestHex(bytes);
+      }
       catch { error('file-read-failed', `${asset.originalFilename}: originalfilen kunne ikke leses for kontroll. Se om filen kan åpnes, og legg den til på nytt.`); }
     }
     applyRules(`asset:${asset.assetId}`);
@@ -102,6 +106,7 @@ export async function buildPhotoExportPlan(snapshot, configuration, { transform 
   const byAsset = new Map(assets.map((asset) => [asset.assetId, asset]));
   const occurrences = [];
   for (const row of placed) {
+    signal?.throwIfAborted();
     let point = null;
     try {
       if (!isPhotoPosition(row.current.position) || !['EPSG:25832', 'EPSG:25833'].includes(horizontalCrs)) throw new Error();

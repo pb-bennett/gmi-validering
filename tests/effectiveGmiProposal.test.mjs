@@ -4,7 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { DATE, cell, transferFixture, w } from './helpers/photoHyperlinkTransferFixtures.mjs';
 import { syntheticContext } from './helpers/photoExportFixtures.mjs';
 import { buildDeliveryGmiProposal, captureDeliverySnapshot } from '../src/lib/delivery/index.mjs';
-import { watchEffectiveGmiProposal } from '../src/lib/delivery/effectiveGmiProposal.mjs';
+import { effectiveGmiProposalOptions, resolveEffectiveGmiDataset, syncEffectiveGmiProposalConfigs,
+  watchEffectiveGmiProposal } from '../src/lib/delivery/effectiveGmiProposal.mjs';
 import { createGmiObjectCorrection, validateGmiDataset } from '../src/lib/gmi-edit/index.mjs';
 import { bindPhotoGmiCorrectionView } from '../src/lib/photos/photoGmiCorrectionView.mjs';
 import { bindPhotoHyperlinkTransferGuard } from '../src/lib/photos/photoHyperlinkTransferScope.mjs';
@@ -22,10 +23,10 @@ const linkFails = (dataset) => validateGmiDataset(dataset, { layerId: 'survey', 
   .some(({ state, objectRef }) => state === 'FAIL' && objectRef.sourceIndex === 0);
 const photo = (f, name) => f.photos().find(({ originalFilename }) => originalFilename === name);
 const choice = (f, names, value) => assert(f.session.setDeliveryIntent(f.layerId, names.map((name) => photo(f, name).id), value).ok);
-const watch = (f) => {
+const watch = (f, options = { configFor: () => config }) => {
   const states = [];
   const stop = watchEffectiveGmiProposal({ ...f.owners, session: f.history(),
-    configFor: () => config, onChange: (state) => states.push(state) });
+    ...options, onChange: (state) => states.push(state) });
   const wait = async (status) => {
     for (let retry = 0; retry < 160 && states.at(-1)?.status !== status; retry++) await delay(10);
     const state = states.at(-1);
@@ -34,6 +35,71 @@ const watch = (f) => {
   };
   return { states, stop, wait };
 };
+
+test('simultaneous consumers and a later remount share the same proof and attachment reads', async (t) => {
+  const f = await fixture('LOK', { placeAtGmi: true });
+  const file = f.session.getAssetFile(photo(f, names[2]).assetId);
+  const read = file.arrayBuffer.bind(file);
+  let entered, release, reads = 0;
+  const reading = new Promise((resolve) => { entered = resolve; });
+  const paused = new Promise((resolve) => { release = resolve; });
+  file.arrayBuffer = async () => { reads++; entered(); await paused; return read(); };
+  choice(f, [names[0]], 'exclude');
+  const first = watch(f);
+  t.after(() => { release(); first.stop(); f.registry.clear(); f.session.clear(); });
+  await reading;
+  const second = watch(f);
+  t.after(second.stop);
+  assert.equal(first.states[0], second.states[0]);
+  first.stop();
+  second.stop();
+  const third = watch(f);
+  t.after(third.stop);
+  assert.equal(third.states[0], second.states[0]);
+  release();
+  const proof = await third.wait('verified');
+  third.stop();
+  const remounted = watch(f);
+  t.after(remounted.stop);
+  assert.deepEqual(remounted.states, [proof]);
+  assert.equal(reads, 1);
+  const session = f.history();
+  assert.equal(resolveEffectiveGmiDataset(proof.basis, f.registry, f.handle, session), proof.dataset);
+  delete f.layers.survey;
+  f.registry.reconcile();
+  assert.equal(remounted.states.at(-1), null);
+  assert.equal(resolveEffectiveGmiDataset(proof.basis, f.registry, f.handle, session), null);
+});
+
+test('committed configuration invalidates only when the selected delivery consumes the changed settings', async (t) => {
+  const f = await fixture('LOK', { placeAtGmi: true });
+  t.after(() => { f.registry.clear(); f.session.clear(); });
+  const surveyId = f.handle.layerId;
+  const configs = (settings) => new Map([[f.layerId, { ...config, deliverySurveyId: surveyId, ...settings }]]);
+  const observation = watch(f, effectiveGmiProposalOptions(configs(), surveyId));
+  t.after(observation.stop);
+  choice(f, [names[0]], 'exclude');
+  const exclusion = await observation.wait('verified');
+  syncEffectiveGmiProposalConfigs(f.registry, configs({ profile: 'asbuilt52', context: {} }));
+  assert.equal(observation.states.at(-1), exclusion);
+  assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo(f, names[0]).id, degrees: 0 }]).ok);
+  syncEffectiveGmiProposalConfigs(f.registry, configs());
+  choice(f, [names[0]], 'transfer');
+  const transfer = await observation.wait('verified');
+  observation.stop();
+  const renamed = configs({ label: 'Other name', filenameRevision: false, crs: 'EPSG:25833', context: {} });
+  renamed.set('another-photo-layer', { profile: 'legacy2019' });
+  syncEffectiveGmiProposalConfigs(f.registry, renamed);
+  const remounted = watch(f, effectiveGmiProposalOptions(renamed, surveyId));
+  t.after(remounted.stop);
+  assert.deepEqual(remounted.states, [transfer]);
+  syncEffectiveGmiProposalConfigs(f.registry, configs({ profile: 'asbuilt52', context: {} }));
+  assert(!transfer.isLive());
+  assert((await remounted.wait('blocked')).errors.some(({ code }) => code === 'invalid-context'));
+  syncEffectiveGmiProposalConfigs(f.registry, configs());
+  assert.notEqual(await remounted.wait('verified'), transfer);
+  assert(!transfer.isLive());
+});
 
 for (const tema of ['LOK', 'TOP']) {
   test(tema + ': verified proposal follows three exact FOTO choices and invalidates exact-object inspections in both directions', async (t) => {

@@ -542,6 +542,7 @@ test('FOTO-first combined export uses automatic and manual verified bindings and
       await browser.evaluate('document.querySelector(`button[aria-label="Lukk Om appen"]`).click()');
       await addIndependent(autoFile);
       await click(browser, 'Lukk FOTO', 'document');
+      await browser.waitFor('document.querySelector("[data-photo-layer-open]")');
       const photoA = await browser.evaluate('document.querySelector("[data-photo-layer-open]").dataset.photoLayerOpen');
       await loadVector(autoFile, 1);
       await browser.evaluate(`document.querySelector('[data-photo-layer-open="${photoA}"]').click()`);

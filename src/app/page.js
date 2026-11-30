@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useCallback, useState, useEffect, useEffectEvent, useMemo, useRef, useReducer } from 'react';
+import { startTransition, useCallback, useState, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useReducer } from 'react';
 import dynamic from 'next/dynamic';
 import { ChartBarIcon, EnvelopeSimpleIcon, ImagesIcon, InfoIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import FileUpload from '@/components/FileUpload';
@@ -45,7 +45,8 @@ import useGmiEditLayer from '@/components/gmi-edit/useGmiEditLayer';
 import useEffectiveGmiProposal from '@/components/validation-v2/useEffectiveGmiProposal';
 import GmiEditWorkspace, { GMI_EDIT_INSPECTOR_ROOT_ID } from '@/components/gmi-edit/GmiEditWorkspace';
 import GmiConfirmDialog, { UnsavedGmiLayers } from '@/components/gmi-edit/GmiConfirmDialog';
-import { gmiEditRemovalBlock } from '@/lib/gmiEditSessions.mjs';
+import { gmiEditRemovalBlock, gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
+import { syncEffectiveGmiProposalConfigs } from '@/lib/delivery/effectiveGmiProposal.mjs';
 import { GMI_VALIDATOR_DATASET_BY } from '@/lib/gmiValidatorEditing.mjs';
 import { createSessionLossGuard, sessionLossState } from '@/lib/sessionLoss.mjs';
 import MapView from '@/components/MapView';
@@ -189,6 +190,7 @@ export default function Home() {
   const [photoDialog, setPhotoDialog] = useState(null);
   // Transient per-layer export choices, shared by Fullfør opplysninger and the export dialog. Never persisted.
   const [photoExportConfigs, setPhotoExportConfigs] = useState(() => new Map());
+  useLayoutEffect(() => syncEffectiveGmiProposalConfigs(gmiEditSessions, photoExportConfigs), [photoExportConfigs]);
   // One handoff from Fullfør opplysninger to the map or the positioning wizard. Never persisted. The ref lets a Save/Discard
   // continuation, created before the boundary dialog opened, see what is current when it runs.
   const [photoExportFlow, setPhotoExportFlow] = useState(null);

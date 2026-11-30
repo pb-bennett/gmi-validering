@@ -8,6 +8,12 @@
 - Active GMI Validator V2 lives under `src/lib/validation-v2/`; legacy JSON rules are not its rule owner. Keep feature-specific architecture and acceptance decisions in their reports, not here.
 - **Language:** Use English for all AI-agent communication, progress updates, terminal summaries, planning documents, and completion reports. Use Norwegian for application UI text and other end-user-facing content. Preserve established Norwegian field names and technical terminology where appropriate.
 
+## Workflow continuity
+
+- **One delivery, multiple tools, continuous workflow.** Validator, Rettinger, FOTO, the Data Table and export work on the same delivery. When a view shows proposed data, use the shared verified proposal for the same survey, FOTO scope and saved settings. Refresh it when the relevant saved state changes and reject stale results. Make pending or blocked readiness explicit and label any corrections-only fallback.
+- Rettinger owns accepted field corrections, hyperlink moves and their history. FOTO owns accepted photo records, positions, metadata and delivery decisions. Read shared proposed data without writing back to either owner. Keep drafts with their owning workflow until confirmation and preserve exact source and object identity across handoffs.
+- Start every revised delivery from the immutable original GMI bytes. Use the same source-preserving composition and verification for the shared proposal and Samlet levering. On the same verified basis, Samlet must produce the exact proposed GMI bytes. Apply each other export mode's documented scope and disclose omissions or differences before download.
+
 ## Source and data safety
 
 - Treat contractor files and private/reference corpora as read-only. Use synthetic fixtures for tracked tests; do not copy private file contents, identifying values or secrets into code, fixtures, logs or reports. See `SECURITY.md` and `docs/privacy.md`.

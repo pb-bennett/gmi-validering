@@ -236,13 +236,14 @@ const transferSummary = (entry, checked, extra = {}) => Object.freeze({ transfer
   occurrenceMapping: checked.occurrenceMapping });
 
 // Shared proof for coordinated proposals and packages. Only the package caller supplies artifact naming.
-async function preflightDelivery(snapshot, basis, configuration, { date, filename, validateGml }) {
+async function preflightDelivery(snapshot, basis, configuration, { date, filename, validateGml, signal }) {
   const errors = [], warnings = [];
   const error = (code, detail = {}) => errors.push({ code, ...detail });
   let gmiBytes = null, gmiDocument = null, gmiFingerprint = null, gmiSummary = null, removal = null;
   let photoPlan = null, xml = null, attachments = [], assets = [];
   let transferState = null;
   try {
+    signal?.throwIfAborted();
     const { registry, handle, gmi } = basis;
     // Batch 1B.3A: an active hyperlink transfer is composed into the export, never ignored. Its FOTO record must
     // verify against FOTO first; every refusal below is fail-closed with a precise code.
@@ -331,10 +332,11 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
         const selectedIds = selected.map((item) => item.photoId);
         const selectedAssets = [...new Set(selected.map((item) => item.assetId))].sort(compareExportKeys);
         const shared = await planDeliveryAttachments(snapshot.source, removal, snapshot.photo.assets, selectedAssets);
+        signal?.throwIfAborted();
         errors.push(...shared.errors); warnings.push(...shared.warnings); attachments = shared.attachments;
         if (selected.length) {
           photoPlan = await buildPhotoExportPlan(photoBasis, photoOptions, { now: () => date,
-            occurrenceIds: selectedIds, attachments: shared.gmlAttachments });
+            occurrenceIds: selectedIds, attachments: shared.gmlAttachments, signal });
           errors.push(...photoPlan.errors); warnings.push(...photoPlan.warnings);
           // Standalone may exclude an unplaced row; coordinated delivery must never do so.
           for (const item of selected) {
@@ -346,16 +348,20 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
         assets = snapshot.photo.assets.filter((asset) => usedAssets.has(asset.assetId)).map((asset) => ({ ...asset }));
         // Includes files retained only in the GMI, not just the GML's originals.
         for (const asset of assets) {
+          signal?.throwIfAborted();
           if (!asset.file?.size || typeof asset.file.arrayBuffer !== 'function') { error('missing-attachment', { assetId: asset.assetId }); continue; }
           try {
             const bytes = new Uint8Array(await asset.file.arrayBuffer());
-            if (bytes.length !== asset.file.size) error('attachment-size-mismatch', { assetId: asset.assetId });
-            asset.checksum = await digestHex(bytes);
+            if (!signal?.aborted) {
+              if (bytes.length !== asset.file.size) error('attachment-size-mismatch', { assetId: asset.assetId });
+              asset.checksum = await digestHex(bytes);
+            }
           }
           catch { error('unreadable-attachment', { assetId: asset.assetId }); }
           const photoAsset = photoPlan?.assets.find((item) => item.assetId === asset.assetId);
           if (photoAsset && asset.checksum !== photoAsset.checksum) error('attachment-changed', { assetId: asset.assetId });
         }
+        signal?.throwIfAborted();
         // GML serialization and record validation precede M7 authorization.
         if (!errors.length && photoPlan) {
           xml = serializePhotoExport(photoPlan);
@@ -364,7 +370,9 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
           if (!validateDeliveryGml(xml, photoPlan) || await validateGml(xml, photoPlan) !== true) error('invalid-gml');
         }
         if (!errors.length) {
+          signal?.throwIfAborted();
           requireOk(await registry.verifySource(handle));
+          signal?.throwIfAborted();
           if (!snapshot.isLive()) throw new DeliveryError('stale-plan');
           const authorization = { selectionKeys: snapshot.intent.removalSelections.map((item) => item.key) };
           const result = composition
@@ -379,6 +387,7 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
               // to exactly the packaged attachment it names.
               const { revisedSource, checked } = await checkRevisedGmi(result.bytes, result.document, { originalSource: snapshot.source,
                 transfers: transferEntry.transferSet.transfers, removals: snapshot.intent.removalSelections, assets: snapshot.photo.assets });
+              signal?.throwIfAborted();
               if (!checked.ok) error('revised-gmi-association-mismatch', { detail: checked.failures.map((item) => item.code).join(',') });
               const again = await planDeliveryAttachments(revisedSource, { cells: [] }, snapshot.photo.assets, selectedAssets);
               const shape = (list) => JSON.stringify(list.map((item) => [item.path, item.assetId, Boolean(item.retained)]));
@@ -401,20 +410,21 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
       xml = serializePhotoExport(photoPlan);
       if (!validateDeliveryGml(xml, photoPlan) || await validateGml(xml, photoPlan) !== true) error('invalid-gml');
     }
+    signal?.throwIfAborted();
     if (!errors.length && gmiBytes) gmiFingerprint = `sha256:${await digestHex(gmiBytes)}`;
     if (!snapshot.isLive()) error('stale-plan');
   } catch (failure) {
     // Diagnostics never copy file contents or raw parser/provider messages.
-    error(failure instanceof DeliveryError ? failure.code : 'delivery-generation-failed');
+    error(signal?.aborted ? 'stale-plan' : failure instanceof DeliveryError ? failure.code : 'delivery-generation-failed');
   }
   return { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState };
 }
 
 /** Validate the coordinated GMI without creating a package or attesting to a download. */
-export async function buildDeliveryGmiProposal(snapshot, { profile, crs, context } = {}, { now = () => new Date() } = {}) {
+export async function buildDeliveryGmiProposal(snapshot, { profile, crs, context } = {}, { now = () => new Date(), signal } = {}) {
   const basis = snapshots.get(snapshot);
   if (!basis || ![DELIVERY_MODES.COMBINED, DELIVERY_MODES.SPLIT].includes(snapshot.mode)) throw new DeliveryError('invalid-snapshot');
-  const result = await preflightDelivery(snapshot, basis, { profile, crs, context }, { date: now(), validateGml: () => true });
+  const result = await preflightDelivery(snapshot, basis, { profile, crs, context }, { date: now(), validateGml: () => true, signal });
   const errors = result.errors.map((item) => deliveryDiagnosticContext(snapshot, item));
   if (!snapshot.isLive() && !errors.some(({ code }) => code === 'stale-plan')) errors.push({ code: 'stale-plan' });
   if (!result.gmiDocument && !errors.length) errors.push({ code: 'verification-failed' });

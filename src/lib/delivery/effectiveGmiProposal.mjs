@@ -1,6 +1,9 @@
 import { buildDeliveryGmiProposal, captureDeliverySnapshot } from './deliveryPlan.mjs';
+import { normalizeExportContext, PHOTO_EXPORT_REQUIREMENTS } from '../photos/export/photoExportRules.mjs';
+import { committedDeliveryPhotoLayer, DEFAULT_PHOTO_EXPORT_CONFIG, photoExportConfigFor } from '../photos/photoExportConfig.mjs';
 
 const issued = new WeakMap();
+const retained = new WeakMap(); // Registry -> current observer per exact survey handle.
 const CORRECTIONS = Object.freeze({ status: 'corrections' });
 const blocked = (errors) => ({ status: 'blocked', errors });
 
@@ -26,61 +29,136 @@ function proposalScope(photoSession, handle, preferredLayerId) {
     const relevant = (entry) => relevantSources.some(({ id }) => id === entry.sourceId)
       || (entry.sourceFingerprint === handle.fingerprint && !intent.sources.some(({ sourceId }) => sourceId === entry.sourceId));
     if ([...intent.removalSelections, ...intent.unresolved].some(relevant)) {
-      candidates.push({ id: layer.id, live: bound.length === 1 });
+      candidates.push({ photoLayerId: layer.id, live: bound.length === 1,
+        usesPhotoConfig: Boolean(intent.transfers.length || intent.included.length) });
     }
   }
-  if (preferredLive) return candidates.some(({ id }) => id === preferredLayerId)
-    ? { photoLayerId: preferredLayerId } : CORRECTIONS;
+  if (preferredLive) return candidates.find(({ photoLayerId }) => photoLayerId === preferredLayerId) ?? CORRECTIONS;
   if (!candidates.length) return CORRECTIONS;
   if (candidates.length !== 1 || liveCount > 1) return { code: 'proposal-photo-layer-ambiguous' };
   if (!candidates[0].live) return { code: 'loaded-gmi-binding-required' };
-  return { photoLayerId: candidates[0].id };
+  return candidates[0];
 }
 
-/**
- * Observe committed FOTO state for one immutable Rettinger session. Once invalidated,
- * an issued basis stays stale even if later FOTO edits restore the same bytes.
- */
-export function watchEffectiveGmiProposal({ registry, handle, session, photoSession, configFor, preferredLayerId, onChange }) {
+function readinessConfig({ profile, crs, context } = {}) {
+  profile ??= DEFAULT_PHOTO_EXPORT_CONFIG.profile;
+  return { profile, crs: profile === 'gemini-legacy2019' ? undefined : crs,
+    context: PHOTO_EXPORT_REQUIREMENTS[profile]?.context ? normalizeExportContext(context) : undefined };
+}
+
+function createObserver({ registry, handle, session, photoSession, remove }) {
+  const listeners = new Set();
+  let configFor, preferredLayerId;
   let active = null;
+  let current = null;
   let scopeKey;
+  let configKey;
   let disposed = false;
-  const refresh = () => {
+  const publish = (state) => {
+    current = state;
+    for (const listener of listeners) listener(state);
+  };
+  const invalidate = () => {
+    active?.controller.abort();
+    active = null;
+    if (current?.basis) issued.delete(current.basis);
+    current = null;
+  };
+  const dispose = () => {
     if (disposed) return;
-    if (registry.resolve(handle).session !== session) { active = null; return; }
+    disposed = true;
+    invalidate();
+    unsubscribePhotos();
+    unsubscribeRegistry();
+    remove();
+    publish(null);
+    listeners.clear();
+  };
+  const refresh = (start = listeners.size > 0) => {
+    if (disposed) return;
+    if (registry.resolve(handle).session !== session) { dispose(); return; }
     const scope = proposalScope(photoSession, handle, preferredLayerId);
     const key = scope.photoLayerId ?? scope.code ?? null;
-    if (key === scopeKey && (!active || active.snapshot.isLive())) return;
+    const configuration = scope.usesPhotoConfig ? readinessConfig(configFor(scope.photoLayerId)) : undefined;
+    const settings = JSON.stringify(configuration);
+    if (current && key === scopeKey && settings === configKey && (!active || active.snapshot.isLive())) return;
+    if (disposed) return; // A source check can synchronously trigger registry disposal.
+    invalidate();
     scopeKey = key;
-    active = null;
+    configKey = settings;
     if (!scope.photoLayerId) {
-      onChange(scope.code ? blocked([{ code: scope.code }]) : CORRECTIONS);
+      publish(scope.code ? blocked([{ code: scope.code }]) : CORRECTIONS);
       return;
     }
+    if (!start) return;
 
     let snapshot;
     try { snapshot = captureDeliverySnapshot({ registry, handle, photoSession, photoLayerId: scope.photoLayerId }); }
-    catch (error) { onChange(blocked([{ code: error.code || 'delivery-generation-failed' }])); return; }
-    const operation = { snapshot };
+    catch (error) { if (!disposed) publish(blocked([{ code: error.code || 'delivery-generation-failed' }])); return; }
+    if (disposed) return;
+    const controller = new AbortController();
+    const operation = { snapshot, controller };
     active = operation;
-    const isLive = () => active === operation && !disposed && snapshot.isLive();
-    onChange({ status: 'pending' });
-    void Promise.resolve().then(() => isLive() && buildDeliveryGmiProposal(snapshot, configFor(scope.photoLayerId))).then((proposal) => {
-      if (!proposal) return;
-      if (disposed || active !== operation || registry.resolve(handle).session !== session) return;
+    const isLive = () => active === operation && snapshot.isLive() && active === operation;
+    publish({ status: 'pending' });
+    void Promise.resolve().then(() => isLive() && buildDeliveryGmiProposal(snapshot, configuration, { signal: controller.signal })).then((proposal) => {
+      if (active !== operation) return;
       if (!isLive()) { refresh(); return; }
-      if (!proposal.ok) { onChange(blocked(proposal.errors)); return; }
+      if (!proposal) return;
+      if (!proposal.ok) { publish(blocked(proposal.errors)); return; }
       const basis = Object.freeze({});
       issued.set(basis, { registry, handle, session, dataset: proposal.dataset, isLive });
-      onChange({ status: 'verified', basis, dataset: proposal.dataset, isLive, photoLayerId: scope.photoLayerId,
+      publish({ status: 'verified', basis, dataset: proposal.dataset, isLive, photoLayerId: scope.photoLayerId,
         getLinkSource: () => isLive() ? proposal.getLinkSource() : null });
     }).catch(() => {
-      if (isLive()) onChange(blocked([{ code: 'delivery-generation-failed' }]));
+      if (isLive()) publish(blocked([{ code: 'delivery-generation-failed' }]));
     });
   };
-  const unsubscribe = photoSession.subscribe(refresh);
-  refresh();
-  return () => { disposed = true; active = null; unsubscribe(); };
+  const unsubscribePhotos = photoSession.subscribe(() => refresh());
+  const unsubscribeRegistry = registry.subscribe(() => refresh());
+  const configure = (options, start) => {
+    ({ configFor, preferredLayerId } = options);
+    refresh(start);
+  };
+  return {
+    session, photoSession, dispose, configure,
+    subscribe(onChange) {
+      if (disposed) return () => {};
+      listeners.add(onChange);
+      onChange(current);
+      return () => listeners.delete(onChange);
+    },
+  };
+}
+
+export function effectiveGmiProposalOptions(configs, surveyId) {
+  return { preferredLayerId: committedDeliveryPhotoLayer(configs, surveyId),
+    configFor: (layerId) => configs ? photoExportConfigFor(configs, layerId) : DEFAULT_PHOTO_EXPORT_CONFIG };
+}
+
+// The page owns committed settings and keeps dormant observers on the same basis as mounted views.
+export function syncEffectiveGmiProposalConfigs(registry, configs) {
+  for (const [handle, observer] of retained.get(registry) ?? []) {
+    observer.configure(effectiveGmiProposalOptions(configs, handle.layerId));
+  }
+}
+
+/** A consumer may leave and return without invalidating a live proof or pending operation. */
+export function watchEffectiveGmiProposal({ registry, handle, session, photoSession, configFor, preferredLayerId, onChange }) {
+  if (registry.resolve(handle).session !== session) return () => {};
+  let observers = retained.get(registry);
+  if (!observers) retained.set(registry, observers = new Map());
+  let observer = observers.get(handle);
+  if (observer && (observer.session !== session || observer.photoSession !== photoSession)) {
+    observer.dispose();
+    observer = null;
+  }
+  if (!observer) {
+    observer = createObserver({ registry, handle, session, photoSession, remove: () => observers.delete(handle) });
+    observers.set(handle, observer);
+  }
+  observer.configure({ configFor, preferredLayerId }, true);
+  return observer.subscribe(onChange);
 }
 
 export function resolveEffectiveGmiDataset(basis, registry, handle, session) {
