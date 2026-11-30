@@ -225,10 +225,14 @@ test('direction task separates accepted, unsettled and invalid rows, and treats 
 test('photographer task follows the profile', () => {
   const name = { value: 'Kari', provenance: { kind: 'exif' } }, source = [{ id: 'exif:photographer', field: 'photographer', kind: 'exif', value: 'Ola' }];
   const photos = [complete('a', { photographer: name }), complete('b', { metadataEvidence: source })];
-  assert.deepEqual(photoExportReadiness(photos, legacy).tasks.photographer, { requirement: 'optional', accepted: 1, adoptable: 1 });
-  assert.equal(photoExportReadiness(photos, gemini).tasks.photographer.requirement, 'omitted');
-  assert(photoExportReadiness(photos, gemini).notes.some((note) => note.code === 'photographer-omitted'));
-  assert(!photoExportReadiness(photos, legacy).notes.some((note) => note.code === 'photographer-omitted'));
+  for (const target of [gemini, legacy]) {
+    const readiness = photoExportReadiness(photos, target);
+    assert.deepEqual(readiness.tasks.photographer, { requirement: 'optional', accepted: 1, adoptable: 1 });
+    assert(!readiness.notes.some((note) => note.code === 'photographer-omitted'));
+  }
+  const modern = photoExportReadiness(photos, asbuilt);
+  assert.equal(modern.tasks.photographer.requirement, 'omitted');
+  assert(modern.notes.some((note) => note.code === 'photographer-omitted'));
 });
 
 // C. Recommendations

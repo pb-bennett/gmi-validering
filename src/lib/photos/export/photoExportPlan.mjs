@@ -140,7 +140,6 @@ export async function buildPhotoExportPlan(snapshot, configuration, { transform 
       'Gemini-formatet utelater brøkdeler av sekunder.',
     ].filter(Boolean).join(' ');
     warnings.push({ code: 'compatibility-time', message: timeDetails });
-    warnings.push({ code: 'compatibility-metadata', message: `${assets.filter((asset) => asset.metadata?.photographer).length} godtatte fotografverdier utelates; bildeinformasjon eksporteres ikke.` });
     warnings.push({ code: 'compatibility-import', message: `Pakk ut ZIP-filen. Behold mappen Attachments ved siden av ${naming.gmlFilename} når du importerer i Gemini VA.` });
   }
   if (!snapshot.isLive()) error('stale-plan', 'Fotolaget eller godtatte data er endret. Lag en ny forhåndsvisning.');

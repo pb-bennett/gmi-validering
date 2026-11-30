@@ -38,7 +38,6 @@ const labels = {
   'experimental-2d': '2D-geometri uten Z',
   'compatibility-z': 'Z-plassholder',
   'compatibility-time': 'Opptakstid i Gemini-filen',
-  'compatibility-metadata': 'Bildeinformasjon utelatt',
   'compatibility-import': 'Importveiledning',
   'capture-time-utc': 'Opptakstid i UTC',
   'capture-time-implausible': 'Usannsynlig dato',

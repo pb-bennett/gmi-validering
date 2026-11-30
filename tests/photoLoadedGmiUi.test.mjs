@@ -275,9 +275,13 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert(await browser.evaluate(`${exportDialog}.querySelector('[data-diagnostic-code="compatibility-import"]').textContent.includes(${JSON.stringify(labelled.gml)})`));
         const gemini = await downloadZip(browser, directory);
         const geminiXml = strFromU8(gemini.entries[gemini.gml]);
-        assertGeminiConventions(geminiXml);
+        const { photos } = assertGeminiConventions(geminiXml);
         assert(geminiXml.includes('2026-09-17T10:30:02</app:fotograferingstidspunkt>'));
-        assert(!geminiXml.includes('fotoinformasjon'));
+        const photographersByLink = (features) => [...features].map((feature) => [
+          feature.getElementsByTagNameNS(feature.namespaceURI, 'fotolink')[0].textContent.replaceAll('\\', '/'),
+          feature.getElementsByTagNameNS(feature.namespaceURI, 'fotograf')[0]?.textContent ?? null,
+        ]);
+        assert.deepEqual(photographersByLink(photos), photographersByLink(legacyDoc.getElementsByTagNameNS('*', 'Skråfoto')));
         assert.equal(Object.keys(gemini.entries).length, 5);
         for (const [name, data] of Object.entries(gemini.entries)) if (name !== gemini.gml) assert.deepEqual(data, legacy.entries[name]);
         await chooseFormat(browser, 'asbuilt52');

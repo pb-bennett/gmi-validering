@@ -14,7 +14,8 @@ export const GEMINI_GOLDEN_CASES = Object.freeze({
 
 export async function geminiGoldenFixture(name) {
   const { fillDirection, ...options } = GEMINI_GOLDEN_CASES[name];
-  const fixture = await exportFixture(options);
+  // The frozen documents have no photographer block. Photographer-bearing output is tested separately.
+  const fixture = await exportFixture({ ...options, photographer: null });
   if (fillDirection !== undefined) fixture.session.fillMissingPhotoValues(fixture.layerId, 'direction', fillDirection);
   return fixture;
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DOMParser } from '@xmldom/xmldom';
 import { exportFixture, syntheticContext } from './helpers/photoExportFixtures.mjs';
+import { assertGeminiConventions, elements } from './helpers/geminiPhotoConventions.mjs';
 import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
 import { ASBUILT_CODES, EXPORT_CONTEXT_FIELDS } from '../src/lib/photos/export/exportContract.mjs';
 
@@ -9,6 +10,54 @@ const parse = (xml) => new DOMParser().parseFromString(xml, 'application/xml');
 const local = (node) => [...node.childNodes].filter((child) => child.nodeType === 1).map((child) => child.localName);
 const feature = (doc) => doc.getElementsByTagNameNS('*', 'Skråfoto')[0];
 const text = (doc, tag) => doc.getElementsByTagNameNS('*', tag)[0]?.textContent;
+
+const photographerCases = [
+  ['one approved photographer', ['Synthetic & <Artist>']],
+  ['shared photographer', ['Shared Photographer', 'Shared Photographer']],
+  ['per-photo photographers and a missing value', ['Åse Test', 'Bjørn Test', null]],
+  ['no photographer', [null]],
+];
+for (const profile of ['gemini-legacy2019', 'legacy2019']) for (const [label, expected] of photographerCases) {
+  test(`${profile}: ${label}`, async () => {
+    const names = expected.map((_, index) => `synthetic-${index}.png`);
+    const f = await exportFixture({ names, photographer: null });
+    try {
+      for (const value of new Set(expected.filter(Boolean))) {
+        const ids = f.ids.filter((_, index) => expected[index] === value);
+        assert(f.session.setCaptureMetadata(f.layerId, ids, 'photographer', value).ok);
+      }
+      const plan = await f.plan({ profile });
+      assert.deepEqual(plan.errors, []);
+      assert(!plan.warnings.some(({ code }) => code === 'photographer-omitted'));
+      const xml = serializePhotoExport(plan);
+      if (profile === 'gemini-legacy2019') assertGeminiConventions(xml);
+      const doc = parse(xml);
+      const photos = [...doc.getElementsByTagNameNS('*', 'Skråfoto')];
+      assert.equal(photos.length, names.length);
+      const byFilename = new Map(photos.map((photo) => {
+        const namespace = photo.namespaceURI;
+        const infos = photo.getElementsByTagNameNS('*', 'fotoinformasjon');
+        if (infos.length) {
+          assert.equal(infos.length, 1);
+          const [info] = infos;
+          const children = elements(photo);
+          assert.equal(children.at(-1), info);
+          assert.equal(children.at(-2).localName, 'fotograferingstidspunkt');
+          assert.deepEqual(local(info), ['Bildeinformasjon']);
+          const [imageInfo] = elements(info);
+          assert.deepEqual(local(imageInfo), ['fotograf']);
+          const [photographer] = elements(imageInfo);
+          for (const node of [info, imageInfo, photographer]) assert.equal(node.namespaceURI, namespace);
+        }
+        const filename = text(photo, 'fotolink').split(/[/\\]/).at(-1);
+        const photographers = [...photo.getElementsByTagNameNS('*', 'fotograf')];
+        assert.equal(photographers.length, infos.length);
+        return [filename, photographers[0]?.textContent ?? null];
+      }));
+      assert.deepEqual(byFilename, new Map(names.map((name, index) => [name, expected[index]])));
+    } finally { f.session.clear(); }
+  });
+}
 
 for (const profile of ['legacy2019', 'asbuilt52']) for (const crs of ['EPSG:25832', 'EPSG:25833']) test(`${profile}/${crs}: exact sequence, deterministic IDs/XML, XY Easting Northing and shared attachment`, async () => {
   const f = await exportFixture({ repeated: true });
@@ -83,7 +132,11 @@ test('all four accepted cardinal bearings remain exact; invalid XML photographer
       for (const profile of ['legacy2019', 'asbuilt52']) assert.equal(text(parse(serializePhotoExport(await f.plan({ profile }))), 'retningsverdi'), String(degrees));
     }
     f.session.setCaptureMetadata(f.layerId, f.ids, 'photographer', 'Invalid\u0000XML');
-    assert((await f.plan()).errors.some((item) => item.code === 'invalid-xml-text'));
+    for (const profile of ['legacy2019', 'gemini-legacy2019']) {
+      const p = await f.plan({ profile });
+      assert(p.errors.some((item) => item.code === 'invalid-xml-text'));
+      assert.throws(() => serializePhotoExport(p));
+    }
     const modern = await f.plan({ profile: 'asbuilt52' }); assert.deepEqual(modern.errors, []);
     assert(!serializePhotoExport(modern).includes('fotoinformasjon'));
   } finally { f.session.clear(); }

@@ -411,13 +411,11 @@ test('photographer: arrives with a late EXIF read, once per asset, and survives 
   } finally { session.clear(); }
 });
 
-test('photographer: Gemini XML is unchanged, and Legacy carries the name as it did once accepted', async () => {
+test('photographer: both Skråfoto 2019 profiles export the accepted EXIF Artist', async () => {
   const { session, layerId } = await completionLayer([jpeg('a.jpg', { ...exifTime, artist: 'Kari Nordmann' })]);
   try {
     const xml = async (profile) => serializePhotoExport(await buildPhotoExportPlan(capturePhotoExportSnapshot(session, layerId), { profile, crs: 'EPSG:25832' }));
-    const gemini = await xml('gemini-legacy2019');
-    assert(!gemini.includes('Kari Nordmann')); assert(!gemini.includes('fotoinformasjon'));
-    assert((await xml('legacy2019')).includes('<app:fotograf>Kari Nordmann</app:fotograf>'));
+    for (const profile of ['gemini-legacy2019', 'legacy2019']) assert((await xml(profile)).includes('<app:fotograf>Kari Nordmann</app:fotograf>'));
   } finally { session.clear(); }
 });
 
@@ -473,6 +471,6 @@ test('contractor shape: 40 matched photos end as 40 GML positions, 40 directions
     assert.equal(readiness.levels.generation, 'possible');
     assert.deepEqual(readiness.levels.schema.gaps, [{ field: 'captureTime', count: 14, missing: 14, insufficientPrecision: 0 }]);
     assert.deepEqual(readiness.recommendations.map(({ code }) => code), []);
-    assert.deepEqual(model.tasks.filter((task) => task.outstanding).map(({ key, outstanding }) => [key, outstanding]), [['captureTime', 14]]);
+    assert.deepEqual(model.tasks.filter((task) => task.outstanding).map(({ key, outstanding }) => [key, outstanding]), [['captureTime', 14], ['photographer', 40]]);
   } finally { session.clear(); }
 });

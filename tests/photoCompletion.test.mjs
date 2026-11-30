@@ -27,7 +27,7 @@ test('targets: Gemini first, the two others advanced, and all three profiles kep
 test('tasks follow the profile: required, recommended, optional and omitted stay distinct', async () => {
   const { session, layerId } = await completionLayer([jpeg('a.jpg')]);
   const labels = (configuration) => completionView(session, layerId, configuration).model.tasks.map(({ key, requirementLabel, group }) => [key, requirementLabel, group]);
-  assert.deepEqual(labels({}), [['captureTime', 'Anbefalt', 'main'], ['direction', 'Påkrevd', 'main'], ['placement', null, 'main'], ['photographer', 'Tas ikke med i denne leveransen', 'other']]);
+  assert.deepEqual(labels({}), [['captureTime', 'Anbefalt', 'main'], ['direction', 'Påkrevd', 'main'], ['placement', null, 'main'], ['photographer', 'Valgfritt', 'main']]);
   assert.deepEqual(labels(LEGACY), [['captureTime', 'Påkrevd', 'main'], ['direction', 'Påkrevd', 'main'], ['placement', null, 'main'], ['photographer', 'Valgfritt', 'main']]);
   assert.deepEqual(labels(ASBUILT), [['captureTime', 'Påkrevd', 'main'], ['direction', 'Valgfritt', 'main'], ['placement', null, 'main'], ['context', 'Påkrevd', 'main'], ['photographer', 'Tas ikke med i denne leveransen', 'other']]);
 });
@@ -40,8 +40,9 @@ test('outstanding counts: per asset for time, a default direction is no work lef
   assert.equal(task(model, 'direction').done, true);
   assert.equal(model.direction.groups[0].state, 'defaulted');
   assert.equal(model.direction.groups[0].rows.length, 2, 'direction still has one row per placement');
-  assert.equal(task(model, 'photographer').outstanding, 0);
+  assert.equal(task(model, 'photographer').outstanding, 1);
   assert.equal(task(completionView(session, layerId, LEGACY).model, 'photographer').outstanding, 1);
+  assert.equal(task(completionView(session, layerId, ASBUILT).model, 'photographer').outstanding, 0);
   assert.equal(task(completionView(session, layerId, ASBUILT).model, 'context').outstanding, 7);
 });
 
@@ -251,7 +252,7 @@ test('photographer: EXIF Artist is used automatically, values are shown, and omi
   assert.equal(after.model.photographer.done[0].acceptedText, 'Kari Nordmann · EXIF Artist');
   assert.equal(after.readiness.tasks.photographer.accepted, 1);
   assert.deepEqual(photographerSuggestions(after.model.photographer), ['Kari Nordmann']);
-  assert.equal(completionView(session, layerId).readiness.notes.find((note) => note.code === 'photographer-omitted').count, 1);
+  assert.equal(completionView(session, layerId, ASBUILT).readiness.notes.find((note) => note.code === 'photographer-omitted').count, 1);
   const blank = row(after.model.photographer.rows, 'blank.jpg');
   assert.equal(session.fillMissingPhotoValues(layerId, 'photographer', 'bad\u0001name', ids(manualFillRows(after.model.photographer.rows, [blank.key]))).ok, false, 'XML-invalid text is refused');
 });

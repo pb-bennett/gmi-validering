@@ -25,11 +25,15 @@ function identification(occurrence, modern) {
     + (modern ? tag(5, 'guid', occurrence.guid) : tag(5, 'lokalId', occurrence.guid) + tag(5, 'navnerom', 'urn:gmi-validator:experimental-photo-export:v1'))
     + '        </app:Identifikasjon>\n      </app:identifikasjon>\n';
 }
+function legacyPhotoInformation(photographer) {
+  if (!photographer?.value) return '';
+  return '      <app:fotoinformasjon>\n        <app:Bildeinformasjon>\n'
+    + tag(5, 'fotograf', photographer.value) + '        </app:Bildeinformasjon>\n      </app:fotoinformasjon>\n';
+}
 function legacyFeature(plan, occurrence, asset, attachment) {
   return geometry(plan, occurrence) + tag(3, 'fotolink', attachment.path) + direction(occurrence, false)
     + identification(occurrence, false) + tag(3, 'fotograferingstidspunkt', fullCaptureTime(asset.metadata.captureTime))
-    + (asset.metadata.photographer ? '      <app:fotoinformasjon>\n        <app:Bildeinformasjon>\n'
-      + tag(5, 'fotograf', asset.metadata.photographer.value) + '        </app:Bildeinformasjon>\n      </app:fotoinformasjon>\n' : '');
+    + legacyPhotoInformation(asset.metadata.photographer);
 }
 function asbuiltFeature(plan, occurrence, asset, attachment) {
   const c = plan.context;
@@ -56,7 +60,8 @@ function geminiFeature(occurrence, asset, attachment) {
     + '      <app:identifikasjon>\n        <app:Identifikasjon>\n'
     + tag(5, 'lokalId', occurrence.guid) + '          <app:navnerom/>\n'
     + '        </app:Identifikasjon>\n      </app:identifikasjon>\n'
-    + (time ? tag(3, 'fotograferingstidspunkt', time) : '');
+    + (time ? tag(3, 'fotograferingstidspunkt', time) : '')
+    + legacyPhotoInformation(asset.metadata?.photographer);
 }
 function geminiBounds(plan) {
   // Values are export-only XYZ. Zero is not accepted or measured camera height.

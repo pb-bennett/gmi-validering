@@ -19,7 +19,7 @@ test('every table covers exactly the supported profiles', () => {
 
 test('requirements match the approved table', () => {
   assert.deepEqual(PHOTO_EXPORT_REQUIREMENTS, {
-    'gemini-legacy2019': { direction: 'required', captureTime: 'recommended', photographer: 'omitted', context: false },
+    'gemini-legacy2019': { direction: 'required', captureTime: 'recommended', photographer: 'optional', context: false },
     legacy2019: { direction: 'required', captureTime: 'required', photographer: 'optional', context: false },
     asbuilt52: { direction: 'optional', captureTime: 'required', photographer: 'omitted', context: true },
   });

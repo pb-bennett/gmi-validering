@@ -120,12 +120,12 @@ for (const [name, options, expected] of PLAN_ERRORS) test(`export plan errors: $
   } finally { f.session.clear(); }
 });
 
-test('export plan errors: incomplete AsBuilt context and XML-invalid Legacy photographer stay profile-specific', async () => {
+test('export plan errors: AsBuilt context and XML-invalid photographer stay profile-specific', async () => {
   const f = await exportFixture({ photographer: 'Synthetic\u0001Artist' });
   try {
     const context = { ...syntheticContext, projectName: '' };
     assert.deepEqual((await f.plan({ profile: 'asbuilt52', context })).errors.map((error) => error.code), ['invalid-context']);
     assert.deepEqual((await f.plan({ profile: 'legacy2019' })).errors.map((error) => error.code), ['invalid-xml-text']);
-    assert.deepEqual((await f.plan(gemini)).errors, []);
+    assert.deepEqual((await f.plan(gemini)).errors.map((error) => error.code), ['invalid-xml-text']);
   } finally { f.session.clear(); }
 });

@@ -13,7 +13,7 @@ export const PHOTO_EXPORT_PROFILE_METADATA = freeze({
 
 // What blocks generation. Gemini direction is provisional (D1); Gemini time stays recommended until gate G3.
 export const PHOTO_EXPORT_REQUIREMENTS = freeze({
-  'gemini-legacy2019': { direction: 'required', captureTime: 'recommended', photographer: 'omitted', context: false },
+  'gemini-legacy2019': { direction: 'required', captureTime: 'recommended', photographer: 'optional', context: false },
   legacy2019: { direction: 'required', captureTime: 'required', photographer: 'optional', context: false },
   asbuilt52: { direction: 'optional', captureTime: 'required', photographer: 'omitted', context: true },
 });

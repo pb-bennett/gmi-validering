@@ -22,7 +22,9 @@ for (const time of [null, '2026-05-12', '2026-05-12T14:33', '2026-05-12T14:33:02
     assert.equal(p.counts.missingTimestampCount, time?.includes(':02') ? 0 : 2);
     assert.equal(p.counts.timezoneTransformCount, time?.endsWith('Z') || time?.endsWith('+02:00') ? 2 : 0);
     assert.equal(photos[0].getElementsByTagNameNS('*', 'fotograferingstidspunkt')[0]?.textContent, time?.includes(':02') ? '2026-05-12T14:33:02' : undefined);
-    assert(xml.includes('<app:retningsverdi>359.875</app:retningsverdi>')); assert(!xml.includes('fotoinformasjon'));
+    assert(xml.includes('<app:retningsverdi>359.875</app:retningsverdi>'));
+    assert.deepEqual(photos.map((photo) => photo.getElementsByTagNameNS(photo.namespaceURI, 'fotograf')[0]?.textContent),
+      ['Synthetic & <Artist>', 'Synthetic & <Artist>']);
     assert.deepEqual(p.occurrences.map((row) => row.point.z), ['0.000000', '0.000000']);
     // Independent pinned horizontal fixture already used by the standard profiles.
     assert(p.occurrences.some((row) => Math.abs(Number(row.point.easting) - 581932.579) < .001));

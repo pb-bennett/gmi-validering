@@ -440,7 +440,7 @@ test('production FOTO transfers a pipe midpoint to GML and downloads a source-pr
     const directory = await mkdtemp(path.join(tmpdir(), 'gmi-line-delivery-ui-'));
     const survey = path.join(directory, 'Syntetisk ledningsleveranse.gmi');
     const image = path.join(directory, 'shared.png');
-    const photograph = gpsPng({ captureTime: '2026:05:12 14:33:02' });
+    const photograph = gpsPng({ captureTime: '2026:05:12 14:33:02', artist: 'Synthetic & Artist' });
     const hyperlink = 'h:1(link:"Attachments\\shared.png") ';
     const points = [{ hyperlink }];
     const lines = [{ hyperlink, merknad: 'Rør i grøft' }];
@@ -490,6 +490,7 @@ test('production FOTO transfers a pipe midpoint to GML and downloads a source-pr
       const field = (name) => photos[0].getElementsByTagNameNS('*', name)[0].textContent;
       assert.match(field('pos'), /^581943\.500000 6566008\.500000 /);
       assert.equal(field('fotograferingstidspunkt'), '2026-05-12T14:33:02');
+      assert.equal(field('fotograf'), 'Synthetic & Artist');
       assert.equal(field('fotolink'), 'Attachments\\shared.png');
       assert.deepEqual(Buffer.from(entries['Attachments/shared.png']), photograph);
       assert.deepEqual(new Uint8Array(await readFile(survey)), original);

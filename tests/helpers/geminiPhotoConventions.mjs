@@ -20,7 +20,16 @@ export function assertGeminiConventions(xml) {
   for (const photo of photos) {
     assert.equal(photo.namespaceURI, 'http://skjema.geonorge.no/SOSI/produktspesifikasjon/LedningsnettEtablertEllerFlyttet/20190101');
     const children = elements(photo), names = children.map((node) => node.localName);
-    assert.deepEqual(names, ['name', 'fotograferingspunkt', 'fotolink', 'retningsvektor', 'identifikasjon', ...(names.includes('fotograferingstidspunkt') ? ['fotograferingstidspunkt'] : [])]);
+    assert.deepEqual(names, ['name', 'fotograferingspunkt', 'fotolink', 'retningsvektor', 'identifikasjon',
+      ...(names.includes('fotograferingstidspunkt') ? ['fotograferingstidspunkt'] : []),
+      ...(names.includes('fotoinformasjon') ? ['fotoinformasjon'] : [])]);
+    const info = children.find((node) => node.localName === 'fotoinformasjon');
+    if (info) {
+      assert.deepEqual(elements(info).map((node) => node.localName), ['Bildeinformasjon']);
+      const [imageInfo] = elements(info);
+      assert.deepEqual(elements(imageInfo).map((node) => node.localName), ['fotograf']);
+      for (const node of [info, imageInfo, ...elements(imageInfo)]) assert.equal(node.namespaceURI, photo.namespaceURI);
+    }
     const text = (name) => photo.getElementsByTagNameNS('*', name)[0]?.textContent;
     const link = text('fotolink'); assert(link.startsWith('Attachments\\')); assert(!link.includes('/'));
     assert.equal(text('name'), link.slice('Attachments\\'.length));

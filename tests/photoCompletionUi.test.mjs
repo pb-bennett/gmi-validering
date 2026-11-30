@@ -139,7 +139,7 @@ layerTest('the tool opens on its own from Verktøy, shows every task, and return
   assert.match(await panelText(browser, 'placement'), /1 plassering mangler posisjon og blir ikke med i leveransen/);
   assert.deepEqual(await browser.evaluate(`Array.from(${panel('placement')}.querySelectorAll('[data-completion-row]')).map((item) => item.innerText.trim())`), ['unplaced.jpg']);
   await showTask(browser, 'photographer');
-  assert.match(await panelText(browser, 'photographer'), /Fotograf eksporteres ikke til dette målet/);
+  assert.match(await panelText(browser, 'photographer'), /Eksporteres når den er godtatt/);
 
   await pressKey(browser, 'Escape', KEYS.Escape);
   await browser.waitFor(`!${hub}`);
@@ -336,6 +336,14 @@ layerTest('capture-date completion: source minute value, technical seconds and t
   assert.equal(times.get('minute.jpg'), '2026-05-12T14:33:00', 'the technically completed value is written in full');
   assert.equal(times.get('blank.jpg'), '2025-12-31T12:00:00');
   assert.equal(times.get('heading.jpg'), '2026-05-12T15:00:10');
+  const { photos } = assertGeminiConventions(xml);
+  const photographers = Object.fromEntries(photos.map((photo) => [
+    photo.getElementsByTagNameNS('http://www.opengis.net/gml/3.2', 'name')[0].textContent,
+    photo.getElementsByTagNameNS(photo.namespaceURI, 'fotograf')[0]?.textContent ?? null,
+  ]));
+  assert.deepEqual(photographers, {
+    'match.jpg': null, 'conflict.jpg': null, 'minute.jpg': null, 'heading.jpg': 'Kari Nordmann', 'blank.jpg': null,
+  });
 });
 
 layerTest('estimated date panel fits narrow screens and a missing photo supports individual estimate or precise time', async (browser) => {
@@ -395,12 +403,16 @@ layerTest('profiles: requirements change with the target; the choice and AsBuilt
   const target = `${hub}.querySelector('.photo-completion-target select')`;
   const taskLabel = (key) => browser.evaluate(`${taskButton(key)}.querySelector('small').innerText`);
   assert.equal(await taskLabel('captureTime'), 'Anbefalt');
-  assert.equal(await taskLabel('photographer'), 'Tas ikke med i denne leveransen');
-  assert.equal(await browser.evaluate(`${hub}.querySelector('.photo-completion-nav-label').innerText`), 'Andre opplysninger');
+  assert.equal(await taskLabel('photographer'), 'Valgfritt');
+  await showTask(browser, 'photographer');
+  for (const [width, height] of [[1280, 720], [1366, 768]]) {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await screenshot(browser, `photographer-${width}x${height}`);
+  }
 
   await setSelect(browser, target, 'legacy2019');
-  await browser.waitFor(`${taskButton('photographer')}.querySelector('small').innerText === 'Valgfritt'`);
-  assert.equal(await taskLabel('captureTime'), 'Påkrevd');
+  await browser.waitFor(`${taskButton('captureTime')}.querySelector('small').innerText === 'Påkrevd'`);
+  assert.equal(await taskLabel('photographer'), 'Valgfritt');
   await showTask(browser, 'photographer');
   await browser.waitFor(`${panel('photographer')}.querySelector('[data-group="done"] summary')?.innerText === 'Ferdig (1)'`);
   assert.equal(await browser.evaluate(`Boolean(${panel('photographer')}.querySelector('[data-adopt]'))`), false, 'EXIF Artist needs no adoption step');
@@ -410,6 +422,10 @@ layerTest('profiles: requirements change with the target; the choice and AsBuilt
   await setSelect(browser, target, 'asbuilt52');
   await browser.waitFor(taskButton('context'));
   assert.equal(await taskLabel('direction'), 'Valgfritt');
+  assert.equal(await taskLabel('photographer'), 'Tas ikke med i denne leveransen');
+  assert.equal(await browser.evaluate(`${hub}.querySelector('.photo-completion-nav-label').innerText`), 'Andre opplysninger');
+  await showTask(browser, 'photographer');
+  assert.match(await panelText(browser, 'photographer'), /Fotograf eksporteres ikke til dette målet/);
   await showTask(browser, 'context');
   await screenshot(browser, '06-context-1680');
   assert.equal(await outstanding(browser, 'context'), '7');
