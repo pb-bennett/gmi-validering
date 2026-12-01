@@ -433,7 +433,8 @@ test('exports compose an active transfer only through the verified delivery path
   for (const mode of ['gmi-only', 'photos-only', 'split', 'combined']) {
     // Kun GML med bilder: the previously unplaced moved photograph needs the explicit inclusion (verification refinement).
     const snapshot = captureDeliverySnapshot({ mode, registry: f.registry, handle: mode === 'photos-only' ? undefined : f.handle,
-      photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId, includeTransferredUnplaced: mode === 'photos-only' });
+      photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId,
+      photoScope: 'except-excluded', includeTransferredUnplaced: mode === 'photos-only' });
     const plan = await buildDeliveryPlan(snapshot, { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext }, { now: () => DATE });
     assert.deepEqual([plan.status, plan.errors.map((entry) => entry.code)], ['ready', []], mode);
   }

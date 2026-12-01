@@ -94,6 +94,7 @@ async function openApp(browser) {
 const FILES = { 'timed.jpg': { captureTime: '2026:05:12 14:33:02' }, 'blank.jpg': {}, 'loose.jpg': { captureTime: '2026:05:12 16:00:00' } };
 const FEATURES = [{ name: 'timed.jpg', time: '2026-05-12T14:33:02', direction: '45' }, { name: 'blank.jpg' }];
 const LEFT_OUT = '1 plassering mangler posisjon og blir ikke med.';
+const selectAllScope = (browser) => browser.evaluate(`${exportDialog}.querySelector('input[value="all"]').click()`);
 
 async function buildLayer(browser, directory) {
   const paths = await Promise.all(Object.entries(FILES).map(async ([name, options]) => {
@@ -126,6 +127,8 @@ const layerTest = (name, run, { timeout = 240000 } = {}) => test(name, { skip: !
 layerTest('wizard → hub → wizard: settings stay, the hub says where it leads, and Leveranse follows what was fixed', async (browser) => {
   await openExport(browser);
   await setLabel(browser, 'Nord');
+  const allScope = `${exportDialog}.querySelector('input[value="all"]')`;
+  await browser.evaluate(`${allScope}.click()`);
   assert.equal(await deliveryState(browser), 'schema-gap');
   assert.doesNotMatch(await footerStatus(browser), /Kontrollen er oppdatert/, 'an ordinary opening is not a return');
 
@@ -142,6 +145,7 @@ layerTest('wizard → hub → wizard: settings stay, the hub says where it leads
   await onDelivery(browser, 'always back on Leveranse');
   assert.equal(await selectedFormat(browser), 'gemini-legacy2019');
   assert.equal(await label(browser), 'Nord');
+  assert.equal(await browser.evaluate(`${allScope}.checked`), true, 'returning resumes the same export draft');
   assert.notEqual(await deliveryState(browser), 'schema-gap', 'the time filled in the hub counts at once');
   assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-warning="capture-time-schema"]'))`), false);
   assert.match(await footerStatus(browser), /^Kontrollen er oppdatert\. /);
@@ -152,6 +156,7 @@ layerTest('wizard → hub → wizard: settings stay, the hub says where it leads
   await openExport(browser);
   assert.doesNotMatch(await footerStatus(browser), /Kontrollen er oppdatert/, 'the note belongs to the return alone');
   assert.equal(await label(browser), '', 'closing export discards uncommitted settings');
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('input[value="gml-only"]').checked`), true);
 
   // Format and CRS too. A target changed in the hub is the same setting, so that is what comes back.
   await chooseFormat(browser, 'legacy2019');
@@ -255,6 +260,7 @@ layerTest('export → hub → map → hub → export with Mål changed on the wa
 
 layerTest('the same journey with Discard: nothing saved, and the way back holds after a change of Mål', async (browser) => {
   await openExport(browser);
+  await selectAllScope(browser);
   await setLabel(browser, 'Tur');
   await openCompletionFromExport(browser);
   await openPlacementMap(browser);
@@ -305,6 +311,7 @@ layerTest('no navigation brings back a plan: not a finished one, and not one sti
 
 layerTest('wizard → hub → map → Save → hub → wizard: back to the hub first, and the saved placement counts', async (browser) => {
   await openExport(browser);
+  await selectAllScope(browser);
   await setLabel(browser, 'Kart');
   assert.equal(await excluded(browser), LEFT_OUT);
   await openCompletionFromExport(browser);
@@ -332,6 +339,7 @@ layerTest('wizard → hub → map → Save → hub → wizard: back to the hub f
 
 layerTest('the same route with Discard and Fortsett redigering: nothing is altered, and the way back holds through both', async (browser) => {
   await openExport(browser);
+  await selectAllScope(browser);
   await setLabel(browser, 'Forkast');
   await openCompletionFromExport(browser);
   await openPlacementMap(browser);
@@ -398,7 +406,8 @@ layerTest('wizard → hub → positioning wizard → hub → wizard, cancelled a
   await browser.waitFor(`!${sourceWizard} && ${hub}`);
   assert.deepEqual(await hubFooter(browser), ['Tilbake til eksport']);
   await returnToExport(browser);
-  assert.equal(await excluded(browser), LEFT_OUT, 'cancelling changes nothing');
+  assert.equal(await excluded(browser), null, 'the unplaced photo remains outside the default scope');
+  assert.match(await footerStatus(browser), /2 bilder i pakken/);
   assert.equal(await label(browser), 'Kilde');
 
   const extra = path.join(directory, 'ekstra.gml');
@@ -485,7 +494,8 @@ layerTest('a failed commit ends the journey, by the bar and by the boundary: not
     assert.equal(await browser.evaluate(`${hub}.querySelector('[data-task="placement"] [data-outstanding]').dataset.outstanding`), '1', `${context}: nothing was saved`);
     await clickSourceControl(browser, 'Gå til eksport', hub);
     await browser.waitFor(`${exportDialog} && !${hub}`);
-    assert.equal(await excluded(browser), LEFT_OUT, context);
+    assert.equal(await excluded(browser), null, context);
+    assert.match(await footerStatus(browser), /2 bilder i pakken/, context);
     assert.equal(await label(browser), '', `${context}: the ended journey discards its settings draft`);
   };
   await openExport(browser);

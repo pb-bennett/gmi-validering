@@ -36,6 +36,14 @@ test('finding 08 browser gate', { skip: !chromePath || !process.env.PHOTO_UI_URL
     const selection=await browser.evaluate(`(() => {const s=Array.from(${sourceWizard}.querySelectorAll('select')).find(e=>e.getAttribute('aria-label')==='Velg posisjon for unlinked.png'); return s?.selectedOptions[0]?.textContent;})()`);
     console.log(`${order}: ${selection}`);
     assert.match(selection, /^GML:/);
+    if (order === 'gmi-first') {
+      await click(browser, 'Behold alle gjeldende');
+      while (await browser.evaluate(`${sourceWizard}.dataset.step !== '1'`)) await click(browser, 'Tilbake');
+      await click(browser, 'Angre', `Array.from(${sourceWizard}.querySelectorAll('section[data-source-id]')).find(card => card.textContent.includes('mixed.gmi'))`);
+      while (await browser.evaluate(`${sourceWizard}.dataset.step !== '3'`)) await click(browser, 'Neste');
+      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[aria-label="Velg posisjon for unlinked.png"]').value`), '',
+        'undoing an unrelated draft source preserves an explicit keep');
+    }
    } finally {await browser.close();}
   }
  } finally {await rm(dir,{recursive:true,force:true});}

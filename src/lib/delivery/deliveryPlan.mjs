@@ -83,7 +83,7 @@ function deliveryDiagnosticContext(snapshot, item) {
   const objectKey = item.objectKey ?? entry?.objectKey ?? reference?.objectKey;
   return { ...item, ...(entry?.photoId ? { photoId: entry.photoId } : {}), ...(assetId ? { assetId } : {}),
     ...(asset ? { filename: asset.originalFilename } : reference?.filename ? { filename: reference.filename } : {}),
-    ...(objectKey ? { objectKey, objectLabel: deliveryObjectLabel(snapshot.source, objectKey) } : {}) };
+    ...(objectKey ? { objectKey, objectLabel: item.objectLabel ?? deliveryObjectLabel(snapshot.source, objectKey) } : {}) };
 }
 
 /** Derived facts about the reviewed artifact, not a second decision owner. Removal purposes
@@ -121,11 +121,9 @@ function deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, erro
   const excludedIds = new Set(exclusions.map((row) => row.assetId));
   const blocked = new Set(errors.map((item) => deliveryDiagnosticContext(snapshot, item)).map((item) =>
     item.photoId ?? item.selectionKey ?? item.objectKey ?? item.referenceId).filter(Boolean));
-  const ignored = (snapshot.deliveryChoices?.exclusions.length || 0)
-    + (snapshot.deliveryChoices?.unresolved.filter((item) => item.decision === 'exclude').length || 0);
   return {
-    details: { applied: coordinated && ready, transfers, exclusions, ignoredExclusions: coordinated ? 0 : ignored,
-      omittedChoices: deliveryOmittedPhotoChoices(snapshot.mode, [snapshot.deliveryChoices], new Set(source ? [source.id] : [])),
+    details: { applied: coordinated && ready, transfers, exclusions, ignoredExclusions: snapshot.ignoredExclusions,
+      omittedChoices: snapshot.omittedChoices,
       hyperlinkTransfers, hyperlinkTransfersApplied: Boolean(transfer) && ready },
     counts: {
       includedAssets: used.size,
@@ -193,8 +191,9 @@ function verifiedTransferView(entry, { registry, photoSession }) {
  * GMI position, with the transfer's provenance. Accepted FOTO records are not changed; other rows are the same objects.
  * `withhold` (an occurrence id set) keeps those rows exactly as accepted: Kun GML med bilder places a moved occurrence
  * that was unplaced before the transfer only after the user's explicit confirmation for that delivery. */
-function proposedPhotoSnapshot(photo, view, { withhold = new Set() } = {}) {
-  const moved = new Map((view?.occurrences || []).filter((entry) => !withhold.has(entry.photoId)).map((entry) => [entry.photoId, entry]));
+function proposedPhotoSnapshot(photo, view, { withhold = new Set(), occurrenceIds = null } = {}) {
+  const moved = new Map((view?.occurrences || []).filter((entry) => !withhold.has(entry.photoId)
+    && (!occurrenceIds || occurrenceIds.has(entry.photoId))).map((entry) => [entry.photoId, entry]));
   if (!photo || !moved.size || !photo.occurrences.some((row) => moved.has(row.occurrenceId))) return photo;
   const objects = view.proposedSource?.objectsByKey || {};
   const occurrences = photo.occurrences.map((row) => {
@@ -249,17 +248,31 @@ export function captureDeliverySnapshot({ mode = 'combined', registry, handle, p
   if (mode === 'photos-only' && !Object.values(DELIVERY_PHOTO_SCOPES).includes(photoScope)) throw new DeliveryError('invalid-mode');
   const hasGmi = mode !== 'photos-only', hasPhotos = mode !== 'gmi-only';
   const gmi = hasGmi ? requireOk(registry.resolve(handle)) : null;
+  // A GML-only review can acknowledge omitted Rettinger changes even though it emits no GMI bytes.
+  const omittedSession = !hasGmi && handle ? requireOk(registry.resolve(handle)).session : null;
   const photo = hasPhotos ? capturePhotoExportSnapshot(photoSession, photoLayerId) : null;
   const deliveryChoices = photoLayerId ? photoSession?.getPhotoDeliverySnapshot(photoLayerId) ?? null : null;
   const intent = hasPhotos && hasGmi ? deliveryChoices : null;
   const layer = deliveryChoices ? photoSession.getLayer(photoLayerId) : null;
   const source = hasGmi && deliveryChoices ? layer.spatialSources.find((item) => item.kind === 'gmi' && item.fingerprint === gmi.document.fingerprint
     && item.loadedBinding?.layerId === handle.layerId && item.loadedBinding?.inputId === handle.inputId && item.loadedBinding.live !== false) : null;
-  const gmiOccurrences = !source ? [] : (hasPhotos ? intent.retained : [
-    ...deliveryChoices.retained, ...deliveryChoices.transfers, ...deliveryChoices.exclusions,
-  ]).filter((item) => item.sourceId === source.id && item.sourceFingerprint === source.fingerprint && item.associationState === 'confident');
-  const gmiPhotoFacts = gmiOccurrences.map((item) => ({ item, photo: photoSession.getPhoto(item.photoId) }));
-  const isLive = () => {
+  const matchesSurvey = (entry) => entry.kind === 'gmi' && entry.fingerprint === handle.fingerprint
+    && entry.loadedBinding?.layerId === handle.layerId && entry.loadedBinding.inputId === handle.inputId && entry.loadedBinding.live !== false;
+  const boundLayers = () => (photoSession?.getSnapshot?.().photoLayers || []).filter((item) => item.spatialSources.some(matchesSurvey));
+  // Without a selected FOTO layer, Kun GMI discloses choices on all layers bound to this input.
+  const unscopedLayers = mode === 'gmi-only' && !photoLayerId ? boundLayers() : null;
+  const choices = unscopedLayers ? unscopedLayers.map(({ id }) => photoSession.getPhotoDeliverySnapshot(id)) : [deliveryChoices].filter(Boolean);
+  const sources = unscopedLayers ? unscopedLayers.flatMap((item) => item.spatialSources.filter(matchesSurvey)) : [source].filter(Boolean);
+  const sourceById = new Map(sources.map((item) => [item.id, item]));
+  const omittedChoices = freezeExportData(deliveryOmittedPhotoChoices(mode, choices, new Set(sourceById.keys())));
+  const ignoredExclusions = omittedChoices ? choices.reduce((total, choice) => total + [...choice.exclusions,
+    ...choice.unresolved.filter((item) => item.decision === 'exclude')].filter((item) => !hasGmi || sourceById.has(item.sourceId)).length, 0) : 0;
+  const gmiPhotoFacts = choices.flatMap((choice) => (hasPhotos ? choice.retained : [...choice.retained, ...choice.transfers, ...choice.exclusions]))
+    .filter((item) => sourceById.get(item.sourceId)?.fingerprint === item.sourceFingerprint && item.associationState === 'confident')
+    .map((item) => ({ item, photo: photoSession.getPhoto(item.photoId), source: sourceById.get(item.sourceId) }));
+  const matchesOwners = () => {
+    if (omittedSession && registry.resolve(handle).session !== omittedSession) return false;
+    if (unscopedLayers && (boundLayers().length !== unscopedLayers.length || !choices.every((choice) => photoSession.isPhotoDeliverySnapshotCurrent(choice)))) return false;
     if (gmi) {
       const current = registry.resolve(handle);
       if (!current.ok || current.session !== gmi.session || current.document !== gmi.document || !gmiSourceIntact(gmi.document)) return false;
@@ -272,8 +285,13 @@ export function captureDeliverySnapshot({ mode = 'combined', registry, handle, p
         return before?.spatial.current === current?.spatial.current && before?.direction.current === current?.direction.current;
       }));
   };
+  let stale = false;
+  const isLive = () => {
+    if (!stale && !matchesOwners()) stale = true;
+    return !stale;
+  };
   const transfers = transferSignature(deliveryHyperlinkTransfers({ registry, handle, photoSession, photoLayerId }));
-  const snapshot = Object.freeze({ kind: 'delivery-snapshot', mode, photo, intent, source, deliveryChoices,
+  const snapshot = Object.freeze({ kind: 'delivery-snapshot', mode, photo, intent, source, deliveryChoices, omittedChoices, ignoredExclusions,
     ...(mode === 'photos-only' ? { photoScope } : {}),
     sourceFingerprint: gmi?.document.fingerprint ?? null, includeFieldChanges: mode !== 'split', isLive });
   snapshots.set(snapshot, { registry, handle, gmi, effectiveKey: gmi ? registry.effectiveKey(handle).effectiveKey : null,
@@ -329,7 +347,9 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
     // before, so the standalone rule leaves it out, and a warning names it. Other modes keep moved photographs in GMI.
     const withheld = ownLayer && scope && !basis.transferredUnplacedConfirmed
       ? unplacedTransferRows(snapshot.photo, transferView).filter(({ photoId }) => scopedIds.has(photoId)) : [];
-    const photoBasis = ownLayer ? proposedPhotoSnapshot(snapshot.photo, transferView, { withhold: new Set(withheld.map((entry) => entry.photoId)) }) : snapshot.photo;
+    const photoBasis = ownLayer ? proposedPhotoSnapshot(snapshot.photo, transferView, {
+      occurrenceIds: scopedIds, withhold: new Set(withheld.map((entry) => entry.photoId)),
+    }) : snapshot.photo;
     if (snapshot.mode === 'photos-only' && !ownLayer) transferState = null;
     if (transferState) transferState.withheld = new Set(withheld.map((entry) => entry.transferKey));
     for (const entry of withheld) warnings.push({ code: 'hyperlink-transfer-unplaced-withheld', occurrenceId: entry.photoId, assetId: entry.assetId, transferKey: entry.transferKey });
@@ -525,10 +545,10 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
   const accounting = deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, errors, transferState);
   if (!errors.length) {
     const movedObjects = new Map((transferState?.transferSet.photo.transfers || []).map((row) => [row.fromOccurrenceKey, row.toObjectKey]));
-    for (const { item, photo } of basis.gmiPhotoFacts) {
+    for (const { item, photo, source } of basis.gmiPhotoFacts) {
       if (!photoHasGmiDeliveryAdjustment(photo)) continue;
       const objectKey = movedObjects.get(item.occurrenceKey) ?? item.objectKey;
-      warnings.push({ code: 'adjusted-photo-gmi', filename: photo.originalFilename, objectKey, photoId: item.photoId, assetId: item.assetId });
+      warnings.push({ code: 'adjusted-photo-gmi', filename: photo.originalFilename, objectKey, objectLabel: deliveryObjectLabel(source, objectKey), photoId: item.photoId, assetId: item.assetId });
     }
   }
   const schema = PHOTO_EXPORT_SCHEMA_REQUIREMENTS[photoPlan?.profile];

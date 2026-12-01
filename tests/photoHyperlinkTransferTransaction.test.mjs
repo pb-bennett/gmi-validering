@@ -404,7 +404,8 @@ test('exports invalidate earlier plans, compose an active transfer only through 
   const f = await LOK_SLU();
   // The moved photograph was unplaced before the transfer, so Kun GML med bilder includes it only explicitly (verification refinement).
   const capture = (mode) => captureDeliverySnapshot({ mode, registry: f.registry, handle: mode === 'photos-only' ? undefined : f.handle,
-    photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId, includeTransferredUnplaced: mode === 'photos-only' });
+    photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId,
+    photoScope: 'except-excluded', includeTransferredUnplaced: mode === 'photos-only' });
   const build = (snapshot) => buildDeliveryPlan(snapshot, { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext }, { now: () => DATE });
   const before = capture('gmi-only');
   assert.equal(before.isLive(), true);

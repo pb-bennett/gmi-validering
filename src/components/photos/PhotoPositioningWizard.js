@@ -293,7 +293,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
   const undoOp = (opId) => {
     const result = photoSession.unstageSourceWorkflowOp(ticketRef.current, opId);
     if (!result.ok) setError(errorText(result.error));
-    else { setError(''); setPlan(null); }
+    else setError('');
   };
   const positions = (newGmiSourceId = null) => {
     const next = photoSession.reviewSourceWorkflowPositions(ticketRef.current);
@@ -385,7 +385,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
                       <button type="button" className={photoSourceButton} onClick={() => setRemoveSourceId(null)}>Avbryt fjerning</button>
                       <button type="button" className={`${photoSourceButton} gmi-edit-destructive`} onClick={() => {
                         const result = photoSession.stageSourceWorkflowRemoval(ticketRef.current, source.id);
-                        if (!result.ok) setError(result.message || errorText(result.error)); else setPlan(null);
+                        if (!result.ok) setError(result.message || errorText(result.error));
                         setRemoveSourceId(null);
                       }}>Fjern GMI-kilde</button>
                     </div></div>}

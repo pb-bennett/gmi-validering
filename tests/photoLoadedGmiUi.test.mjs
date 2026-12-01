@@ -132,6 +132,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         const mode = `${exportDialog}.querySelector('input[name$="-delivery-mode"][value="photos-only"]')`;
         await browser.evaluate(`${mode}.click()`);
         await browser.waitFor(`${mode}.checked && ${exportDialog}.querySelector('[data-delivery-state]')`);
+        await browser.evaluate(`${exportDialog}.querySelector('input[value="all"]').click()`);
         await acknowledgeStandaloneScope();
       };
       await t.test('ordinary loaded GMI exposes a usable photo action; reference state is connected through the real form', async () => {
@@ -199,7 +200,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         await buildPreview(browser);
         assert(await canDownload(browser));
         await showReview(browser);
-        assert(await browser.evaluate(`${exportDialog}.textContent.includes('7 unike bilder i laget · 8 plasseringer')`));
+        assert(await browser.evaluate(`${exportDialog}.textContent.includes('7 unike bilder i valgt omfang · 8 plasseringer')`));
         await closeExport(browser);
         await selectRow(rows[0]);
         await browser.waitFor(`${inspectorFact('Opptak', 'Opptakstid')} === '02.01.2025 01:02:03 · tidssone ukjent'`);
@@ -259,7 +260,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
         assert.equal(summary.Vedlegg, '4 filer');
         assert.match(await browser.evaluate(`${exportDialog}.querySelector('[data-diagnostic-code="shared-attachments"]').textContent`), /^1 originalbilde brukes i flere GML-poster\./);
         assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('4 bilder · 5 plasseringer i GML-filen')`));
-        assert(await browser.evaluate(`${exportDialog}.querySelector('[data-export-counts]').innerText.includes('3 plasseringer uten posisjon utelatt')`));
+        assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]').innerText`), '3 plasseringer i valgt omfang mangler godkjent posisjon og blir ikke med.');
         assert(!(await browser.evaluate(`${exportDialog}.textContent.includes('Ikke testet med import')`)), 'Batch 1B.4B: no import-test status');
         const unlabelled = await previewNames(browser);
         assert.match(unlabelled.zip, /^\d{8}-\d{4}\.zip$/);

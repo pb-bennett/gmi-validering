@@ -167,6 +167,58 @@ test('GMI retains FOTO adjustments in the workspace and names the affected place
   } finally { f.session.clear(); }
 });
 
+test('Kun GMI without a selected FOTO layer reviews omissions from every layer bound to the exact input', async (t) => {
+  const f = await deliveryFixture();
+  t.after(() => { f.session.clear(); f.registry.clear(); });
+  const movedToGml = f.transfer(0);
+  const review = () => f.plan('gmi-only', {}, { photoLayerId: '' });
+  const first = await review();
+  ready(first);
+  assert.deepEqual(first.photoDelivery.omittedChoices.gml, { photos: 1, placements: 1 });
+
+  const asset = f.session.getAssetFile(movedToGml.assetId);
+  f.session.beginImport();
+  f.session.importFiles([new File([asset], asset.name, { type: asset.type })]);
+  const second = f.session.createLayer();
+  // The synthetic EXIF reader can still publish its accepted default direction.
+  while (f.session.getLayerPhotos(second.id).some((photo) => photo.spatial.exifRead.state === 'pending')) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  const ticket = f.session.beginSourceWorkflow(second.id), input = f.sources.begin('survey');
+  assert(await f.session.stageLayerSource(second.id, { binding: input.binding, read: () => f.sources.read(input),
+    isLive: () => f.sources.isLive(input.binding) }, 'gmi'));
+  assert(saveStagedSource(f.session, ticket, f.session.getSnapshot().sourceReviews[second.id]).ok);
+  f.session.endSourceWorkflow(ticket);
+  assert.equal(first.isLive(), false);
+  const other = f.session.getLayerPhotos(second.id).find((photo) => photo.occurrence);
+  assert(f.session.setDeliveryIntent(second.id, [other.id], 'exclude').ok);
+  const both = await review();
+  ready(both);
+  assert.deepEqual(getDeliveryGmiBytes(both), f.bytes);
+  assert.deepEqual(both.photoDelivery.omittedChoices.gml, { photos: 1, placements: 1 });
+  assert.deepEqual(both.photoDelivery.omittedChoices.excluded, { photos: 1, placements: 1 });
+  assert.match(deliveryReport({ plan: both }), /1 bilde har valget «Ikke med i leveransen»/);
+  assert.match(deliveryReport({ plan: both }), /1 bilde er valgt for overføring fra GMI til GML/);
+  assert(f.session.setDeliveryIntent(second.id, [other.id], 'keep-link').ok);
+  assert.equal(both.isLive(), false);
+  assert(f.session.setDeliveryIntent(second.id, [other.id], 'exclude').ok);
+  assert.throws(() => getDeliveryGmiBytes(both), { code: 'stale-plan' });
+});
+
+test('Kun GML rejects a reviewed package after its omitted Rettinger history changes', async (t) => {
+  const f = await deliveryFixture();
+  t.after(() => { f.session.clear(); f.registry.clear(); });
+  f.transfer(0);
+  const reviewed = await f.plan('photos-only');
+  ready(reviewed);
+  f.stage();
+  assert.equal(reviewed.isLive(), false);
+  await assert.rejects(buildDeliveryPackage(reviewed), { code: 'stale-plan' });
+  assert(f.registry.undo(f.handle).ok);
+  assert.equal(reviewed.isLive(), false);
+  ready(await f.plan('photos-only'));
+});
+
 test('C/D: corrections require explicit split exclusion; combined uses the same correction bytes', async () => {
   const f = await deliveryFixture();
   try {

@@ -90,6 +90,9 @@ test('unified import wizard: all entry contexts, sources, exceptions, lifecycle 
  const beforeMove = await browser.evaluate(coordinates);
  assert(beforeMove);
  await openExport(browser);
+ await browser.evaluate(`${exportDialog}.querySelector('input[value="except-excluded"]').click()`);
+ assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-advance]').disabled`), true);
+ await browser.evaluate(`${exportDialog}.querySelector('[data-delivery-acknowledgement]').click()`);
  await buildPreview(browser);
  assert(await canDownload(browser), 'the imported midpoint can be downloaded without changing its position');
  await showReview(browser);

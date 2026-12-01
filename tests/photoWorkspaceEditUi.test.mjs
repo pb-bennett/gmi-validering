@@ -209,7 +209,7 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
         await selectPhotoRow(browser, ids.shared1);
         // Each placement of the shared photo shows its own destination pill; no asset-level state.
         const switcher = await browser.evaluate(`Array.from(${inspector}.querySelectorAll('.photo-occurrence-switcher button')).map((b) => [Array.from(b.childNodes).filter((n) => !n.classList?.contains('photo-delivery-pill')).map((n) => n.textContent).join(''), b.getAttribute('aria-pressed'), b.querySelector('.photo-delivery-pill')?.textContent])`);
-        assert.deepEqual(switcher, [['1 · KUM · AnleggsID K0', 'true', 'GMI'], ['2 · KUM · AnleggsID K1', 'false', 'GMI']]);
+        assert.deepEqual(switcher, [['1 · KUM · AnleggsID K0 · Punkt 1', 'true', 'GMI'], ['2 · KUM · AnleggsID K1 · Punkt 2', 'false', 'GMI']]);
         // Progressive disclosure: detailed groups start collapsed, and their summaries still say what is inside.
         const disclosures = `Array.from(${inspector}.querySelectorAll('details[data-disclosure]')).map((e) => [e.dataset.disclosure, e.open, e.parentElement.closest('details[data-disclosure]')?.dataset.disclosure || null])`;
         assert.deepEqual(await browser.evaluate(disclosures),
@@ -217,7 +217,7 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
             ['placement-alternatives', false, 'placement'], ['links', false, 'placement'], ['file', false, null]]);
         assert.match(await browser.evaluate(`${inspector}.querySelector('section[aria-label="Plassering og koblinger"] > details > summary').innerText`), /Plassering og koblinger/);
         assert(await browser.evaluate(`${inspector}.querySelector('section[aria-label=Plassering]').innerText.includes('Koordinater')`), 'coordinates stay visible by default');
-        assert.match(await browser.evaluate(`${inspector}.querySelector('section[aria-label=Koblinger] summary').innerText`), /Koblinger\s*2\s*denne plasseringen: KUM · AnleggsID K0/);
+        assert.match(await browser.evaluate(`${inspector}.querySelector('section[aria-label=Koblinger] summary').innerText`), /^Koblinger\s*2$/);
         assert.equal(await browser.evaluate(`${inspector}.innerText.includes('Denne plasseringen')`), false, 'association cards are collapsed by default');
         assert(await browser.evaluate(`${inspector}.textContent.includes('Denne plasseringen')`), 'collapsed information is retained');
         await browser.evaluate(`${inspector}.querySelector('section[aria-label=Koblinger] summary').click()`);

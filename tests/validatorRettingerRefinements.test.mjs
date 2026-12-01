@@ -19,7 +19,7 @@ test('U2 severity shapes and U5 contextual redo retain their single owners', asy
     assert.match(await read('components/gmi-edit/' + file + '.js'), /import GmiSeverityIcon/);
   }
   const workspace = await read('components/gmi-edit/GmiEditWorkspace.js');
-  assert.match(workspace, /view\?\.redo.at\(-1\)\?\.id === notice.redoId/);
+  assert.match(workspace, /notice\?\.redoOperation === redoOperation/);
   assert.match(workspace, /data-gmi-context-redo="notice" onClick=\{redoInContext\}/);
   assert.match(await read('components/gmi-edit/GmiChangeList.js'), /if \(!redoCount\) return null/);
 });

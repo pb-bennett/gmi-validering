@@ -108,11 +108,12 @@ test('all shared occurrences excluded: one file omitted, unlinked defaults count
       assert.equal(p.photoDelivery.ignoredExclusions, 2); assert.equal(p.counts.excludedReferences, 0);
       assert.deepEqual(p.photoDelivery.omittedChoices.excluded, { photos: 1, placements: 2 });
       const report = deliveryReport({ plan: p });
-      assert.match(report, /1 bilde \(2 plasseringer\) har valget «Ikke med i leveransen»/);
       for (const line of deliveryOmissionLines(mode, p.photoDelivery.omittedChoices)) assert(report.includes(line));
       if (mode === 'gmi-only') {
+        assert.match(report, /1 bilde \(2 plasseringer\) har valget «Ikke med i leveransen»/);
         assert.deepEqual(getDeliveryGmiBytes(p), f.bytes); assert.equal(p.attachments.length, 0);
       } else {
+        assert.match(report, /2 bilder \(3 plasseringer\) merket Ikke i FOTO tas med i GML/);
         assert.equal(p.counts.features, f.photos().length); assert.equal(p.attachments.length, 2);
       }
     }

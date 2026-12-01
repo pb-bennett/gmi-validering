@@ -518,6 +518,8 @@ test('Kun GML med bilder: a moved photograph that was unplaced before the transf
   const defaultScope = await build(capture(f, 'photos-only', { includeTransferredUnplaced: true }));
   assert.equal(defaultScope.photoScope, DELIVERY_PHOTO_SCOPES.GML_ONLY);
   assert(!defaultScope.photoScopeSummary.occurrenceIds.includes(moved.id));
+  assert.equal(defaultScope.photoScopeSummary.gmiOmitted.placements, others.length,
+    'an out-of-scope move without an accepted position cannot enter the omission count');
   assert(!defaultScope.warnings.some(({ code }) => code === 'hyperlink-transfer-unplaced-withheld'));
   assert.equal(deliveryTransferredUnplaced({ ...scope, occurrenceIds: new Set(defaultScope.photoScopeSummary.occurrenceIds) }), null);
   assert.equal(defaultScope.counts.hyperlinkTransfers, 0);

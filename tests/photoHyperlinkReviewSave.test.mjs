@@ -313,8 +313,8 @@ test('Preview finding 06: Kun GMI binds a byte-identical proposal to the recreat
     choice(f, target, 'gmi');
     assert.equal(deliveryKey(f), initialKey);
   };
-  const plan = async (f, mode = 'gmi-only') => {
-    const snapshot = captureDeliverySnapshot({ ...f.owners, mode, handle: mode === 'photos-only' ? undefined : f.handle });
+  const plan = async (f, mode = 'gmi-only', photoScope) => {
+    const snapshot = captureDeliverySnapshot({ ...f.owners, mode, photoScope, handle: mode === 'photos-only' ? undefined : f.handle });
     const result = await buildDeliveryPlan(snapshot, config, { now: () => DATE });
     assert.equal(result.status, 'ready', `${mode}: ${JSON.stringify(result.errors)}`);
     return result;
@@ -395,7 +395,10 @@ test('Preview finding 06: Kun GMI binds a byte-identical proposal to the recreat
           assert.equal(coordinated.gmiSummary.hyperlinkTransfer.transferSetId, current.id);
           assert.equal(coordinated.counts.transferredOccurrences, 2);
         }
-        assert.equal((await plan(f, 'photos-only')).counts.hyperlinkTransfers, 1);
+        const gml = await plan(f, 'photos-only');
+        assert.equal(gml.counts.features, 2);
+        assert.equal(gml.counts.hyperlinkTransfers, 0);
+        assert.equal((await plan(f, 'photos-only', 'except-excluded')).counts.hyperlinkTransfers, 1);
       }
       assert.deepEqual(f.registry.originalBytes(f.handle).bytes, f.bytes);
     });
@@ -417,7 +420,7 @@ test('after a saved transfer: FOTO locks the moved photograph only, fit-to-layer
   assert.deepEqual(shown.find((entry) => entry.id === moved.id).spatial.current.position, gmiPointPosition(f.source(), f.object(108)).position);
   assert.notEqual(photoLayerMapFit(shown), null);
   const capture = (mode, extra = {}) => captureDeliverySnapshot({ mode, registry: f.registry, handle: mode === 'photos-only' ? undefined : f.handle,
-    photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId, ...extra });
+    photoSession: f.session, photoLayerId: mode === 'gmi-only' ? undefined : f.layerId, photoScope: 'except-excluded', ...extra });
   const history = historyIds(f);
   for (const mode of ['gmi-only', 'photos-only', 'split', 'combined']) {
     const plan = await buildDeliveryPlan(capture(mode, mode === 'photos-only' ? { includeTransferredUnplaced: true } : {}),

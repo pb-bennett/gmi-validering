@@ -177,7 +177,8 @@ test('GMI association workflow: confirmation/cancel, many-to-many, invalid/unmat
       await browser.waitFor(`${dialog}?.querySelector('.photo-gmi-summary')`);
       assert.equal((await summary())['Ikke matchet'], 0); assert.equal((await summary()).Tvetydig, 1);
       await savePhotoSource(browser, 'gmi'); await closePhotoSources(browser); await browser.waitFor(`${linkCount} === 1`);
-      await showAssociations(); assert((await browser.evaluate(`${inspector}.innerText`)).includes('Type DFOT'));
+      await showAssociations();
+      assert.equal(await browser.evaluate(`${inspector}.querySelector('.photo-inspector-link-title strong').textContent`), 'KUM · DFOT · Punkt 401');
       // Same byte revision reimport becomes a recheck, without duplicating objects.
       await open(gmi); await savePhotoSource(browser, 'gmi'); await closePhotoSources(browser); await browser.waitFor(`!${dialog}`);
       assert.equal(await browser.evaluate(linkCount), 1);

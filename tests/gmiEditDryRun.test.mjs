@@ -82,7 +82,8 @@ test('pure dry run leaves registry session, status revision, notifications, redo
   assert.equal(publications.length, count);
   assert.equal(session.changeSets.length, 0);
   assert.equal(session.redo.length, 1);
-  assert.strictEqual(session.redo[0], earlier);
+  assert.equal(session.redo[0].kind, 'stage');
+  assert.strictEqual(session.redo[0].changeSet, earlier);
   assert.equal(run.verification.ok, true);
   assert.equal(run.before.runContext.referenceDate, date);
   assert.equal(run.after.runContext.referenceDate, date);

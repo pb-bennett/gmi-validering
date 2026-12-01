@@ -1042,6 +1042,12 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
           await screenshot(browser, `finding-05-gmi-acknowledgement-${width}x${height}`);
         }
         await browser.evaluate(`${acknowledgement}.click()`);
+        await browser.evaluate(`${section}.querySelector('[role=radio][data-destination=gmi]').click()`);
+        await browser.waitFor(`!${acknowledgement}`);
+        await browser.evaluate(`${section}.querySelector('[role=radio][data-destination=gml]').click()`);
+        await browser.waitFor(`${acknowledgement} && !${acknowledgement}.checked`);
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
+        await browser.evaluate(`${acknowledgement}.click()`);
         await pack(browser);
         for (const [width, height] of laptopViewports) {
           await setViewport(browser, width, height);
