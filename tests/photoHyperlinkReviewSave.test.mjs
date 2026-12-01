@@ -14,8 +14,8 @@ import { PHOTO_LINK_SAVE_BLOCKER_TEXT, capturePhotoLinkReviewBasis, photoLinkRev
   savePhotoLinkReview } from '../src/lib/photos/photoHyperlinkReviewSave.mjs';
 import { photoLayerMapFit } from '../src/lib/photos/photoMapFeatures.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_ACTIVE } from '../src/lib/photos/photoHyperlinkTransferLock.mjs';
-import { buildGmiFieldExport, getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
-import { buildDeliveryPlan, captureDeliverySnapshot, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
+import { buildGmiFieldExport, computeGmiSourceFingerprint, getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
+import { buildDeliveryGmiProposal, buildDeliveryPlan, captureDeliverySnapshot, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
 import { applyPhotoDeliveryChoice, photoDeliveryOptions } from '../src/lib/photos/photoDeliveryChoice.mjs';
 
 const REFERENCE_DATE = '2026-11-21';
@@ -76,7 +76,7 @@ test('one eligible transfer: one Rettinger entry, one publication, a receipt; or
   const result = save(f, k);
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual({ ...result.receipt, items: result.receipt.items.map(({ filename, references, from, to }) => ({ filename, references, from, to })) }, {
-    transferSetId: result.transferSetId, photographs: 1, references: 1, earlier: 0,
+    transferSetId: result.transferSetId, photographs: 1, references: 1, earlier: 0, delivery: [],
     items: [{ filename: 'SYNT_TOPP_1.jpg', references: 1, from: 'LOK · Punkt 293 (AnleggsID SYNT-R1)', to: 'SLU · Punkt 108 (AnleggsID SYNT-R2)' }],
   });
   assert.equal(historyIds(f).length, 1);
@@ -131,18 +131,69 @@ const PLACED = () => transferFixture([
   { number: 12, fcode: 'KUM', hyperlink: cell(w(1, 'SYNT_KUM_1.png')), xyz: '581964.000 6566024.000 99.000' },
 ], { names: ['SYNT_LOK_A.png', 'SYNT_LOK_B.png', 'SYNT_LOK_C.png', 'SYNT_SLU_1.png', 'SYNT_KUM_1.png'], placeAtGmi: true });
 
-test('blocked accepted positions, mixed outcomes and a no-op review never reach the transaction', async () => {
+test('delivery-only review saves exact FOTO occurrences once without creating Rettinger history', async () => {
   const f = await guarded(PLACED);
-  const publications = f.publications.length, fotoBefore = f.fotoState();
-  // GML/Ikke are FOTO delivery choices: with a move, the resolved review is refused with an explanation; nothing is omitted.
-  for (const outcome of ['gml', 'exclude']) {
-    const mixed = kontroll(f, [[293, 'SYNT_LOK_B.png', 'move', 108], [293, 'SYNT_LOK_A.png', outcome]]);
-    assert.equal(mixed.progress.allResolved, true, JSON.stringify(mixed.decisions.map((entry) => entry.blocking)));
-    assert.deepEqual([mixed.progress.saveReady, mixed.progress.saveBlocker], [false, 'delivery-outcomes']);
-    const refused = save(f, mixed);
-    assert.deepEqual([refused.ok, refused.code, refused.message], [false, 'delivery-outcomes', PHOTO_LINK_SAVE_BLOCKER_TEXT['delivery-outcomes']]);
-  }
-  assert.equal(f.fotoState(), fotoBefore, 'no delivery choice was written');
+  const before = f.fotoState(), history = f.history();
+  const draft = kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml'], [293, 'SYNT_LOK_C.png', 'exclude']]);
+  assert.equal(draft.progress.saveReady, true);
+  assert.equal(f.fotoState(), before, 'Kontroll stages only a draft');
+  let publications = 0;
+  const stop = f.session.subscribe(() => publications++);
+  const result = save(f, draft);
+  stop();
+  assert(result.ok, JSON.stringify(result));
+  assert.equal(publications, 1);
+  assert.strictEqual(f.history(), history);
+  assert.deepEqual(result.receipt.delivery.map(({ outcome }) => outcome), ['gml', 'exclude']);
+  assert.equal(save(f, draft).code, 'stale-basis');
+  const statuses = f.session.getLayerDelivery(f.layerId).byPhotoId;
+  assert.deepEqual(f.photos().slice(0, 3).map(({ id }) => statuses[id].status), ['transfer', 'keep-link', 'exclude']);
+  assert.deepEqual(originalBytes(f), Buffer.from(f.bytes));
+});
+
+test('mixed save rolls FOTO back on a Rettinger failure, then publishes a verified combined result on retry', async () => {
+  const f = await guarded(PLACED);
+  const draft = kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml'], [293, 'SYNT_LOK_B.png', 'move', 108], [293, 'SYNT_LOK_C.png', 'exclude']]);
+  assert.equal(draft.progress.saveReady, true);
+  const fotoBefore = f.fotoState(), history = f.history(), links = f.proposedLinks();
+  let fotoPublications = 0;
+  const seenByRettinger = [];
+  const stopFoto = f.session.subscribe(() => { fotoPublications++; assert.equal(historyIds(f).length, 1); });
+  const stopRettinger = f.registry.subscribe(() => seenByRettinger.push(f.fotoState()));
+  f.faults.commit = () => { throw new Error('synthetic Rettinger failure'); };
+  assert.equal(save(f, draft).code, 'commit-failed');
+  assert.equal(f.fotoState(), fotoBefore);
+  assert.equal(seenByRettinger.at(-1), fotoBefore, 'rollback is visible before the restored Rettinger publication');
+  assert.strictEqual(f.history(), history);
+  assert.deepEqual(f.proposedLinks(), links);
+  assert.equal(fotoPublications, 0);
+  f.faults.commit = null;
+  const result = save(f, draft);
+  stopFoto(); stopRettinger();
+  assert(result.ok, JSON.stringify(result));
+  assert.equal(fotoPublications, 1);
+  assert.equal(seenByRettinger.at(-1), f.fotoState());
+  assert.equal(result.receipt.photographs, 1);
+  assert.deepEqual(result.receipt.delivery.map(({ outcome }) => outcome), ['gml', 'exclude']);
+  const snapshot = captureDeliverySnapshot({ ...f.owners, mode: 'combined' });
+  const config = { profile: 'gemini-legacy2019', context: syntheticContext };
+  const proposal = await buildDeliveryGmiProposal(snapshot, config);
+  assert(proposal.ok, JSON.stringify(proposal.errors));
+  assert.equal(proposal.dataset.points[0].attributes.S_HYPERLINK, null);
+  assert.match(proposal.dataset.points[1].attributes.S_HYPERLINK, /SYNT_LOK_B\.png/);
+  const delivery = await buildDeliveryPlan(snapshot, config, { now: () => DATE });
+  assert.equal(delivery.status, 'ready', JSON.stringify(delivery.errors));
+  assert.equal(await computeGmiSourceFingerprint(getDeliveryGmiBytes(delivery)), proposal.gmiFingerprint);
+  assert.deepEqual(originalBytes(f), Buffer.from(f.bytes));
+  const fotoSaved = f.fotoState();
+  assert(f.registry.undo(f.handle).ok);
+  assert.equal(f.fotoState(), fotoSaved, 'Rettinger undo affects the move only');
+  assert.deepEqual(f.proposedLinks(), links);
+});
+
+test('blocked accepted positions and a no-op review never reach the transaction', async () => {
+  const f = await guarded(PLACED);
+  const publications = f.publications.length;
   // Move plus «Behold uendret»: the keep is a no-op; only the move would be saved.
   const keep = kontroll(f, [[293, 'SYNT_LOK_B.png', 'move', 108], [293, 'SYNT_LOK_A.png', 'keep']]);
   assert.deepEqual([keep.progress.saveReady, keep.progress.keeps, photoLinkReviewSavePlan(keep.model, keep.decisions, keep.progress).transfers.length], [true, 1, 1]);

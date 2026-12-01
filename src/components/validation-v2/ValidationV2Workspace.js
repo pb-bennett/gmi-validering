@@ -407,8 +407,9 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
   const reviewPhotoLinks = (presentation) => {
     const handoff = photoLinkHandoff(presentation);
     if (!handoff.ok) { setCorrectionError(handoff.message); return; }
-    useStore.setState({ gmiPhotoReviewRequest: datasetKind === 'proposed' && effectiveBasis
-      ? { ...handoff.request, effectiveBasis, photoLayerId: effective.photoLayerId } : handoff.request });
+    const reviewPhotoLayerId = effectiveBasis ? effective.photoLayerId : scopeId;
+    useStore.setState({ gmiPhotoReviewRequest: { ...handoff.request,
+      ...(effectiveBasis ? { effectiveBasis } : {}), ...(reviewPhotoLayerId ? { photoLayerId: reviewPhotoLayerId } : {}) } });
   };
   // A request for a layer only is fulfilled once that layer is selected; it must not steer a later visit.
   useEffect(() => {

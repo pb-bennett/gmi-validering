@@ -245,7 +245,7 @@ export function createPhotoSession({
     try { return fn(); } finally { ({ layers, records, assets, deliveryDecisions } = live); }
   }
 
-  function commitDraftMaps(state, base = state, before = null) {
+  function commitDraftMaps(state, base = state, before = null, finalize = null) {
     const broken = draftBreaksTransfer(state);
     if (broken) return broken;
     const maps = { layers, records, assets, deliveryDecisions };
@@ -257,19 +257,25 @@ export function createPhotoSession({
     }));
     if (writes.some(({ map, key, had, value }) => map.has(key) !== had || map.get(key) !== value)) return failed('review-changed');
     const done = [];
+    const rollback = () => {
+      while (done.length) {
+        const { map, key, had, value } = done.pop();
+        if (had) map.set(key, value); else map.delete(key);
+      }
+    };
     try {
       for (const write of writes) {
         done.push(write);
         if (write.has) write.map.set(write.key, write.after); else write.map.delete(write.key);
         commitFault?.(done.length);
       }
+      const result = finalize?.(rollback);
+      if (result && !result.ok) { rollback(); return result; }
+      return result || { ok: true };
     } catch {
-      for (const { map, key, had, value } of done.reverse()) {
-        if (had) map.set(key, value); else map.delete(key);
-      }
+      rollback();
       return commitFailed();
     }
-    return { ok: true };
   }
   // One candidate object per source entry (and per GMI association), so a draft re-derived from newer data offers the
   // very candidates it reviewed and the existing identity checks keep their meaning.
@@ -969,7 +975,7 @@ export function createPhotoSession({
     return updated;
   }
 
-  return {
+  const api = {
     getSnapshot: () => snapshot,
     // Batch 1B.2B: bind (or clear) the owner-level hyperlink transfer guard. Returns the previous provider.
     setHyperlinkTransferGuard(provider) {
@@ -1668,29 +1674,53 @@ export function createPhotoSession({
       return { ...plan, changedIds: plan.writes.map((write) => write.photoId) };
     },
     setDeliveryIntent(layerId, photoIds, intent) {
+      if (!Object.values(PHOTO_DELIVERY_INTENTS).includes(intent)) return { ok: false, error: 'invalid-intent', invalidIds: [], changedIds: [] };
+      return api.commitDeliveryIntents(layerId, Array.isArray(photoIds) ? photoIds.map((photoId) => ({ photoId, intent })) : []);
+    },
+    // The hyperlink review can couple these FOTO writes to one verified Rettinger commit.
+    // Both owners have their final values before the first notification.
+    commitDeliveryIntents(layerId, choices, commitTransfer = null) {
       const fail = (error, invalidIds = []) => ({ ok: false, error, invalidIds, changedIds: [] });
-      if (!Object.values(PHOTO_DELIVERY_INTENTS).includes(intent)) return fail('invalid-intent');
+      if (choices.some(({ intent }) => !Object.values(PHOTO_DELIVERY_INTENTS).includes(intent))) return fail('invalid-intent');
       const layer = layers.get(layerId);
       if (!layer) return fail('layer-not-found');
-      if (!Array.isArray(photoIds) || !photoIds.length || new Set(photoIds).size !== photoIds.length) return fail('invalid-selection');
+      const photoIds = choices.map(({ photoId }) => photoId);
+      if (!photoIds.length || new Set(photoIds).size !== photoIds.length) return fail('invalid-selection');
       const stale = photoIds.filter((id) => !layer.photoIds.includes(id) || !records.has(id));
       if (stale.length) return fail('stale-occurrence', stale);
       const unlinked = photoIds.filter((id) => !records.get(id).occurrence);
       if (unlinked.length) return fail('not-gmi-linked', unlinked);
-      const entries = photoIds.map((id) => photoDeliveryEntry(layer, records.get(id), deliveryDecisions.get(id) || null));
-      if ([PHOTO_DELIVERY_INTENTS.TRANSFER, PHOTO_DELIVERY_INTENTS.EXCLUDE].includes(intent)) {
-        const unavailable = entries.filter((entry) => !entry.canTransfer).map((entry) => entry.photoId);
-        if (unavailable.length) return fail('association-unavailable', unavailable);
-      }
-      const changed = entries.filter((entry) => entry.status !== intent).map((entry) => entry.photoId);
+      const entries = choices.map(({ photoId, intent }) => ({ intent, entry: photoDeliveryEntry(layer, records.get(photoId), deliveryDecisions.get(photoId) || null) }));
+      const unavailable = entries.filter(({ entry, intent }) => intent !== PHOTO_DELIVERY_INTENTS.KEEP_LINK && !entry.canTransfer)
+        .map(({ entry }) => entry.photoId);
+      if (unavailable.length) return fail('association-unavailable', unavailable);
+      const writes = entries.filter(({ entry, intent }) => entry.status !== intent);
+      const changed = writes.map(({ entry }) => entry.photoId);
       const lockedIntent = transferLockedIds(layerId, changed);
       if (lockedIntent.length) return { ...fail(PHOTO_HYPERLINK_TRANSFER_ACTIVE, lockedIntent), message: PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT };
-      for (const id of changed) {
-        if (intent === PHOTO_DELIVERY_INTENTS.KEEP_LINK) deliveryDecisions.delete(id);
-        else deliveryDecisions.set(id, Object.freeze({ kind: 'gmi', occurrenceKey: records.get(id).occurrence.key, intent }));
-      }
-      if (markDeliveryChoices(photoIds) || changed.length) publish();
-      return { ok: true, changedIds: changed, unchangedIds: photoIds.filter((id) => !changed.includes(id)) };
+      const { state } = inDraft(() => {
+        for (const { entry: { photoId }, intent } of writes) {
+          if (intent === PHOTO_DELIVERY_INTENTS.KEEP_LINK) deliveryDecisions.delete(photoId);
+          else deliveryDecisions.set(photoId, Object.freeze({ kind: 'gmi', occurrenceKey: records.get(photoId).occurrence.key, intent }));
+        }
+      });
+      const newChoices = photoIds.filter((id) => !deliveryChoiceIds.has(id));
+      const saved = commitDraftMaps(state, state, null, commitTransfer && ((rollback) => {
+        markDeliveryChoices(newChoices);
+        const restore = () => {
+          for (const id of newChoices) deliveryChoiceIds.delete(id);
+          rollback();
+        };
+        try {
+          const result = commitTransfer(restore);
+          if (!result.ok) restore();
+          return result;
+        } catch (error) { restore(); throw error; }
+      }));
+      if (!saved.ok) return saved;
+      markDeliveryChoices(newChoices);
+      if (newChoices.length || changed.length) publish();
+      return { ...saved, changedIds: changed, unchangedIds: photoIds.filter((id) => !changed.includes(id)) };
     },
     setCombinedDeliveryInclusion(layerId, photoIds, include) {
       const fail = (error, invalidIds = []) => ({ ok: false, error, invalidIds, changedIds: [] });
@@ -2115,6 +2145,7 @@ export function createPhotoSession({
       publish();
     },
   };
+  return api;
 }
 
 export const photoSession = createPhotoSession();

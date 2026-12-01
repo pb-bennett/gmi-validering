@@ -230,7 +230,7 @@ test('live FOTO session, source bytes, correction history, accepted alternatives
     assert.equal(excluded.deliveryEntry.status, 'exclude', 'Ikke reuses the existing occurrence delivery decision');
     assert.equal(excluded.resolved, true);
     const progress = photoLinkReviewProgress(model, [excluded]);
-    assert.deepEqual([progress.selected, progress.resolved, progress.unresolved, progress.saveReady], [1, 1, 0, false]);
+    assert.deepEqual([progress.selected, progress.resolved, progress.unresolved, progress.saveReady], [1, 1, 0, true]);
     choices = reducePhotoLinkReviewChoices(choices, { type: 'clear' }, model);
     assert.deepEqual(choices, emptyPhotoLinkReviewChoices());
   }

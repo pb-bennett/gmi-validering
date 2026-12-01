@@ -134,7 +134,7 @@ function ControlStep({ model, decisions, progress, headingRef, onEdit, savedStat
             <h5 id={headingId}>{groupName(entry.group)}</h5>
             <span className="photo-link-decision-outcome" data-fact="outcome">{PHOTO_LINK_OUTCOME_LABELS[entry.outcome]}</span>
             <span className="photo-link-state" data-fact="status" data-resolved={entry.resolved}>{entry.resolved ? 'Avklart' : 'Uavklart'}</span>
-            <button type="button" className={button} aria-label={`Endre ${groupName(entry.group)} på ${entry.row.pointName}`} onClick={() => onEdit(entry)}>Endre</button>
+            <button type="button" className={button} aria-label={`Endre ${groupName(entry.group)} på ${entry.row.pointName}`} disabled={saveState.state === 'saving'} onClick={() => onEdit(entry)}>Endre</button>
           </div>
           <dl className="photo-link-decision-facts">
             <div data-fact="source"><dt>Kilde</dt><dd>{objectName(entry.row)}{entry.row.identifierText && <small>{entry.row.identifierText}</small>}
@@ -159,12 +159,16 @@ function ControlStep({ model, decisions, progress, headingRef, onEdit, savedStat
 }
 
 function SaveReceipt({ receipt, headingRef }) {
+  const moved = Boolean(receipt.transferSetId), delivery = receipt.delivery.length > 0;
   return <section className="photo-link-control photo-link-receipt" aria-labelledby="photo-link-receipt-heading" data-transfer-set={receipt.transferSetId}>
-    <h3 id="photo-link-receipt-heading" ref={headingRef} tabIndex={-1}>Lagret i Rettinger</h3>
-    <p className="photo-link-number">{receipt.photographs} bilde{receipt.photographs === 1 ? '' : 'r'} flyttet · {receipt.references} bildereferanse{receipt.references === 1 ? '' : 'r'} flyttet{receipt.earlier ? ` · ${receipt.earlier} tidligere lagret flytting${receipt.earlier === 1 ? '' : 'er'} beholdt` : ''}</p>
-    <ul>{receipt.items.map((item) => <li key={item.transferKey}><strong>{item.filename}</strong>: {item.from} → {item.to}{item.references > 1 ? ` (${item.references} referanser)` : ''}</li>)}</ul>
-    <p>Endringen ligger i Foreslått i Rettinger. Originalfilen er uendret.</p>
-    <p>Du kan angre flyttingen i Rettinger med «Angre siste retting».</p>
+    <h3 id="photo-link-receipt-heading" ref={headingRef} tabIndex={-1}>{moved && delivery ? 'Lagret i FOTO og Rettinger' : moved ? 'Lagret i Rettinger' : 'Lagret i FOTO'}</h3>
+    {moved && <>
+      <p className="photo-link-number">{receipt.photographs} bilde{receipt.photographs === 1 ? '' : 'r'} flyttet · {receipt.references} bildereferanse{receipt.references === 1 ? '' : 'r'} flyttet{receipt.earlier ? ` · ${receipt.earlier} tidligere lagret flytting${receipt.earlier === 1 ? '' : 'er'} beholdt` : ''}</p>
+      <ul>{receipt.items.map((item) => <li key={item.transferKey}><strong>{item.filename}</strong>: {item.from} → {item.to}{item.references > 1 ? ` (${item.references} referanser)` : ''}</li>)}</ul>
+      <p>Du kan angre flyttingen i Rettinger med «Angre siste retting».</p>
+    </>}
+    {delivery && <ul>{receipt.delivery.map((item) => <li key={item.key}><strong>{item.filename}</strong> · {item.object} · {PHOTO_LINK_OUTCOME_LABELS[item.outcome]}</li>)}</ul>}
+    <p>{delivery ? 'Leveringsvalgene kan endres i FOTO.' : 'Endringen ligger i Foreslått i Rettinger.'} Originalfilen er uendret.</p>
   </section>;
 }
 
@@ -226,7 +230,7 @@ function ReviewBody({ model, onClose, save, onSaved }) {
     const ticket = basisTicket.current += 1;
     setStep('kontroll'); setSaveError(null); setBasis(null);
     let handle = save.gmiLayerId ? gmiEditSessions.getHandle(save.gmiLayerId) : null;
-    // The transaction is a Rettinger entry: open the layer's session if Rettinger has not opened it yet.
+    // Both save paths verify against the original GMI held by the Rettinger session.
     if (!handle && save.gmiLayerId) {
       const opened = await gmiEditSessions.open(save.gmiLayerId);
       handle = opened.ok ? opened.handle : null;
@@ -240,6 +244,7 @@ function ReviewBody({ model, onClose, save, onSaved }) {
     if (savingRef.current || !basis?.ok) return;
     savingRef.current = true; setSaving(true); setSaveError(null);
     await new Promise((resolve) => setTimeout(resolve, 0));
+    if (!bodyRef.current?.isConnected) return;
     const current = latest.current;
     const handle = gmiEditSessions.getHandle(save.gmiLayerId);
     const result = handle ? savePhotoLinkReview({ ...owners(handle), model: current.model, decisions: current.decisions, progress: current.progress,
@@ -252,7 +257,11 @@ function ReviewBody({ model, onClose, save, onSaved }) {
       : !plan.ready ? { state: 'blocked', text: plan.message }
         : !basis ? { state: 'preparing', text: 'Klargjør kontrollgrunnlaget …' }
           : !basis.ok ? { state: 'error', error: basis.message }
-            : { state: 'ready', text: `Klar til å lagre ${plan.transfers.length} flytting${plan.transfers.length === 1 ? '' : 'er'} som én retting i Rettinger.${progress.keeps ? ` ${progress.keeps} beholdes uendret.` : ''}` };
+            : { state: 'ready', text: [
+              plan.delivery.length && `${plan.delivery.length} leveringsvalg lagres i FOTO.`,
+              plan.transfers.length && `${plan.transfers.length} flytting${plan.transfers.length === 1 ? '' : 'er'} lagres som én retting i Rettinger.`,
+              progress.keeps && `${progress.keeps} beholdes uendret.`,
+            ].filter(Boolean).join(' ') };
   const canSave = plan.ready && basis?.ok === true && !saving;
   const id = useId();
   return <>
@@ -436,13 +445,13 @@ export default function PhotoHyperlinkReviewDialog({ request, onClose, openerRef
   };
   return <dialog ref={dialogRef} className="photo-link-review" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <header><h2 id={titleId}>FOTO · Gjennomgå bildelenker</h2><PhotoIconButton icon={XIcon} size={20} label="Lukk gjennomgang av bildelenker" onClick={onClose} /></header>
-    <p className="photo-link-boundary">Valgene er midlertidige til du lagrer i Kontroll, og forkastes ved lukking. «Flytt til punktobjekt» lagres som én retting i Rettinger (Foreslått); originalfilen endres ikke. «Lever som GML» og «Ikke med i leveransen» er leveringsvalg i FOTO og lagres ikke her.</p>
+    {!receipt && <p className="photo-link-boundary">Valgene forkastes ved lukking før lagring i Kontroll. Flyttinger lagres i Rettinger og leveringsvalg i FOTO.</p>}
     {receipt ? <>
       <div className="photo-link-control-body"><SaveReceipt receipt={receipt} headingRef={receiptHeading} /></div>
       <footer><span />
         <div className="photo-link-footer-actions">
           <button type="button" className={button} onClick={onClose}>Avslutt gjennomgang</button>
-          <button type="button" className={button} onClick={() => setReceipt(null)}>Gjennomgå flere bildelenker</button>
+          {model && <button type="button" className={button} onClick={() => setReceipt(null)}>Gjennomgå flere bildelenker</button>}
           <button type="button" className={primary} onClick={inspect}>Kontroller i Validator</button>
         </div>
       </footer>
@@ -450,8 +459,8 @@ export default function PhotoHyperlinkReviewDialog({ request, onClose, openerRef
     <div className="photo-link-source-controls">
       <label>GMI-kilde<select className="gmi-compact-field" value={option?.id || ''} disabled={restricted} onChange={(event) => setSourceId(event.target.value)}>
         {!options.length && <option value="">Ingen GMI-kilde</option>}{options.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label>
-      <label>Grunnlag<select className="gmi-compact-field" value={datasetKind} disabled={restricted} onChange={(event) => setDatasetKind(event.target.value)}><option value="original">Original</option><option value="proposed" disabled={!proposed?.ok}>Foreslått i Rettinger</option></select></label>
-      <label>Fotolag<select className="gmi-compact-field" value={photoLayer?.id || ''} onChange={(event) => setPhotoLayerId(event.target.value)}><option value="">Ingen bildefiler</option>{snapshot.photoLayers.map((layer) => <option key={layer.id} value={layer.id}>{layer.name}</option>)}</select></label>
+      <label>Grunnlag<select className="gmi-compact-field" value={datasetKind} disabled={restricted} onChange={(event) => setDatasetKind(event.target.value)}><option value="original">Original</option><option value="proposed" disabled={!proposed?.ok}>{request.effectiveBasis ? 'Foreslått' : 'Foreslått i Rettinger'}</option></select></label>
+      <label>Fotolag<select className="gmi-compact-field" value={photoLayer?.id || ''} disabled={restricted && Boolean(request.photoLayerId)} onChange={(event) => setPhotoLayerId(event.target.value)}><option value="">Ingen bildefiler</option>{snapshot.photoLayers.map((layer) => <option key={layer.id} value={layer.id}>{layer.name}</option>)}</select></label>
     </div>
     {!option && <p className="photo-link-message">Koble en GMI-kilde til fotolaget, eller last inn GMI som kartlag, og åpne gjennomgangen på nytt.</p>}
     {current?.source && !current.binding && <p className="photo-link-message">Kun FOTO-kilde: ingen levende kobling til et lastet GMI-lag. Last inn originalfilen for å avklare kildebinding før eventuell flytting.</p>}

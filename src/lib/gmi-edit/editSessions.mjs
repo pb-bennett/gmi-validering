@@ -324,7 +324,7 @@ export function createGmiEditSessions({
    * while publishing restores the previous session and republishes it, so no
    * history entry remains.
    */
-  function commitHyperlinkTransfer(handle, { session, transferSet } = {}) {
+  function commitHyperlinkTransfer(handle, { session, transferSet, rollbackDelivery } = {}) {
     const resolved = resolve(handle);
     if (!resolved.ok) return resolved;
     const { entry } = resolved;
@@ -338,6 +338,7 @@ export function createGmiEditSessions({
       publish(entry);
     } catch {
       entry.session = previous;
+      rollbackDelivery?.();
       try { publish(entry); } catch { /* the restored session is authoritative; observers re-read it */ }
       return fail('commit-failed', { layerId: entry.layerId });
     }

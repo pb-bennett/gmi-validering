@@ -11,8 +11,8 @@
 // - GMI: the entry holds a complete plan against the ORIGINAL document; the
 //   proposed copy composes it with field edits and verifies it independently
 //   on every computation. The imported bytes are never modified.
-// - FOTO: accepted FOTO state (records, assets, GMI source, delivery
-//   decisions) is NOT modified. FOTO occurrences are keyed by the imported
+// - FOTO: a move leaves accepted FOTO records, assets, source and decisions
+//   intact. FOTO occurrences are keyed by the imported
 //   source fingerprint and the FOTO GMI source must stay byte-equal to the
 //   imported file (binding and delivery checks rely on it), and FOTO has no
 //   history of its own. The transferred ownership, recipient position and
@@ -20,7 +20,8 @@
 //   entry and exposed as a view derived from the proposed GMI
 //   (photoHyperlinkTransferView). The delivery owner is untouched: the photo
 //   stays «Beholdes i GMI», no GML decision is created and the position -> GML
-//   default is never invoked.
+//   default is never invoked. A review may also commit delivery intents for
+//   other photographs through the FOTO session, with rollback across owners.
 // - Exports (Batch 1B.3A) compose the transfer only while this view is
 //   'current'; the view also hands the delivery planner the FOTO facts the
 //   planner checks (`planning`), derived exactly as at commit.
@@ -252,7 +253,7 @@ function photoConflicts(context, record) {
 // -------------------------------------------------------------- transaction
 
 /**
- * Commit explicit transfer decisions as one coupled history entry.
+ * Save explicit review decisions. Moves create one history entry and delivery choices stay in FOTO.
  *
  * @param {object} options
  * @param {object} options.registry the Rettinger session registry (createGmiEditSessions)
@@ -260,13 +261,14 @@ function photoConflicts(context, record) {
  * @param {object} options.photoSession the FOTO session
  * @param {string} options.photoLayerId the FOTO layer whose live GMI source is the handle's file
  * @param {Array<object>} options.transfers NEW explicit decisions (planner input shape; see photoHyperlinkTransferDecision)
+ * @param {Array<object>} [options.deliveryChoices] FOTO intents with exact source, occurrence and reference identities
  * @param {object} options.expected the basis captured at review (photoHyperlinkTransferBasis); required
  * @param {string} [options.label] history label (Norwegian, user-facing later)
  * @param {() => Date} [options.now]
  * @param {(stage: string) => void} [options.fault] test seam: a throw at any stage must leave everything unchanged
  * @returns {{ok: true, transferSetId, newTransferKeys, transfers, revision} | {ok: false, stage, code, blockers?, rejections?}}
  */
-export function commitPhotoHyperlinkTransfer({ registry, handle, photoSession, photoLayerId, transfers, expected, label = null, now = () => new Date(), fault = null } = {}) {
+export function commitPhotoHyperlinkTransfer({ registry, handle, photoSession, photoLayerId, transfers, deliveryChoices = [], expected, label = null, now = () => new Date(), fault = null } = {}) {
   let stage = 'context';
   const step = (name) => { stage = name; fault?.(name); };
   try {
@@ -277,14 +279,33 @@ export function commitPhotoHyperlinkTransfer({ registry, handle, photoSession, p
     if (!expected || typeof expected !== 'object') return fail('basis', 'expected-basis-required');
     const stale = Object.keys(context.basis).filter((key) => expected[key] !== context.basis[key]);
     if (stale.length) return fail('basis', 'stale-basis', { detail: Object.freeze(stale) });
-    if (!Array.isArray(transfers) || !transfers.length) return fail('basis', 'no-transfers');
+    if (!Array.isArray(transfers) || (!transfers.length && !deliveryChoices.length)) return fail('basis', 'no-transfers');
     for (const transfer of transfers) {
       if (transfer?.sourceId !== context.source.id || transfer.sourceFingerprint !== context.source.fingerprint) return fail('basis', 'foreign-transfer-source');
+    }
+    for (const choice of deliveryChoices) {
+      const photo = context.photos.find(({ id }) => id === choice.photoId);
+      const occurrence = photo?.occurrence;
+      if (choice.sourceId !== context.source.id || occurrence?.sourceId !== context.source.id
+        || occurrence.sourceFingerprint !== context.source.fingerprint || occurrence.key !== choice.occurrenceKey
+        || photo.assetId !== choice.assetId || occurrence.objectKey !== choice.objectKey
+        || !sameJson(sortedList(occurrence.referenceIds || []), sortedList(choice.referenceIds))) return fail('basis', 'delivery-occurrence-changed');
+    }
+    const saveDelivery = (commitTransfer = null) => {
+      const saved = photoSession.commitDeliveryIntents(photoLayerId, deliveryChoices, commitTransfer);
+      return saved.ok || saved.code ? saved : fail('commit', 'delivery-save-failed', { detail: saved.message || null });
+    };
+    if (!transfers.length) {
+      step('commit');
+      const saved = saveDelivery();
+      return saved.ok ? Object.freeze({ ok: true, transferSetId: null, newTransferKeys: [], transfers: [] }) : saved;
     }
 
     step('plan');
     const previous = activeGmiHyperlinkTransferSet(context.session);
     const decisions = [...(previous ? previous.decisions : []), ...transfers];
+    const movingAssets = new Set(decisions.map(({ assetId }) => assetId));
+    if (deliveryChoices.some(({ assetId }) => movingAssets.has(assetId))) return fail('plan', 'move-delivery-conflict');
     const planned = planGmiHyperlinkTransferCommit(context.session, { photoSource: context.source, transfers, photoState: photoStateFor(context, decisions),
       expectedBasis: { documentFingerprint: expected.documentFingerprint, photoSourceFingerprint: expected.photoSourceFingerprint, sessionStateKey: expected.sessionStateKey } });
     if (!planned.ok) return fail(planned.stage, planned.stage === 'plan' ? 'transfer-blocked' : planned.rejections[0]?.code ?? 'transfer-refused',
@@ -313,13 +334,17 @@ export function commitPhotoHyperlinkTransfer({ registry, handle, photoSession, p
     if (again.session !== context.session || Object.keys(context.basis).some((key) => again.basis[key] !== context.basis[key])) return fail('recheck', 'stale-basis');
 
     step('commit');
-    const committed = registry.commitHyperlinkTransfer(handle, { session: context.session, transferSet: built.transferSet });
-    if (!committed.ok) return fail('commit', committed.code);
+    const commitTransfer = (rollbackDelivery) => {
+      const committed = registry.commitHyperlinkTransfer(handle, { session: context.session, transferSet: built.transferSet, rollbackDelivery });
+      return committed.ok ? committed : fail('commit', committed.code);
+    };
+    const committed = deliveryChoices.length ? saveDelivery(commitTransfer) : commitTransfer();
+    if (!committed.ok) return committed;
     const revision = registry.revision(handle);
     return Object.freeze({ ok: true, transferSetId: built.transferSet.id, newTransferKeys: planned.newTransferKeys,
       transfers: built.transferSet.photo.transfers, revision: revision.ok ? revision : null });
   } catch {
-    // Every write happens in the registry commit, which restores itself; before it nothing live was written.
+    // Both owners roll back write failures inside their commit boundaries.
     return fail(stage, 'transaction-failed');
   }
 }
