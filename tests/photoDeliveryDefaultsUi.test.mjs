@@ -11,7 +11,7 @@ import { gpsPng } from './helpers/photoGpsFixtures.mjs';
 import { gmiFile } from './helpers/gmiPhotoFixtures.mjs';
 import { exportFixture } from './helpers/photoExportFixtures.mjs';
 import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
-import { createLayerWithoutPlacement, waitForThumbnails } from './helpers/photoImportWizard.mjs';
+import { chooseImportPlacement, createLayerWithPlacement, createLayerWithoutPlacement, importDialog, waitForThumbnails } from './helpers/photoImportWizard.mjs';
 import { applyPhotoSourcePositions, clickSourceControl as click, savePhotoSource, setPhotoFiles, stagePhotoSource } from './helpers/photoSourceWorkflow.mjs';
 import { commandBar, discardEdits, dragSelectedMarker, enterEditMode, rotateSelected, saveEdits } from './helpers/photoWorkspace.mjs';
 
@@ -28,6 +28,67 @@ const screenshot = async (browser, name) => {
   const { data } = await browser.send('Page.captureScreenshot', { format: 'png' });
   await writeFile(path.join(process.env.PHOTO_SCREENSHOT_DIR, `${name}.png`), Buffer.from(data, 'base64'));
 };
+
+test('standalone positioning routes save the automatic GML delivery default', { skip: !chromePath || !app, timeout: 300000 }, async (t) => {
+  const directory = await mkdtemp(path.join(path.resolve(tmpdir()), 'photo-delivery-defaults-ui-'));
+  const name = 'standalone.png';
+  const image = path.join(directory, name);
+  const gml = path.join(directory, 'standalone.gml');
+  try {
+    await writeFile(image, gpsPng());
+    const fixture = await exportFixture({ names: [name] });
+    try { await writeFile(gml, serializePhotoExport(await fixture.plan())); }
+    finally { fixture.session.clear(); }
+    const browser = await openTestChrome();
+    try {
+      await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+      await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
+      const pill = `${rowOf(name)}?.querySelector('.photo-delivery-pill')?.innerText`;
+      const importPhoto = async () => {
+        await browser.send('Page.navigate', { url: app + '?testmodus=1' });
+        await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
+        await click(browser, 'Lukk Om appen', 'document');
+        await click(browser, 'Bilder', 'document');
+        await setPhotoFiles(browser, 'input[aria-label="Velg bildefiler"]', [image]);
+        await waitForThumbnails(browser);
+      };
+      for (const route of ['EXIF import', 'GML import', 'manual placement', 'positioning wizard']) {
+        await t.test(route, async () => {
+          await importPhoto();
+          if (route === 'EXIF import') await createLayerWithPlacement(browser, 'exif');
+          else if (route === 'GML import') {
+            await chooseImportPlacement(browser, 'gml');
+            await setPhotoFiles(browser, 'input[aria-label="Velg GML med bildeposisjoner"]', [gml]);
+            await browser.waitFor(`${importDialog}.innerText.includes('standalone.gml') && !${importDialog}.querySelector('.photo-import-footer .gmi-primary-control').disabled`);
+            await createLayerWithPlacement(browser, 'gml');
+          } else {
+            await createLayerWithoutPlacement(browser);
+            assert.equal(await browser.evaluate(pill), 'Ikke');
+            if (route === 'manual placement') {
+              await browser.evaluate(`${rowOf(name)}.querySelector('button.photo-workspace-row').click()`);
+              await enterEditMode(browser);
+              await click(browser, 'Plasser i kartsenter', commandBar);
+              await discardEdits(browser);
+              assert.equal(await browser.evaluate(pill), 'Ikke');
+              await enterEditMode(browser);
+              await click(browser, 'Plasser i kartsenter', commandBar);
+              await saveEdits(browser);
+            } else {
+              await stagePhotoSource(browser, gml, 'gml');
+              await savePhotoSource(browser, 'gml');
+              assert.equal(await browser.evaluate(pill), 'Ikke');
+              await applyPhotoSourcePositions(browser, 'gml');
+            }
+          }
+          await browser.waitFor(`${pill} === 'GML'`);
+        });
+      }
+    } finally { await browser.close(); }
+  } finally {
+    if (path.dirname(path.resolve(directory)) !== path.resolve(tmpdir()) || !path.basename(directory).startsWith('photo-delivery-defaults-ui-')) throw new Error('Unsafe temporary fixture directory');
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test('FOTO delivery defaults: GML round trip, move away from GMI point, immediate delivery filters', { skip: !chromePath || !app, timeout: 300000 }, async () => {
   const directory = await mkdtemp(path.join(path.resolve(tmpdir()), 'photo-delivery-defaults-ui-'));

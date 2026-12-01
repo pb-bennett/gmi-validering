@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unzipSync, strFromU8 } from 'fflate';
 import { deliveryFixture, DATE } from './helpers/deliveryFixtures.mjs';
-import { captureDeliverySnapshot, buildDeliveryPlan, buildDeliveryPackage, getDeliveryGmiBytes, getDeliveryGml } from '../src/lib/delivery/index.mjs';
+import { DELIVERY_PHOTO_SCOPES, captureDeliverySnapshot, buildDeliveryPlan, buildDeliveryPackage, deliveryPhotoScope, getDeliveryGmiBytes, getDeliveryGml } from '../src/lib/delivery/index.mjs';
 import { buildGmiFieldExport, getGmiExportBytes, getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
 import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
 import { buildPhotoExportPackage } from '../src/lib/photos/export/photoExportPackage.mjs';
@@ -37,18 +37,100 @@ test('A: standalone revised GMI applies Rettinger, never removes references or r
   } finally { f.session.clear(); }
 });
 
-test('B: standalone FOTO scope ignores delivery intent and does not require GMI', async () => {
+test('B: standalone FOTO exports all placed occurrences in the all scope without requiring GMI', async () => {
   const f = await deliveryFixture();
   try {
     f.transfer();
-    const p = await f.plan('photos-only', { profile: 'legacy2019' }); ready(p);
+    const p = await f.plan('photos-only', { profile: 'legacy2019' }, { photoScope: DELIVERY_PHOTO_SCOPES.ALL }); ready(p);
     assert.equal(p.counts.features, f.photos().filter((item) => item.spatial.current).length);
     assert.equal(getDeliveryGmiBytes(p), null);
     assert.equal(getDeliveryGml(p), serializePhotoExport(p.photoPlan));
     assert.deepEqual(new Uint8Array(await (await buildDeliveryPackage(p)).arrayBuffer()),
       new Uint8Array(await (await buildPhotoExportPackage(p.photoPlan)).arrayBuffer()));
     const noGmi = captureDeliverySnapshot({ mode: 'photos-only', photoSession: f.session, photoLayerId: f.layerId });
-    ready(await buildDeliveryPlan(noGmi, { profile: 'gemini-legacy2019' }, { now: () => DATE }));
+    const selected = await buildDeliveryPlan(noGmi, { profile: 'gemini-legacy2019' }, { now: () => DATE });
+    ready(selected);
+    assert.deepEqual(selected.photoPlan.occurrences.map(({ occurrenceId }) => occurrenceId), [noGmi.deliveryChoices.transfers[0].photoId]);
+    assert.equal(selected.photoPlan.counts.uniqueImages, 1);
+    assert.equal(selected.attachments.length, 1, 'one file for the included placement of a shared photograph');
+  } finally { f.session.clear(); }
+});
+
+test('standalone GML scopes select 2, 3 or 5 placements from captured FOTO choices', async () => {
+  const names = ['keep.png', 'transfer.png', 'exclude.png', 'include.png', 'not-selected.png'];
+  const f = await deliveryFixture({ names, points: names.slice(0, 3).map((name) => ({ hyperlink: `h:1(link:"Attachments\\${name}") ` })) });
+  try {
+    const id = (name) => f.photos().find((photo) => photo.originalFilename === name).id;
+    const set = (name, intent) => assert(f.session.setDeliveryIntent(f.layerId, [id(name)], intent).ok);
+    set('transfer.png', 'transfer');
+    set('exclude.png', 'exclude');
+    assert(f.session.setCombinedDeliveryInclusion(f.layerId, [id('include.png')], true).ok);
+    const before = f.session.getPhotoDeliverySnapshot(f.layerId);
+    for (const [photoScope, expected, gmi, excluded] of [
+      [undefined, ['transfer.png', 'include.png'], 0, 0],
+      [DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED, ['transfer.png', 'include.png', 'keep.png'], 1, 0],
+      [DELIVERY_PHOTO_SCOPES.ALL, names, 1, 2],
+    ]) {
+      const snapshot = f.capture('photos-only', { photoScope });
+      assert.equal(snapshot.photoScope, photoScope ?? DELIVERY_PHOTO_SCOPES.GML_ONLY);
+      const summary = deliveryPhotoScope(snapshot.deliveryChoices, snapshot.photo, snapshot.photoScope);
+      const plan = await f.plan('photos-only', {}, { photoScope });
+      ready(plan);
+      assert.deepEqual(plan.photoScopeSummary, summary);
+      assert.deepEqual(plan.photoPlan.occurrences.map(({ occurrenceId }) => occurrenceId).sort(), expected.map(id).sort());
+      assert.deepEqual(summary.placed, { photos: expected.length, placements: expected.length });
+      assert.deepEqual(summary.gmiIncluded, { photos: gmi, placements: gmi });
+      assert.deepEqual(summary.excludedIncluded, { photos: excluded, placements: excluded });
+      assert.equal(plan.photoPlan.counts.uniqueImages, expected.length);
+      assert.equal(plan.attachments.length, expected.length);
+    }
+    assert.equal(f.session.getPhotoDeliverySnapshot(f.layerId).stateKey, before.stateKey);
+    assert.equal(f.session.getLayerDelivery(f.layerId).byPhotoId[id('exclude.png')].status, 'exclude');
+    assert.equal(f.session.getLayerDelivery(f.layerId).byPhotoId[id('not-selected.png')].status, 'not-selected');
+    assert.throws(() => f.capture('photos-only', { photoScope: 'invalid' }), { code: 'invalid-mode' });
+    assert.equal(f.capture('combined', { photoScope: 'invalid' }).photoScope, undefined);
+    assert.equal((await f.plan('combined', {}, { photoScope: 'invalid' })).photoScope, undefined);
+
+    f.session.reconcileLoadedGmiBindings(() => false);
+    for (const photoScope of [DELIVERY_PHOTO_SCOPES.GML_ONLY, DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED]) {
+      const plan = await f.plan('photos-only', {}, { photoScope });
+      await blocked(plan, 'unresolved-decisions');
+      assert(plan.errors.some(({ photoId }) => photoId === id('exclude.png')));
+    }
+    const all = await f.plan('photos-only', {}, { photoScope: DELIVERY_PHOTO_SCOPES.ALL });
+    ready(all);
+    assert.equal(all.counts.features, 5);
+  } finally { f.session.clear(); }
+});
+
+test('standalone layer scopes unplaced occurrences and becomes stale after a FOTO choice changes', async () => {
+  const f = await exportFixture({ names: ['placed.png', 'unplaced.png'], unplaced: true });
+  try {
+    const [placed, unplaced] = f.ids;
+    assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: placed,
+      position: { crs: 'EPSG:4326', latitude: 59.9, longitude: 10.7 } }]).ok);
+    assert(f.session.setCombinedDeliveryInclusion(f.layerId, [unplaced], true).ok);
+    const snapshot = captureDeliverySnapshot({ mode: 'photos-only', photoSession: f.session, photoLayerId: f.layerId });
+    const plan = await buildDeliveryPlan(snapshot);
+    ready(plan);
+    assert.deepEqual(plan.photoScopeSummary.placed, { photos: 1, placements: 1 });
+    assert.equal(plan.photoPlan.counts.uniqueImages, 2);
+    assert.deepEqual(plan.photoPlan.excluded, [{ occurrenceId: unplaced, reason: 'unplaced' }]);
+    assert.equal(plan.attachments.length, 1);
+    assert(f.session.setCombinedDeliveryInclusion(f.layerId, [placed], false).ok);
+    assert.equal(snapshot.isLive(), false);
+    await assert.rejects(buildDeliveryPackage(plan), { code: 'stale-plan' });
+    await blocked(await buildDeliveryPlan(snapshot), 'stale-plan');
+  } finally { f.session.clear(); }
+});
+
+test('standalone GML fails closed when exported placement IDs do not match the expected set', async () => {
+  const f = await exportFixture();
+  try {
+    const photos = f.session.getLayerPhotos(f.layerId);
+    const photoSession = { ...f.session, getLayerPhotos: () => [photos[0], photos[0]] };
+    const snapshot = captureDeliverySnapshot({ mode: 'photos-only', photoSession, photoLayerId: f.layerId });
+    await blocked(await buildDeliveryPlan(snapshot), 'photo-scope-mismatch');
   } finally { f.session.clear(); }
 });
 
@@ -171,7 +253,7 @@ test('pipe midpoint transfer exports only the selected line occurrence and patch
     assert.throws(() => getDeliveryGml(missingTime), { code: 'blocked-plan' });
     assert(f.session.setCaptureMetadata(f.layerId, [pipe.id], 'captureTime', '2026-05-12T14:33:02').ok);
 
-    const standalone = await f.plan('photos-only', configuration);
+    const standalone = await f.plan('photos-only', configuration, { photoScope: DELIVERY_PHOTO_SCOPES.ALL });
     ready(standalone);
     assert.equal(standalone.counts.features, 4, 'Kun GML uses its independent scope');
     assert.equal(getDeliveryGmiBytes(standalone), null);
@@ -445,7 +527,7 @@ test('exclusions remove their references in combined/split packages; restore is 
       assert.equal(excluded.attachments.length, 1);
       assert(await buildDeliveryPackage(excluded));
     }
-    ready(await f.plan('gmi-only')); ready(await f.plan('photos-only'));
+    ready(await f.plan('gmi-only')); ready(await f.plan('photos-only', {}, { photoScope: DELIVERY_PHOTO_SCOPES.ALL }));
     assert.deepEqual(new Uint8Array(await f.file.arrayBuffer()), f.bytes);
     assert.deepEqual(await f.session.getAssetFile(photo.assetId).arrayBuffer(), photoBytes);
     f.session.setDeliveryIntent(f.layerId, [photo.id], 'keep-link');

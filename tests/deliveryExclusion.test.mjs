@@ -104,7 +104,7 @@ test('all shared occurrences excluded: one file omitted, unlinked defaults count
       assert.equal(Object.keys(await zip(p)).length, 1);
     }
     for (const mode of ['gmi-only', 'photos-only']) {
-      const p = await f.plan(mode); ready(p);
+      const p = await f.plan(mode, {}, { photoScope: 'all' }); ready(p);
       assert.equal(p.photoDelivery.ignoredExclusions, 2); assert.equal(p.counts.excludedReferences, 0);
       assert.deepEqual(p.photoDelivery.omittedChoices.excluded, { photos: 1, placements: 2 });
       const report = deliveryReport({ plan: p });

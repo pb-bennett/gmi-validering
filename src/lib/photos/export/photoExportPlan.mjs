@@ -149,7 +149,8 @@ export async function buildPhotoExportPlan(snapshot, configuration, { transform 
   }
   if (!snapshot.isLive()) error('stale-plan', 'Fotolaget eller godtatte data er endret. Lag en ny forhåndsvisning.');
   const plan = freezeExportData({ version: 1, profile, crs, context, naming, collectionId: gemini ? `id${geminiGuid()}` : 'photo-collection', layer: snapshot.layer, assets, occurrences, attachments, excluded, warnings, errors,
-    counts: { uniqueImages: snapshot.assets.length, totalOccurrences: all.length, placed: placed.length, excluded: excluded.length,
+    counts: { uniqueImages: occurrenceIds === null ? snapshot.assets.length : new Set(all.map(({ assetId }) => assetId)).size,
+      totalOccurrences: all.length, placed: placed.length, excluded: excluded.length,
       missingTimestampCount, timezoneTransformCount, compatibilityZCount: gemini ? occurrences.length : 0,
       features: occurrences.length, attachments: attachments.length, sharedAttachments, associationCount },
     isLive: snapshot.isLive });

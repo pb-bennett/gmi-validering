@@ -74,7 +74,7 @@ function reviewPositions({ session, layer }, ticket = session.beginSourceWorkflo
 }
 
 async function importExifDraft(names) {
-  const session = createPhotoSession({ yieldJob: tick, extractGps: readRealExif,
+  const session = createPhotoSession({ yieldJob: tick, extractGps: readRealExif, parseGml: parseRealGml,
     createThumbnail: async () => ({ dimensions: { width: 1, height: 1 }, thumbnailBlob: new Blob(['thumb']) }) });
   session.beginImport();
   session.importFiles(names.map((name) => new File([name === 'no-gps.png' ? noGpsPng() : gpsPng()], name, { type: 'image/png' })));
@@ -94,6 +94,56 @@ test('import defaults to GML only for photos actually placed from EXIF', async (
     assert.equal(delivery.byPhotoId[photo.id].status, photo.originalFilename === 'gps.png' ? 'include' : 'not-selected');
   }
   session.clear();
+});
+
+test('standalone GML import defaults to GML for the matched placement', async () => {
+  const session = await importExifDraft([GML_NAMES[0], 'no-gps.png']);
+  try {
+    await session.importPositioningGml(await exportedSkraafotoGml());
+    const placement = { kind: 'gml' };
+    const result = session.completeImport({ placement, preview: session.previewImport({ placement }) });
+    assert(result.ok);
+    assert.deepEqual(result.outcome, { total: 2, placed: 1, unplaced: 1 });
+    const [matched, unmatched] = session.getLayerPhotos(result.layer.id);
+    assert.equal(matched.spatial.candidates.find((option) => option.id === matched.spatial.current.basis.candidateId).kind, 'gml');
+    const { byPhotoId } = session.getLayerDelivery(result.layer.id);
+    assert.equal(byPhotoId[matched.id].status, 'include');
+    assert.equal(byPhotoId[unmatched.id].status, 'not-selected');
+  } finally { session.clear(); }
+});
+
+for (const route of ['manual placement', 'positioning wizard']) test(`standalone ${route} defaults to GML and preserves explicit choices`, async () => {
+  const session = await importExifDraft(['untouched.png', 'explicit-ikke.png', 'explicit-gml.png']);
+  try {
+    const layer = session.createLayer();
+    const [untouched, excluded, included] = session.getLayerPhotos(layer.id);
+    assert(togglePhotoDelivery(session, layer.id, excluded.id).ok);
+    assert(togglePhotoDelivery(session, layer.id, excluded.id).ok);
+    assert(togglePhotoDelivery(session, layer.id, included.id).ok);
+    const entry = (photo) => session.getLayerDelivery(layer.id).byPhotoId[photo.id];
+    const key = session.getPhotoDeliverySnapshot(layer.id).stateKey;
+    const [excludedBefore, includedBefore] = [entry(excluded), entry(included)];
+    assert(excludedBefore.userChosen && includedBefore.userChosen);
+    const ids = [untouched.id, excluded.id, included.id];
+    assert(ids.every((id) => !session.getPhoto(id).spatial.current));
+    if (route === 'manual placement') {
+      session.endPhotoEdits(session.beginPhotoEdits(layer.id));
+      assert.equal(session.getPhotoDeliverySnapshot(layer.id).stateKey, key);
+      const position = { crs: 'EPSG:4326', latitude: 59.9, longitude: 10.7 };
+      assert(session.applyPhotoEdits(session.beginPhotoEdits(layer.id), ids.map((photoId) => ({ photoId, position }))).ok);
+    } else {
+      const { ticket, plan, requests } = reviewPositions({ session, layer });
+      assert.equal(requests.length, 3);
+      assert.equal(session.getPhotoDeliverySnapshot(layer.id).stateKey, key);
+      assert(session.commitSourceWorkflow(ticket, { plan, requests }).ok);
+      session.endSourceWorkflow(ticket);
+    }
+    assert(ids.every((id) => session.getPhoto(id).spatial.current));
+    assert.equal(entry(untouched).status, 'include');
+    assert.equal(entry(untouched).userChosen, false);
+    assert.deepEqual(entry(excluded), excludedBefore);
+    assert.deepEqual(entry(included), includedBefore);
+  } finally { session.clear(); }
 });
 
 for (const workflow of ['source wizard', 'direct positioning']) test(`${workflow}: EXIF GML default respects GMI links and explicit Ikke`, async () => {
@@ -399,7 +449,7 @@ test('B1.1: only distance counts for a move — a new source at a compatible pos
   assert.equal(photoPositionDeliveryEffect(photo, entry({ status: 'exclude', explicit: true }), { ...origin, longitude: origin.longitude + 0.001 }), null, 'Ikke stays Ikke');
   const unlinked = { linked: false, status: 'not-selected', explicit: false, userChosen: false, canInclude: true };
   assert.equal(photoPositionDeliveryEffect({}, unlinked, origin, { includeUnlinked: true }), 'include');
-  assert.equal(photoPositionDeliveryEffect({}, unlinked, origin), null, 'manual placement of an unlinked photo keeps Ikke valgt, as before');
+  assert.equal(photoPositionDeliveryEffect({}, unlinked, origin), null, 'callers opt in when accepting a position');
 });
 
 // Batch 2C: a confirmed rotation of an untouched GMI default makes the same GMI → GML transition as a move away,

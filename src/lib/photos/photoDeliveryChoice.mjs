@@ -211,7 +211,7 @@ export function photoMoveProposesTransfer(photo, entry, position) {
  * coordinate source at a compatible position changes nothing.
  * - 'transfer': an untouched GMI default moves away from its GMI object and becomes GML (automatic).
  * - 'restore': an automatic GML transfer comes back to its GMI object and returns to the GMI default.
- * - 'include': an untouched unlinked «Ikke valgt» occurrence adopts a GML or EXIF position (`includeUnlinked`).
+ * - 'include': an untouched unlinked «Ikke valgt» occurrence adopts a GML, EXIF or manual position (`includeUnlinked`).
  * - 'kept-explicit': the user chose GMI explicitly; the choice is kept, but the photo is moved away (review).
  * - 'kept-unavailable': moved away, but the GMI link cannot be transferred now (review).
  * - null: nothing to change.

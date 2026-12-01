@@ -1491,6 +1491,7 @@ export function createPhotoSession({
       // being restored. Whether a direction is a change is the shared rule (photoDirectionChangeIsMeaningful), also used
       // by «Fyll inn manglende». The occurrence (GMI object relationship) and the GMI file are left as they are.
       const effects = positionDeliveryEffects(layer, writes.map(({ photoId, position, degrees }) => ({ photoId, position,
+        includeUnlinked: true,
         rotated: degrees !== null && photoDirectionChangeIsMeaningful(records.get(photoId).direction.current, degrees) }))
         .filter((write) => write.position || write.rotated));
       const acceptedAt = Date.now();

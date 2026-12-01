@@ -20,11 +20,33 @@ import { validateDeliveryGml } from './deliveryGml.mjs';
 import { deriveRevisionPhotoSource, verifyRevisionAssociations } from './deliveryRevision.mjs';
 
 export const DELIVERY_MODES = Object.freeze({ GMI_ONLY: 'gmi-only', PHOTOS_ONLY: 'photos-only', SPLIT: 'split', COMBINED: 'combined' });
+export const DELIVERY_PHOTO_SCOPES = Object.freeze({ GML_ONLY: 'gml-only', EXCEPT_EXCLUDED: 'except-excluded', ALL: 'all' });
 const snapshots = new WeakMap(), plans = new WeakMap();
 export class DeliveryError extends Error {
   constructor(code) { super(`Leveransen kan ikke lages (${code}). Lag og kontroller en ny forhåndsvisning.`); this.code = code; }
 }
 const requireOk = (result) => { if (!result.ok) throw new DeliveryError(result.code || 'verification-failed'); return result; };
+
+export function deliveryPhotoScope(deliveryChoices, photoSnapshot, scope = DELIVERY_PHOTO_SCOPES.GML_ONLY) {
+  if (!Object.values(DELIVERY_PHOTO_SCOPES).includes(scope)) throw new DeliveryError('invalid-mode');
+  const occurrences = photoSnapshot.occurrences;
+  const ids = (rows) => new Set(rows.map(({ photoId }) => photoId));
+  const gmi = ids(deliveryChoices.retained);
+  const gml = ids([...deliveryChoices.transfers, ...deliveryChoices.included]);
+  const excluded = ids([...deliveryChoices.exclusions, ...deliveryChoices.notSelected]);
+  const selected = occurrences.filter(({ occurrenceId }) => scope === DELIVERY_PHOTO_SCOPES.ALL || gml.has(occurrenceId)
+    || (scope === DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED && gmi.has(occurrenceId)));
+  const placed = selected.filter(({ current }) => current);
+  const count = (rows) => ({ photos: new Set(rows.map(({ assetId }) => assetId)).size, placements: rows.length });
+  return freezeExportData({
+    occurrenceIds: selected.map(({ occurrenceId }) => occurrenceId),
+    ...count(selected),
+    placed: count(placed),
+    excludedIncluded: count(placed.filter(({ occurrenceId }) => excluded.has(occurrenceId))),
+    gmiIncluded: count(placed.filter(({ occurrenceId }) => gmi.has(occurrenceId))),
+    review: deliveryChoices.unresolved.map((entry) => ({ ...entry })),
+  });
+}
 
 export function deliveryOmittedPhotoChoices(mode, snapshots, sourceIds) {
   if (!['gmi-only', 'photos-only'].includes(mode)) return null;
@@ -213,8 +235,10 @@ export function deliveryTransferredUnplaced({ registry, photoSession, photoLayer
  * Kun GML med bilder places a moved photograph that was unplaced before the transfer
  * only with includeTransferredUnplaced:true; otherwise it stays unplaced and is reported.
  */
-export function captureDeliverySnapshot({ mode = 'combined', registry, handle, photoSession, photoLayerId, includeFieldChanges, includeTransferredUnplaced } = {}) {
+export function captureDeliverySnapshot({ mode = 'combined', registry, handle, photoSession, photoLayerId, includeFieldChanges, includeTransferredUnplaced,
+  photoScope = DELIVERY_PHOTO_SCOPES.GML_ONLY } = {}) {
   if (!Object.values(DELIVERY_MODES).includes(mode)) throw new DeliveryError('invalid-mode');
+  if (mode === 'photos-only' && !Object.values(DELIVERY_PHOTO_SCOPES).includes(photoScope)) throw new DeliveryError('invalid-mode');
   const hasGmi = mode !== 'photos-only', hasPhotos = mode !== 'gmi-only';
   const gmi = hasGmi ? requireOk(registry.resolve(handle)) : null;
   const photo = hasPhotos ? capturePhotoExportSnapshot(photoSession, photoLayerId) : null;
@@ -242,6 +266,7 @@ export function captureDeliverySnapshot({ mode = 'combined', registry, handle, p
   };
   const transfers = transferSignature(deliveryHyperlinkTransfers({ registry, handle, photoSession, photoLayerId }));
   const snapshot = Object.freeze({ kind: 'delivery-snapshot', mode, photo, intent, source, deliveryChoices,
+    ...(mode === 'photos-only' ? { photoScope } : {}),
     sourceFingerprint: gmi?.document.fingerprint ?? null, includeFieldChanges: mode !== 'split', isLive });
   snapshots.set(snapshot, { registry, handle, gmi, effectiveKey: gmi ? registry.effectiveKey(handle).effectiveKey : null,
     gmiPhotoFacts, explicitExclusion: includeFieldChanges === false, transferredUnplacedConfirmed: mode === 'photos-only' && includeTransferredUnplaced === true,
@@ -267,6 +292,7 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
   let gmiBytes = null, gmiDocument = null, gmiFingerprint = null, gmiSummary = null, removal = null;
   let photoPlan = null, xml = null, attachments = [], assets = [];
   let transferState = null;
+  let photoScopeSummary = null;
   try {
     signal?.throwIfAborted();
     const { registry, handle, gmi } = basis;
@@ -286,12 +312,15 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
     if (transferEntry) transferState = { transferSet: transferEntry.transferSet, source: transferView.planning.photoSource, assets: transferView.planning.assets, revisedSource: null };
     if (!snapshot.isLive()) throw new DeliveryError('stale-plan');
     const photoOptions = { ...configuration, profile: configuration.profile ?? 'gemini-legacy2019' };
+    const scope = snapshot.mode === 'photos-only' ? deliveryPhotoScope(snapshot.deliveryChoices, snapshot.photo, snapshot.photoScope) : null;
+    const scopedIds = scope ? new Set(scope.occurrenceIds) : null;
     // Photos as the proposed transfer places them; only the transfer's own FOTO layer is affected.
     const ownLayer = Boolean(transferView) && transferView.planning.photoLayerId === basis.transferScope.photoLayerId;
     // Kun GML med bilder: a moved occurrence that was unplaced before the transfer gets the recipient's GMI position only
     // with the explicit confirmation captured for this delivery. Without it, the accepted (unplaced) record is exported as
     // before, so the standalone rule leaves it out, and a warning names it. Other modes keep moved photographs in GMI.
-    const withheld = ownLayer && snapshot.mode === 'photos-only' && !basis.transferredUnplacedConfirmed ? unplacedTransferRows(snapshot.photo, transferView) : [];
+    const withheld = ownLayer && scope && !basis.transferredUnplacedConfirmed
+      ? unplacedTransferRows(snapshot.photo, transferView).filter(({ photoId }) => scopedIds.has(photoId)) : [];
     const photoBasis = ownLayer ? proposedPhotoSnapshot(snapshot.photo, transferView, { withhold: new Set(withheld.map((entry) => entry.photoId)) }) : snapshot.photo;
     if (snapshot.mode === 'photos-only' && !ownLayer) transferState = null;
     if (transferState) transferState.withheld = new Set(withheld.map((entry) => entry.transferKey));
@@ -316,12 +345,19 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
         }
       }
     } else if (snapshot.mode === 'photos-only') {
-      // Mode B deliberately ignores M8 intent, preserving standalone scope and names. Batch 1B.3A: a moved
-      // occurrence is placed as the proposed transfer view places it (recipient, recipient's GMI position);
-      // a previously unplaced one only after the explicit confirmation (see `withheld` above).
-      photoPlan = await buildPhotoExportPlan(photoBasis, photoOptions, { now: () => date });
-      errors.push(...photoPlan.errors); warnings.push(...photoPlan.warnings);
-      assets = photoPlan.assets; attachments = photoPlan.attachments;
+      photoScopeSummary = photoBasis === snapshot.photo ? scope : deliveryPhotoScope(snapshot.deliveryChoices, photoBasis, snapshot.photoScope);
+      if (snapshot.photoScope !== DELIVERY_PHOTO_SCOPES.ALL) {
+        for (const item of scope.review) error('unresolved-decisions', item);
+      }
+      if (!errors.length) {
+        photoPlan = await buildPhotoExportPlan(photoBasis, photoOptions, { now: () => date, occurrenceIds: scope.occurrenceIds, signal });
+        errors.push(...photoPlan.errors); warnings.push(...photoPlan.warnings);
+        const expected = new Set(photoBasis.occurrences.filter((row) => row.current && scopedIds.has(row.occurrenceId)).map((row) => row.occurrenceId));
+        const exported = new Set(photoPlan.occurrences.map(({ occurrenceId }) => occurrenceId));
+        if (photoPlan.occurrences.length !== expected.size || exported.size !== expected.size
+          || [...exported].some((id) => !expected.has(id))) error('photo-scope-mismatch');
+        assets = photoPlan.assets; attachments = photoPlan.attachments;
+      }
     } else {
       if (!snapshot.source) throw new DeliveryError('loaded-gmi-binding-required');
       // A transfer entry is not a field correction: split needs the explicit exclusion only for field corrections.
@@ -442,7 +478,7 @@ async function preflightDelivery(snapshot, basis, configuration, { date, filenam
     // Diagnostics never copy file contents or raw parser/provider messages.
     error(signal?.aborted ? 'stale-plan' : failure instanceof DeliveryError ? failure.code : 'delivery-generation-failed');
   }
-  return { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState };
+  return { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState, photoScopeSummary };
 }
 
 /** Validate the coordinated GMI without creating a package or attesting to a download. */
@@ -473,7 +509,7 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
   try { names = photoExportNames({ date, ...filename }); }
   catch (failure) { throw failure instanceof ExportFilenameError ? new DeliveryError(failure.code) : failure; }
   const naming = { ...names, gmiFilename: `${names.basename}.gmi` };
-  const { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState }
+  const { errors, warnings, gmiBytes, gmiDocument, gmiFingerprint, gmiSummary, removal, photoPlan, xml, attachments, assets, transferState, photoScopeSummary }
     = await preflightDelivery(snapshot, basis, configuration, { date, filename, validateGml });
   if (!snapshot.isLive() && !errors.some(({ code }) => code === 'stale-plan')) errors.push({ code: 'stale-plan' });
   const summary = !errors.length && gmiDocument
@@ -493,6 +529,7 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
     if (gap.count) warnings.push({ code: 'capture-time-schema', message: formatPhotoCaptureTimeSchemaWarning(gap, schema.schema) });
   }
   const plan = freezeExportData({ kind: 'delivery-plan', mode: snapshot.mode, status: errors.length ? 'blocked' : 'ready', naming,
+    ...(snapshot.mode === 'photos-only' ? { photoScope: snapshot.photoScope, photoScopeSummary } : {}),
     filename: snapshot.mode === 'gmi-only' ? naming.gmiFilename : naming.zipFilename,
     mimeType: snapshot.mode === 'gmi-only' ? 'application/octet-stream' : 'application/zip',
     errors: errors.map((item) => deliveryDiagnosticContext(snapshot, item)), warnings: warnings.map((item) => deliveryDiagnosticContext(snapshot, item)), attachments, photoPlan,

@@ -10,7 +10,7 @@ import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
 import { DATE, LOK_SLU, cell, gmiText, transferFixture, w } from './helpers/photoHyperlinkTransferFixtures.mjs';
 import { latin1Bytes } from './helpers/gmiHyperlinkRemovalFixtures.mjs';
 import { commitPhotoHyperlinkTransfer, photoHyperlinkTransferBasis } from '../src/lib/photos/photoHyperlinkTransfer.mjs';
-import { captureDeliverySnapshot, buildDeliveryPlan, buildDeliveryGmiProposal, getDeliveryGmiBytes, getDeliveryGml, recordDeliveryDownload, deliveryTransferredUnplaced } from '../src/lib/delivery/index.mjs';
+import { DELIVERY_PHOTO_SCOPES, captureDeliverySnapshot, buildDeliveryPlan, buildDeliveryGmiProposal, getDeliveryGmiBytes, getDeliveryGml, recordDeliveryDownload, deliveryTransferredUnplaced } from '../src/lib/delivery/index.mjs';
 import { buildDeliveryPackage } from '../src/lib/delivery/deliveryPackage.mjs';
 import { deliveryCorrectionCounts, deliveryFieldCorrectionCount, deliveryReport, deliverySummary, deliveryMessage, deliveryDiagnostics } from '../src/lib/delivery/deliveryWizard.mjs';
 import { deriveRevisionPhotoSource, verifyRevisionAssociations } from '../src/lib/delivery/deliveryRevision.mjs';
@@ -31,7 +31,7 @@ const MODES = ['gmi-only', 'photos-only', 'split', 'combined'];
 const capture = (f, mode, extra = {}) => captureDeliverySnapshot({ mode, registry: f.registry, handle: mode === 'photos-only' ? undefined : f.handle,
   photoSession: f.session, photoLayerId: f.layerId, ...extra });
 const build = (snapshot) => buildDeliveryPlan(snapshot, { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext }, { now: () => DATE });
-const plan = (f, mode, extra) => build(capture(f, mode, extra));
+const plan = (f, mode, extra) => build(capture(f, mode, { photoScope: DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED, ...extra }));
 const latin1 = (bytes) => Buffer.from(bytes).toString('latin1');
 const fieldLines = (bytes, decode = latin1) => decode(bytes).split(/\r?\n/).filter((line) => line.startsWith('_FIELDVALUES'));
 const linksOf = (bytes, decode) => fieldLines(bytes, decode).map((line) => line.split(';')[3]);
@@ -514,7 +514,12 @@ test('Kun GML med bilder: a moved photograph that was unplaced before the transf
   const decision = deliveryTransferredUnplaced(scope);
   assert.deepEqual([decision.occurrences, decision.assets], [1, 1]);
   const fotoBefore = f.fotoState(), history = historyIds(f);
-  // Default, no decision: the accepted (unplaced) record is exported, so the standalone rule leaves the photograph out, and it is named.
+  // The default scope leaves the moved GMI occurrence out, even with the confirmation flag.
+  const defaultScope = await build(capture(f, 'photos-only', { includeTransferredUnplaced: true }));
+  assert.equal(defaultScope.photoScope, DELIVERY_PHOTO_SCOPES.GML_ONLY);
+  assert(!defaultScope.photoScopeSummary.occurrenceIds.includes(moved.id));
+  assert(!defaultScope.warnings.some(({ code }) => code === 'hyperlink-transfer-unplaced-withheld'));
+  // With GMI occurrences in scope, the accepted, unplaced record is left out and named until confirmed.
   const withheld = ready(await plan(f, 'photos-only'));
   assert(!withheld.photoPlan.occurrences.some((row) => row.occurrenceId === moved.id));
   assert(withheld.photoPlan.excluded.some((row) => row.occurrenceId === moved.id && row.reason === 'unplaced'));
@@ -535,6 +540,8 @@ test('Kun GML med bilder: a moved photograph that was unplaced before the transf
   assert.deepEqual(deliverySummary({ plan: included }).find(([label]) => label === 'Flyttede bildelenker'),
     ['Flyttede bildelenker', '1 bilde plassert på mottakerens GMI-posisjon i GML']);
   assert.match(deliveryReport({ plan: included }), /: 1 bildereferanse · plassert på mottakerens GMI-posisjon i GML/);
+  const all = ready(await plan(f, 'photos-only', { photoScope: DELIVERY_PHOTO_SCOPES.ALL, includeTransferredUnplaced: true }));
+  assert.deepEqual(all.photoPlan.occurrences.find((item) => item.occurrenceId === moved.id).current, row.current);
   // The inclusion is a delivery decision only: FOTO accepted state and history stay unchanged.
   assert.equal(f.fotoState(), fotoBefore);
   assert.equal(photoOf(f, 'SYNT_LOK_B.png').spatial.current, null);

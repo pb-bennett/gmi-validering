@@ -36,6 +36,8 @@ export async function deliveryFixture({ names = ['shared.png', 'only.png'],
   const linkedIds = photos().filter((photo) => photo.occurrence).map((photo) => photo.id);
   if (!options.unplaced && linkedIds.length) assert(f.session.setDeliveryIntent(f.layerId, linkedIds, 'keep-link').ok);
   if (!options.unplaced) for (const [index, photo] of photos().entries()) {
+    // Keep unlinked test photographs explicitly out unless a test selects them.
+    if (!photo.occurrence) assert(f.session.setCombinedDeliveryInclusion(f.layerId, [photo.id], false).ok);
     assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo.id,
       position: { crs: 'EPSG:4326', longitude: 10.43555 + index * .001, latitude: 59.22512 } }]).ok);
     if (options.direction !== null) assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo.id, degrees: options.direction ?? 0 }]).ok);
