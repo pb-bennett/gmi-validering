@@ -14,8 +14,9 @@ import { PHOTO_LINK_SAVE_BLOCKER_TEXT, capturePhotoLinkReviewBasis, photoLinkRev
   savePhotoLinkReview } from '../src/lib/photos/photoHyperlinkReviewSave.mjs';
 import { photoLayerMapFit } from '../src/lib/photos/photoMapFeatures.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_ACTIVE } from '../src/lib/photos/photoHyperlinkTransferLock.mjs';
-import { getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
-import { buildDeliveryPlan, captureDeliverySnapshot } from '../src/lib/delivery/index.mjs';
+import { buildGmiFieldExport, getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
+import { buildDeliveryPlan, captureDeliverySnapshot, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
+import { applyPhotoDeliveryChoice, photoDeliveryOptions } from '../src/lib/photos/photoDeliveryChoice.mjs';
 
 const REFERENCE_DATE = '2026-11-21';
 const guarded = async (fixture) => { const f = await fixture(); bindPhotoHyperlinkTransferGuard(f.session, f.registry); return f; };
@@ -230,6 +231,110 @@ test('Validator evaluates the actual Foreslått dataset: source and recipient S_
   assert.equal(review(f).saved.status, 'current');
   assert(f.registry.discard(f.handle, f.history().changeSets[0].id).ok);
   assert.deepEqual([review(f).saved.status, f.history().changeSets.length], ['none', 0]);
+});
+
+test('Preview finding 06: Kun GMI binds a byte-identical proposal to the recreated hyperlink move', async (t) => {
+  const names = ['SYNT_A.png', 'SYNT_B.png', 'SYNT_C.png'];
+  const target = names[1];
+  const config = { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext };
+  const fixture = () => guarded(() => transferFixture([
+    { number: 293, fcode: 'LOK', hyperlink: cell(...names.map((name, index) => w(index + 1, name))) },
+    { number: 108, fcode: 'KRN', hyperlink: '' },
+    { number: 109, fcode: 'KRN', hyperlink: '' },
+  ], { names, placeAtGmi: true }));
+  const move = (f, to = 108) => {
+    const result = save(f, kontroll(f, [[293, target, 'move', to]]));
+    assert(result.ok, JSON.stringify(result));
+    return f.history().changeSets.at(-1);
+  };
+  const photo = (f, name) => f.photos().find(({ originalFilename }) => originalFilename === name);
+  const choice = (f, name, destination) => {
+    const { id } = photo(f, name);
+    const entry = f.session.getLayerDelivery(f.layerId).byPhotoId[id];
+    const result = applyPhotoDeliveryChoice(f.session, f.layerId, id, photoDeliveryOptions(entry).find(({ key }) => key === destination));
+    assert(result.ok, JSON.stringify(result));
+  };
+  const deliveryKey = (f) => f.session.getPhotoDeliverySnapshot(f.layerId).stateKey;
+  const roundTrip = (f) => {
+    const initialKey = deliveryKey(f);
+    choice(f, target, 'gml');
+    assert.notEqual(deliveryKey(f), initialKey);
+    choice(f, target, 'gmi');
+    assert.equal(deliveryKey(f), initialKey);
+  };
+  const plan = async (f, mode = 'gmi-only') => {
+    const snapshot = captureDeliverySnapshot({ ...f.owners, mode, handle: mode === 'photos-only' ? undefined : f.handle });
+    const result = await buildDeliveryPlan(snapshot, config, { now: () => DATE });
+    assert.equal(result.status, 'ready', `${mode}: ${JSON.stringify(result.errors)}`);
+    return result;
+  };
+  const bytes = async (f) => getDeliveryGmiBytes(await plan(f));
+
+  await t.test('GML → GMI before the first move', async () => {
+    const f = await fixture();
+    roundTrip(f);
+    const transfer = move(f);
+    assert.equal((await plan(f)).gmiSummary.hyperlinkTransfer.transferSetId, transfer.id);
+  });
+
+  for (const scenario of ['Forkast and save', 'Forkast, GML → GMI and save', 'Angre and save', 'Forkast and choose a different KRN']) {
+    await t.test(scenario, async () => {
+      const f = await fixture();
+      const source = f.source(), occurrence = photo(f, target).occurrence;
+      const first = move(f);
+      const expected = await bytes(f);
+      const warm = f.registry.proposed(f.handle);
+      const differentRecipient = scenario.endsWith('different KRN');
+      const changeDelivery = scenario.includes('GML');
+      if (changeDelivery) {
+        choice(f, names[0], 'gml');
+        choice(f, names[2], 'gml');
+        assert.deepEqual(await bytes(f), expected);
+        assert.strictEqual(f.registry.proposed(f.handle), warm);
+        assert(f.registry.undo(f.handle).ok);
+        assert.deepEqual(await bytes(f), f.bytes);
+        assert(f.registry.redo(f.handle).ok);
+        assert.strictEqual(f.history().changeSets.at(-1), first);
+        assert.deepEqual(await bytes(f), expected);
+        assert.strictEqual(f.registry.proposed(f.handle), warm);
+      }
+      assert((scenario.startsWith('Angre') ? f.registry.undo(f.handle) : f.registry.discard(f.handle, first.id)).ok);
+      assert.equal(review(f).saved.status, 'none');
+      if (changeDelivery) roundTrip(f);
+      assert.strictEqual(f.source(), source);
+      assert.strictEqual(photo(f, target).occurrence, occurrence);
+      const current = move(f, differentRecipient ? 109 : 108);
+      assert.notEqual(current.id, first.id);
+      assert.equal(f.history().redo.length, 0);
+      const result = await plan(f);
+      assert.equal(result.gmiSummary.hyperlinkTransfer.transferSetId, current.id);
+      const verified = f.registry.proposed(f.handle);
+      assert.notStrictEqual(verified, warm);
+      assert.strictEqual(f.registry.proposed(f.handle), verified);
+      assert.equal(verified.hyperlinkTransfer.transferSetId, current.id);
+      if (differentRecipient) {
+        assert.notEqual(current.planKey, first.planKey);
+        assert.notEqual(verified.effectiveKey, warm.effectiveKey);
+        assert.equal(verified.dataset.points[2].attributes.S_HYPERLINK, w(1, target));
+      } else {
+        assert.equal(current.planKey, first.planKey);
+        assert.equal(verified.effectiveKey, warm.effectiveKey);
+        assert.deepEqual(getDeliveryGmiBytes(result), expected);
+        const obsolete = await buildGmiFieldExport(f.registry, f.handle, { date: DATE,
+          hyperlinkTransfer: { transferSetId: first.id, planKey: first.planKey } });
+        assert.deepEqual(obsolete, { ok: false, code: 'hyperlink-transfer-unverified' });
+      }
+      if (changeDelivery) {
+        for (const mode of ['combined', 'split']) {
+          const coordinated = await plan(f, mode);
+          assert.equal(coordinated.gmiSummary.hyperlinkTransfer.transferSetId, current.id);
+          assert.equal(coordinated.counts.transferredOccurrences, 2);
+        }
+        assert.equal((await plan(f, 'photos-only')).counts.hyperlinkTransfers, 1);
+      }
+      assert.deepEqual(f.registry.originalBytes(f.handle).bytes, f.bytes);
+    });
+  }
 });
 
 test('after a saved transfer: FOTO locks the moved photograph only, fit-to-layer includes its Foreslått position, every delivery mode composes it', async () => {

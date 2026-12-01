@@ -12,9 +12,9 @@
 // Previously patched output is never patched again.
 //
 // M1 verification costs about 1.3 s on the largest real file, so results are
-// memoized per (source document, effective edit list). Two histories that
-// reach the same effective state (e.g. undo + redo, or a value reverted to
-// its original) share one result. Getters and re-renders never recompute.
+// memoized per source document and effective edit list. A proof for a
+// hyperlink transfer also names the exact active transfer set. Histories
+// with the same edits and transfer set (e.g. undo + redo) share one result.
 // Cache invalidation is explicit (`invalidate`, `clear`); on every hit the
 // integrity tokens of the source and the cached output are re-checked, and a
 // mismatch evicts the entry and recomputes (which then fails closed in M1).
@@ -48,7 +48,7 @@ export function getGmiDocumentDataset(document) {
 /**
  * Explicit cache for proposed results.
  * @param {{maxEntriesPerDocument?: number}} [options] small LRU per document;
- *   each entry holds one verified output document and its dataset.
+ *   each effective key holds one result bound to its active transfer set.
  */
 export function createGmiProposedCache({ maxEntriesPerDocument = 4 } = {}) {
   if (!Number.isInteger(maxEntriesPerDocument) || maxEntriesPerDocument < 1) throw new TypeError('maxEntriesPerDocument must be a positive integer');
@@ -60,17 +60,17 @@ export function createGmiProposedCache({ maxEntriesPerDocument = 4 } = {}) {
     return entries;
   };
   return Object.freeze({
-    get(document, key) {
+    get(document, key, transfer = null) {
       const entries = byDocument.get(document);
-      if (!entries || !entries.has(key)) return undefined;
-      const value = entries.get(key);
-      entries.delete(key); entries.set(key, value);   // LRU touch
-      return value;
+      const entry = entries?.get(key);
+      if (!entry || entry.transfer !== transfer) return undefined;
+      entries.delete(key); entries.set(key, entry);   // LRU touch
+      return entry.value;
     },
-    set(document, key, value) {
+    set(document, key, value, transfer = null) {
       const entries = entriesOf(document);
       entries.delete(key);
-      entries.set(key, value);
+      entries.set(key, { value, transfer });
       while (entries.size > maxEntriesPerDocument) entries.delete(entries.keys().next().value);
     },
     delete(document, key) { byDocument.get(document)?.delete(key); },
@@ -140,7 +140,7 @@ export function getGmiProposedState(session, { cache = defaultGmiProposedCache }
   const compiled = compileGmiProposedEdits(session);
   if (!compiled.ok) return Object.freeze({ ok: false, kind: 'gmi-proposed-state', stage: 'compile', rejections: Object.freeze([Object.freeze({ code: compiled.code })]) });
   const { document } = session;
-  const cached = cache.get(document, compiled.effectiveKey);
+  const cached = cache.get(document, compiled.effectiveKey, compiled.transfer);
   if (cached) {
     const intact = gmiSourceIntact(document) && (cached.ok ? gmiSourceIntact(cached.document) : true);
     if (intact) { cache._stats.hits++; return cached; }
@@ -150,7 +150,7 @@ export function getGmiProposedState(session, { cache = defaultGmiProposedCache }
   cache._stats.misses++;
   cache._stats.computations++;
   const proposed = computeProposed(session, compiled);
-  cache.set(document, compiled.effectiveKey, proposed);
+  cache.set(document, compiled.effectiveKey, proposed, compiled.transfer);
   return proposed;
 }
 

@@ -340,6 +340,49 @@ FOTO list: ${await fotoRows()}`); });
         await browser.waitFor(`${listRow('SYNT_TOPP_1.png')} && !${listRow('SYNT_TOPP_1.png')}.innerText.includes('Foreslått')`);
         assert.equal(await fotoRows(), rowsBefore, 'undo restores the FOTO list');
       });
+
+      await t.test('Preview finding 06: Forkast and saving the same move again passes Kun GMI Kontroll', async () => {
+        await click(browser, 'Lukk FOTO');
+        await browser.waitFor('document.querySelector("[data-gmi-edit-action]")');
+        await browser.evaluate('document.querySelector("[data-gmi-edit-action]").click()');
+        await browser.waitFor(`${workspace}?.querySelector('[data-gmi-edit-status]')`);
+        await browser.evaluate(`${workspace}.querySelectorAll('button[role="tab"]')[1].click()`);
+        await click(browser, 'Gjør om retting', workspace);
+        const discard = `${workspace}.querySelector('[data-change-set] button[aria-label^="Forkast "]')`;
+        await browser.waitFor(discard);
+        await browser.evaluate(`${discard}.click()`);
+        await browser.waitFor(`!${discard}`);
+        await click(browser, 'Lukk Rettinger');
+        await browser.waitFor('document.querySelector("[data-photo-layer-open]")');
+        await browser.evaluate('document.querySelector("[data-photo-layer-open]").click()');
+        await browser.waitFor(listRow('SYNT_TOPP_1.png'));
+        await openReview(); await openLok();
+        await browser.evaluate(`${dialog}.querySelector('.photo-link-group-select input').click()`);
+        await browser.waitFor(`${target('SLU · Punkt 108')} && !${target('SLU · Punkt 108')}.disabled`);
+        await browser.evaluate(`${target('SLU · Punkt 108')}.click()`);
+        await browser.waitFor(`${target('SLU · Punkt 108')}?.checked`);
+        await click(browser, 'Kontroll', dialog);
+        await browser.waitFor(`${dialog}.querySelector('.photo-link-save-status')?.dataset.saveState === 'ready'`);
+        await click(browser, 'Lagre endringer', dialog);
+        await browser.waitFor(`${dialog}.querySelector('.photo-link-receipt')`);
+        await click(browser, 'Avslutt gjennomgang', dialog);
+        await browser.waitFor(`!${dialog}`);
+        await click(browser, 'Eksporter…');
+        const wizard = 'document.querySelector(".delivery-wizard[open]")';
+        const mode = `${wizard}?.querySelector('input[value=gmi-only]')`;
+        await browser.waitFor(mode);
+        await browser.evaluate(`if (!${mode}.checked) ${mode}.click()`);
+        await browser.waitFor(`${wizard}?.querySelector('input[value=gmi-only]:checked')`);
+        await browser.waitFor(`${wizard}.querySelector('[data-export-advance]:enabled')`);
+        await click(browser, 'Kontroller leveransen', wizard);
+        await browser.waitFor(`['ready', 'blocked'].includes(${wizard}.dataset.exportPhase)`);
+        assert.equal(await browser.evaluate(`${wizard}.dataset.exportPhase`), 'ready', await browser.evaluate(`${wizard}.innerText`));
+        assert.match(await browser.evaluate(`${wizard}.querySelector('.delivery-summary').innerText`), /1 bilde · 1 bildereferanse flyttet til et annet punktobjekt i GMI/);
+        for (const [width, height] of [[1280, 720], [1366, 768]]) {
+          await size(width, height);
+          await shot(`finding-06-kun-gmi-${width}x${height}`);
+        }
+      });
       assert.equal(browser.events.filter((event) => event.method === 'Runtime.exceptionThrown').length, 0);
     } catch (error) {
       await shot('save-failure');

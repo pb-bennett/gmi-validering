@@ -197,9 +197,24 @@ test('a draft leaves the proposal current and loss of the bound source cannot si
 
 test('a move plus FOTO removals recomposes from the original through undo, redo and discard', async (t) => {
   const f = await fixture('LOK', { placeAtGmi: true });
-  t.after(() => f.session.clear());
+  t.after(() => { f.registry.clear(); f.session.clear(); });
   assert(f.commit([f.move(91, names[0], 92)]).ok);
   choice(f, names.slice(1), 'exclude');
+  const file = f.session.getAssetFile(photo(f, names[0]).assetId);
+  const read = file.arrayBuffer.bind(file);
+  let reads = 0;
+  file.arrayBuffer = async () => { reads++; return read(); };
+  const observer = watch(f);
+  t.after(observer.stop);
+  const proof = await observer.wait('verified');
+  assert(reads > 0);
+  const verifiedReads = reads;
+  observer.stop();
+  const remounted = watch(f);
+  t.after(remounted.stop);
+  assert.deepEqual(remounted.states, [proof]);
+  assert.equal(reads, verifiedReads, 'an unchanged remount does not re-read the moved attachment');
+  remounted.stop();
   const compose = () => buildDeliveryGmiProposal(captureDeliverySnapshot(f.owners), config, { now: () => DATE });
   const moved = await compose();
   assert(moved.ok, JSON.stringify(moved.errors));

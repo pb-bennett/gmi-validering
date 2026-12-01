@@ -14,7 +14,7 @@ import {
   getGmiExportReadiness, getGmiSourceBytes, isGmiHyperlinkTransferSet,
   planGmiHyperlinkRemoval,
 } from '../src/lib/gmi-edit/index.mjs';
-import { createGmiHyperlinkTransferSet } from '../src/lib/gmi-edit/session.mjs';
+import { createGmiEditSession, createGmiHyperlinkTransferSet, stageGmiHyperlinkTransferSet } from '../src/lib/gmi-edit/session.mjs';
 import { getGmiProposedState, createGmiProposedCache } from '../src/lib/gmi-edit/proposed.mjs';
 import { captureDeliverySnapshot, buildDeliveryPlan } from '../src/lib/delivery/index.mjs';
 import { getDatasetRevision } from '../src/lib/validation-v2/datasetRevision.js';
@@ -333,19 +333,33 @@ test('the stored entry is verified on every computation: a forged entry that dis
   const f = await LOK_SLU();
   assert(f.commit([f.move(293, 'SYNT_LOK_B.png', 108)]).ok);
   const real = activeGmiHyperlinkTransferSet(f.history());
+  const cache = createGmiProposedCache();
+  const warm = getGmiProposedState(f.history(), { cache });
+  assert(warm.ok);
   assert(f.registry.undo(f.handle).ok);
   const session = f.history();
   // Same structure, but the recipient receives a different photograph than the recorded decision says.
   const forgedLexeme = real.edits[1].lexeme.replace('SYNT_LOK_B.png', 'SYNT_LOK_C.png');
-  const forged = createGmiHyperlinkTransferSet(session, { planKey: 'forged', documentFingerprint: real.basis.documentFingerprint,
+  const forgedSpec = { planKey: real.planKey, documentFingerprint: real.basis.documentFingerprint,
     photoSourceId: real.basis.photoSourceId, photoSourceFingerprint: real.basis.photoSourceFingerprint, decisions: real.decisions, transfers: real.transfers,
     cells: real.hyperlinkCells.map((item, index) => ({ ...item, proposed: index === 1 ? forgedLexeme : item.proposed })),
-    edits: real.edits.map((edit, index) => ({ ...edit, lexeme: index === 1 ? forgedLexeme : edit.lexeme })), photo: real.photo, previousTransferSetId: null });
+    edits: real.edits.map((edit, index) => ({ ...edit, lexeme: index === 1 ? forgedLexeme : edit.lexeme })), photo: real.photo, previousTransferSetId: null };
+  // A new lineage over the same document can even reuse the textual history ID.
+  const otherSession = createGmiEditSession(session.document);
+  const other = createGmiHyperlinkTransferSet(otherSession, forgedSpec);
+  assert(other.ok);
+  assert.equal(other.transferSet.id, real.id);
+  const staged = stageGmiHyperlinkTransferSet(otherSession, other.transferSet);
+  assert(staged.ok);
+  const proposed = getGmiProposedState(staged.session, { cache });
+  assert.equal(proposed.effectiveKey, warm.effectiveKey);
+  assert.deepEqual([proposed.ok, proposed.stage], [false, 'verify-transfer']);
+  const forged = createGmiHyperlinkTransferSet(session, forgedSpec);
   assert.equal(forged.ok, true, JSON.stringify(forged.rejections));
   const committed = f.registry.commitHyperlinkTransfer(f.handle, { session, transferSet: forged.transferSet });
   assert.equal(committed.ok, true);
-  const proposed = getGmiProposedState(f.history(), { cache: createGmiProposedCache() });
-  assert.deepEqual([proposed.ok, proposed.stage], [false, 'verify-transfer']);
+  const registryProposal = f.registry.proposed(f.handle);
+  assert.deepEqual([registryProposal.ok, registryProposal.stage], [false, 'verify-transfer']);
   assert.equal(photoHyperlinkTransferView(f.owners).status, 'invalid');
   // Structural forgeries are refused at build time.
   const edits = real.edits.map((edit) => ({ ...edit, target: { ...edit.target, field: 'Merknad' } }));
