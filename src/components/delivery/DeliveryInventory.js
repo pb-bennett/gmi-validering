@@ -39,7 +39,7 @@ function Preview({ plan, attachment }) {
 }
 
 export default function DeliveryInventory({ plan }) {
-  const { root, folders } = useMemo(() => deliveryInventory(plan), [plan]);
+  const { root, folders, scope, scopeCount } = useMemo(() => deliveryInventory(plan), [plan]);
   const hasZip = plan.mode !== 'gmi-only';
   const [closed, setClosed] = useState(() => new Set(folders));
   const [thumbnails, setThumbnails] = useState(false);
@@ -68,6 +68,7 @@ export default function DeliveryInventory({ plan }) {
     </li>;
   })}</ul>;
   return <div data-package-contents className="delivery-tree">
+    {scope && <p data-package-scope>{scope} · {scopeCount} i GML</p>}
     {(hasZip || plan.attachments.length > 0) && <div className="delivery-tree-controls">
       {hasZip && <><button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set())}>Utvid alle</button>
         <button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => setClosed(new Set([root.path, ...folders]))}>Lukk alle</button></>}

@@ -106,7 +106,14 @@ layerTest('normal path: Gemini is chosen, the screens agree, and the same packag
   assert.match(await browser.evaluate(`${exportDialog}.querySelector('[data-export-warning="capture-time-schema"]').innerText`), /^Opptakstid mangler for 1 bilde\./);
   assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-level="generation"] dd').innerText`), 'Kan lages');
   assert.equal(await browser.evaluate(`${advance}.innerText`), 'Kontroller leveransen');
-  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]').innerText`), '1 plassering mangler posisjon og blir ikke med.', 'not behind a disclosure');
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]')`), null, 'an unselected placement stays outside default readiness');
+  const scopes = `${exportDialog}.querySelectorAll('input[name$="-photo-scope"]')`;
+  assert.deepEqual(await browser.evaluate(`Array.from(${scopes}, ({ value }) => value)`), ['gml-only', 'except-excluded', 'all']);
+  await browser.evaluate(`${scopes}[2].click()`);
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]').innerText`), '1 plassering mangler posisjon og blir ikke med.', 'all scope discloses the unplaced occurrence');
+  await closeExport(browser);
+  await openExport(browser);
+  assert.equal(await browser.evaluate(`${scopes}[0].checked`), true, 'scope resets on reopening');
   assert.equal(await browser.evaluate(`document.activeElement === ${exportDialog}.querySelector('[data-export-heading]')`), true, 'the answer gets focus');
 
   await buildPreview(browser);
@@ -121,7 +128,8 @@ layerTest('normal path: Gemini is chosen, the screens agree, and the same packag
   assert.equal(await browser.evaluate(`${exportDialog}.querySelectorAll('[data-export-warning], [data-export-format], [data-export-counts], .delivery-diagnostics').length`), 0, 'Pakke does not repeat Kontroll');
   await showReview(browser);
   const text = await reviewText(browser);
-  for (const expected of ['Gemini-kompatibel Skråfoto 2019', '2 bilder · 2 plasseringer i GML-filen', '1 plassering uten posisjon utelatt']) assert(text.includes(expected), expected);
+  for (const expected of ['Gemini-kompatibel Skråfoto 2019', 'Kun bilder valgt for GML', '2 bilder · 2 plasseringer i GML-filen']) assert(text.includes(expected), expected);
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]')`), null);
   // Batch 1B.4B (deliberate update): no import-test status on the format or as an export level.
   assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-format]').textContent`), 'Gemini-kompatibel Skråfoto 2019');
   assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-level="import"]'))`), false);
@@ -241,8 +249,8 @@ layerTest('pending EXIF: no false blockers on any format, Neste waits, and the s
   };
   await noFalseBlocker('Gemini');
   assert(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-status-reading]'))`));
-  assert.match(await browser.evaluate(`${exportDialog}.querySelector('.photo-import-footer [role=status]').innerText`), /3 bilder er ikke ferdig lest\. Kontrollen oppdateres av seg selv\./, 'the unplaced photo counts too');
-  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]').innerText`), '1 plassering mangler posisjon og blir ikke med.', 'still true while reading');
+  assert.match(await browser.evaluate(`${exportDialog}.querySelector('.photo-import-footer [role=status]').innerText`), /2 bilder er ikke ferdig lest\. Kontrollen oppdateres av seg selv\./, 'only photos in scope count');
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]')`), null, 'out-of-scope unplaced photo stays out during reading');
   assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-completion]').disabled`), false, 'corrections stay available');
   await chooseFormat(browser, 'legacy2019');
   await noFalseBlocker('Legacy');

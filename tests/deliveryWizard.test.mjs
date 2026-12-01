@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
 import { deliveryFixture } from './helpers/deliveryFixtures.mjs';
-import { recordDeliveryDownload, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
+import { DELIVERY_PHOTO_SCOPES, recordDeliveryDownload, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
+import { deliveryInventory } from '../src/lib/delivery/deliveryInventory.mjs';
 import { createGmiObjectCorrection } from '../src/lib/gmi-edit/index.mjs';
 import { GMIParser } from '../src/lib/parsing/gmiParser.js';
 import { decodeGmiBytes } from '../src/lib/parsing/gmiDecoding.js';
-import { DELIVERY_WIZARD_START, deliveryWizardReducer as reduce, deliveryWizardStatus, deliverySummary,
+import { DELIVERY_SCOPE_CHOICES, DELIVERY_WIZARD_START, deliveryWizardReducer as reduce, deliveryWizardStatus, deliverySummary,
   deliveryContents, deliveryReport, deliveryReportChanges, deliveryReviewSummary, deliveryPackageFacts, deliveryReviewStatus, deliveryMessage, deliveryDiagnostics, deliverySurveySelection, initiateDeliveryDownload } from '../src/lib/delivery/deliveryWizard.mjs';
 
 test('export selects a unique verified association, falls back to live stored ids and respects explicit choices', () => {
@@ -49,6 +50,46 @@ test('all four mode reviews describe the actual M9 artifact, correction choice a
       assert(!deliveryContents(plan).some((name) => /rapport|manifest/.test(name)));
     }
     assert.deepEqual(new Uint8Array(await f.file.arrayBuffer()), f.bytes);
+  } finally { f.session.clear(); }
+});
+
+test('review, inventory and report agree with exact ZIP membership for each captured GML scope', async () => {
+  const names = ['gmi.png', 'gml.png', 'exclude.png', 'include.png', 'unselected.png'];
+  const f = await deliveryFixture({ names, points: names.slice(0, 3).map((name) => ({ hyperlink: `h:1(link:"Attachments\\${name}") ` })) });
+  try {
+    const id = (name) => f.photos().find((photo) => photo.originalFilename === name).id;
+    assert(f.session.setDeliveryIntent(f.layerId, [id('gml.png')], 'transfer').ok);
+    assert(f.session.setDeliveryIntent(f.layerId, [id('exclude.png')], 'exclude').ok);
+    assert(f.session.setCombinedDeliveryInclusion(f.layerId, [id('include.png')], true).ok);
+    const before = f.session.getPhotoDeliverySnapshot(f.layerId).stateKey;
+    const reviewed = [];
+    for (const [index, expected] of [['gml.png', 'include.png'], ['gmi.png', 'gml.png', 'include.png'], names].entries()) {
+      const { scope: photoScope, title } = DELIVERY_SCOPE_CHOICES[index];
+      const plan = await f.plan('photos-only', {}, { photoScope });
+      const review = { plan };
+      const report = deliveryReport(review);
+      const counts = Object.fromEntries(deliveryReviewSummary(review));
+      const inventory = deliveryInventory(plan);
+      assert.equal(counts.Bildeomfang, title);
+      assert.equal(inventory.scope, title);
+      assert.equal(inventory.scopeCount, `${expected.length} bilder`);
+      assert.match(report, new RegExp(`Bildeomfang: ${title}`));
+      assert.match(report, new RegExp(`Bilder: ${expected.length} bilder`));
+      assert.match(report, index < 2 ? /2 bilder merket Ikke i FOTO utelates/ : /2 bilder merket Ikke i FOTO tas med/);
+      let entries;
+      await initiateDeliveryDownload(plan, { save: async (blob) => { entries = unzipSync(new Uint8Array(await blob.arrayBuffer())); } });
+      assert.deepEqual(Object.keys(entries).sort(), [plan.naming.gmlFilename, ...expected.map((name) => `Attachments/${name}`)].sort());
+      const xml = Buffer.from(entries[plan.naming.gmlFilename]).toString();
+      assert.equal((xml.match(/<app:Skråfoto\b/g) ?? []).length, expected.length);
+      for (const name of names) assert.equal(xml.includes(name), expected.includes(name), name);
+      reviewed.push(plan);
+    }
+    assert.equal(f.session.getPhotoDeliverySnapshot(f.layerId).stateKey, before);
+    assert(f.session.setCombinedDeliveryInclusion(f.layerId, [id('include.png')], false).ok);
+    for (const plan of reviewed) {
+      assert.equal(deliveryWizardStatus({ review: { plan }, phase: 'reviewed' }), 'stale');
+      await assert.rejects(initiateDeliveryDownload(plan, { save: () => assert.fail('stale download') }), { code: 'stale-plan' });
+    }
   } finally { f.session.clear(); }
 });
 
@@ -157,7 +198,7 @@ test('only a successfully initiated A/D artifact records the captured field stat
     const f = await deliveryFixture();
     try {
       f.stage(); const session = f.registry.getSession(f.handle).session;
-      const plan = await f.plan(mode, {}, { includeFieldChanges: false });
+      const plan = await f.plan(mode, {}, { includeFieldChanges: false, photoScope: DELIVERY_PHOTO_SCOPES.ALL });
       let handedOff = false;
       await initiateDeliveryDownload(plan, { save: () => { assert(f.registry.hasUnsavedChanges()); handedOff = true; },
         recordDownload: (value) => { assert(handedOff); return recordDeliveryDownload(value); } });
@@ -202,9 +243,9 @@ test('both entry points use the one wizard and contextual redo changes only typo
     assert.doesNotMatch(source, /buildPhotoExportPackage|buildGmiFieldExport|serializePhotoExport/);
   }
   const css = await readFile(new URL('../src/components/gmi-edit/gmiEdit.css', import.meta.url), 'utf8');
-  const rule = css.match(/\[data-gmi-context-redo\]\.gmi-edit-link \{([^}]+)\}/)[1];
+  const rule = css.match(/:is\(\[data-gmi-context-redo\], \[data-gmi-context-undo\]\)\.gmi-edit-link \{([^}]+)\}/)[1];
   assert.match(rule, /font-weight: 400/); assert.match(rule, /font-size: 12px/); assert.match(rule, /cursor: pointer/);
-  assert(css.includes('[data-gmi-context-redo].gmi-edit-link:focus-visible'));
+  assert(css.includes(':is([data-gmi-context-redo], [data-gmi-context-undo]).gmi-edit-link:focus-visible'));
 });
 
 // A3: report identities are the parser's object numbers and GUIDs, never array
@@ -294,7 +335,7 @@ test('A4: Kontroll summary omits the filename; Pakke gets one compact package li
       assert.equal(plan.status, 'ready', JSON.stringify(plan.errors));
       const review = { plan, snapshot: f.capture(mode), fieldCount: 1 };
       const labels = deliveryReviewSummary(review).map(([label]) => label);
-      assert.deepEqual(labels, ['Leveranse', 'Rettinger', 'Bildelenker', 'Bilder', ...(mode === 'combined' ? ['Plasseringer'] : []), 'GML', 'Vedlegg', ...(mode === 'combined' ? ['Ikke valgt'] : [])]);
+      assert.deepEqual(labels, ['Leveranse', ...(mode === 'photos-only' ? ['Bildeomfang'] : []), 'Rettinger', 'Bildelenker', 'Bilder', ...(mode === 'combined' ? ['Plasseringer'] : []), 'GML', 'Vedlegg', ...(mode === 'combined' ? ['Ikke valgt'] : [])]);
       assert(deliverySummary(review).some(([label]) => label === 'Filnavn'), 'the report keeps the filename');
       const facts = deliveryPackageFacts(plan);
       assert.equal(facts[0], `${deliveryContents(plan).length} ${deliveryContents(plan).length === 1 ? 'fil' : 'filer'}`);

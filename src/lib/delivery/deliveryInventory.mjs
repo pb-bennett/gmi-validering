@@ -1,4 +1,4 @@
-import { deliveryContents } from './deliveryWizard.mjs';
+import { deliveryContents, deliveryScopeLabel, deliveryScopePackageCount } from './deliveryWizard.mjs';
 
 // M9 marks a retained path only after resolving a surviving GMI reference.
 // GML uses its exact planned path, not every alias of the same asset.
@@ -32,5 +32,6 @@ export function deliveryInventory(plan) {
     }
     parent.children.push({ name: parts.at(-1), path, attachment: attachments.get(path), destination: destinations.get(path) });
   }
-  return { root, folders: [...folders.keys()].filter(Boolean) };
+  return { root, folders: [...folders.keys()].filter(Boolean),
+    ...(plan.photoScope ? { scope: deliveryScopeLabel(plan.photoScope), scopeCount: deliveryScopePackageCount(plan) } : {}) };
 }

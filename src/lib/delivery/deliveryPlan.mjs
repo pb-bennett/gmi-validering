@@ -38,12 +38,16 @@ export function deliveryPhotoScope(deliveryChoices, photoSnapshot, scope = DELIV
     || (scope === DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED && gmi.has(occurrenceId)));
   const placed = selected.filter(({ current }) => current);
   const count = (rows) => ({ photos: new Set(rows.map(({ assetId }) => assetId)).size, placements: rows.length });
+  const selectedIds = new Set(selected.map(({ occurrenceId }) => occurrenceId));
+  const omitted = occurrences.filter(({ occurrenceId, current }) => current && !selectedIds.has(occurrenceId));
   return freezeExportData({
     occurrenceIds: selected.map(({ occurrenceId }) => occurrenceId),
     ...count(selected),
     placed: count(placed),
     excludedIncluded: count(placed.filter(({ occurrenceId }) => excluded.has(occurrenceId))),
     gmiIncluded: count(placed.filter(({ occurrenceId }) => gmi.has(occurrenceId))),
+    gmiOmitted: count(omitted.filter(({ occurrenceId }) => gmi.has(occurrenceId))),
+    excludedOmitted: count(omitted.filter(({ occurrenceId }) => excluded.has(occurrenceId))),
     review: deliveryChoices.unresolved.map((entry) => ({ ...entry })),
   });
 }
@@ -112,7 +116,8 @@ function deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, erro
     fromObjectKey: item.fromObjectKey, toObjectKey: item.toObjectKey,
     fromLabel: deliveryObjectLabel(transfer.source, item.fromObjectKey), toLabel: deliveryObjectLabel(transfer.source, item.toObjectKey),
     referenceCount: item.referenceIds.length, inGml: Boolean(photoPlan?.occurrences.some((row) => row.hyperlinkTransferKey === item.transferKey)),
-    withheld: Boolean(transfer.withheld?.has(item.transferKey)) }));
+    withheld: Boolean(transfer.withheld?.has(item.transferKey)) }))
+    .filter((row) => snapshot.mode !== 'photos-only' || row.inGml || row.withheld);
   const excludedIds = new Set(exclusions.map((row) => row.assetId));
   const blocked = new Set(errors.map((item) => deliveryDiagnosticContext(snapshot, item)).map((item) =>
     item.photoId ?? item.selectionKey ?? item.objectKey ?? item.referenceId).filter(Boolean));
@@ -215,7 +220,7 @@ const unplacedTransferRows = (photo, view) => (view?.occurrences || []).filter((
 /** Batch 1B.3A refinement: the Kun GML med bilder inclusion decision for moved photographs that were unplaced before the
  * transfer. Read-only; null when there is nothing to decide. `key` changes with any transfer commit, undo, redo or
  * replacement, so a confirmation never carries over to another transfer state. Every other mode ignores it. */
-export function deliveryTransferredUnplaced({ registry, photoSession, photoLayerId } = {}) {
+export function deliveryTransferredUnplaced({ registry, photoSession, photoLayerId, occurrenceIds } = {}) {
   if (!photoLayerId || typeof photoSession?.getLayer !== 'function') return null;
   const scope = { registry, handle: undefined, photoSession, photoLayerId };
   const found = deliveryHyperlinkTransfers(scope);
@@ -224,9 +229,12 @@ export function deliveryTransferredUnplaced({ registry, photoSession, photoLayer
   try { view = verifiedTransferView(found[0], scope); } catch { return null; }
   if (view.planning.photoLayerId !== photoLayerId) return null;
   const photo = capturePhotoExportSnapshot(photoSession, photoLayerId);
-  const rows = unplacedTransferRows(photo, view);
+  const rows = unplacedTransferRows(photo, view).filter(({ photoId }) => !occurrenceIds || occurrenceIds.has(photoId));
   if (!rows.length) return null;
-  return Object.freeze({ key: transferSignature(found), occurrences: rows.length, assets: new Set(rows.map((entry) => entry.assetId)).size });
+  const proposed = proposedPhotoSnapshot(photo, { ...view, occurrences: rows });
+  const ids = new Set(rows.map(({ photoId }) => photoId));
+  return freezeExportData({ key: transferSignature(found), occurrences: rows.length, assets: new Set(rows.map((entry) => entry.assetId)).size,
+    positions: proposed.occurrences.filter(({ occurrenceId }) => ids.has(occurrenceId)).map(({ occurrenceId, current }) => ({ occurrenceId, current })) });
 }
 
 /** Capture canonical owners, without staging edits or changing FOTO intent.

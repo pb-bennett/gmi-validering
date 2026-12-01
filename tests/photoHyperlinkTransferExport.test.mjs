@@ -519,6 +519,8 @@ test('Kun GML med bilder: a moved photograph that was unplaced before the transf
   assert.equal(defaultScope.photoScope, DELIVERY_PHOTO_SCOPES.GML_ONLY);
   assert(!defaultScope.photoScopeSummary.occurrenceIds.includes(moved.id));
   assert(!defaultScope.warnings.some(({ code }) => code === 'hyperlink-transfer-unplaced-withheld'));
+  assert.equal(deliveryTransferredUnplaced({ ...scope, occurrenceIds: new Set(defaultScope.photoScopeSummary.occurrenceIds) }), null);
+  assert.equal(defaultScope.counts.hyperlinkTransfers, 0);
   // With GMI occurrences in scope, the accepted, unplaced record is left out and named until confirmed.
   const withheld = ready(await plan(f, 'photos-only'));
   assert(!withheld.photoPlan.occurrences.some((row) => row.occurrenceId === moved.id));
@@ -534,6 +536,7 @@ test('Kun GML med bilder: a moved photograph that was unplaced before the transf
   // Explicit inclusion: the recipient's GMI position as Foreslått shows it, with the transfer's provenance.
   const included = ready(await plan(f, 'photos-only', { includeTransferredUnplaced: true }));
   const row = included.photoPlan.occurrences.find((item) => item.occurrenceId === moved.id);
+  assert.deepEqual(decision.positions, [{ occurrenceId: moved.id, current: row.current }]);
   assert.equal(row.positionProvenance.acceptance, 'user-approved-hyperlink-transfer');
   assert.equal(row.sourceContext.objectKey, f.object(108).objectKey);
   assert(!included.warnings.some((item) => item.code === 'hyperlink-transfer-unplaced-withheld'));

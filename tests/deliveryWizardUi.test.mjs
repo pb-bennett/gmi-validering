@@ -809,10 +809,28 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       await t.test('FOTO entry point preserves all placed occurrences, Gemini IDs and original attachment bytes', async () => {
         const omission = `${dialog}.querySelector('[data-delivery-acknowledgement]')`;
         assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="photos-only"]').checked`), true);
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="gml-only"]').checked`), true);
+        assert.equal(await browser.evaluate(`getComputedStyle(${dialog}.querySelector('input[value="gml-only"]')).accentColor`), 'rgb(0, 117, 149)');
+        await browser.evaluate(`${omission}.click()`);
+        const defaultFacts = await pack(browser);
+        assert.equal(defaultFacts.Bildeomfang, 'Kun bilder valgt for GML');
+        assert.equal(defaultFacts.GML, '1 post i GML');
+        await back(browser);
+        await choose(browser, 'except-excluded');
+        assert.equal(await browser.evaluate(`${omission}.checked`), false);
+        assert.match(await browser.evaluate(`${dialog}.innerText`), /Bilder merket GMI og GML eksporteres som GML\. Eksisterende bildelenker i GMI beholdes\./);
+        await browser.evaluate(`${dialog}.querySelector('input[value="except-excluded"]').focus()`);
+        await pressKey(browser, 'ArrowDown', KEYS.ArrowDown);
+        await browser.waitFor(`${dialog}.querySelector('input[value="all"]').checked`);
+        assert.match(await browser.evaluate(`${dialog}.innerText`), /Tar også med bilder som er merket Ikke i FOTO\./);
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-source-option="all"] [data-scope-count]').innerText`), '1 bilde (2 plasseringer) med godkjent posisjon');
+        await screenshot(browser, 'a4-scoped-gml-content');
         assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
         await browser.evaluate(`${omission}.click()`);
         await setValue(browser, `${dialog}.querySelector('[data-export-filename-editor] input[type=text]')`, 'M10');
         const facts = await pack(browser); assert.equal(await currentStep(browser), '3. Pakke / Last ned');
+        assert.equal(facts.Bildeomfang, 'Alle bilder, inkludert Ikke');
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-package-scope]').innerText`), 'Alle bilder, inkludert Ikke · 1 bilde (2 plasseringer) i GML');
         assert.match(facts.GML, /^2 /);
         await screenshot(browser, 'a4-pakke-photos-only');
         await click(browser, 'Tilbake'); assert.equal(await currentStep(browser), '2. Kontroll');
@@ -861,7 +879,11 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
         assert.equal((strFromU8(entries[gml]).match(/<app:Skråfoto/g) ?? []).length, 2);
         assert.deepEqual(entries['Attachments/shared.jpg'], new Uint8Array(photograph));
         const again = await downloaded(browser, directory, 'Last ned ZIP'); assert.deepEqual(again.bytes, output.bytes);
-        await back(browser);
+        await click(browser, 'Lukk eksport');
+        await click(browser, 'Eksporter…', 'document'); await browser.waitFor(dialog);
+        await choose(browser, 'photos-only');
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="gml-only"]').checked`), true, 'a successful export saves the config without retaining its scope');
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-filename-editor] input[type=text]').value`), 'M10');
       });
 
       await t.test('split requires explicit acknowledgement and preserves staged corrections while removing only the selected link', async () => {
@@ -1122,11 +1144,13 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
           await back(browser);
           for (const mode of ['gmi-only', 'photos-only']) {
             await choose(browser, mode);
-            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /har valget «Ikke med i leveransen»/);
+            if (mode === 'photos-only') await choose(browser, 'all');
+            const note = mode === 'gmi-only' ? /har valget «Ikke med i leveransen»/ : /1 bilde merket Ikke i FOTO tas med i GML/;
+            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), note);
             assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
             await browser.evaluate(`${dialog}.querySelector('[data-delivery-acknowledgement]').click()`);
             await review(browser); assert.equal(await status(browser), 'ready');
-            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /har valget «Ikke med i leveransen»/);
+            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), note);
             await back(browser);
           }
           await click(browser, 'Lukk eksport');

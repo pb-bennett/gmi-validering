@@ -1,4 +1,4 @@
-import { assertDeliveryPlan, recordDeliveryDownload } from './deliveryPlan.mjs';
+import { assertDeliveryPlan, DELIVERY_PHOTO_SCOPES, recordDeliveryDownload } from './deliveryPlan.mjs';
 import { buildDeliveryPackage } from './deliveryPackage.mjs';
 import { photoExportDiagnosticLabel } from '../photos/export/photoExportDiagnostics.mjs';
 import { describeExportNameCharacter, exportNameUncommonCharacters, EXPORT_PACKAGE_PATH_NOTICE_LENGTH } from '../photos/export/photoExportNaming.mjs';
@@ -14,6 +14,30 @@ export const DELIVERY_CHOICES = Object.freeze([
   { mode: 'split', title: 'Delt levering (GMI + GML)', text: 'GMI + GML + bilder. Bildelenker som er overført til GML eller valgt Ikke med, fjernes fra eksportert GMI. Feltrettinger fra Rettinger utelates.' },
   { mode: 'combined', title: 'Samlet levering (GMI + GML)', text: 'GMI med feltrettinger + GML + bilder. Bildelenker som er overført til GML eller valgt Ikke med, fjernes fra eksportert GMI.' },
 ]);
+export const DELIVERY_SCOPE_CHOICES = Object.freeze([
+  { scope: DELIVERY_PHOTO_SCOPES.GML_ONLY, title: 'Kun bilder valgt for GML' },
+  { scope: DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED, title: 'Alle bilder unntatt Ikke', text: 'Bilder merket GMI og GML eksporteres som GML. Eksisterende bildelenker i GMI beholdes.' },
+  { scope: DELIVERY_PHOTO_SCOPES.ALL, title: 'Alle bilder, inkludert Ikke', text: 'Tar også med bilder som er merket Ikke i FOTO.' },
+]);
+export const deliveryScopeCount = ({ photos, placements }) => `${photoCount(photos)}${placements === photos ? '' : ` (${placementCount(placements)})`}`;
+export const deliveryScopeLabel = (scope) => DELIVERY_SCOPE_CHOICES.find((choice) => choice.scope === scope)?.title;
+export const deliveryScopePackageCount = (plan) => deliveryScopeCount({ photos: plan.counts.includedAssets, placements: plan.counts.features });
+
+export function deliveryScopeNotes(summary, scope) {
+  if (!summary) return [];
+  return [
+    summary.gmiOmitted.photos > 0 && `${deliveryScopeCount(summary.gmiOmitted)} merket GMI utelates fra GML.`,
+    summary.excludedOmitted.photos > 0 && `${deliveryScopeCount(summary.excludedOmitted)} merket Ikke i FOTO utelates fra GML.`,
+    scope === DELIVERY_PHOTO_SCOPES.EXCEPT_EXCLUDED && summary.gmiIncluded.photos > 0
+      && `${deliveryScopeCount(summary.gmiIncluded)} merket GMI tas også med i GML.`,
+    summary.excludedIncluded.photos > 0 && `${deliveryScopeCount(summary.excludedIncluded)} merket Ikke i FOTO tas med i GML.`,
+  ].filter(Boolean);
+}
+
+export function deliveryUnplacedScopeNote(plan) {
+  const count = plan.photoPlan?.excluded.length;
+  return plan.photoScope && count ? `${placementCount(count)} i valgt omfang mangler godkjent posisjon og blir ikke med.` : null;
+}
 export const DELIVERY_STEPS = Object.freeze([{ key: 'content', label: 'Innhold' }, { key: 'review', label: 'Kontroll' }, { key: 'package', label: 'Pakke / Last ned' }]);
 export const DELIVERY_WIZARD_START = Object.freeze({ step: 'content', run: 0, phase: 'idle', review: null, error: null, recorded: true });
 
@@ -84,6 +108,7 @@ const messages = {
   'multi-link-wrapper': 'Bildelenken kan ikke fjernes sikkert: samme omslag inneholder flere lenker. Behold plasseringen i GMI eller avklar kildefilen.',
   'unsupported-wrapper-separator': 'Bildelenken kan ikke fjernes sikkert: skilletegnet mellom lenkene støttes ikke. Behold plasseringen i GMI eller avklar kildefilen.',
   'unresolved-decisions': 'Et leveransevalg krever gjennomgang. Kontroller Samlet levering for den aktuelle plasseringen i FOTO.',
+  'photo-scope-mismatch': 'Plasseringene i GML samsvarer ikke med valgt bildeomfang. Kontroller leveransen på nytt.',
   'foreign-transfer-source': 'En overføring gjelder en annen GMI-kilde. Behold den lenken eller lag en egen leveranse for kilden.',
   'multiple-gmi-sources': 'Leveringsvalgene gjelder flere GMI-kilder. Én leveranse kan bare inneholde én GMI-kilde.',
   'gmi-source-not-live': 'GMI-kilden er ikke lenger tilgjengelig. Last inn og koble riktig kartlag på nytt.',
@@ -185,7 +210,8 @@ export function deliverySummary({ plan, fieldCount = 0 }) {
   const counts = plan.counts, coordinated = ['combined', 'split'].includes(plan.mode);
   const kept = counts.retainedReferences;
   return [
-    ['Leveranse', DELIVERY_CHOICES.find((item) => item.mode === plan.mode).title], ['Rettinger', corrections],
+    ['Leveranse', DELIVERY_CHOICES.find((item) => item.mode === plan.mode).title],
+    ...(plan.photoScope ? [['Bildeomfang', deliveryScopeLabel(plan.photoScope)]] : []), ['Rettinger', corrections],
     ['Bildelenker', plan.mode === 'photos-only' ? 'GMI endres ikke' : plan.status !== 'ready' ? 'Ingen endringer kan leveres før feilene er rettet'
       : !coordinated ? `${kept ?? 'Alle'} beholdes i GMI`
         : `${kept} beholdes i GMI · ${counts.transferredReferences} overføres til GML · ${counts.excludedReferences} fjernet (ikke med)`],
@@ -208,21 +234,13 @@ export function deliverySummary({ plan, fieldCount = 0 }) {
 export const deliveryReviewSummary = (review) => deliverySummary(review).filter(([label]) => label !== 'Filnavn');
 
 export function deliveryOmissionLines(mode, choices) {
-  if (!choices) return [];
+  if (mode !== 'gmi-only' || !choices) return [];
   const { gml, excluded, unresolved } = choices;
-  const count = ({ photos, placements }) => `${photoCount(photos)}${placements === photos ? '' : ` (${placementCount(placements)})`}`;
-  const gmi = mode === 'gmi-only';
   return [
-    gml.photos > 0 && `${count(gml)} er valgt for overføring fra GMI til GML. ${gmi
-      ? 'Bildelenkene for disse plasseringene beholdes i GMI.'
-      : 'Plasseringene vurderes for GML på lik linje med de øvrige bildene.'}`,
-    excluded.photos > 0 && `${count(excluded)} har valget «Ikke med i leveransen». ${gmi
-      ? 'Bildelenkene for disse plasseringene beholdes i GMI.'
-      : 'Disse plasseringene kan bli med i GML hvis de har en godkjent posisjon.'}`,
-    unresolved.photos > 0 && `Leveringsvalg for ${count(unresolved)} krever gjennomgang i FOTO. ${gmi
-      ? 'Eksisterende bildelenker beholdes i GMI.'
-      : 'Disse plasseringene vurderes for GML etter reglene for fotoeksport.'}`,
-    gmi && (gml.photos || excluded.photos || unresolved.photos) > 0 && 'Ingen GML-fil for bilder genereres, og ingen bildefiler legges ved.',
+    gml.photos > 0 && `${deliveryScopeCount(gml)} er valgt for overføring fra GMI til GML. Bildelenkene for disse plasseringene beholdes i GMI.`,
+    excluded.photos > 0 && `${deliveryScopeCount(excluded)} har valget «Ikke med i leveransen». Bildelenkene for disse plasseringene beholdes i GMI.`,
+    unresolved.photos > 0 && `Leveringsvalg for ${deliveryScopeCount(unresolved)} krever gjennomgang i FOTO. Eksisterende bildelenker beholdes i GMI.`,
+    (gml.photos || excluded.photos || unresolved.photos) > 0 && 'Ingen GML-fil for bilder genereres, og ingen bildefiler legges ved.',
   ].filter(Boolean);
 }
 
@@ -264,7 +282,9 @@ export function deliveryReportChanges(plan) {
 }
 export function deliveryReport(review) {
   const { plan } = review, groups = deliveryDiagnostics(plan), changes = deliveryReportChanges(plan);
-  const omissions = deliveryOmissionLines(plan.mode, plan.photoDelivery?.omittedChoices);
+  const omissions = [...deliveryOmissionLines(plan.mode, plan.photoDelivery?.omittedChoices),
+    ...(plan.status === 'ready' ? deliveryScopeNotes(plan.photoScopeSummary, plan.photoScope) : []),
+    deliveryUnplacedScopeNote(plan)].filter(Boolean);
   const exclusions = deliveryExclusionLines(plan);
   return ['Leveranserapport', ...deliverySummary(review).map(([label, value]) => `${label}: ${value}`),
     `Eksportkontroll: ${plan.status === 'ready' ? 'Eksportkontroll fullført – kan genereres' : 'Blokkert'}`,
