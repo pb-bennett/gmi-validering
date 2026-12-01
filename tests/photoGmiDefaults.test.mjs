@@ -64,3 +64,21 @@ test('confirming new GMI seeds its proposal over an earlier automatic EXIF defau
   for (const choice of ['exif', '']) assert.deepEqual(photoSourcePositionChoices(next, previous, { photo: choice }, null,
     { newGmiSourceId: source.id, editedIds: new Set(['photo']) }), { photo: choice });
 });
+
+test('new source defaults replace only automatic unplaced choices', () => {
+  const exif = { id: 'exif', kind: 'exif' };
+  const gml = { id: 'gml', kind: 'gml' };
+  const gmi = { id: 'gmi', kind: 'gmi', sourceId: 'source' };
+  const plan = (options, defaultChoice, current = null) => ({ rows: [{ photoId: 'photo', options, defaultChoice, current }] });
+  const before = plan([exif], 'exif');
+  for (const [candidate, config] of [[gml, {}], [gmi, { newGmiSourceId: 'source' }]]) {
+    const after = plan([exif, candidate], candidate.id);
+    assert.deepEqual(photoSourcePositionChoices(after, before, { photo: 'exif' }, null, config), { photo: candidate.id });
+    for (const choice of ['exif', '']) assert.deepEqual(photoSourcePositionChoices(after, before, { photo: choice }, null,
+      { ...config, editedIds: new Set(['photo']) }), { photo: choice });
+    assert.deepEqual(photoSourcePositionChoices(after, before, { photo: 'exif' }, 'another', config), { photo: 'exif' });
+  }
+  const current = { position: {} };
+  assert.deepEqual(photoSourcePositionChoices(plan([exif, gml], 'gml', current), plan([exif], 'exif', current), { photo: 'exif' }), { photo: 'exif' });
+  assert.deepEqual(photoSourcePositionChoices(plan([exif, gml], 'gml'), plan([gml], 'gml'), { photo: 'gml' }), { photo: 'gml' });
+});

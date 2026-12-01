@@ -117,13 +117,14 @@ export function photoSourcePositionChoices(next, previous = null, choices = {}, 
   return Object.fromEntries(next.rows.map((row) => {
     const before = previous?.rows.find((item) => item.photoId === row.photoId);
     if (before) {
+      const automatic = (choices[row.photoId] || '') === before.defaultChoice;
       const newGmi = row.options.filter((option) => option.kind === 'gmi');
       if (!row.current && !editedIds.has(row.photoId) && (!focusedPhotoId || row.photoId === focusedPhotoId)
-        && newGmi.length === 1 && newGmi[0].sourceId === newGmiSourceId
+        && automatic && newGmi.length === 1 && newGmi[0].id === row.defaultChoice && newGmi[0].sourceId === newGmiSourceId
         && !before.options.some((option) => option.id === newGmi[0].id)) return [row.photoId, row.defaultChoice];
       // A GML file added in this wizard is proposed like one present from the start. Late EXIF is not: it never widens a review.
       const newGml = row.options.find((option) => option.id === row.defaultChoice && option.kind === 'gml');
-      if (newGml && !choices[row.photoId] && !editedIds.has(row.photoId) && (!focusedPhotoId || row.photoId === focusedPhotoId)
+      if (newGml && ((!row.current && automatic) || (row.current && !choices[row.photoId])) && !editedIds.has(row.photoId) && (!focusedPhotoId || row.photoId === focusedPhotoId)
         && !before.options.some((option) => option.id === newGml.id)) return [row.photoId, row.defaultChoice];
       const choice = choices[row.photoId] || '';
       const oldCandidate = before.options.find((option) => option.id === choice);

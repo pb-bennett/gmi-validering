@@ -290,10 +290,10 @@ test('positions: a GML source added during a review is proposed, but a choice al
     await attachGml(session, layerId, completionGml(['a.jpg', 'b.jpg'].map((name, index) => ({ name }))));
     const next = planFor(session, layerId);
     const choices = photoSourcePositionChoices(next, first, { ...made, [b]: '' }, null, { editedIds: new Set([b]) });
-    assert.equal(choices[a], made[a], 'the proposal already chosen stands');
+    assert.equal(next.rows[0].options.find((item) => item.id === choices[a]).kind, 'gml', 'a new GML replaces the automatic EXIF default');
     assert.equal(choices[b], '', 'a row the person changed stays as they left it');
     const fresh = photoSourcePositionChoices(next, first, { [a]: '' });
-    assert.equal(next.rows[0].options.find((item) => item.id === fresh[a]).kind, 'gml');
+    assert.equal(fresh[a], '', 'a non-default empty choice is preserved');
   } finally { session.clear(); }
 });
 
