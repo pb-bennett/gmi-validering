@@ -96,6 +96,7 @@ These rules apply to every module: shell, Validator, Rettinger, FOTO, Data Table
 
 ## Verification
 
+- No dedicated Gemini VA test environment is available. Never recommend importing synthetic, experimental or deliberately modified test deliveries into the production Gemini VA database. Acceptance testing uses GMI Validator, automated tests, independent inspection of exported files and export/reimport workflows within the application. Distinguish verified file-format behaviour from actual Gemini VA compatibility; do not claim recipient compatibility without evidence. Do not repeatedly list Gemini VA import testing as an outstanding release requirement while no suitable test environment exists.
 - Keep verification proportional to the change. For code changes, run focused behavior/regression tests with `node --test <test-files>` and lint affected JS/MJS files with `npx --no-install eslint <files>`. Require broader regression tests and `npm run build` for consequential application changes, especially shared editing, validation and source-safety logic, and when the task's acceptance gates require them. Use appropriately scoped checks for small or documentation-only changes; the full serial command is `node --test --test-concurrency=1 "tests/*.test.mjs"`.
 - **Risk-based regression levels.** Choose the level from the change's actual risk, not its size, and always verify the directly affected critical behaviour.
   1. **Focused:** documentation, styling-only changes and small isolated fixes. Run the relevant targeted checks; do not run full regression suites unnecessarily.
@@ -108,6 +109,7 @@ These rules apply to every module: shell, Validator, Rettinger, FOTO, Data Table
 
 ## Completion and Git
 
+- Every investigation, planning and implementation completion report must include this statement, even when the task does not directly involve export functionality: «Gemini VA testing limitation: No dedicated Gemini VA test environment is available. Acceptance testing is restricted to GMI Validator and independent inspection of exported files. Production database imports must not be used for testing.»
 - At the start, verify repository, branch, HEAD and working-tree status. Preserve existing changes and concurrent agents' files. Avoid shared build output or servers in use by another task; use an isolated workspace when necessary.
 - Do not automatically synchronize or change branches. Do not reset, clean, stash, restore or overwrite others' changes. Commit, push, merge, rebase, deploy or change Git refs only when authorized by the user. When a commit is authorized, stage only this task's files.
 - Save a concise, uniquely timestamped report in `docs/agent-reports/`; mark planning drafts clearly. Include scope/outcome, changed files, commands/results, deviations, remaining risks/manual acceptance, and Git status/publication actions. Separate observed facts from recommendations and unverified assumptions. Keep detailed feature decisions there rather than expanding this file.
