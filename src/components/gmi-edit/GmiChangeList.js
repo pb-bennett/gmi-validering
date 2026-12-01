@@ -1,6 +1,6 @@
 'use client';
 
-import { CaretRightIcon, TrashIcon } from '@phosphor-icons/react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { formatGmiChangeTime, gmiChangeSetCellViews, gmiHyperlinkTransferSummary, gmiSkipReasonLabel, describeGmiObject, summarizeGmiChangeSet } from '@/lib/gmiEditView.mjs';
 import { Lexeme } from './GmiObjectEditor';
 
@@ -25,14 +25,14 @@ export function GmiHyperlinkTransferRows({ summary, onSelectObject, changeSetId 
   </div>;
 }
 
-const undoneCount = (count) => `${count} angret ${count === 1 ? 'retting' : 'rettinger'} kan gjøres om`;
+const undoneCount = (count) => `${count} ${count === 1 ? 'angret handling' : 'angrede handlinger'} kan gjøres om`;
 
 /** The next redo as a visible action while editing is possible; otherwise only the count. */
 function RedoHint({ redoCount, redoLabel, onRedo, className }) {
   if (!redoCount) return null;
   if (!onRedo || !redoLabel) return <p className={className}>{undoneCount(redoCount)}.</p>;
   return <p className={className}>
-    <button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-redo="changes" onClick={onRedo}>Gjør om: {redoLabel}</button>
+    <button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-redo="changes" onClick={onRedo}>{redoLabel}</button>
     {redoCount > 1 && <> · {undoneCount(redoCount)}</>}
   </p>;
 }
@@ -43,7 +43,7 @@ function RedoHint({ redoCount, redoLabel, onRedo, className }) {
  * their small field table; multi-object corrections show a summary, and their
  * object-by-object values open in the right inspector («Vis detaljer»).
  */
-export default function GmiChangeList({ changeSets, redoCount, redoLabel, onRedo, effective, activeChangeSetId, detailChangeSetId, editable, onSelectObject, onDiscard, onShowDetail }) {
+export default function GmiChangeList({ changeSets, redoCount, redoLabel, onRedo, effective, activeChangeSetId, detailChangeSetId, editable, onSelectObject, renderDiscard, onShowDetail }) {
   // Opted out of the React Compiler: it turns optional chains on nullable session views (`view?.x`)
   // into non-optional memo dependencies and crashes before a session exists. Derived values are
   // memoized explicitly per published editing revision instead.
@@ -71,9 +71,7 @@ export default function GmiChangeList({ changeSets, redoCount, redoLabel, onRedo
               <p className="gmi-edit-change-label">{changeSet.label || changeSet.id}</p>
               <p className="gmi-edit-muted">{[ORIGIN[changeSet.origin] || 'Retting', formatGmiChangeTime(changeSet.createdAt), changeSet.id].filter(Boolean).join(' · ')}</p>
             </div>
-            {editable && <button type="button" className="gmi-edit-icon-text gmi-focus-ring" aria-label={`Forkast ${changeSet.label || changeSet.id}`} onClick={() => onDiscard(changeSet.id)}>
-              <TrashIcon size={14} aria-hidden="true" /> Forkast
-            </button>}
+            {editable && renderDiscard(changeSet)}
           </div>
           {transfer && <GmiHyperlinkTransferRows summary={transfer} changeSetId={changeSet.id} onSelectObject={onSelectObject} />}
           {compact && <p className="gmi-edit-change-summary">{summary.uniform

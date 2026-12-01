@@ -228,9 +228,26 @@ test('Rettinger draft guard: reset, FOTO switch, leaving for layer removal and f
       });
 
       await t.test('draft-only reset confirmed: the draft is the only thing to decide, then the reset proceeds', async () => {
+        const beforeDiscard = await u.snapshot();
+        await u.clickButton('Forkast alle', workspace);
+        await browser.waitFor(draftDialog);
+        assert.equal(await browser.evaluate('document.activeElement.textContent.trim()'), 'Avbryt');
+        await u.clickButton('Avbryt', draftDialog);
+        await browser.waitFor(`!${draftDialog}`);
+        assert.deepEqual(await u.snapshot(), beforeDiscard);
+        await u.clickButton('Forkast alle', workspace);
+        await browser.waitFor(draftDialog);
+        await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+        await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+        await browser.waitFor(`!${draftDialog}`);
+        assert.deepEqual(await u.snapshot(), beforeDiscard);
         await u.clickButton('Forkast alle', workspace);
         await browser.waitFor(draftDialog);   // the shared confirmation dialog, here for «Forkast alle»
         await u.clickButton('Forkast alle', draftDialog);
+        await browser.waitFor(`!${workspace}.querySelector('[data-gmi-edit-counts]')`);
+        await u.clickButton('Angre', `${workspace}.querySelector('[role="status"]')`);
+        await browser.waitFor(`${workspace}.querySelector('[data-gmi-edit-counts]')`);
+        await browser.evaluate(`${workspace}.querySelector('[aria-label="Gjør om retting"]').click()`);
         await browser.waitFor(`!${workspace}.querySelector('[data-gmi-edit-counts]')`);
         await u.edit('Merknad', 'Nytt utkast');
         await browser.waitFor(`${row('Merknad')}.dataset.state === 'draft'`);

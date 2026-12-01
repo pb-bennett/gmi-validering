@@ -258,7 +258,7 @@ test('undo, redo, discard one and discard all recompute effective values from th
   assert.equal(u2.stateKey, a.stateKey);
   const r1 = redoGmiEdit(u2).session;
   assert.equal(cellOf(r1, 0, 'SDR').proposed, '17.0');
-  assert.deepEqual(r1.redo.map((changeSet) => changeSet.label), ['C']);
+  assert.deepEqual(r1.redo.map((operation) => operation.changeSet.label), ['C']);
   const r2 = redoGmiEdit(r1).session;
   assert.equal(r2.stateKey, c.stateKey);
   assert.equal(redoGmiEdit(r2).code, 'nothing-to-redo');
@@ -278,8 +278,19 @@ test('undo, redo, discard one and discard all recompute effective values from th
   assert.equal(cellOf(discardB, 0, 'SDR').proposed, '11.0');
   assert.equal(discardGmiChangeSet(c, 'cs-99').code, 'change-set-not-found');
 
+  for (const entry of c.changeSets) {
+    const removed = discardGmiChangeSet(c, entry.id).session;
+    const restored = undoGmiEdit(removed).session;
+    assert.equal(restored.changeSets, c.changeSets);
+    assert.equal(restored.stateKey, c.stateKey);
+    assert.equal(redoGmiEdit(restored).session.changeSets, removed.changeSets);
+  }
+
   // Undo everything / discard all: identical to the original bytes.
   const all = discardAllGmiEdits(c);
+  const restoredAll = undoGmiEdit(all.session).session;
+  assert.equal(restoredAll.changeSets, c.changeSets);
+  assert.equal(redoGmiEdit(restoredAll).session.changeSets, all.session.changeSets);
   assert.deepEqual(all.discarded, ['cs-1', 'cs-2', 'cs-3']);
   for (const empty of [all.session, undoGmiEdit(undoGmiEdit(u1).session).session]) {
     const proposed = getGmiProposedState(empty, { cache });
@@ -287,7 +298,7 @@ test('undo, redo, discard one and discard all recompute effective values from th
     assert.equal(proposed.verification, null);
     assert.equal(sha256Hex(getGmiProposedBytes(proposed)), sha256Hex(bytes));
   }
-  assert.equal(undoGmiEdit(all.session).code, 'nothing-to-undo');
+  assert.equal(undoGmiEdit(undoGmiEdit(undoGmiEdit(u1).session).session).code, 'nothing-to-undo');
   // Earlier session values are untouched by all of this.
   assert.deepEqual(c.changeSets.map((changeSet) => changeSet.label), ['A', 'B', 'C']);
 });

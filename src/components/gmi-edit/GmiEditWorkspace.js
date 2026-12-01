@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, TableIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, TableIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import {
   describeGmiEditStatus, gmiChangeSetCells, gmiChangeSetDependents, gmiEditDownloadState, gmiEditMessage,
   gmiChangeSetTableScope, gmiObjectKey, gmiObjectFocusIntent, scopeToTableTab, summarizeGmiEditCounts, GMI_EDIT_TABLE_VIEWS,
 } from '@/lib/gmiEditView.mjs';
+import { isGmiHyperlinkTransferSet } from '@/lib/gmi-edit/index.mjs';
 import PhotoIconButton from '@/components/photos/PhotoIconButton';
 import useGmiEditLayer from './useGmiEditLayer';
 import GmiObjectEditor from './GmiObjectEditor';
@@ -53,7 +54,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const [activeChangeSetId, setActiveChangeSetId] = useState(null);
   const [pending, setPending] = useState(null);   // { title, body, confirmLabel, run }
   const [exportOpen, setExportOpen] = useState(false);
-  const [notice, setNotice] = useState(null);   // { tone, text, redoId? }
+  const [notice, setNotice] = useState(null);   // { tone, text, redoOperation?, undoOperation? }
   const [softFocusNotice, setSoftFocusNotice] = useState(null);
   const noticeRef = useRef(null), focusNotice = useRef(false);
   const [formRevision, setFormRevision] = useState(0);
@@ -260,18 +261,18 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     setNotice({ tone: 'ok', text, ...extra });
     return true;
   };
-  const labelOf = (id) => view?.changeSets.find((changeSet) => changeSet.id === id)?.label
-    || view?.redo.find((changeSet) => changeSet.id === id)?.label || id;
-  const firstObjectOf = (id) => {
-    const changeSet = [...(view?.changeSets || []), ...(view?.redo || [])].find((entry) => entry.id === id);
+  const undoOperation = view?.undo;
+  const redoOperation = view?.redo.at(-1);
+  const operationLabel = (operation) => operation.kind === 'discard-all' ? 'alle rettinger' : operation.changeSet.label || operation.changeSet.id;
+  const historyLabel = (action, operation) => `${action}${operation.kind === 'stage' ? '' : ' forkasting'}: ${operationLabel(operation)}`;
+  const firstObjectOf = (changeSet) => {
     const cell = changeSet ? gmiChangeSetCells(changeSet)[0] : null;
     return cell ? { scope: cell.scope, sourceIndex: cell.sourceIndex } : null;
   };
   const undo = ({ reveal = true } = {}) => {
-    const id = view?.changeSets.at(-1)?.id, label = labelOf(id), target = firstObjectOf(id);
-    // The notice offers «Gjør om» while this entry is next on the redo stack.
-    const ok = runTransition(gmiEditSessions.undo(view.handle), `Angret: ${label}`, { redoId: id });
-    if (ok && target && reveal) select(target, null);
+    const ok = runTransition(gmiEditSessions.undo(view.handle), historyLabel('Angret', undoOperation), { redoOperation: undoOperation });
+    const target = firstObjectOf(undoOperation.changeSet);
+    if (ok && target && reveal) select(target, undoOperation.kind === 'discard' ? undoOperation.changeSet.id : null);
     return ok;
   };
   /** Open one history entry's details in the right inspector (through the draft guard). */
@@ -304,14 +305,16 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     // A staged batch's «Angre» unmounts with its details: keyboard focus continues on the undo notice («Gjør om»).
     return <GmiChangeSetDetail key={changeSet.id} layerId={layerId} changeSet={changeSet} number={index + 1} effective={view.effective}
       downloadState={gmiEditDownloadState(status) === 'downloaded' ? 'downloaded' : 'unsaved'} editable={editable}
-      isLast={index === view.changeSets.length - 1} variant={variant}
+      isLast={undoOperation?.kind === 'stage' && undoOperation.changeSet === changeSet} variant={variant}
       onSelectObject={(target, id) => select(target, id)} onShowProposed={showProposed}
       onCheckInValidator={variant === 'staged' ? validatorCheck(changeSet) : null}
-      onUndo={() => { if (undo({ reveal: false }) && variant === 'staged') focusNotice.current = true; }} onDiscard={discard} onClose={variant === 'history' ? () => setDetailId(null) : undefined} />;
+      onUndo={() => { if (undo({ reveal: false }) && variant === 'staged') focusNotice.current = true; }} renderDiscard={renderDiscard} onClose={variant === 'history' ? () => setDetailId(null) : undefined} />;
   };
   const redo = () => {
-    const id = view?.redo.at(-1)?.id, label = labelOf(id), target = firstObjectOf(id);
-    if (runTransition(gmiEditSessions.redo(view.handle), `Gjort om: ${label}`) && target) select(target, id);
+    const target = firstObjectOf(redoOperation.changeSet);
+    if (runTransition(gmiEditSessions.redo(view.handle), historyLabel('Gjort om', redoOperation)) && target) {
+      select(target, redoOperation.kind === 'stage' ? redoOperation.changeSet.id : null);
+    }
   };
   /** Contextual «Gjør om» (notice, Endringer): the footer redo, then keep keyboard focus on the result. */
   const redoInContext = () => { focusNotice.current = true; redo(); };
@@ -322,10 +325,11 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   // S5/T2: after a successful stage the Data Table shows Foreslått, unless the user chose Original.
   const showStagedResult = () => useStore.getState().showGmiEditProposedAfterStage(layerId);
   const discard = (id) => {
+    const label = view.changeSets.find((entry) => entry.id === id)?.label || id;
     const dependents = gmiChangeSetDependents(view.changeSets, id);
     const perform = () => {
       const result = gmiEditSessions.discard(view.handle, id);
-      runTransition(result, `Forkastet: ${labelOf(id)}${dependents.length ? '. Senere rettinger er beholdt; kontroller dem.' : ''}`);
+      runTransition(result, `Forkastet: ${label}${dependents.length ? '. Senere rettinger er beholdt; kontroller dem.' : ''}`, { undoOperation: result.session?.undo.at(-1) });
       if (activeChangeSetId === id) setActiveChangeSetId(null);
       if (detailId === id) setDetailId(null);
     };
@@ -333,7 +337,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     setPending({
       title: 'Forkaste en tidligere retting?',
       body: <>
-        <p>«{labelOf(id)}» kan være forutsetningen for senere rettinger. De blir <strong>ikke</strong> forkastet automatisk:</p>
+        <p>«{label}» kan være forutsetningen for senere rettinger. De blir <strong>ikke</strong> forkastet automatisk:</p>
         <ul className="gmi-edit-unsaved-layers">{dependents.map((entry) => <li key={entry.id}>{entry.label || entry.id}
           {entry.reasons.includes('same-object') ? ' – retter samme objekt' : ''}{entry.reasons.includes('conflict') ? ' – erstattet verdier fra denne' : ''}
           {entry.reasons.includes('eligibility') ? ' – utvalget ble beregnet med denne rettingen' : ''}</li>)}</ul>
@@ -343,11 +347,26 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       run: perform,
     });
   };
+  const renderDiscard = (changeSet) => {
+    const label = `Forkast ${changeSet.label || changeSet.id}`;
+    const laterTransfer = isGmiHyperlinkTransferSet(changeSet) &&
+      view.changeSets.slice(view.changeSets.indexOf(changeSet) + 1).some(isGmiHyperlinkTransferSet);
+    if (laterTransfer) return <PhotoIconButton icon={TrashIcon} size={14} label={label}
+      tooltip={gmiEditMessage('transfer-set-has-later-transfers')} unavailable />;
+    return <button type="button" className="gmi-edit-icon-text gmi-focus-ring" aria-label={label} onClick={() => discard(changeSet.id)}>
+      <TrashIcon size={14} weight="regular" aria-hidden="true" /> Forkast
+    </button>;
+  };
+  const movedLinks = view?.changeSets.findLast(isGmiHyperlinkTransferSet)?.transfers.length || 0;
   const discardAll = () => setPending({
     title: 'Forkaste alle rettinger?',
-    body: <p>Alle {view.changeSets.length} rettinger for laget fjernes{status?.unsaved ? ', og de er ikke lastet ned' : ''}. Angre-historikken tømmes også. Originalfilen endres ikke.</p>,
+    body: <p>Alle {view.changeSets.length} rettinger for laget fjernes{status?.unsaved ? ', og de er ikke lastet ned' : ''}.{movedLinks > 0 && ` Forkastingen omfatter ${movedLinks} ${movedLinks === 1 ? 'flyttet bildelenke' : 'flyttede bildelenker'}.`} Du kan angre forkastingen.</p>,
     confirmLabel: 'Forkast alle',
-    run: () => { runTransition(gmiEditSessions.discardAll(view.handle), 'Alle rettinger er forkastet.'); setActiveChangeSetId(null); },
+    run: () => {
+      const result = gmiEditSessions.discardAll(view.handle);
+      runTransition(result, 'Alle rettinger er forkastet.', { undoOperation: result.session?.undo.at(-1) });
+      setActiveChangeSetId(null);
+    },
   });
 
   if (!layer) return null;
@@ -355,8 +374,8 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const detailChangeSet = detailId ? view?.changeSets.find((changeSet) => changeSet.id === detailId) || null : null;
   const counts = summarizeGmiEditCounts(status);
   const downloadState = gmiEditDownloadState(status);
-  // Stage, discard and discard-all clear the redo stack; another undo/redo changes its top.
-  const noticeRedo = Boolean(notice?.redoId && editable && view?.redo.at(-1)?.id === notice.redoId);
+  const noticeRedo = editable && redoOperation && notice?.redoOperation === redoOperation;
+  const noticeUndo = editable && undoOperation && notice?.undoOperation === undoOperation;
   const problem = openError && descriptor?.state !== 'editable' && descriptor?.state !== 'read-only' && descriptor?.state !== 'error' ? gmiEditMessage(openError) : null;
 
   return <section className="gmi-edit-workspace" aria-label="Rettinger" data-gmi-edit-state={descriptor?.state || 'none'}>
@@ -381,7 +400,10 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
       {problem && <p className="gmi-edit-message" data-tone="error" role="alert">{problem}</p>}
       {softFocusNotice && <p className="gmi-edit-message" data-gmi-soft-focus-notice role="status">{softFocusNotice}</p>}
       {notice && <p ref={noticeRef} tabIndex={-1} className="gmi-edit-message gmi-edit-notice" data-tone={notice.tone} role="status">{notice.text}
-        {noticeRedo && <>{' '}<button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-redo="notice" onClick={redoInContext}>Gjør om</button></>}</p>}
+        {noticeRedo && <>{' '}<button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-redo="notice" onClick={redoInContext}>Gjør om</button></>}
+        {noticeUndo && <>{' '}<button type="button" className="gmi-edit-link gmi-focus-ring" data-gmi-context-undo="notice" onClick={() => {
+          focusNotice.current = true; undo();
+        }}>Angre</button></>}</p>}
     </header>
     <GmiFullValidation view={view} layerId={layerId} guard={guard} effective={effective} />
     <div className="gmi-edit-tabs" role="tablist" aria-label="Rettinger">
@@ -394,17 +416,17 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     <div className="gmi-edit-body">
       {tab === 'filter' ? <GmiLayerFilters layerId={layerId} layer={layer} status={status} effective={effective} />
         : <GmiChangeList changeSets={view?.changeSets || []} redoCount={view?.redo.length || 0} effective={view?.effective}
-          redoLabel={view?.redo.length ? labelOf(view.redo.at(-1).id) : null} onRedo={editable && view?.summary.canRedo ? redoInContext : undefined} activeChangeSetId={activeChangeSetId}
+          redoLabel={redoOperation ? historyLabel('Gjør om', redoOperation) : null} onRedo={editable && view?.summary.canRedo ? redoInContext : undefined} activeChangeSetId={activeChangeSetId}
           detailChangeSetId={batchInspector ? null : detailChangeSet?.id || null} editable={editable} onSelectObject={(target, id) => select(target, id)}
-          onDiscard={discard} onShowDetail={view ? showChangeSet : undefined} />}
+          renderDiscard={renderDiscard} onShowDetail={view ? showChangeSet : undefined} />}
     </div>
     <footer className="gmi-edit-footer">
       <div className="gmi-edit-history">
-        <PhotoIconButton icon={ArrowArcLeftIcon} label="Angre siste retting" tooltip={view?.summary.canUndo ? `Angre: ${labelOf(view.changeSets.at(-1).id)}` : 'Ingenting å angre'}
+        <PhotoIconButton icon={ArrowArcLeftIcon} label="Angre siste retting" tooltip={view?.summary.canUndo ? historyLabel('Angre', undoOperation) : 'Ingenting å angre'}
           unavailable={!editable || !view?.summary.canUndo} onClick={undo} />
-        <PhotoIconButton icon={ArrowArcRightIcon} label="Gjør om retting" tooltip={view?.summary.canRedo ? `Gjør om: ${labelOf(view.redo.at(-1).id)}` : 'Ingenting å gjøre om'}
+        <PhotoIconButton icon={ArrowArcRightIcon} label="Gjør om retting" tooltip={view?.summary.canRedo ? historyLabel('Gjør om', redoOperation) : 'Ingenting å gjøre om'}
           unavailable={!editable || !view?.summary.canRedo} onClick={redo} />
-        {editable && view.changeSets.length > 0 && <button type="button" className="gmi-edit-link" onClick={discardAll}>Forkast alle</button>}
+        {editable && view.changeSets.length > 0 && <button type="button" className="gmi-edit-link gmi-focus-ring" onClick={discardAll}>Forkast alle</button>}
       </div>
       <button type="button" className="gmi-primary-control gmi-focus-ring gmi-edit-download" disabled={!editable} onClick={() => guard(() => setExportOpen(true))}
         title={editable ? undefined : 'Filen kan ikke lastes ned som revidert GMI fordi den ikke kan rettes sikkert.'}>

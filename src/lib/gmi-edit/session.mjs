@@ -2,7 +2,7 @@
 //
 // A session is an immutable value:
 //   { kind, document, layerId, editable, changeSets (ordered, active),
-//     redo (stack, last = next to redo), stateKey }
+//     undo and redo operation stacks, stateKey }
 // Every transition (stage, undo, redo, discard, discard all) returns a new
 // session and leaves the previous one and the source document untouched, so
 // state transitions are deterministic and testable without React or Zustand.
@@ -70,14 +70,15 @@ export const isGmiEditSession = (value) => sessions.has(value);
 
 const stateKeyOf = (changeSets) => JSON.stringify(changeSets.map((changeSet) => changeSet.id));
 
-function makeSession(lineage, changeSets, redo) {
+function makeSession(lineage, changeSets, undo = [], redo = []) {
   const session = Object.freeze({
     kind: 'gmi-edit-session',
     document: lineage.document,
     layerId: lineage.layerId,
     editable: lineage.document.editable,
-    changeSets: Object.freeze([...changeSets]),
-    redo: Object.freeze([...redo]),
+    changeSets: Object.freeze(changeSets),
+    undo: Object.freeze(undo),
+    redo: Object.freeze(redo),
     stateKey: stateKeyOf(changeSets),
   });
   sessions.set(session, { lineage });
@@ -92,7 +93,7 @@ function makeSession(lineage, changeSets, redo) {
 export function createGmiEditSession(document, { layerId = 'gmi-edit-session' } = {}) {
   if (!isGmiSourceDocument(document)) throw new TypeError('createGmiEditSession expects a GmiSourceDocument');
   if (typeof layerId !== 'string' || !layerId.trim()) throw new TypeError('layerId must be a non-empty string');
-  return makeSession({ document, layerId, nextSequence: 1 }, [], []);
+  return makeSession({ document, layerId, nextSequence: 1 }, []);
 }
 
 function effectiveState(session) {
@@ -344,7 +345,7 @@ export function stageGmiHyperlinkTransferSet(session, transferSet) {
   if (provenance.stateKey !== session.stateKey) return fail('stale-change-set');
   if (session.changeSets.includes(transferSet)) return fail('already-staged');
   if ((transferSet.basis.previousTransferSetId ?? null) !== (effectiveState(session).transfer?.id ?? null)) return fail('stale-transfer-basis');
-  return Object.freeze({ ok: true, session: makeSession(lineage, [...session.changeSets, transferSet], []), staged: true });
+  return Object.freeze({ ok: true, session: recordOperation(session, lineage, 'stage', [...session.changeSets, transferSet], { changeSet: transferSet }), staged: true });
 }
 
 // ------------------------------------------------------------- transitions
@@ -364,38 +365,37 @@ export function stageGmiChangeSet(session, changeSet) {
   if (session.changeSets.some((active) => active.id === changeSet.id)) return fail('already-staged');
   if (changeSet.cells.some((cell) => isGmiFieldEditReservedColumn(cell.field))) return fail('field-owned-by-photo-delivery');
   if (!changeSet.cells.length) return Object.freeze({ ok: true, session, staged: false, reason: 'no-effective-cells' });
-  return Object.freeze({ ok: true, session: makeSession(lineage, [...session.changeSets, changeSet], []), staged: true });
+  return Object.freeze({ ok: true, session: recordOperation(session, lineage, 'stage', [...session.changeSets, changeSet], { changeSet: changeSet }), staged: true });
 }
 
-export const canUndoGmiEdit = (session) => session.changeSets.length > 0;
+function recordOperation(session, lineage, kind, after, detail = {}) {
+  const operation = Object.freeze({ kind, before: session.changeSets, after: Object.freeze(after), ...detail });
+  return makeSession(lineage, operation.after, [...session.undo, operation]);
+}
+
+export const canUndoGmiEdit = (session) => session.undo.length > 0;
 export const canRedoGmiEdit = (session) => session.redo.length > 0;
 
-/** Remove the last active ChangeSet onto the redo stack. */
 export function undoGmiEdit(session) {
   const lineage = lineageOf(session);
-  if (!session.changeSets.length) return fail('nothing-to-undo');
-  const last = session.changeSets.at(-1);
-  return Object.freeze({ ok: true, session: makeSession(lineage, session.changeSets.slice(0, -1), [...session.redo, last]), changeSetId: last.id });
+  const operation = session.undo.at(-1);
+  if (!operation) return fail('nothing-to-undo');
+  if (session.changeSets !== operation.after) return fail('stale-change-set');
+  return Object.freeze({ ok: true, session: makeSession(lineage, operation.before, session.undo.slice(0, -1), [...session.redo, operation]), changeSetId: operation.changeSet?.id });
 }
 
-/** Re-apply the most recently undone ChangeSet. */
 export function redoGmiEdit(session) {
   const lineage = lineageOf(session);
-  if (!session.redo.length) return fail('nothing-to-redo');
-  const next = session.redo.at(-1);
-  // Undo restores exactly the state the set was built on; anything else
-  // (which the transitions here cannot produce) is refused.
-  if (historyProvenance(next)?.stateKey !== session.stateKey) return fail('stale-change-set');
-  return Object.freeze({ ok: true, session: makeSession(lineage, [...session.changeSets, next], session.redo.slice(0, -1)), changeSetId: next.id });
+  const operation = session.redo.at(-1);
+  if (!operation) return fail('nothing-to-redo');
+  if (session.changeSets !== operation.before ||
+      (operation.kind === 'stage' && historyProvenance(operation.changeSet)?.stateKey !== session.stateKey)) {
+    return fail('stale-change-set');
+  }
+  return Object.freeze({ ok: true, session: makeSession(lineage, operation.after, [...session.undo, operation], session.redo.slice(0, -1)), changeSetId: operation.changeSet?.id });
 }
 
-/**
- * Remove one active ChangeSet (anywhere in the history). Effective values are
- * recomputed from the remaining sets. The redo stack is cleared because its
- * sets were built on a history that no longer exists. `affected` lists later
- * sets whose conflict decisions referred to the discarded set (their cells
- * are not widened; skipped cells stay skipped).
- */
+/** Remove an active set while retaining the original conflict decisions of later sets. */
 export function discardGmiChangeSet(session, changeSetId) {
   const lineage = lineageOf(session);
   const index = session.changeSets.findIndex((changeSet) => changeSet.id === changeSetId);
@@ -406,13 +406,14 @@ export function discardGmiChangeSet(session, changeSetId) {
   const affected = session.changeSets.slice(index + 1)
     .filter((changeSet) => changeSet.conflicts.some((conflict) => conflict.with.includes(changeSetId)))
     .map((changeSet) => changeSet.id);
-  return Object.freeze({ ok: true, session: makeSession(lineage, remaining, []), discarded: changeSetId, affected: Object.freeze(affected) });
+  return Object.freeze({ ok: true, session: recordOperation(session, lineage, 'discard', remaining, { changeSet: session.changeSets[index], index }), discarded: changeSetId, affected: Object.freeze(affected) });
 }
 
-/** Forkast alle: back to the original delivery, no redo. */
+/** Forkast alle removes the active sets as one operation. */
 export function discardAllGmiEdits(session) {
   const lineage = lineageOf(session);
-  return Object.freeze({ ok: true, session: makeSession(lineage, [], []), discarded: Object.freeze(session.changeSets.map((changeSet) => changeSet.id)) });
+  const next = session.changeSets.length ? recordOperation(session, lineage, 'discard-all', []) : session;
+  return Object.freeze({ ok: true, session: next, discarded: Object.freeze(session.changeSets.map((changeSet) => changeSet.id)) });
 }
 
 // -------------------------------------------------------------- inspection

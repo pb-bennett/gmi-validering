@@ -328,6 +328,20 @@ test('Preview finding 06: Kun GMI binds a byte-identical proposal to the recreat
     assert.equal((await plan(f)).gmiSummary.hyperlinkTransfer.transferSetId, transfer.id);
   });
 
+  await t.test('Forkast then Angre restores the identical transfer and Kun GMI bytes', async () => {
+    const f = await fixture();
+    const transfer = move(f);
+    const before = await bytes(f);
+    const fotoKey = deliveryKey(f);
+    assert(f.registry.discard(f.handle, transfer.id).ok);
+    assert(f.registry.undo(f.handle).ok);
+    assert.equal(f.history().changeSets.at(-1), transfer);
+    const restored = await plan(f);
+    assert.equal(restored.gmiSummary.hyperlinkTransfer.transferSetId, transfer.id);
+    assert.deepEqual(getDeliveryGmiBytes(restored), before);
+    assert.equal(deliveryKey(f), fotoKey);
+  });
+
   for (const scenario of ['Forkast and save', 'Forkast, GML → GMI and save', 'Angre and save', 'Forkast and choose a different KRN']) {
     await t.test(scenario, async () => {
       const f = await fixture();

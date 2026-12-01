@@ -259,7 +259,8 @@ test('stage, undo, redo and discard go through M2 and publish lightweight status
   const cleared = h.registry.discardAll(handle);
   assert.equal(cleared.status.changeSetCount, 0);
   assert.equal(cleared.status.unsaved, false);
-  assert.equal(h.registry.undo(handle).code, 'nothing-to-undo');
+  assert.equal(h.registry.undo(handle).status.changeSetCount, 1);
+  assert.equal(h.registry.redo(handle).status.changeSetCount, 0);
   const revisions = statuses().map((status) => status.revision);
   assert.deepEqual(revisions, [...revisions].sort((x, y) => x - y), 'revisions increase');
   for (const status of statuses()) {

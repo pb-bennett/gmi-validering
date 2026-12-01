@@ -379,6 +379,24 @@ test('FOTO changes after the commit turn the transfer view into a conflict; undo
   assert.equal(photoHyperlinkTransferView(f.owners).status, 'none');
 });
 
+test('restoring a discarded move after a FOTO change is allowed but blocks every export', async () => {
+  const f = await LOK_SLU();
+  assert(f.commit([f.move(293, 'SYNT_LOK_B.png', 108)]).ok);
+  const moved = photoHyperlinkTransferView(f.owners).occurrences[0];
+  const transfer = f.history().changeSets.at(-1);
+  assert(f.registry.discard(f.handle, transfer.id).ok);
+  assert.equal(photoHyperlinkTransferView(f.owners).status, 'none');
+  assert(f.session.setDeliveryIntent(f.layerId, [moved.photoId], 'transfer').ok);
+  assert(f.registry.undo(f.handle).ok);
+  assert.equal(f.history().changeSets.at(-1), transfer);
+  assert.equal(photoHyperlinkTransferView(f.owners).status, 'conflict');
+  for (const mode of ['gmi-only', 'photos-only', 'split', 'combined']) {
+    const snapshot = captureDeliverySnapshot({ ...f.owners, mode, handle: mode === 'photos-only' ? undefined : f.handle });
+    const plan = await buildDeliveryPlan(snapshot, { profile: 'gemini-legacy2019', crs: 'EPSG:25832', context: syntheticContext });
+    assert.equal(plan.status, 'blocked', mode);
+  }
+});
+
 // Batch 1B.3A (deliberate contract update): exports no longer refuse an active transfer; they compose it after
 // verifying its FOTO state (tests/photoHyperlinkTransferExport.test.mjs). What stays: earlier plans become stale, the
 // unattested low-level field export refuses, and undo restores the untransferred export.

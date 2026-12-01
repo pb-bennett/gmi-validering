@@ -58,6 +58,7 @@ export default function useGmiEditLayer(layerId, { autoOpen = false } = {}) {
       session: resolved.session,
       summary: inspected.summary,
       changeSets: inspected.changeSets,
+      undo: resolved.session.undo.at(-1),
       redo: resolved.session.redo,
       changedCells: inspected.cells.changed,
       effective,
