@@ -4,7 +4,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { deliveryFixture, DATE } from './helpers/deliveryFixtures.mjs';
 import { syntheticContext } from './helpers/photoExportFixtures.mjs';
 import { buildDeliveryPlan, buildDeliveryPackage, getDeliveryGmiBytes, getDeliveryGml } from '../src/lib/delivery/index.mjs';
-import { deliveryDiagnostics, deliveryReport, deliverySummary, deliveryExclusionNote } from '../src/lib/delivery/deliveryWizard.mjs';
+import { deliveryDiagnostics, deliveryReport, deliverySummary, deliveryOmissionLines } from '../src/lib/delivery/deliveryWizard.mjs';
 import { deliveryInventory, deliveryAttachmentDestinations } from '../src/lib/delivery/deliveryInventory.mjs';
 
 const ready = (plan) => assert.equal(plan.status, 'ready', JSON.stringify(plan.errors));
@@ -106,7 +106,10 @@ test('all shared occurrences excluded: one file omitted, unlinked defaults count
     for (const mode of ['gmi-only', 'photos-only']) {
       const p = await f.plan(mode); ready(p);
       assert.equal(p.photoDelivery.ignoredExclusions, 2); assert.equal(p.counts.excludedReferences, 0);
-      assert(deliveryReport({ plan: p }).includes(deliveryExclusionNote(mode, 2)));
+      assert.deepEqual(p.photoDelivery.omittedChoices.excluded, { photos: 1, placements: 2 });
+      const report = deliveryReport({ plan: p });
+      assert.match(report, /1 bilde \(2 plasseringer\) har valget «Ikke med i leveransen»/);
+      for (const line of deliveryOmissionLines(mode, p.photoDelivery.omittedChoices)) assert(report.includes(line));
       if (mode === 'gmi-only') {
         assert.deepEqual(getDeliveryGmiBytes(p), f.bytes); assert.equal(p.attachments.length, 0);
       } else {

@@ -158,7 +158,7 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
         await click(browser, 'Eksporter…');
         await browser.waitFor(`${exportDialog}?.querySelector('input[value=combined]:checked')`);
         await browser.evaluate(`${exportDialog}.querySelector('input[value=gmi-only]').click()`);
-        const ack = `${exportDialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
+        const ack = `${exportDialog}.querySelector('[data-delivery-acknowledgement]')`;
         await browser.waitFor(ack);
         assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-advance]').disabled`), true);
         await browser.evaluate(`${ack}.click()`);
@@ -285,9 +285,16 @@ FOTO list: ${await fotoRows()}`); });
         assert.notEqual(await fotoRows(), rowsBefore);
         await browser.evaluate(`${listRow('SYNT_TOPP_1.png')}.querySelector('.photo-workspace-row').click()`);
         await browser.waitFor(`document.querySelector('.photo-workspace-inspector')?.innerText.includes('Flyttet bildelenke')`);
-        const inspector = await browser.evaluate(`document.querySelector('.photo-workspace-inspector').innerText`);
-        assert.match(inspector, /Foreslått/); assert.match(inspector, /Original/);
-        await shot('save-foto-inspector-1366x768');
+        const header = `document.querySelector('.photo-inspector-header')`;
+        assert.deepEqual(await browser.evaluate(`Array.from(${header}.querySelectorAll('dt')).map((item) => item.textContent)`), ['Original', 'Foreslått']);
+        const [original, proposed] = await browser.evaluate(`Array.from(${header}.querySelectorAll('dd')).map((item) => item.textContent)`);
+        assert.match(original, /Punkt 293/);
+        assert.notEqual(original, proposed);
+        assert(await browser.evaluate(`${header}.nextElementSibling.matches('.photo-inspector-preview')`));
+        for (const [width, height] of [[1280, 720], [1366, 768]]) {
+          await size(width, height);
+          await shot(`finding-03-foto-inspector-${width}x${height}`);
+        }
         // Unrelated photograph: its delivery choice stays available.
         await browser.evaluate(`${listRow('SYNT_KUM_1.png')}.querySelector('.photo-workspace-row').click()`);
         await browser.waitFor(`document.querySelector('.photo-workspace-inspector [data-destination=excluded]') && !document.querySelector('.photo-workspace-inspector [data-destination=excluded]').disabled

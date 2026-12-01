@@ -134,7 +134,7 @@
 .photo-inspector-header { display: grid; gap: 6px; }
 .photo-occurrence-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
 .photo-occurrence-switcher > span { margin-right: 4px; color: var(--gmi-text-muted); }
-.photo-occurrence-switcher button { min-height: 28px; max-width: 100%; padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo-occurrence-switcher button { min-height: 28px; max-width: 100%; padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; overflow-wrap: anywhere; white-space: normal; }
 .photo-inspector-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .photo-inspector-chips li { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--gmi-surface-soft); border: 1px solid var(--gmi-border); }
 .photo-inspector-chip-staged { border-style: dashed !important; border-color: var(--gmi-interactive) !important; color: var(--gmi-interactive); font-weight: 600; }

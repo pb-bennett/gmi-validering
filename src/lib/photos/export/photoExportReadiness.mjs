@@ -1,7 +1,7 @@
 import { fullCaptureTime } from './exportContract.mjs';
 import { filenameCaptureTimeAdvisory, photoExportDiagnosticLabel } from './photoExportDiagnostics.mjs';
 import { photoMetadataOrigin } from '../photoPresentation.mjs';
-import { PHOTO_EXPORT_IMPORT_EVIDENCE, PHOTO_EXPORT_REQUIREMENTS, PHOTO_EXPORT_SCHEMA_REQUIREMENTS, evaluatePhotoExportRules, isValidExportDirection } from './photoExportRules.mjs';
+import { PHOTO_EXPORT_IMPORT_EVIDENCE, PHOTO_EXPORT_REQUIREMENTS, PHOTO_EXPORT_SCHEMA_REQUIREMENTS, evaluatePhotoExportRules, isValidExportDirection, photoCaptureTimeGap } from './photoExportRules.mjs';
 import { evidenceEligibility, evidenceValuesConflict } from '../photoEvidenceAdoption.mjs';
 import { isDefaultPhotoDirection } from '../photoDirection.mjs';
 
@@ -163,20 +163,19 @@ export function photoExportReadiness(photos, { profile, crs, context, now } = {}
   const captureItems = assets.map((photo) => ({ assetId: photo.assetId, photoId: photo.id, ...classifyCaptureTime(photo, requirement?.captureTime) }));
   const directionItems = placed.map((photo) => ({ occurrenceId: photo.id, assetId: photo.assetId, ...classifyDirection(photo) }));
 
-  const withoutFullTime = assets.filter((photo) => !fullCaptureTime(photo.captureMetadata?.captureTime));
-  const insufficientPrecision = withoutFullTime.filter((photo) => photo.captureMetadata?.captureTime).length;
+  const captureGap = photoCaptureTimeGap(assets.map((photo) => photo.captureMetadata?.captureTime));
   const withoutDirection = placed.filter((photo) => !isValidExportDirection(photo.direction?.current)).length;
   const contextGaps = blocking.filter((item) => item.code === 'invalid-context').map((item) => item.field);
 
   const gaps = [];
-  if (schema?.captureTime && withoutFullTime.length) gaps.push({ field: 'captureTime', count: withoutFullTime.length, missing: withoutFullTime.length - insufficientPrecision, insufficientPrecision });
+  if (schema?.captureTime && captureGap.count) gaps.push(captureGap);
   if (schema?.direction && withoutDirection) gaps.push({ field: 'direction', count: withoutDirection });
   if (schema?.context && contextGaps.length) gaps.push({ field: 'context', count: contextGaps.length });
   const assessed = Boolean(schema && placed.length);
 
   const deviations = [];
   // A state confirmed by a real import (A6) is not a deviation; any other recorded state is.
-  if (evidence?.missingCaptureTime && evidence.missingCaptureTime !== 'imported' && withoutFullTime.length) deviations.push({ field: 'captureTime', state: evidence.missingCaptureTime, count: withoutFullTime.length, referenceOnly: evidence.referenceOnly.includes('missingCaptureTime') });
+  if (evidence?.missingCaptureTime && evidence.missingCaptureTime !== 'imported' && captureGap.count) deviations.push({ field: 'captureTime', state: evidence.missingCaptureTime, count: captureGap.count, referenceOnly: evidence.referenceOnly.includes('missingCaptureTime') });
   if (evidence?.missingDirection && evidence.missingDirection !== 'imported' && withoutDirection) deviations.push({ field: 'direction', state: evidence.missingDirection, count: withoutDirection, referenceOnly: evidence.referenceOnly.includes('missingDirection') });
 
   const nowMs = now === undefined || now === null ? Number.NaN : new Date(now).getTime();

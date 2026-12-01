@@ -5,6 +5,7 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { gmiObjectContext } from '@/lib/photos/photoImportOutcome.mjs';
 import { PHOTO_DELIVERY_REASON_TEXT } from '@/lib/photos/photoDeliveryIntent.mjs';
 import { photoDeliveryOptions } from '@/lib/photos/photoDeliveryChoice.mjs';
+import { ADJUSTED_PHOTO_GMI_WARNING, photoHasGmiDeliveryAdjustment } from '@/lib/photos/photoPositionDeliveryPresentation.mjs';
 import { photoIsPlaced, photoMissingCaptureTime, photoMissingDirection } from '@/lib/photos/photoWorkspaceView.mjs';
 import PhotoDeliveryToggle from './PhotoDeliveryToggle';
 
@@ -36,7 +37,8 @@ export default function PhotoDeliveryControls({ photo, layerId, entry, assetDeli
   const exclusionNote = ['exclude', 'not-selected'].includes(entry.status)
     ? assetDelivery?.status === 'partial' ? 'Bare denne plasseringen er ikke med. Bildefilen er fortsatt med via andre plasseringer eller GMI-lenker.'
       : 'Plasseringen er ikke med i leveransen. Bildet beholdes i FOTO-arbeidsområdet.' : null;
-  const notes = exclusionNote || entry.proposed || entry.status === 'review' || reason || entry.ambiguousGmiReference || missing.length > 0;
+  const adjustedGmi = entry.status === 'keep-link' && photoHasGmiDeliveryAdjustment(photo);
+  const notes = exclusionNote || entry.proposed || entry.status === 'review' || reason || entry.ambiguousGmiReference || missing.length > 0 || adjustedGmi;
   const target = `${photo.originalFilename}${entry.linked ? ` · ${photoPlacementName(photo)}` : ''}`;
   return <section className="photo-inspector-section photo-delivery-section" aria-label="Samlet levering" data-delivery-status={entry.status}>
     <div className="photo-delivery-row">
@@ -45,6 +47,10 @@ export default function PhotoDeliveryControls({ photo, layerId, entry, assetDeli
     </div>
     {notes && <div id={notesId} className="photo-delivery-notes">
       {exclusionNote && <p className="photo-inspector-note">{exclusionNote}</p>}
+      {adjustedGmi && <p className="gmi-validation-panel flex items-start gap-1.5 rounded-lg border p-2" data-validation-tone="warning" data-adjusted-photo-gmi role="note">
+        <WarningIcon size={14} weight="regular" aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span>{ADJUSTED_PHOTO_GMI_WARNING}</span>
+      </p>}
       {entry.proposed && <p className="photo-inspector-note" data-delivery-proposed>{proposedNote(photo)}</p>}
       {entry.status === 'review' && <p className="photo-delivery-review" role="note"><WarningIcon size={14} weight="regular" aria-hidden="true" />
         <span><strong>Krever gjennomgang.</strong> {PHOTO_DELIVERY_REASON_TEXT[entry.reason] || 'Valget kan ikke brukes slik det er.'}</span></p>}

@@ -158,6 +158,29 @@ test('FOTO delivery defaults: GML round trip, move away from GMI point, immediat
     assert.equal(await browser.evaluate(`Boolean(${section}.querySelector('[data-delivery-proposed]'))`), false, 'a committed choice, no longer a proposal');
     assert.match(await browser.evaluate(`${inspector}.innerText`), /Kum 2/, 'GMI object relationship kept');
     await screenshot(browser, 'defaults-move-saved-1366x768');
+    await select('Kum 3');
+    const adjusted = () => browser.evaluate(`${inspector}.querySelector('.photo-inspector-status-row').innerText`);
+    const beforeSwitch = await adjusted();
+    const warning = `${section}.querySelector('[data-adjusted-photo-gmi]')`;
+    const chooseDestination = async (destination) => {
+      const option = `${section}.querySelector('[role=radio][data-destination=${destination}]')`;
+      await browser.evaluate(`${option}.click()`);
+      await browser.waitFor(`${option}.getAttribute('aria-checked') === 'true'`);
+    };
+    await chooseDestination('gmi');
+    assert.equal(await adjusted(), beforeSwitch);
+    assert.match(await browser.evaluate(`${warning}.innerText`), /Justert posisjon og retning beholdes i FOTO/);
+    for (const [width, height] of [[1280, 720], [1366, 768]]) {
+      await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await browser.evaluate(`${warning}.scrollIntoView({ block: 'nearest' })`);
+      await screenshot(browser, `finding-02-adjusted-gmi-${width}x${height}`);
+    }
+    await select('Kum 2');
+    await select('Kum 3');
+    assert(await browser.evaluate(`Boolean(${warning})`), 'warning survives inspector navigation');
+    await chooseDestination('gml');
+    assert.equal(await adjusted(), beforeSwitch);
+    assert.equal(await browser.evaluate(`Boolean(${warning})`), false);
 
     // Batch 2C follow-up: «Fyll inn manglende» with a direction for two untouched GMI defaults (Kum 4, Kum 5, standard
     // 0°) transfers them to GML in the same write and says so; Kum 1 (not selected) stays GMI.

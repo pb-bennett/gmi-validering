@@ -45,6 +45,12 @@ const NO_PROFILE = Object.freeze({ direction: 'optional', captureTime: 'required
 export const normalizeExportContext = (context) => Object.fromEntries(EXPORT_CONTEXT_FIELDS.map(({ key }) => [key, String(context?.[key] ?? '').trim()]));
 export const isValidExportDirection = (direction) => Number.isFinite(direction?.degrees) && direction.degrees >= 0 && direction.degrees < 360;
 
+export function photoCaptureTimeGap(acceptedTimes) {
+  const incomplete = acceptedTimes.filter((time) => !fullCaptureTime(time));
+  const insufficientPrecision = incomplete.filter(Boolean).length;
+  return { field: 'captureTime', count: incomplete.length, missing: incomplete.length - insufficientPrecision, insufficientPrecision };
+}
+
 // The one synchronous implementation of what blocks generation. Scope is placed occurrences and the assets they
 // refer to, so unplaced occurrences never block. Asset rules run once per asset, occurrence rules per occurrence.
 export function evaluatePhotoExportRules({ profile, crs, context, assets, occurrences }) {

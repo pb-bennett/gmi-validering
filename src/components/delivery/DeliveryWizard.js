@@ -8,13 +8,14 @@ import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { isLoadedGmiSurveyLayer, loadedGmiSources } from '@/lib/photos/loadedGmiSource.mjs';
 import { parseSourceFilename, exportFilenamePreview } from '@/lib/photos/export/photoExportNaming.mjs';
 import { committedDeliveryPhotoLayer, DEFAULT_PHOTO_EXPORT_CONFIG, photoExportConfigFor } from '@/lib/photos/photoExportConfig.mjs';
-import { photosBeingRead, photoReadingNote, photoCount, placementCount, photoCaptureTimeSchemaWarning } from '@/lib/photos/photoCompletion.mjs';
+import { photosBeingRead, photoReadingNote, photoCount, placementCount } from '@/lib/photos/photoCompletion.mjs';
 import { PHOTO_EXPORT_PROFILE_METADATA } from '@/lib/photos/export/photoExportRules.mjs';
 import { photoExportDeliveryReadiness, photoExportDeliveryModel } from '@/lib/photos/photoExportWizard.mjs';
 import { captureDeliverySnapshot, buildDeliveryPlan, deliveryTransferredUnplaced } from '@/lib/delivery/index.mjs';
+import { deliveryOmittedPhotoChoices } from '@/lib/delivery/deliveryPlan.mjs';
 import { DELIVERY_CHOICES, DELIVERY_STEPS, DELIVERY_WIZARD_START, deliveryWizardReducer, deliveryWizardStatus,
   deliveryDiagnostics, deliveryMessage, deliveryPackageFacts, deliveryReport, deliveryReviewStatus, deliveryReviewSummary,
-  deliveryExclusionNote, deliveryExclusionLines, deliveryCorrectionCounts,
+  deliveryOmissionLines, deliveryExclusionLines, deliveryCorrectionCounts,
   deliverySurveySelection, initiateDeliveryDownload } from '@/lib/delivery/deliveryWizard.mjs';
 import DeliveryInventory from './DeliveryInventory';
 import usePhotoSession from '@/components/photos/usePhotoSession';
@@ -32,6 +33,15 @@ const primary = 'gmi-primary-control gmi-focus-ring min-h-10 px-4';
 const HEADINGS = { building: 'Kontrollerer leveransen …', packaging: 'Lager leveransen …', blocked: 'Leveransen er blokkert',
   failed: 'Kontrollen kunne ikke fullføres', stale: 'Kontrollen er utdatert', ready: 'Eksportkontroll fullført',
   done: 'Nedlastingen er startet', 'download-failed': 'Nedlastingen kunne ikke startes' };
+const ACKNOWLEDGEMENT_LABELS = {
+  'gmi-only': 'Jeg ønsker å eksportere GMI uten å ta med leveringsvalgene fra FOTO.',
+  'photos-only': 'Jeg ønsker å eksportere GML med bilder uten å ta med GMI-filen eller bruke leveringsvalgene fra FOTO.',
+  split: 'Jeg ønsker å eksportere GMI uten feltrettingene fra Rettinger.',
+};
+
+function PhotoOmissions({ lines }) {
+  return lines.length > 0 && <div className="photo-export-hint" data-delivery-exclusion-note>{lines.map((line) => <p key={line}>{line}</p>)}</div>;
+}
 // Må rettes and Bør kontrolleres are always open; Informasjon is folded, since
 // nothing in it needs action. Every diagnostic stays in the DOM either way.
 function Diagnostics({ plan, snapshot }) {
@@ -44,7 +54,7 @@ function Diagnostics({ plan, snapshot }) {
       const occurrence = snapshot.photo?.occurrences.find((entry) => entry.occurrenceId === (item.occurrenceId ?? item.photoId));
       const asset = snapshot.photo?.assets.find((entry) => entry.assetId === (item.assetId ?? occurrence?.assetId));
       const name = item.filename ?? ref?.filename ?? asset?.originalFilename;
-      return <li key={`${item.code}:${index}`} data-diagnostic-code={item.code}>{name && <strong>{name}: </strong>}
+      return <li key={`${item.code}:${index}`} data-diagnostic-code={item.code} data-export-warning={item.code === 'capture-time-schema' ? item.code : undefined}>{name && <strong>{name}: </strong>}
         {item.objectLabel && <span>{item.objectLabel} · </span>}{item.text}</li>;
     })}</ul>;
     const label = ({ errors: 'Feil', warnings: 'Advarsler', info: 'Informasjon' })[key];
@@ -58,18 +68,18 @@ function Diagnostics({ plan, snapshot }) {
 function ReviewDetails({ review, photoReadiness }) {
   const { plan } = review, photoPlan = plan.photoPlan, profile = photoPlan && PHOTO_EXPORT_PROFILE_METADATA[photoPlan.profile];
   const notNeededAssets = plan.counts.notNeededAssets;
-  const note = deliveryExclusionNote(plan.mode, plan.photoDelivery.ignoredExclusions);
+  const omissions = deliveryOmissionLines(plan.mode, plan.photoDelivery.omittedChoices);
   const exclusions = deliveryExclusionLines(plan);
   return <>
     <dl className="photo-export-summary delivery-summary">{deliveryReviewSummary(review).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {plan.status === 'ready' && <p className="delivery-verification">Kan genereres. Kilde, eksportdata og vedleggsplan er kontrollert. Filene kontrolleres på nytt før nedlasting.</p>}
     <Diagnostics plan={plan} snapshot={review.snapshot} />
-    {note && <p className="photo-export-hint" data-delivery-exclusion-note>{note}</p>}
+    <PhotoOmissions lines={omissions} />
     {exclusions.length > 0 && <details className="photo-export-disclosure" data-delivery-exclusions>
       <summary>Ikke med i leveransen ({placementCount(exclusions.length)})</summary>
       <ul>{exclusions.map((line, index) => <li key={index}>{line}</li>)}</ul>
     </details>}
-    {photoPlan && <PhotoExportStatus readiness={photoReadiness} />}
+    {photoPlan && <PhotoExportStatus readiness={photoReadiness} showCaptureWarning={false} />}
     {photoPlan && <p data-export-counts>{photoCount(new Set(photoPlan.attachments.map((item) => item.assetId)).size)} · {placementCount(plan.counts.features)} i GML-filen
       {photoPlan.excluded.length > 0 && ` · ${placementCount(photoPlan.excluded.length)} uten posisjon utelatt`}</p>}
     {photoPlan?.excluded.length > 0 && <p data-export-excluded>{photoPlan.excluded.length} plasseringer uten godkjent posisjon er utelatt fra Kun GML med bilder. GMI endres ikke.</p>}
@@ -83,12 +93,12 @@ function ReviewDetails({ review, photoReadiness }) {
 }
 
 /** Pakke: the package and its download; findings stay in Kontroll. */
-function PackageDetails({ review, status, recorded, photoReadiness }) {
-  const { plan } = review, photoNotes = plan.photoPlan && photoReadiness && photoCaptureTimeSchemaWarning(photoReadiness) ? 1 : 0;
+function PackageDetails({ review, status, recorded }) {
+  const { plan } = review;
   return <>
     <p className="delivery-package-line"><strong data-export-filename="" data-downloaded-filename={status === 'done' ? '' : undefined}>{plan.filename}</strong>
       <span className="text-gmi-text-muted" data-export-package-facts> · {deliveryPackageFacts(plan).join(' · ')}</span></p>
-    <p className="delivery-review-status" data-review-status>{deliveryReviewStatus(plan, photoNotes)}</p>
+    <p className="delivery-review-status" data-review-status>{deliveryReviewStatus(plan)}</p>
     <section className="delivery-inventory" aria-label="Innhold i leveransen"><h4>Innhold i leveransen</h4>
       <DeliveryInventory plan={plan} />
       <p>Leveranserapporten lastes ned separat.{plan.mode !== 'gmi-only' && ' Den legges ikke i ZIP-filen.'}</p>
@@ -182,9 +192,19 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
     && (!needsAcknowledgement || excluded === exclusionKey) && !waiting && (mode !== 'photos-only' || photoModel?.advance.enabled) && !filenameIssue;
   const delivery = photoLayer ? photoSession.getLayerDelivery(photoId) : null;
   const decision = delivery?.summary;
-  const excludedDecisions = (deliveryChoices?.exclusions.length ?? 0)
-    + (deliveryChoices?.unresolved.filter((entry) => entry.decision === 'exclude').length ?? 0);
-  const exclusionNote = deliveryExclusionNote(mode, excludedDecisions);
+  const omissionSources = photoLayer ? sourceIds : new Set(unscopedChoices.flatMap((intent) => intent.sources
+    .filter((source) => source.loadedBinding?.inputId === binding?.inputId).map((source) => source.sourceId)));
+  const omissions = deliveryOmissionLines(mode, deliveryOmittedPhotoChoices(mode,
+    photoLayer ? [deliveryChoices] : unscopedChoices, omissionSources));
+  const acknowledgementLines = [
+    needsExclusion && `${fieldCount} ${fieldCount === 1 ? 'endret felt utelates' : 'endrede felt utelates'} fra GMI. Feltrettingene beholdes i Rettinger.`,
+    omitsGmi && 'GMI-filen følger ikke med.',
+    omitsGmi && fieldCount > 0 && `${fieldCount} ${fieldCount === 1 ? 'endret felt beholdes' : 'endrede felt beholdes'} i Rettinger.`,
+    omitsGmi && corrections.movedReferences > 0 && `Flyttede GMI-bildelenker for ${photoCount(corrections.movedPhotos)} beholdes i Rettinger.`,
+    omitsPhotoChoices && mode === 'photos-only' && 'Fotoeksporten vurderer alle plasseringer med godkjent posisjon, uavhengig av leveringsvalgene i FOTO.',
+    omitsPhotoChoices && mode === 'gmi-only' && !omissions.length && 'Eksisterende bildelenker beholdes i GMI. Ingen GML-fil for bilder genereres, og ingen bildefiler legges ved.',
+    ...omissions,
+  ].filter(Boolean);
 
   useEffect(() => {
     const dialog = ref.current, opener = openerRef?.current || document.activeElement, current = work.current, activeUrls = urls.current;
@@ -282,13 +302,14 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
           {hasGmi && <p>{fieldCount} {fieldCount === 1 ? 'endret felt' : 'endrede felt'} i {corrections.fieldChangeSets} {corrections.fieldChangeSets === 1 ? 'retting' : 'rettinger'}.</p>}
           {hasGmi && corrections.movedReferences > 0 && <p data-delivery-moved-links>{mode === 'split' ? 'Flyttede bildelenker inkluderes' : 'Flyttede bildelenker tas med'}: {photoCount(corrections.movedPhotos)} · {corrections.movedReferences} {corrections.movedReferences === 1 ? 'bildereferanse' : 'bildereferanser'} til et annet punktobjekt.</p>}
           {hasGmi && gmi.descriptor?.state !== 'editable' && <p role="status">{gmi.descriptor?.state === 'loading' ? 'Leser GMI-kilden …' : 'Velg et GMI-kartlag som kan rettes sikkert.'}</p>}
-          {needsExclusion && <label className="delivery-exclusion"><input type="checkbox" aria-label="Utelat feltrettingene" checked={excluded === exclusionKey}
-            onChange={(event) => setExcluded(event.target.checked ? exclusionKey : null)} /> Jeg bekrefter at {fieldCount} {fieldCount === 1 ? 'feltretting utelates' : 'feltrettinger utelates'} fra denne leveransen. Rettingene beholdes i Rettinger.</label>}
-          {!needsExclusion && needsAcknowledgement && <label className="delivery-exclusion"><input type="checkbox" aria-label="Bekreft utelatte endringer" checked={excluded === exclusionKey}
-            onChange={(event) => setExcluded(event.target.checked ? exclusionKey : null)} /> Jeg bekrefter at {omitsGmi && 'GMI og tilhørende rettinger utelates'}{omitsGmi && omitsPhotoChoices && ', og at '}{omitsPhotoChoices && 'FOTO-valgene for samordnet levering ikke brukes'}.{mode === 'gmi-only' && ' Bildelenkene som FOTO-valgene gjelder, beholdes i GMI.'}</label>}
+          {needsAcknowledgement ? <div className="delivery-exclusion">
+            <div id={`${id}-omissions`} data-delivery-exclusion-note>{acknowledgementLines.map((line) => <p key={line}>{line}</p>)}</div>
+            <label className="mt-2 block"><input type="checkbox" data-delivery-acknowledgement aria-describedby={`${id}-omissions`}
+              className="accent-gmi-interactive gmi-focus-ring" checked={excluded === exclusionKey}
+              onChange={(event) => setExcluded(event.target.checked ? exclusionKey : null)} /> {ACKNOWLEDGEMENT_LABELS[mode]}</label>
+          </div> : <PhotoOmissions lines={omissions} />}
           {hasPhoto ? <PhotoExportSettings config={{ ...config, label }} onConfigChange={changeConfig} filename={filename} />
             : <ExportFilenameEditor filename={filename} onConfigChange={changeConfig} />}
-          {exclusionNote && <p className="photo-export-hint" data-delivery-exclusion-note>{exclusionNote}</p>}
           {hasPhoto && photoLayer && <>
             {mode === 'photos-only' ? <><p data-delivery-state={photoModel.state}>{photoModel.heading}</p><PhotoExportStatus readiness={photoReadiness} reading={waiting} />
               {photoModel.blockers.length > 0 && !waiting && <PhotoExportDiagnostics groups={photoModel.blockers} />}
@@ -296,7 +317,7 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
               {photoModel.excludedText && <p data-export-excluded>{photoModel.excludedText}</p>}
               {transferredUnplaced && <label className="delivery-exclusion" data-delivery-transfer-inclusion><input type="checkbox" aria-label="Ta med flyttede bilder som var uplassert"
                 checked={includeTransferredUnplaced} onChange={(event) => setTransferInclusion(event.target.checked ? transferredUnplaced.key : null)} /> Ta med {photoCount(transferredUnplaced.assets)} som var uplassert før bildelenken ble flyttet, på mottakerens GMI-posisjon. Uten bekreftelse utelates {transferredUnplaced.assets === 1 ? 'bildet' : 'bildene'} fra GML.</label>}
-              {decision?.active && <p>Kun GML med bilder tar med alle plasserte forekomster, uavhengig av valgene om samlet levering.</p>}</>
+              </>
               : <p>{decision?.occurrences.transfer ?? 0} plasseringer er valgt for overføring til GML. {decision?.occurrences.include ?? 0} er valgt uten GMI-lenke.
                 {' '}{decision?.occurrences.exclude ?? 0} er valgt Ikke med i leveransen. Endre valgene under Samlet levering i FOTO.</p>}
             {onOpenCompletion && photoId === initialPhotoLayerId && <button type="button" className={photoSourceButton} data-export-completion
@@ -312,7 +333,7 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
         {state.review && status !== 'stale' && <>
           {state.review.plan.mode !== 'gmi-only' && <p data-export-zip={state.review.plan.naming.zipFilename} data-export-gml={state.review.plan.photoPlan ? state.review.plan.naming.gmlFilename : ''} />}
           {state.step === 'review' ? <ReviewDetails review={state.review} photoReadiness={photoReadiness} />
-            : <PackageDetails review={state.review} status={status} recorded={state.recorded} photoReadiness={photoReadiness} />}
+            : <PackageDetails review={state.review} status={status} recorded={state.recorded} />}
         </>}
         {reportError && <p role="alert">{reportError}</p>}
       </div>}

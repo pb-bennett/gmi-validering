@@ -121,7 +121,7 @@ test('loaded GMI full app: folder evidence, review categories, repeated occurren
       };
       const TIME_FIELDS = (date, time, zone = '') => [['input[type=date]', date], ['input[type=time]', time], ['select', zone]];
       const acknowledgeStandaloneScope = async () => {
-        const omission = `${exportDialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
+        const omission = `${exportDialog}.querySelector('[data-delivery-acknowledgement]')`;
         if (await browser.evaluate(`Boolean(${omission}) && !${omission}.checked`)) {
           assert.equal(await canAdvance(browser), false, 'the scope needs an explicit acknowledgement');
           await browser.evaluate(`${omission}.click()`);

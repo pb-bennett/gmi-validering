@@ -114,8 +114,21 @@ browserTest('rendered M10 done screen: download initiation, filename, schema war
   await buildPreview(browser);
   // A4: the schema warning is stated on Kontroll; Pakke counts it and links back.
   await showReview(browser);
-  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-warning="capture-time-schema"]').innerText`), 'Opptakstid mangler for 1 bilde. GML-filen utelater disse opptakstidene og oppfyller derfor ikke Skråfoto 2019-skjemaet.');
+  const warning = await browser.evaluate(`${exportDialog}.querySelector('[data-export-warning="capture-time-schema"]').innerText`);
+  assert.equal(warning, 'Opptakstid mangler for 1 bilde. GML-filen utelater disse opptakstidene og oppfyller derfor ikke Skråfoto 2019-skjemaet.');
+  for (const [width, height] of [[1280, 720], [1366, 768]]) {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await screenshot(browser, `capture-time-kontroll-${width}x${height}`);
+  }
   await toPackage(browser);
+  await browser.evaluate(`(() => { const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download.endsWith('-leveranserapport.txt')) window.__report = fetch(this.href).then((response) => response.text());
+      else click.call(this);
+    };
+  })()`);
+  await clickSourceControl(browser, 'Last ned rapport', exportDialog);
+  assert((await browser.evaluate('window.__report')).includes(warning));
   const first = await downloadZip(browser, directory);
   const done = `${exportDialog}.querySelector('[data-package-state="done"]')`;
   assert.equal(await browser.evaluate(`${done}.querySelector('[data-export-heading]').innerText.trim()`), 'Nedlastingen er startet');

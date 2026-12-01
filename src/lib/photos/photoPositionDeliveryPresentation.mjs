@@ -1,4 +1,17 @@
 import { placementCount } from './photoCompletion.mjs';
+import { photoHasManualDirection, photoOriginGmiPosition } from './photoDeliveryChoice.mjs';
+import { PHOTO_POSITION_TOLERANCE_METRES, photoPositionDistance } from './photoPositioning.mjs';
+
+export const ADJUSTED_PHOTO_GMI_WARNING = 'Ved levering i GMI følger bildet det tilknyttede objektets plassering. Justert posisjon og retning beholdes i FOTO, men overføres ikke ved GMI-eksport.';
+
+export function photoHasGmiDeliveryAdjustment(photo) {
+  const current = photo.hyperlinkTransfer?.original?.current ?? photo.spatial?.current;
+  const origin = photoOriginGmiPosition(photo.hyperlinkTransfer?.original
+    ? { ...photo, occurrence: photo.hyperlinkTransfer.original.occurrence } : photo);
+  const distance = photoPositionDistance(origin, current?.position);
+  const moved = distance === null ? current?.basis?.kind === 'manual' : distance > PHOTO_POSITION_TOLERANCE_METRES;
+  return moved || photoHasManualDirection(photo);
+}
 
 export function photoPositionDeliveryLines(summary, saved = false) {
   const { gml = 0, gmi = 0, keptExplicit = 0, keptUnavailable = 0 } = summary || {};

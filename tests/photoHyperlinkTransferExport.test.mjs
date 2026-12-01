@@ -165,6 +165,19 @@ test('one composition: a cell that loses a moved reference, receives one and los
   assert.equal(f.fotoState(), fotoBefore);
 });
 
+test('adjusted direction retained in FOTO is reported on the exported recipient of a relocated GMI link', async () => {
+  const f = guarded(await MIXED());
+  const photo = photoOf(f, 'SYNT_LOK_B.png');
+  assert(f.session.setDeliveryIntent(f.layerId, [photo.id], 'keep-link').ok);
+  assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo.id, degrees: 123 }]).ok);
+  assert(f.commit([f.move(293, photo.originalFilename, 108)]).ok);
+  const combined = ready(await plan(f, 'combined'));
+  const warning = combined.warnings.find(({ code, photoId }) => code === 'adjusted-photo-gmi' && photoId === photo.id);
+  assert.equal(warning?.objectKey, f.object(108).objectKey);
+  assert.match(deliveryReport({ plan: combined }), /SYNT_LOK_B\.png · Punkt 108 .*Justert posisjon og retning beholdes i FOTO/);
+  assert.equal(f.session.getPhoto(photo.id).direction.current.degrees, 123);
+});
+
 test('empty recipients, several transfers to one recipient and independent transfers', async () => {
   const f = await transferFixture([
     { number: 1, fcode: 'LOK', hyperlink: cell(w(1, 'SYNT_E_A.png'), w(2, 'SYNT_E_B.png', 'Feltmåler A')) },

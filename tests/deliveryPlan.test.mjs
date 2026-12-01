@@ -9,7 +9,7 @@ import { buildPhotoExportPackage } from '../src/lib/photos/export/photoExportPac
 import { validateDeliveryGml } from '../src/lib/delivery/deliveryGml.mjs';
 import { planAttachmentNames } from '../src/lib/photos/export/attachmentNames.mjs';
 import { exportFixture } from './helpers/photoExportFixtures.mjs';
-import { deliveryReport } from '../src/lib/delivery/deliveryWizard.mjs';
+import { deliveryDiagnostics, deliveryReport } from '../src/lib/delivery/deliveryWizard.mjs';
 import { saveStagedSource } from './helpers/photoSourceDraft.mjs';
 import { buildGmiText, latin1Bytes } from './helpers/gmiHyperlinkRemovalFixtures.mjs';
 import { isEstimatedPipePosition } from '../src/lib/photos/photoSpatial.mjs';
@@ -49,6 +49,39 @@ test('B: standalone FOTO scope ignores delivery intent and does not require GMI'
       new Uint8Array(await (await buildPhotoExportPackage(p.photoPlan)).arrayBuffer()));
     const noGmi = captureDeliverySnapshot({ mode: 'photos-only', photoSession: f.session, photoLayerId: f.layerId });
     ready(await buildDeliveryPlan(noGmi, { profile: 'gemini-legacy2019' }, { now: () => DATE }));
+  } finally { f.session.clear(); }
+});
+
+test('GMI retains FOTO adjustments in the workspace and names the affected placement in Kontroll and the report', async () => {
+  const f = await deliveryFixture({ direction: 123 });
+  try {
+    const adjusted = f.transfer(0);
+    const excluded = f.transfer(1);
+    assert(f.session.setDeliveryIntent(f.layerId, [excluded.id], 'exclude').ok);
+    const gmiOnly = await f.plan('gmi-only');
+    ready(gmiOnly);
+    assert.deepEqual(getDeliveryGmiBytes(gmiOnly), f.bytes);
+    assert.equal(getDeliveryGml(gmiOnly), null);
+    assert.deepEqual(gmiOnly.photoDelivery.omittedChoices.gml, { photos: 1, placements: 1 });
+    assert.equal(gmiOnly.warnings.filter(({ code }) => code === 'adjusted-photo-gmi').length, 2);
+    assert.equal((await f.plan()).warnings.some(({ code }) => code === 'adjusted-photo-gmi'), false);
+
+    assert(f.session.setDeliveryIntent(f.layerId, [adjusted.id], 'keep-link').ok);
+    const combined = await f.plan();
+    ready(combined);
+    const warnings = deliveryDiagnostics(combined).warnings.filter(({ code }) => code === 'adjusted-photo-gmi');
+    assert.equal(warnings.length, 1);
+    assert.equal(warnings[0].photoId, adjusted.id);
+    assert.match(warnings[0].objectLabel, /Punkt 1/);
+    assert(deliveryReport({ plan: combined }).includes(warnings[0].text));
+    assert(f.session.setDeliveryIntent(f.layerId, [adjusted.id], 'transfer').ok);
+    const saved = f.session.getPhoto(adjusted.id);
+    assert.equal(saved.spatial.current, adjusted.spatial.current);
+    assert.equal(saved.direction.current, adjusted.direction.current);
+    const gml = await f.plan();
+    ready(gml);
+    assert.deepEqual(gml.photoPlan.occurrences[0].current.position, adjusted.spatial.current.position);
+    assert.equal(gml.photoPlan.occurrences[0].direction.degrees, 123);
   } finally { f.session.clear(); }
 });
 

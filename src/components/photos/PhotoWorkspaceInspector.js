@@ -10,7 +10,6 @@ import { photoDirectionLabel } from '@/lib/photos/photoDirection.mjs';
 import { PHOTO_DELIVERY_COLOURS, photoPositionAdjusted, photoPositionProvenanceKind, photoPositionSourcePresentation } from '@/lib/photos/photoMarkerPresentation.mjs';
 import { photoDeliveryDestination, photoDeliveryStatusText } from '@/lib/photos/photoDeliveryChoice.mjs';
 import { photoPositionDistance } from '@/lib/photos/photoPositioning.mjs';
-import { gmiObjectContext } from '@/lib/photos/photoImportOutcome.mjs';
 import { gmiPhotoAssociations } from '@/lib/photos/gmiPhotoSource.mjs';
 import { isEstimatedPipePosition, isPhotoPosition } from '@/lib/photos/photoSpatial.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT, photoTransferObjectLabel } from '@/lib/photos/photoHyperlinkTransferScope.mjs';
@@ -105,9 +104,7 @@ function HyperlinkTransferSection({ transfer }) {
   return <section className="photo-inspector-section photo-inspector-transfer" aria-label="Flyttet bildelenke" data-hyperlink-transfer={transfer.status}>
     <h3>{transfer.moved ? 'Flyttet bildelenke' : 'Samme bilde er flyttet'}<span className="photo-inspector-scope">Rettinger · Foreslått</span></h3>
     {proposed && <dl className="photo-inspector-facts">
-      <Fact term="Foreslått eier">{transfer.recipientLabel}</Fact>
       <Fact term="Foreslått posisjon">{formatPhotoCoordinates(transfer.proposedPosition)} · mottakerens GMI-posisjon</Fact>
-      <Fact term="Original eier">{original?.occurrence?.object ? photoTransferObjectLabel(original.occurrence.object) : 'Ukjent objekt'}</Fact>
       <Fact term="Original posisjon">{isPhotoPosition(original?.current?.position) ? formatPhotoCoordinates(original.current.position) : 'Ikke plassert'}</Fact>
       <Fact term="Godkjent">{transfer.provenance?.approvedAt ? `Brukergodkjent flytting · ${formatTimestamp(transfer.provenance.approvedAt)}` : 'Brukergodkjent flytting'}</Fact>
     </dl>}
@@ -145,26 +142,42 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
   const others = photo.spatial.candidates.filter((candidate) => candidate.status === 'viable' && candidate.id !== basis?.id);
   const links = gmiPhotoAssociations(linkLayer || layer, photo.id);
   const filename = photo.originalFilename;
-  const occurrenceObjectKey = photo.occurrence?.objectKey;
-  const thisLink = links.find(({ association }) => association.objectKey === occurrenceObjectKey);
+  const matchesOccurrence = ({ association, sourceId }, occurrence) => occurrence && sourceId === occurrence.sourceId && association.objectKey === occurrence.objectKey;
+  const isOccurrenceLink = (link) => matchesOccurrence(link, photo.occurrence);
+  const otherLinks = links.filter((link) => !isOccurrenceLink(link) && !siblings.some((sibling) => matchesOccurrence(link, sibling.occurrence)));
+  const proposed = transfer?.status === 'proposed';
+  const objectTerm = photo.occurrence?.object && (links.some(isOccurrenceLink) ? 'GMI-objekt' : 'GMI-opphav');
   const siblingEntries = delivery?.byPhotoId || {};
   return <section className="photo-collection-inspector photo-workspace-inspector-body" aria-label="Bilde som vises" data-photo-id={photo.id}>
     <header className="photo-inspector-header">
       <h2 className="truncate text-sm font-semibold text-gmi-navy" title={photo.sourceRelativePath || filename}>{filename}</h2>
+      {proposed ? <dl className="photo-inspector-facts break-words text-xs">
+        <Fact term="Original"><strong>{photoTransferObjectLabel(transfer.original?.occurrence?.object)}</strong></Fact>
+        <Fact term="Foreslått"><strong>{transfer.recipientLabel}</strong></Fact>
+      </dl> : siblings.length <= 1 && objectTerm && <dl className="photo-inspector-facts break-words text-xs">
+        <Fact term={objectTerm}><strong>{photoTransferObjectLabel(photo.occurrence.object)}</strong></Fact>
+      </dl>}
       {/* Each placement shows its own destination, so no asset-level delivery state is implied for a shared photo. */}
       {siblings.length > 1 && <div className="photo-occurrence-switcher" role="group" aria-label={`Brukt på ${siblings.length} plasseringer`}>
         <span>Brukt på {siblings.length} plasseringer</span>
         {siblings.map((sibling) => {
           const entry = siblingEntries[sibling.id];
           const destination = entry ? photoDeliveryDestination(entry) : null;
+          const context = proposed && sibling.id === photo.id ? 'Denne plasseringen'
+            : sibling.occurrence?.object ? `${sibling.hyperlinkTransfer?.status === 'proposed' ? 'Foreslått: ' : ''}${photoTransferObjectLabel(sibling.occurrence.object)}` : 'Uten objekt';
           return <button key={sibling.id} type="button" aria-pressed={sibling.id === photo.id}
-            aria-label={`${sibling.repeatGroup?.occurrenceIndex} · ${sibling.occurrence?.object ? gmiObjectContext(sibling.occurrence.object) : 'Uten objekt'}${entry ? ` · levering: ${photoDeliveryStatusText(entry).toLowerCase()}` : ''}`}
+            aria-label={`${sibling.repeatGroup?.occurrenceIndex} · ${context}${entry ? ` · levering: ${photoDeliveryStatusText(entry).toLowerCase()}` : ''}`}
             className={`gmi-compact-button gmi-focus-ring${sibling.id === photo.id ? ' gmi-selected-control' : ''}`} onClick={() => onSelect?.(sibling.id)}>
-            {sibling.repeatGroup?.occurrenceIndex} · {sibling.occurrence?.object ? gmiObjectContext(sibling.occurrence.object) : 'Uten objekt'}
+            {sibling.repeatGroup?.occurrenceIndex} · {context}
             {destination && <span className="photo-delivery-pill" data-destination={destination} aria-hidden="true">{PHOTO_DELIVERY_COLOURS[destination].short}</span>}
           </button>;
         })}
       </div>}
+      {otherLinks.length > 0 && <ul className="break-words text-xs" aria-label="Tilknyttede GMI-objekter">
+        {otherLinks.map(({ association, sourceId, sourceFilename, object }) => <li key={`${sourceId}:${association.id}`}>
+          <strong>{photoTransferObjectLabel(object)}</strong><span className="photo-inspector-note"> · {sourceFilename}</span>
+        </li>)}
+      </ul>}
     </header>
     <Preview photo={photo} onOpenViewer={onOpenViewer} />
     <div className="photo-inspector-status-row">
@@ -263,14 +276,13 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
         </Disclosure>}
       </section>
       <section className="photo-inspector-subsection" aria-label="Koblinger">
-        <Disclosure id="links" summary={<>Koblinger<span className="photo-inspector-count">{links.length}</span>
-          <span className="photo-inspector-scope">{thisLink ? `denne plasseringen: ${gmiObjectContext(thisLink.object)}` : links.length ? 'gjelder bildet' : 'ingen GMI-objekter'}</span></>}>
-          {links.length ? <ul className="photo-inspector-links">{links.map(({ association, sourceFilename, object }) => {
-            const identifiers = Object.entries(object.identifiers || {}).filter(([, value]) => value !== null && value !== undefined && String(value).trim());
-            return <li key={association.id} data-object-key={object.objectKey}>
-              <p className="photo-inspector-link-title"><strong>{gmiObjectContext(object)}</strong>
-                {association.objectKey === occurrenceObjectKey && <span className="photo-inspector-badge">Denne plasseringen</span>}</p>
-              <p>{[object.tema && `TEMA ${object.tema}`, object.type && `Type ${object.type}`, object.geometryScope === 'line' ? 'Ledning' : 'Punkt'].filter(Boolean).join(' · ')}</p>
+        <Disclosure id="links" summary={<>Koblinger<span className="photo-inspector-count">{links.length}</span></>}>
+          {links.length ? <ul className="photo-inspector-links">{links.map((link) => {
+            const { association, sourceId, sourceFilename, object } = link;
+            const identifiers = Object.entries(object.identifiers || {}).filter(([key, value]) => key !== 'AnleggsID' && value !== null && value !== undefined && String(value).trim());
+            return <li key={`${sourceId}:${association.id}`} data-object-key={object.objectKey}>
+              <p className="photo-inspector-link-title"><strong>{photoTransferObjectLabel(object)}</strong>
+                {isOccurrenceLink(link) && <span className="photo-inspector-badge">Denne plasseringen</span>}</p>
               {identifiers.length > 0 && <p>{identifiers.map(([key, value]) => `${key} ${value}`).join(' · ')}</p>}
               <p className="photo-inspector-note break-all">Kilde: {sourceFilename}</p>
               <details><summary>Tekniske detaljer</summary><p className="break-all">GUID: {object.guid || 'Ikke oppgitt'}</p></details>

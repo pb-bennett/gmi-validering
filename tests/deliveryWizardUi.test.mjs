@@ -807,7 +807,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       });
 
       await t.test('FOTO entry point preserves all placed occurrences, Gemini IDs and original attachment bytes', async () => {
-        const omission = `${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]')`;
+        const omission = `${dialog}.querySelector('[data-delivery-acknowledgement]')`;
         assert.equal(await browser.evaluate(`${dialog}.querySelector('input[value="photos-only"]').checked`), true);
         assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
         await browser.evaluate(`${omission}.click()`);
@@ -867,7 +867,7 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       await t.test('split requires explicit acknowledgement and preserves staged corrections while removing only the selected link', async () => {
         await choose(browser, 'split');
         assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
-        await browser.evaluate(`${dialog}.querySelector('[aria-label="Utelat feltrettingene"]').click()`);
+        await browser.evaluate(`${dialog}.querySelector('[data-delivery-acknowledgement]').click()`);
         const facts = await pack(browser); assert.match(facts.Rettinger, /uttrykkelig/); assert.match(facts.Bildelenker, /1 beholdes.*1 overføres/);
         await click(browser, 'Gå tilbake til Kontroll');
         assert.equal(await currentStep(browser), '2. Kontroll');
@@ -1007,7 +1007,19 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
       await t.test('GMI-only keeps both links and includes the exact corrected field', async () => {
         await choose(browser, 'gmi-only');
         assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
-        await browser.evaluate(`${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]').click()`);
+        const acknowledgement = `${dialog}.querySelector('[data-delivery-acknowledgement]')`;
+        assert.equal(await browser.evaluate(`${acknowledgement}.labels[0].innerText.trim()`), 'Jeg ønsker å eksportere GMI uten å ta med leveringsvalgene fra FOTO.');
+        assert.equal(await browser.evaluate(`getComputedStyle(${acknowledgement}).accentColor`), 'rgb(0, 117, 149)');
+        const explanation = await browser.evaluate(`document.getElementById(${acknowledgement}.getAttribute('aria-describedby')).innerText`);
+        assert.match(explanation, /1 bilde er valgt for overføring fra GMI til GML.*beholdes i GMI/);
+        assert.match(explanation, /Ingen GML-fil for bilder genereres/);
+        for (const [width, height] of laptopViewports) {
+          await setViewport(browser, width, height);
+          assert(await browser.evaluate(`${dialog}.querySelector('[data-export-footer]').getBoundingClientRect().bottom <= innerHeight`));
+          await browser.evaluate(`${acknowledgement}.scrollIntoView({ block: 'nearest' })`);
+          await screenshot(browser, `finding-05-gmi-acknowledgement-${width}x${height}`);
+        }
+        await browser.evaluate(`${acknowledgement}.click()`);
         await pack(browser);
         for (const [width, height] of laptopViewports) {
           await setViewport(browser, width, height);
@@ -1110,11 +1122,11 @@ test('M10 production wizard: modes, M9 bytes, split acknowledgement, shared inte
           await back(browser);
           for (const mode of ['gmi-only', 'photos-only']) {
             await choose(browser, mode);
-            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /bruker ikke disse valgene/);
+            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /har valget «Ikke med i leveransen»/);
             assert.equal(await browser.evaluate(`${dialog}.querySelector('[data-export-advance]').disabled`), true);
-            await browser.evaluate(`${dialog}.querySelector('[aria-label="Bekreft utelatte endringer"]').click()`);
+            await browser.evaluate(`${dialog}.querySelector('[data-delivery-acknowledgement]').click()`);
             await review(browser); assert.equal(await status(browser), 'ready');
-            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /bruker ikke disse valgene/);
+            assert.match(await browser.evaluate(`${dialog}.querySelector('[data-delivery-exclusion-note]').innerText`), /har valget «Ikke med i leveransen»/);
             await back(browser);
           }
           await click(browser, 'Lukk eksport');

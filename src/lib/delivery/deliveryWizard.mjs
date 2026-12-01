@@ -5,6 +5,8 @@ import { describeExportNameCharacter, exportNameUncommonCharacters, EXPORT_PACKA
 import { describeGmiObject, gmiEditMessage } from '../gmiEditView.mjs';
 import { isGmiFieldEditReservedColumn } from '../gmi-edit/changeSet.mjs';
 import { activeGmiHyperlinkTransferSet, isGmiHyperlinkTransferSet } from '../gmi-edit/session.mjs';
+import { ADJUSTED_PHOTO_GMI_WARNING } from '../photos/photoPositionDeliveryPresentation.mjs';
+import { photoCount, placementCount } from '../photos/photoCompletion.mjs';
 
 export const DELIVERY_CHOICES = Object.freeze([
   { mode: 'gmi-only', title: 'Kun GMI', text: 'Revidert GMI med feltrettinger fra Rettinger. Eksisterende bildelenker beholdes.' },
@@ -99,6 +101,8 @@ const messages = {
 };
 export function deliveryMessage(item) {
   const code = typeof item === 'string' ? item : item?.code;
+  if (code === 'adjusted-photo-gmi') return ADJUSTED_PHOTO_GMI_WARNING;
+  if (code === 'capture-time-schema') return item.message;
   if (messages[code]) return messages[code];
   if (typeof item?.message === 'string' && photoExportDiagnosticLabel(code) !== code) return item.message;
   return gmiEditMessage(code, 'Leveransen kunne ikke kontrolleres sikkert. Kontroller kildefilen, koblingene og fotoopplysningene, og prøv igjen.');
@@ -203,11 +207,23 @@ export function deliverySummary({ plan, fieldCount = 0 }) {
 /** Kontroll summary: the report summary without the filename, which Pakke shows. */
 export const deliveryReviewSummary = (review) => deliverySummary(review).filter(([label]) => label !== 'Filnavn');
 
-export function deliveryExclusionNote(mode, count) {
-  if (!count || !['gmi-only', 'photos-only'].includes(mode)) return null;
-  return `${count} ${count === 1 ? 'plassering har' : 'plasseringer har'} leveringsvalget Ikke med. ${mode === 'gmi-only'
-    ? 'Kun GMI bruker ikke disse valgene; alle eksisterende bildelenker beholdes, og ingen bildefiler legges ved.'
-    : 'Kun GML med bilder bruker ikke disse valgene; alle godkjente, plasserte forekomster vurderes etter den uavhengige fotoeksporten. GMI endres ikke.'}`;
+export function deliveryOmissionLines(mode, choices) {
+  if (!choices) return [];
+  const { gml, excluded, unresolved } = choices;
+  const count = ({ photos, placements }) => `${photoCount(photos)}${placements === photos ? '' : ` (${placementCount(placements)})`}`;
+  const gmi = mode === 'gmi-only';
+  return [
+    gml.photos > 0 && `${count(gml)} er valgt for overføring fra GMI til GML. ${gmi
+      ? 'Bildelenkene for disse plasseringene beholdes i GMI.'
+      : 'Plasseringene vurderes for GML på lik linje med de øvrige bildene.'}`,
+    excluded.photos > 0 && `${count(excluded)} har valget «Ikke med i leveransen». ${gmi
+      ? 'Bildelenkene for disse plasseringene beholdes i GMI.'
+      : 'Disse plasseringene kan bli med i GML hvis de har en godkjent posisjon.'}`,
+    unresolved.photos > 0 && `Leveringsvalg for ${count(unresolved)} krever gjennomgang i FOTO. ${gmi
+      ? 'Eksisterende bildelenker beholdes i GMI.'
+      : 'Disse plasseringene vurderes for GML etter reglene for fotoeksport.'}`,
+    gmi && (gml.photos || excluded.photos || unresolved.photos) > 0 && 'Ingen GML-fil for bilder genereres, og ingen bildefiler legges ved.',
+  ].filter(Boolean);
 }
 
 /** The UI and TXT share exactly the same artifact facts. Never claim a blocked removal happened. */
@@ -248,13 +264,13 @@ export function deliveryReportChanges(plan) {
 }
 export function deliveryReport(review) {
   const { plan } = review, groups = deliveryDiagnostics(plan), changes = deliveryReportChanges(plan);
-  const note = deliveryExclusionNote(plan.mode, plan.photoDelivery?.ignoredExclusions);
+  const omissions = deliveryOmissionLines(plan.mode, plan.photoDelivery?.omittedChoices);
   const exclusions = deliveryExclusionLines(plan);
   return ['Leveranserapport', ...deliverySummary(review).map(([label, value]) => `${label}: ${value}`),
     `Eksportkontroll: ${plan.status === 'ready' ? 'Eksportkontroll fullført – kan genereres' : 'Blokkert'}`,
     'Eksportkontroll er ikke en ny Validator-kjøring eller full XSD-sertifisering. Originalfilen endres ikke.',
     'Leveranserapporten lastes ned separat og er ikke med i ZIP-filen.', '', 'Innhold:', ...deliveryContents(plan), '',
-    ...(note ? [note, ''] : []),
+    ...(omissions.length ? [...omissions, ''] : []),
     ...Object.entries(groups).flatMap(([key, items]) => [({ errors: 'Feil', warnings: 'Advarsler', info: 'Informasjon' })[key],
       ...items.map((item) => `- ${[item.filename, item.objectLabel].filter(Boolean).join(' · ')}${item.filename || item.objectLabel ? ': ' : ''}${item.text}`), '']),
     ...(plan.photoDelivery?.transfers.length ? ['Overført til GML:', ...plan.photoDelivery.transfers.map((row) =>

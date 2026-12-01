@@ -4,10 +4,13 @@ import { computeGmiSourceFingerprint, createGmiSourceDocument, gmiSourceIntact }
 import { activeGmiHyperlinkTransferSet, isGmiHyperlinkTransferSet } from '../gmi-edit/session.mjs';
 import { applyGmiDeliveryComposition, planGmiDeliveryComposition } from '../gmi-edit/deliveryComposition.mjs';
 import { photoHyperlinkTransferViews } from '../photos/photoHyperlinkTransferScope.mjs';
+import { photoHasGmiDeliveryAdjustment } from '../photos/photoPositionDeliveryPresentation.mjs';
+import { formatPhotoCaptureTimeSchemaWarning } from '../photos/photoCompletion.mjs';
 import { getGmiDocumentDataset } from '../gmi-edit/proposed.mjs';
 import { diffGmiDatasets } from '../gmi-edit/diff.mjs';
 import { capturePhotoExportSnapshot, buildPhotoExportPlan, assertExportablePlan } from '../photos/export/photoExportPlan.mjs';
 import { serializePhotoExport } from '../photos/export/photoExportXml.mjs';
+import { PHOTO_EXPORT_REQUIREMENTS, PHOTO_EXPORT_SCHEMA_REQUIREMENTS, photoCaptureTimeGap } from '../photos/export/photoExportRules.mjs';
 import { photoExportNames, exportFilenameOptions, ExportFilenameError } from '../photos/export/photoExportNaming.mjs';
 import { digestHex, compareExportKeys } from '../photos/export/attachmentNames.mjs';
 import { freezeExportData } from '../photos/export/exportContract.mjs';
@@ -22,6 +25,19 @@ export class DeliveryError extends Error {
   constructor(code) { super(`Leveransen kan ikke lages (${code}). Lag og kontroller en ny forhåndsvisning.`); this.code = code; }
 }
 const requireOk = (result) => { if (!result.ok) throw new DeliveryError(result.code || 'verification-failed'); return result; };
+
+export function deliveryOmittedPhotoChoices(mode, snapshots, sourceIds) {
+  if (!['gmi-only', 'photos-only'].includes(mode)) return null;
+  const choices = snapshots.filter(Boolean);
+  const relevant = (item) => mode === 'photos-only' || sourceIds.has(item.sourceId);
+  const count = (rows) => ({ photos: new Set(rows.map((item) => item.assetId)).size, placements: rows.length });
+  const unresolved = choices.flatMap((item) => item.unresolved).filter(relevant);
+  return {
+    gml: count(choices.flatMap((item) => item.transfers).filter(relevant)),
+    excluded: count(choices.flatMap((item) => item.exclusions).filter(relevant)),
+    unresolved: count(unresolved.filter(({ decision }) => ['transfer', 'exclude'].includes(decision))),
+  };
+}
 
 const deliveryObjectLabel = (source, key) => {
   const object = source?.objectsByKey[key];
@@ -82,6 +98,7 @@ function deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, erro
     + (snapshot.deliveryChoices?.unresolved.filter((item) => item.decision === 'exclude').length || 0);
   return {
     details: { applied: coordinated && ready, transfers, exclusions, ignoredExclusions: coordinated ? 0 : ignored,
+      omittedChoices: deliveryOmittedPhotoChoices(snapshot.mode, [snapshot.deliveryChoices], new Set(source ? [source.id] : [])),
       hyperlinkTransfers, hyperlinkTransfersApplied: Boolean(transfer) && ready },
     counts: {
       includedAssets: used.size,
@@ -206,6 +223,10 @@ export function captureDeliverySnapshot({ mode = 'combined', registry, handle, p
   const layer = deliveryChoices ? photoSession.getLayer(photoLayerId) : null;
   const source = hasGmi && deliveryChoices ? layer.spatialSources.find((item) => item.kind === 'gmi' && item.fingerprint === gmi.document.fingerprint
     && item.loadedBinding?.layerId === handle.layerId && item.loadedBinding?.inputId === handle.inputId && item.loadedBinding.live !== false) : null;
+  const gmiOccurrences = !source ? [] : (hasPhotos ? intent.retained : [
+    ...deliveryChoices.retained, ...deliveryChoices.transfers, ...deliveryChoices.exclusions,
+  ]).filter((item) => item.sourceId === source.id && item.sourceFingerprint === source.fingerprint && item.associationState === 'confident');
+  const gmiPhotoFacts = gmiOccurrences.map((item) => ({ item, photo: photoSession.getPhoto(item.photoId) }));
   const isLive = () => {
     if (gmi) {
       const current = registry.resolve(handle);
@@ -213,13 +234,17 @@ export function captureDeliverySnapshot({ mode = 'combined', registry, handle, p
     }
     // A transfer committed, undone or redone after capture invalidates every mode, including GML-only packages.
     if (transferSignature(deliveryHyperlinkTransfers({ registry, handle, photoSession, photoLayerId })) !== transfers) return false;
-    return (!photo || photo.isLive()) && (!deliveryChoices || photoSession.isPhotoDeliverySnapshotCurrent(deliveryChoices));
+    return (!photo || photo.isLive()) && (!deliveryChoices || photoSession.isPhotoDeliverySnapshotCurrent(deliveryChoices))
+      && (hasPhotos || gmiPhotoFacts.every(({ item, photo: before }) => {
+        const current = photoSession.getPhoto(item.photoId);
+        return before?.spatial.current === current?.spatial.current && before?.direction.current === current?.direction.current;
+      }));
   };
   const transfers = transferSignature(deliveryHyperlinkTransfers({ registry, handle, photoSession, photoLayerId }));
   const snapshot = Object.freeze({ kind: 'delivery-snapshot', mode, photo, intent, source, deliveryChoices,
     sourceFingerprint: gmi?.document.fingerprint ?? null, includeFieldChanges: mode !== 'split', isLive });
   snapshots.set(snapshot, { registry, handle, gmi, effectiveKey: gmi ? registry.effectiveKey(handle).effectiveKey : null,
-    explicitExclusion: includeFieldChanges === false, transferredUnplacedConfirmed: mode === 'photos-only' && includeTransferredUnplaced === true,
+    gmiPhotoFacts, explicitExclusion: includeFieldChanges === false, transferredUnplacedConfirmed: mode === 'photos-only' && includeTransferredUnplaced === true,
     transferScope: { registry, handle, photoSession, photoLayerId } });
   return snapshot;
 }
@@ -454,6 +479,19 @@ export async function buildDeliveryPlan(snapshot, configuration = {}, { now = ()
   const summary = !errors.length && gmiDocument
     ? { ...gmiSummary, diff: diffGmiDatasets(getGmiDocumentDataset(basis.gmi.document), getGmiDocumentDataset(gmiDocument)) } : gmiSummary;
   const accounting = deliveryPhotoAccounting(snapshot, removal, attachments, photoPlan, errors, transferState);
+  if (!errors.length) {
+    const movedObjects = new Map((transferState?.transferSet.photo.transfers || []).map((row) => [row.fromOccurrenceKey, row.toObjectKey]));
+    for (const { item, photo } of basis.gmiPhotoFacts) {
+      if (!photoHasGmiDeliveryAdjustment(photo)) continue;
+      const objectKey = movedObjects.get(item.occurrenceKey) ?? item.objectKey;
+      warnings.push({ code: 'adjusted-photo-gmi', filename: photo.originalFilename, objectKey, photoId: item.photoId, assetId: item.assetId });
+    }
+  }
+  const schema = PHOTO_EXPORT_SCHEMA_REQUIREMENTS[photoPlan?.profile];
+  if (schema?.captureTime && PHOTO_EXPORT_REQUIREMENTS[photoPlan.profile].captureTime !== 'required') {
+    const gap = photoCaptureTimeGap(photoPlan.assets.map((asset) => asset.metadata?.captureTime));
+    if (gap.count) warnings.push({ code: 'capture-time-schema', message: formatPhotoCaptureTimeSchemaWarning(gap, schema.schema) });
+  }
   const plan = freezeExportData({ kind: 'delivery-plan', mode: snapshot.mode, status: errors.length ? 'blocked' : 'ready', naming,
     filename: snapshot.mode === 'gmi-only' ? naming.gmiFilename : naming.zipFilename,
     mimeType: snapshot.mode === 'gmi-only' ? 'application/octet-stream' : 'application/zip',

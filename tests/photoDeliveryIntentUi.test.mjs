@@ -71,7 +71,8 @@ test('FOTO delivery intent: compact inspector toggle, direct-click planning, ind
       assert.equal(await browser.evaluate('Boolean(document.querySelector(".photo-delivery-summary"))'), false);
       assert.equal(await browser.evaluate(`${section}.querySelectorAll('input').length`), 0, 'compact pills, no permanent radio list');
       const switcher = `${inspector}.querySelector('.photo-occurrence-switcher')`;
-      assert.match(await browser.evaluate(`Array.from(${switcher}.querySelectorAll('button')).map((b) => b.getAttribute('aria-label')).join('|')`), /Kum 2 · levering: beholdes i gmi/);
+      assert.match(await browser.evaluate(`Array.from(${switcher}.querySelectorAll('button')).map((b) => b.getAttribute('aria-label')).join('|')`), /Kum 2 · Punkt 2 · levering: beholdes i gmi/);
+      assert(await browser.evaluate(`${switcher}.parentElement.nextElementSibling.matches('.photo-inspector-preview')`));
 
       // One click on GML in the inspector: Kum 1 only, at once; Kum 2 (same photograph) keeps its link.
       await browser.evaluate(`${option('gml')}.click()`);

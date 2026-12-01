@@ -215,9 +215,13 @@ export const photoExportAwaitingSource = ({ recommendations }) => recommendation
 // Missing time is allowed through only where it does not block, and that must never pass quietly.
 export function photoCaptureTimeSchemaWarning({ levels, tasks }) {
   const gap = levels.schema.gaps.find((item) => item.field === 'captureTime');
-  if (!gap || tasks.captureTime.requirement === 'required') return null;
+  return tasks.captureTime.requirement === 'required' ? null : formatPhotoCaptureTimeSchemaWarning(gap, levels.schema.name);
+}
+
+export function formatPhotoCaptureTimeSchemaWarning(gap, schemaName) {
+  if (!gap?.count) return null;
   const detail = captureTimeGapText(gap);
-  return `${detail[0].toUpperCase()}${detail.slice(1)}. GML-filen utelater disse opptakstidene og oppfyller derfor ikke ${levels.schema.name}-skjemaet.`;
+  return `${detail[0].toUpperCase()}${detail.slice(1)}. GML-filen utelater disse opptakstidene og oppfyller derfor ikke ${schemaName}-skjemaet.`;
 }
 
 const CAPTURE_RECOMMENDATIONS = Object.freeze(['evidence-pending', 'capture-time-utc', 'capture-time-implausible', 'capture-time-bulk', 'capture-time-filename', 'capture-time-estimated', 'capture-time-technical', 'capture-time-sources-differ']);
