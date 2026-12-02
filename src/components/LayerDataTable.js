@@ -940,7 +940,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
       data-table-geometry={activeTab}
       className="flex h-full flex-col border-t border-gmi-border-strong bg-gmi-surface text-gmi-text"
     >
-      {revealResult && revealResult.kind !== 'visible' && <div role="status" data-table-reveal-message className="flex shrink-0 flex-wrap items-center gap-2 border-b border-gmi-border bg-gmi-surface-soft px-3 py-1 text-xs">
+      {revealResult && revealResult.kind !== 'visible' && <div role="status" data-table-reveal-message className="flex shrink-0 flex-wrap items-center gap-2 border-b border-gmi-border bg-gmi-surface-soft px-3 py-1 text-gmi-compact">
         <span>{revealResult.kind === 'absent' ? 'Objektet finnes ikke i denne tabellvisningen.'
           : `Objektet er skjult av ${revealResult.reasons.map((reason) => ({ filter: 'Tema/Felt-filtre', search: 'søk', 'selected-only': 'Bare valgte' })[reason]).join(' og ')}.`}</span>
         {revealResult.kind === 'hidden' && <button type="button" className="gmi-compact-button gmi-focus-ring text-gmi-interactive" onClick={() => {
@@ -955,18 +955,18 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
       >
         <div className="flex items-center gap-1.5">
           <span
-            className="text-[11px] font-semibold text-gmi-navy"
+            className="text-gmi-caption font-semibold text-gmi-navy"
           >
             Datatabell
           </span>
           {isExactInspection && (
-            <span className="max-w-72 truncate text-[10px] text-gmi-text-muted" title={inspection.context.reason}>
+            <span className="max-w-72 truncate text-gmi-table text-gmi-text-muted" title={inspection.context.reason}>
               Objektutvalg: {inspection.context.title}{inspection.context.reason ? ` · ${inspection.context.reason}` : ''}
             </span>
           )}
           {/* Rettinger already names the file in its header; the room goes to the table controls. */}
           {!inRettinger && <span
-            className="max-w-50 truncate text-[10px] text-gmi-text-subtle"
+            className="max-w-50 truncate text-gmi-table text-gmi-text-subtle"
             title={layer.name}
           >
             {layer.name}
@@ -977,14 +977,14 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
           <button
             aria-pressed={activeTab === 'punkter'}
             onClick={() => setLayerDataTableTab(layerId, 'punkter')}
-            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium text-gmi-text-muted"
+            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-gmi-table font-medium text-gmi-text-muted"
           >
             Punkter
           </button>
           <button
             aria-pressed={activeTab === 'ledninger'}
             onClick={() => setLayerDataTableTab(layerId, 'ledninger')}
-            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-[10px] font-medium text-gmi-text-muted"
+            className="gmi-compact-button gmi-focus-ring px-2 py-0.5 text-gmi-table font-medium text-gmi-text-muted"
           >
             Ledninger
           </button>
@@ -1002,7 +1002,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
           </div>
         )}
         {gmiEditModesAvailable && gmiEditTableView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && proposedView && !proposedView.ok && (
-          <span className="text-[10px] text-[color:var(--gmi-validation-error-text)]" role="status">{gmiEditMessage(proposedView.code)} Viser originalen.</span>
+          <span className="text-gmi-table text-[color:var(--gmi-validation-error-text)]" role="status">{gmiEditMessage(proposedView.code)} Viser originalen.</span>
         )}
         {tableView !== GMI_EDIT_TABLE_VIEWS.ORIGINAL && (
           <span className="gmi-edit-table-banner" role="status" title={tableView === GMI_EDIT_TABLE_VIEWS.PROPOSED ? 'Foreslått kopi – originalen er uendret' : undefined}>
@@ -1019,7 +1019,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
         )}
 
         {isContextualInspection && inspection.focusIndices.length !== inspection.scopeIndices.length && (
-          <div className="gmi-table-segments flex items-center rounded border border-gmi-border-strong bg-gmi-surface p-0.5 text-[10px]" aria-label="Vis objektutvalg">
+          <div className="gmi-table-segments flex items-center rounded border border-gmi-border-strong bg-gmi-surface p-0.5 text-gmi-table" aria-label="Vis objektutvalg">
             {[['focus', 'Utvalg', inspection.focusIndices.length], ['scope', 'Alle', inspection.scopeIndices.length]].map(([view, label, count]) => (
               <button key={view} type="button" onClick={() => setObjectTableInspectionView(view)} aria-pressed={inspection.activeView === view}
                 className="gmi-compact-button gmi-focus-ring px-1.5 py-0.5 font-medium text-gmi-text-muted">
@@ -1030,7 +1030,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
         )}
 
         {/* Filter status */}
-        <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="flex items-center gap-1.5 text-gmi-table">
           <span className="text-gmi-text-muted">
             {showSelectionOnly ? (
               <span>{rows.length} valgte {activeTab}</span>
@@ -1076,7 +1076,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
               onChange={(event) => setSearchQuery(event.target.value)}
               aria-label="Søk i data"
               placeholder="Søk i data…"
-              className="gmi-focus-ring h-7 w-full rounded border border-gmi-border bg-gmi-surface pl-7 pr-7 text-[11px] text-gmi-text placeholder:text-gmi-text-subtle"
+              className="gmi-focus-ring h-7 w-full rounded border border-gmi-border bg-gmi-surface pl-7 pr-7 text-gmi-caption text-gmi-text placeholder:text-gmi-text-subtle"
             />
             {searchQuery !== '' && (
               <button
@@ -1093,7 +1093,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
             )}
           </div>
           {normalizedSearchQuery && (
-            <span className="shrink-0 text-[10px] text-gmi-text-muted" role="status">
+            <span className="shrink-0 text-gmi-table text-gmi-text-muted" role="status">
               {searchedItems.length} treff{showSelectionOnly && ' i normalvisning'}
             </span>
           )}
@@ -1190,7 +1190,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
         style={{ contain: 'strict' }}
       >
         {!rows.length && (
-          <div role="status" className="p-4 text-xs text-gmi-text-muted">
+          <div role="status" className="p-4 text-gmi-compact text-gmi-text-muted">
             {normalizedSearchQuery
               ? 'Ingen objekter samsvarer med søket.'
               : !isExactInspection && hiddenCount > 0
@@ -1231,7 +1231,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
                     onDragStart={() => handleDragStart(headerId)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => !isIdentity && (!isContextualInspection || !isFixed) && handleDrop(headerId)}
-                    className={`shrink-0 select-none border-b border-gmi-border-strong bg-gmi-surface-soft px-1.5 py-1 text-left text-[10px] font-medium text-gmi-text-muted ${
+                    className={`shrink-0 select-none border-b border-gmi-border-strong bg-gmi-surface-soft px-1.5 py-1 text-left text-gmi-table font-medium text-gmi-text-muted ${
                       isZoom
                         ? 'text-center'
                         : 'cursor-pointer hover:bg-gmi-border'
@@ -1341,7 +1341,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
                         aria-colindex={index + 1 + (selectionEnabled ? 1 : 0)}
                         data-validation-tone={contextualTone}
                         data-column-label={isZoom || typeof cell.column.columnDef.header !== 'string' ? undefined : cell.column.columnDef.header || cellId}
-                        className={`flex shrink-0 items-center px-1.5 text-[10px] ${
+                        className={`flex shrink-0 items-center px-1.5 text-gmi-table ${
                           isZoom ? 'justify-center' : ''
                         } ${isZoom || isFixed ? 'sticky z-10' : ''} ${
                           !cell.column.columnDef.meta?.contextualField
@@ -1384,9 +1384,9 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
           onFocus={() => setFullTextFocused(true)}
           onBlur={() => setFullTextFocused(false)}
           onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); tableContainerRef.current?.focus(); } }}
-          className="gmi-focus-ring max-h-14 shrink-0 overflow-y-auto border-t border-gmi-border bg-gmi-surface px-3 py-0.5 text-[11px] leading-snug text-gmi-text"
+          className="gmi-focus-ring max-h-14 shrink-0 overflow-y-auto border-t border-gmi-border bg-gmi-surface px-3 py-0.5 text-gmi-caption leading-snug text-gmi-text"
         >
-          <p className="text-[9px] text-gmi-text-muted">Full tekst i aktiv rad · Shift+Enter i tabellen: gå hit for å rulle · Escape: tilbake til tabellen</p>
+          <p className="text-gmi-table text-gmi-text-muted">Full tekst i aktiv rad · Shift+Enter i tabellen: gå hit for å rulle · Escape: tilbake til tabellen</p>
           <dl>{activeFullText.entries.map((entry, index) => (
             <div key={index} className="flex gap-1"><dt className="shrink-0 font-medium">{entry.label}:</dt>
               <dd className="min-w-0 whitespace-pre-wrap break-words">{entry.text}</dd></div>
@@ -1394,7 +1394,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
         </div>
       )}
       <div
-        className="flex shrink-0 items-center justify-end border-t border-gmi-border bg-gmi-surface-soft px-3 py-1 text-[9px] text-gmi-text-subtle"
+        className="flex shrink-0 items-center justify-end border-t border-gmi-border bg-gmi-surface-soft px-3 py-1 text-gmi-table text-gmi-text-subtle"
       >
         <span id="layer-table-keyboard-help">
           {selectionEnabled && 'Space: velg. Shift+Space/Shift+klikk: velg område. '}

@@ -30,8 +30,8 @@ function FindingIcon({ finding }) {
 const LegendItem = ({ tone, children }) => <span className="gmi-edit-legend-item" data-validation-tone={tone}><GmiSeverityIcon tone={tone} size={12} />{children}</span>;
 
 const fieldLabel = (field) => fieldsData.find((entry) => entry.fieldKey === field)?.label || null;
-const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-xs font-medium';
-const primary = 'gmi-primary-control gmi-focus-ring px-3 py-1.5 text-xs font-medium';
+const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-gmi-compact font-medium';
+const primary = 'gmi-primary-control gmi-focus-ring px-3 py-1.5 text-gmi-compact font-medium';
 
 /** A lexeme exactly as delivered: leading/trailing whitespace shown as ·, empty shown as a dash. */
 export function Lexeme({ value, empty = 'tom' }) {

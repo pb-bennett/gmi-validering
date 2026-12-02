@@ -72,10 +72,10 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
           aria-hidden="true"
         />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium text-gmi-text" title={layer.name}>
+          <div className="truncate text-gmi-heading-sm font-medium text-gmi-text" title={layer.name}>
             {layer.name}
           </div>
-          {!layer.visible && <div className="text-xs text-gmi-text-subtle">Skjult i kartet</div>}
+          {!layer.visible && <div className="text-gmi-compact text-gmi-text-subtle">Skjult i kartet</div>}
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {moveLayerUp && moveLayerDown && <>
@@ -113,7 +113,7 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
         </div>
       </div>
 
-      <label className="layer-highlight-setting mt-2 flex items-center justify-between gap-3 text-xs text-gmi-text">
+      <label className="layer-highlight-setting mt-2 flex items-center justify-between gap-3 text-gmi-compact text-gmi-text">
         <span>Lagmarkering</span>
         <input
           type="checkbox"
@@ -124,18 +124,18 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
         />
       </label>
 
-      <label className="layer-highlight-setting mt-2 flex items-center justify-between gap-3 text-xs text-gmi-text">
+      <label className="layer-highlight-setting mt-2 flex items-center justify-between gap-3 text-gmi-compact text-gmi-text">
         <span>Markeringsfarge</span>
         <input
           type="color"
           value={style.color}
           onChange={(event) => setColor(layerId, event.currentTarget.value)}
-          className="gmi-focus-ring h-7 w-10 cursor-pointer rounded border border-gmi-border-strong bg-gmi-surface p-0.5"
+          className="gmi-focus-ring h-(--gmi-control-compact) w-10 cursor-pointer rounded border border-gmi-border-strong bg-gmi-surface p-0.5"
           aria-label={`Markeringsfarge for ${layer.name}`}
         />
       </label>
 
-      <label className="layer-highlight-setting mt-2 block text-xs text-gmi-text">
+      <label className="layer-highlight-setting mt-2 block text-gmi-compact text-gmi-text">
         <span className="flex justify-between gap-2">
           <span>Styrke</span>
           <output>{opacity.draft}%</output>
@@ -155,7 +155,7 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
         />
       </label>
 
-      <label className="layer-highlight-setting mt-2 block text-xs text-gmi-text">
+      <label className="layer-highlight-setting mt-2 block text-gmi-compact text-gmi-text">
         <span className="flex justify-between gap-2">
           <span>Bredde</span>
           <output>{spread.draft} px</output>
@@ -234,7 +234,7 @@ export default function LayerHighlightPanel() {
           onTouchStart={stopMapEvent}
         >
           <div className="layer-highlight-panel-header flex shrink-0 items-center justify-between gap-3 border-b border-gmi-border px-3 py-2">
-            <h2 className="text-sm font-semibold text-gmi-navy">Lagmarkering</h2>
+            <h2 className="text-gmi-heading-sm font-semibold text-gmi-navy">Lagmarkering</h2>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -246,10 +246,10 @@ export default function LayerHighlightPanel() {
           </div>
           <div className="layer-highlight-panel-list flex min-h-0 flex-col gap-2 overflow-y-auto p-3">
             {layerOrder.length > 1 && (
-              <p className="text-xs text-gmi-text-muted">Øverste lag tegnes fremst i kartet.</p>
+              <p className="text-gmi-compact text-gmi-text-muted">Øverste lag tegnes fremst i kartet.</p>
             )}
             {layerOrder.length === 0 && !result ? (
-              <p className="text-sm text-gmi-text-muted">Ingen lag er lastet inn.</p>
+              <p className="text-gmi-heading-sm text-gmi-text-muted">Ingen lag er lastet inn.</p>
             ) : (
               layerOrder.map((layerId, index) => {
                 const layer = layers[layerId];

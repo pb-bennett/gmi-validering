@@ -30,7 +30,7 @@ export default function PhotoImportPreview({ photo, enableLargeView = true }) {
 
   return (
     <section className="photo-collection-inspector" aria-label="Bilde som vises">
-      <h3 className="truncate text-sm font-semibold text-gmi-navy" title={photo?.originalFilename}>
+      <h3 className="truncate text-gmi-heading-sm font-semibold text-gmi-navy" title={photo?.originalFilename}>
         {photo?.originalFilename || 'Velg et bilde'}
       </h3>
       <div className="photo-collection-original">
@@ -40,17 +40,17 @@ export default function PhotoImportPreview({ photo, enableLargeView = true }) {
             {enableLargeView && !inspectionFailed && <button type="button" className="photo-preview-open gmi-focus-ring" title="Vis stort" aria-label="Vis stort" onClick={() => {
               const src = imageRef.current?.getAttribute('src'); if (src) setLargeImageUrl(src);
             }}><ArrowsOutIcon size={20} aria-hidden="true" /></button>}
-            {inspectionFailed && <p className="p-4 text-sm text-gmi-text-muted">Originalbildet kunne ikke vises.</p>}
+            {inspectionFailed && <p className="p-4 text-gmi-heading-sm text-gmi-text-muted">Originalbildet kunne ikke vises.</p>}
           </>
         ) : (
-          <p className="p-6 text-center text-sm text-gmi-text-muted">
+          <p className="p-6 text-center text-gmi-heading-sm text-gmi-text-muted">
             {!photo ? 'Velg et bilde fra samlingen for å se originalen her.'
               : photo.preview.state === 'pending' ? 'Forhåndsvisningen klargjøres …'
                 : photoPreviewMessage(photo.preview.errorCode)}
           </p>
         )}
       </div>
-      {photo && <dl className="photo-collection-facts text-xs">
+      {photo && <dl className="photo-collection-facts text-gmi-compact">
         <div><dt>Filnavn</dt><dd>{photo.originalFilename}</dd></div>
         {photo.sourceRelativePath?.includes('/') && <div><dt>Mappe</dt><dd>{photo.sourceRelativePath.slice(0, photo.sourceRelativePath.lastIndexOf('/'))}</dd></div>}
         <div><dt>Størrelse</dt><dd>{formatSize(photo.size)}</dd></div>

@@ -43,7 +43,7 @@ const createButton = ({ className, featureId, featureType, index, layerId, label
 export const createFeaturePopupContent = (props, featureId, color, fcode) => {
   const content = document.createElement('div');
   content.className =
-    'gmi-feature-popup flex min-h-0 flex-col gap-1.5 p-1 text-[11px] leading-snug text-gmi-text';
+    'gmi-feature-popup flex min-h-0 flex-col gap-1.5 p-1 text-gmi-caption leading-snug text-gmi-text';
 
   const header = document.createElement('div');
   header.className =
@@ -75,7 +75,7 @@ export const createFeaturePopupContent = (props, featureId, color, fcode) => {
         section.className = 'gmi-feature-popup-references my-1.5 border-y border-gmi-border bg-gmi-surface-soft px-2 py-1.5';
         section.setAttribute('aria-label', 'Filreferanser');
         const heading = document.createElement('h3');
-        heading.className = 'mb-1 text-[11px] font-medium text-gmi-text-muted';
+        heading.className = 'mb-1 text-gmi-caption font-medium text-gmi-text-muted';
         heading.textContent = 'Filreferanser (S_HYPERLINK)';
         section.appendChild(heading);
         for (const { text, filename } of extractHyperlinkSourceParts(value)) {
@@ -84,12 +84,12 @@ export const createFeaturePopupContent = (props, featureId, color, fcode) => {
           appendText(reference, text, 'min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]');
           if (filename) {
             const copy = document.createElement('button');
-            copy.className = 'gmi-compact-button gmi-focus-ring flex h-5 shrink-0 items-center justify-center gap-0.5 px-1 text-[10px] text-gmi-interactive';
+            copy.className = 'gmi-compact-button gmi-focus-ring flex h-5 shrink-0 items-center justify-center gap-0.5 px-1 text-gmi-caption text-gmi-interactive';
             copy.setAttribute('type', 'button');
             copy.setAttribute('aria-label', `Kopier filnavn ${filename}`);
             copy.setAttribute('title', `Kopier filnavn ${filename}`);
             const iconPath = appendCopyIcon(copy);
-            const feedback = appendText(reference, '', 'shrink-0 text-[10px] text-gmi-text-muted');
+            const feedback = appendText(reference, '', 'shrink-0 text-gmi-caption text-gmi-text-muted');
             feedback.setAttribute('role', 'status');
             const action = createFilenameCopyAction(filename, (status) => {
               copy.disabled = status === 'pending';
@@ -127,7 +127,7 @@ export const createFeaturePopupContent = (props, featureId, color, fcode) => {
     createButton({
       ...buttonOptions,
       className:
-        'vis-i-3d-btn gmi-focus-ring rounded-md border border-gmi-border-strong bg-gmi-surface-soft px-2 py-1 text-[11px] font-medium text-gmi-text hover:bg-gmi-border',
+        'vis-i-3d-btn gmi-focus-ring rounded-md border border-gmi-border-strong bg-gmi-surface-soft px-2 py-1 text-gmi-caption font-medium text-gmi-text hover:bg-gmi-border',
       label: 'Vis i 3D',
     }),
   );
@@ -135,7 +135,7 @@ export const createFeaturePopupContent = (props, featureId, color, fcode) => {
     createButton({
       ...buttonOptions,
       className:
-        'inspect-data-btn gmi-focus-ring rounded-md bg-gmi-navy px-2 py-1 text-[11px] font-medium text-white hover:opacity-90',
+        'inspect-data-btn gmi-focus-ring rounded-md bg-gmi-navy px-2 py-1 text-gmi-caption font-medium text-white hover:opacity-90',
       label: 'Inspiser data',
     }),
   );
@@ -145,7 +145,7 @@ export const createFeaturePopupContent = (props, featureId, color, fcode) => {
       createButton({
         ...buttonOptions,
         className:
-          'show-profile-btn gmi-focus-ring col-span-2 rounded-md border border-gmi-border-strong bg-gmi-surface-soft px-2 py-1 text-[11px] font-medium text-gmi-text hover:bg-gmi-border',
+          'show-profile-btn gmi-focus-ring col-span-2 rounded-md border border-gmi-border-strong bg-gmi-surface-soft px-2 py-1 text-gmi-caption font-medium text-gmi-text hover:bg-gmi-border',
         label: 'Vis profilanalyse',
       }),
     );

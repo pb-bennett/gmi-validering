@@ -176,7 +176,7 @@ export default function MapLegend({ photoDisplay = null }) {
         aria-expanded={!isCollapsed}
       >
         <span
-          className="text-sm font-semibold text-gmi-navy"
+          className="text-gmi-heading-sm font-semibold text-gmi-navy"
         >
           Tegnforklaring
         </span>
@@ -192,7 +192,7 @@ export default function MapLegend({ photoDisplay = null }) {
       {!isCollapsed && (
         <div className="max-h-80 overflow-y-auto p-2">
           {showPhotoModes && <section aria-label="Bilder på kartet" className={`photo-map-legend-photos px-1${hasVisibleLegend ? ' mb-3 border-b border-gmi-border pb-2' : ''}`} data-legend-photos>
-            <div className="mb-1.5 text-xs font-semibold text-gmi-text-muted">Bilder</div>
+            <div className="mb-1.5 text-gmi-compact font-semibold text-gmi-text-muted">Bilder</div>
             <PhotoMapDisplayModes mode={photoDisplay.mode} onModeChange={photoDisplay.onChange} zoom={photoDisplay.zoom} />
             {/* Main-map photo markers are always coloured by delivery choice, like the FOTO default. */}
             <ul className="photo-map-display-legend" aria-label="Leveringsvalg">
@@ -200,7 +200,7 @@ export default function MapLegend({ photoDisplay = null }) {
             </ul>
           </section>}
           {hasVisibleLegend && <>
-          <div className="mb-2 px-1 text-xs font-semibold text-gmi-text-muted">
+          <div className="mb-2 px-1 text-gmi-compact font-semibold text-gmi-text-muted">
             Punktsymboler
           </div>
           <div className="space-y-1">
@@ -219,7 +219,7 @@ export default function MapLegend({ photoDisplay = null }) {
                     ),
                   }}
                 />
-                <span className="truncate text-xs text-gmi-text" title={item.label}>
+                <span className="truncate text-gmi-compact text-gmi-text" title={item.label}>
                   {item.label}
                 </span>
               </div>
@@ -227,7 +227,7 @@ export default function MapLegend({ photoDisplay = null }) {
           </div>
 
           {/* Line legend */}
-          <div className="mt-3 mb-2 border-t border-gmi-border px-1 pt-2 text-xs font-semibold text-gmi-text-muted">
+          <div className="mt-3 mb-2 border-t border-gmi-border px-1 pt-2 text-gmi-compact font-semibold text-gmi-text-muted">
             Linjer
           </div>
           <div className="space-y-1">
@@ -237,18 +237,18 @@ export default function MapLegend({ photoDisplay = null }) {
                   className="w-5 h-0.5 shrink-0"
                   style={getLineLegendSwatchStyle(fcode, (code) => FCODE_COLORS[code])}
                 />
-                <span className="text-xs text-gmi-text">{label}</span>
+                <span className="text-gmi-compact text-gmi-text">{label}</span>
               </div>
             ))}
           </div>
 
           {/* Highlight indicator */}
-          <div className="mt-3 mb-2 border-t border-gmi-border px-1 pt-2 text-xs font-semibold text-gmi-text-muted">
+          <div className="mt-3 mb-2 border-t border-gmi-border px-1 pt-2 text-gmi-compact font-semibold text-gmi-text-muted">
             Markering
           </div>
           <div className="flex items-center gap-2 px-1 py-0.5">
             <div className="w-4 h-4 border-2 border-[#00FFFF] rounded-full bg-white shrink-0"></div>
-            <span className="text-xs text-gmi-text">
+            <span className="text-gmi-compact text-gmi-text">
               Markert objekt
             </span>
           </div>

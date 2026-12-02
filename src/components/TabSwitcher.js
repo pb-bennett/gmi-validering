@@ -19,7 +19,7 @@ export default function TabSwitcher({ compact = false }) {
             aria-label="Kartoversikt"
             aria-pressed={activeViewTab === 'map'}
             title="Kartoversikt"
-            className={`gmi-compact-button gmi-focus-ring flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`gmi-compact-button gmi-focus-ring flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-gmi-heading-sm font-medium transition-colors ${
               activeViewTab === 'map'
                 ? 'gmi-selected-control shadow-sm'
                 : 'bg-transparent text-gmi-text-muted hover:bg-gmi-surface-soft hover:text-gmi-navy'
@@ -34,7 +34,7 @@ export default function TabSwitcher({ compact = false }) {
             aria-label="3D-visning"
             aria-pressed={activeViewTab === '3d'}
             title="3D-visning"
-            className={`gmi-compact-button gmi-focus-ring flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`gmi-compact-button gmi-focus-ring flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-gmi-heading-sm font-medium transition-colors ${
               activeViewTab === '3d'
                 ? 'gmi-selected-control shadow-sm'
                 : 'bg-transparent text-gmi-text-muted hover:bg-gmi-surface-soft hover:text-gmi-navy'

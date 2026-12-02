@@ -24,7 +24,7 @@ function QrPanel({ value, label, size }) {
           }}
         />
       </div>
-      <div className="text-sm text-gmi-text-muted text-center">{label}</div>
+      <div className="text-gmi-heading-sm text-gmi-text-muted text-center">{label}</div>
     </div>
   );
 }
@@ -84,11 +84,11 @@ export default function ShareQrModal({ isOpen, onClose, repoUrl }) {
       onClick={handleClose}
     >
       <div
-        className="gmi-elevated-surface rounded-xl shadow-xl w-[min(96vw,1100px)] h-[min(92vh,900px)] flex flex-col overflow-hidden"
+        className="gmi-elevated-surface rounded-2xl shadow-xl w-[min(96vw,1100px)] h-[min(92vh,900px)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b border-gmi-border">
-          <h2 id="share-app-title" className="text-xl font-semibold text-gmi-navy">
+          <h2 id="share-app-title" className="text-gmi-title font-semibold text-gmi-navy">
             Del app
           </h2>
           <button
@@ -105,7 +105,7 @@ export default function ShareQrModal({ isOpen, onClose, repoUrl }) {
             <button
               aria-pressed={activeTab === 'app'}
               onClick={() => setActiveTab('app')}
-              className={`gmi-focus-ring text-sm py-2.5 rounded-lg font-medium ${
+              className={`gmi-focus-ring text-gmi-heading-sm py-2.5 rounded-lg font-medium ${
                 activeTab === 'app'
                   ? 'gmi-selected-control shadow-sm'
                   : 'text-gmi-text-muted hover:bg-gmi-surface'
@@ -116,7 +116,7 @@ export default function ShareQrModal({ isOpen, onClose, repoUrl }) {
             <button
               aria-pressed={activeTab === 'github'}
               onClick={() => setActiveTab('github')}
-              className={`gmi-focus-ring text-sm py-2.5 rounded-lg font-medium ${
+              className={`gmi-focus-ring text-gmi-heading-sm py-2.5 rounded-lg font-medium ${
                 activeTab === 'github'
                   ? 'gmi-selected-control shadow-sm'
                   : 'text-gmi-text-muted hover:bg-gmi-surface'
@@ -139,14 +139,14 @@ export default function ShareQrModal({ isOpen, onClose, repoUrl }) {
           />
 
           <div className="mt-3 border border-gmi-border rounded-lg p-3 bg-gmi-surface-soft">
-            <div className="text-xs text-gmi-text-subtle mb-1">
+            <div className="text-gmi-compact text-gmi-text-subtle mb-1">
               {currentLabel}
             </div>
             <a
               href={currentValue}
               target="_blank"
               rel="noreferrer"
-              className="gmi-focus-ring block text-sm text-gmi-interactive break-all hover:underline"
+              className="gmi-focus-ring block text-gmi-heading-sm text-gmi-interactive break-all hover:underline"
               title={currentValue}
             >
               {currentValue}
@@ -154,7 +154,7 @@ export default function ShareQrModal({ isOpen, onClose, repoUrl }) {
             <div className="mt-3 flex justify-end">
               <button
                 onClick={copyCurrent}
-                className="gmi-elevated-surface gmi-compact-button gmi-focus-ring text-sm px-3 py-1.5"
+                className="gmi-elevated-surface gmi-compact-button gmi-focus-ring text-gmi-heading-sm px-3 py-1.5"
               >
                 {copied === activeTab ? 'Kopiert' : 'Kopier lenke'}
               </button>

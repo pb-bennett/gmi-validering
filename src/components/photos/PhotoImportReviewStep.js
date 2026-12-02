@@ -38,6 +38,6 @@ export default function PhotoImportReviewStep({ preview, review, session, contex
     {outcome.repeatedPhotos > 0 && <p>{plural(outcome.repeatedPhotos, 'bilde', 'bilder')} brukes av flere objekter og får én plassering per objekt.</p>}
     {placedRows.length > 0 && <details><summary>Vis plasseringer uten merknad ({placedRows.length})</summary><ul>{placedRows.map(row)}</ul></details>}
     <details><summary>Tekniske detaljer</summary>{review ? <PhotoGmiSummary source={photoSession.projectGmiSource(review.source)} ledger={review.associationLedger} /> : state.placement.kind === 'gml' ? <PhotoGmlSummary {...session.positioning} /> : <p>{plural(outcome.placed, 'bilde', 'bilder')} med brukbar GPS.</p>}</details>
-    <p className="text-xs text-gmi-text-muted">Fotolaget finnes bare i denne økten.</p>
+    <p className="text-gmi-compact text-gmi-text-muted">Fotolaget finnes bare i denne økten.</p>
   </section>;
 }

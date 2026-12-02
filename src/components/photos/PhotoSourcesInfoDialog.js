@@ -7,7 +7,7 @@ import PhotoGmiSummary from './PhotoGmiSummary';
 import PhotoGmlSummary from './PhotoGmlSummary';
 import './photoGmi.css';
 
-const button = 'gmi-compact-button gmi-focus-ring min-h-9 border px-3 py-1.5 text-sm font-medium';
+const button = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] border px-3 py-1.5 text-gmi-heading-sm font-medium';
 const sourceKindLabel = (kind) => kind === 'gmi' ? 'GMI – objektenes bildereferanser' : 'GML – bildeposisjoner';
 
 // Read-only overview. Per-source recheck/removal stays in step 1 of "Koble og posisjoner bilder".

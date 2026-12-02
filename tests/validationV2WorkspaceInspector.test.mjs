@@ -16,7 +16,7 @@ test('all workspaces use the shared sidebar width, with FOTO stacked on narrow s
   assert.match(sidebar, /onWidthChange\(newWidth\)/);
   assert.match(sidebar, /width: `\$\{width\}px`/);
   assert.match(page, /const \[sidebarWidth, setSidebarWidth\] = useState\(380\)/);
-  assert.match(page, /width=\{sidebarWidth\}[\s\S]*?onWidthChange=\{setSidebarWidth\}/);
+  assert.match(page, /width=\{sidebarWidth\}[\s\S]*?onWidthChange=\{resizeSidebar\}/);
   assert.match(page, /: fieldValidationOpen \? \([\s\S]*?<FieldValidationSidebar[\s\S]*?canDockInspector=\{canDockInspector\}/);
   assert.match(page, /<WorkspaceShell\s+sidebarWidth=\{sidebarWidth\}/);
   const fotoSidebarWidths = [...photoStyles.matchAll(/\.photo-workspace-shell \.workspace-left\s*\{\s*width: ([^;]+);/g)];
@@ -31,8 +31,9 @@ test('the 380px Validator sidebar keeps its expanded metrics and Vis action on o
   const ruleList = await read('../src/components/validation-v2/ValidationV2RuleList.js');
   assert.match(ruleList, /flex flex-nowrap items-center gap-1/);
   assert.match(ruleList, /flex min-w-0 flex-1 flex-nowrap items-center gap-x-2/);
-  assert.match(ruleList, /text-\[10px\] font-medium/);
-  assert.match(ruleList, /text-\[11px\] font-bold/);
+  // Batch 2 (deliberate update): size classes follow the D3 tokens; the 10px metric rises to the caption floor (11px).
+  assert.match(ruleList, /text-gmi-caption font-medium/);
+  assert.match(ruleList, /text-gmi-caption font-bold/);
   assert.match(ruleList, /<span>Vis<\/span>/);
 });
 

@@ -23,7 +23,7 @@ const ToolbarButton = forwardRef(function ToolbarButton({ children, className = 
     <button
       ref={(node) => { ownRef.current = node; if (typeof ref === 'function') ref(node); else if (ref) ref.current = node; }}
       type="button"
-      className={`gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex min-h-(--gmi-map-control) shrink-0 items-center justify-center gap-1.5 bg-gmi-surface/95 px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm ${className}`}
+      className={`gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex min-h-(--gmi-map-control) shrink-0 items-center justify-center gap-1.5 bg-gmi-surface/95 px-2.5 py-1.5 text-gmi-compact font-medium backdrop-blur-sm ${className}`}
       {...props}
     >
       {children}
@@ -62,12 +62,12 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
   const overflowTriggerRef = useRef(null);
   const resetButtonRef = useRef(null);
   const [overflowOpen, setOverflowOpen] = useState(false);
-  const { mode: paneMode } = useMapPanePresentation();
+  const { mode: paneMode, testModeInline } = useMapPanePresentation();
   const settings = useStore((state) => state.settings);
   const hydrated = useStore((state) => state.hydrated === true);
   const showTestModeControls = hydrated && isTestModeEnabled(settings);
-  const hasOverflow = paneMode !== MapToolbarMode.NORMAL &&
-    (paneMode === MapToolbarMode.NARROW || showTestModeControls);
+  const showTestModeInline = paneMode === MapToolbarMode.NORMAL && testModeInline;
+  const hasOverflow = paneMode === MapToolbarMode.NARROW || (showTestModeControls && !showTestModeInline);
   const compact = paneMode === MapToolbarMode.NARROW;
 
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
           <TabSwitcher compact={compact} />
         </div>
         <div className="pointer-events-auto absolute right-0 top-0 flex min-w-0 flex-none flex-nowrap items-center justify-end gap-1.5">
-          {paneMode === MapToolbarMode.NORMAL && <TestModeControl />}
+          {showTestModeInline && <TestModeControl />}
           {paneMode !== MapToolbarMode.NARROW && (
             <>
               {showShare && (
@@ -153,7 +153,7 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
       </div>
       {hasOverflow && overflowOpen && (
         <div
-          className="gmi-elevated-surface pointer-events-auto absolute left-0 top-full z-[1300] mt-2 flex w-max min-w-[min(15rem,100%)] max-w-full flex-col gap-2 overflow-y-auto rounded-lg p-2"
+          className={`gmi-elevated-surface pointer-events-auto absolute ${compact ? 'left-0' : 'right-0'} top-full z-[1300] mt-2 flex w-max min-w-[min(15rem,100%)] max-w-full flex-col gap-2 overflow-y-auto rounded-lg p-2`}
           role="group"
           aria-label="Flere kartverktøy"
         >

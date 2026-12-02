@@ -4,7 +4,7 @@ import { plural } from '@/lib/norwegianCount.mjs';
 
 /* eslint-disable @next/next/no-img-element -- Reuses session-owned thumbnail URLs only. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckIcon, CircleNotchIcon, XIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CaretRightIcon, CheckIcon, CircleNotchIcon, XIcon } from '@phosphor-icons/react';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { photoPositionDistance, PHOTO_POSITION_TOLERANCE_METRES, photoSourceEvidenceSignature, photoSourcePositionChoices, photoSourceProposalKinds, selectedPhotoSourcePositions } from '@/lib/photos/photoPositioning.mjs';
 import { estimatedPipePositionLabel, photoSourceLabel } from '@/lib/photos/photoPresentation.mjs';
@@ -335,7 +335,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
   const nextFromSources = () => { if (review) goBack(2); else positions(); };
   const status = step >= 3 && !done && plan ? `${selected.length} ${selectionUnit} valgt` : '';
   const receipt = saved ? receiptLines(saved.receipt) : [];
-  const primary = 'gmi-primary-control gmi-focus-ring min-h-10 px-4 photo-positioning-primary';
+  const primary = 'gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4 photo-positioning-primary';
 
   return <dialog ref={dialogRef} className="photo-collection-dialog photo-positioning-wizard bg-gmi-surface text-gmi-text shadow-2xl" aria-labelledby="photo-positioning-title"
     onKeyDown={(event) => {
@@ -346,7 +346,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
     data-step={step} data-saved={done || undefined} onCancel={(event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); requestClose(); }}>
     <div className="photo-collection-frame">
       <header className="photo-collection-header"><div><h2 id="photo-positioning-title">Koble og posisjoner bilder</h2>
-        <p className="text-sm text-gmi-text-muted">{layer.name} · {plural(assets.length, 'bilde', 'bilder')}{photos.length > assets.length ? ` · ${plural(photos.length, 'plassering', 'plasseringer')}` : ''}</p></div>
+        <p className="text-gmi-heading-sm text-gmi-text-muted">{layer.name} · {plural(assets.length, 'bilde', 'bilder')}{photos.length > assets.length ? ` · ${plural(photos.length, 'plassering', 'plasseringer')}` : ''}</p></div>
         <button type="button" className="gmi-focus-ring disabled:pointer-events-none disabled:opacity-50" aria-label={done ? 'Lukk kildekontroll' : 'Avbryt kildekontroll'} disabled={saving} onClick={requestClose}><XIcon size={22} aria-hidden="true" /></button>
       </header>
       <PhotoWizardSteps label="Steg i kildekontroll" steps={steps} current={done ? null : step} done={done}
@@ -475,7 +475,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
                 </div>
                 {(lead || row.options.length > 0) && <details className="photo-positioning-comparison" data-sources-differ={separation > PHOTO_POSITION_TOLERANCE_METRES || undefined}
                   data-notable={separation > NOTABLE_METRES || undefined}>
-                  <summary>{lead && <span className="photo-positioning-separation">{lead}</span>}<span className="photo-positioning-coordinates-label">{lead ? 'Vis koordinater' : 'Vis posisjon'}</span></summary>
+                  <summary><CaretRightIcon className="photo-positioning-caret" data-caret="closed" size={12} weight="regular" aria-hidden="true" /><CaretDownIcon className="photo-positioning-caret" data-caret="open" size={12} weight="regular" aria-hidden="true" />{lead && <span className="photo-positioning-separation">{lead}</span>}<span className="photo-positioning-coordinates-label">{lead ? 'Vis koordinater' : 'Vis posisjon'}</span></summary>
                   <dl>
                     <div><dt>Gjeldende</dt><dd>{coordinates(row.current?.position)}</dd></div>
                     {row.options.map((candidate) => <div key={candidate.id}><dt>{optionLabel(candidate)}</dt><dd>
@@ -501,7 +501,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
         </div>
       </div>
       <footer className="photo-import-footer border-t border-gmi-border" data-positioning-footer>
-        <div className="mr-auto text-sm" role="status">{status}</div>
+        <div className="mr-auto text-gmi-heading-sm" role="status">{status}</div>
         {done ? <button type="button" className={primary} onClick={close} data-positioning-close>Lukk</button> : <>
           <button type="button" className={`${control} border border-gmi-border-strong px-3 py-2 text-gmi-text-muted`} onClick={requestClose} disabled={saving} data-positioning-cancel>Avbryt</button>
           {step > 1 && <button type="button" className={`${control} border border-gmi-border-strong bg-gmi-surface px-4 py-2`} disabled={saving} onClick={() => goBack(steps[steps.findIndex(({ key }) => key === step) - 1].key)} data-positioning-back>Tilbake</button>}

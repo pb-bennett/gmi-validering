@@ -34,7 +34,7 @@
 .photo-map-display-card .gmi-selected-control {
   border-color: var(--gmi-interactive); background: var(--gmi-cyan-soft); color: var(--gmi-navy); --tw-ring-color: var(--gmi-interactive);
 }
-/* The ✕ in each header. */
+/* The close control (XIcon) in each header. */
 :is(.photo-collection-dialog, .photo-metadata-dialog) .photo-collection-header > button { border-radius: 8px; transition: background-color 120ms, color 120ms; }
 :is(.photo-collection-dialog, .photo-metadata-dialog) .photo-collection-header > button:hover { background: var(--gmi-surface-soft); color: var(--gmi-interactive); }
 

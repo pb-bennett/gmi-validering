@@ -28,8 +28,10 @@ import './photoHyperlinkReview.css';
 import { plural } from '@/lib/norwegianCount.mjs';
 
 const ReviewMap = dynamic(() => import('./PhotoHyperlinkReviewMap'), { ssr: false });
-const button = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1 text-xs';
-const primary = 'gmi-primary-control gmi-compact-button gmi-focus-ring px-2 py-1 text-xs';
+const button = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1 text-gmi-compact';
+const primary = 'gmi-primary-control gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-compact';
+// Low-emphasis follow-up on the receipt: link styled, so «Lukk» stays the one primary action.
+const link = 'gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-compact font-medium text-gmi-interactive hover:underline underline-offset-2';
 const number = (value) => Number.isFinite(value) ? value.toLocaleString('nb-NO', { maximumFractionDigits: 3 }) : 'Mangler';
 const distance = (value) => value === null ? 'Kan ikke beregnes sikkert' : `${number(value)} m`;
 const rawText = (value) => typeof value === 'string' ? value : JSON.stringify(value) ?? '';
@@ -444,16 +446,16 @@ export default function PhotoHyperlinkReviewDialog({ request, onClose, openerRef
     const layerId = receipt?.gmiLayerId;
     if (layerId && onInspectInValidator) onInspectInValidator(layerId); else onClose();
   };
-  return <dialog ref={dialogRef} className="photo-link-review" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+  return <dialog ref={dialogRef} className="photo-link-review" aria-labelledby={titleId} data-receipt={receipt ? '' : undefined} onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <header><h2 id={titleId}>FOTO · Gjennomgå bildelenker</h2><PhotoIconButton icon={XIcon} size={20} label="Lukk gjennomgang av bildelenker" onClick={onClose} /></header>
     {!receipt && <p className="photo-link-boundary">Valgene forkastes ved lukking før lagring i Kontroll. Flyttinger lagres i Rettinger og leveringsvalg i FOTO.</p>}
     {receipt ? <>
       <div className="photo-link-control-body"><SaveReceipt receipt={receipt} headingRef={receiptHeading} /></div>
       <footer><span />
         <div className="photo-link-footer-actions">
-          <button type="button" className={button} onClick={onClose}>Avslutt gjennomgang</button>
-          {model && <button type="button" className={button} onClick={() => setReceipt(null)}>Gjennomgå flere bildelenker</button>}
-          <button type="button" className={primary} onClick={inspect}>Kontroller i Validator</button>
+          {model && <button type="button" className={link} onClick={() => setReceipt(null)}>Gjennomgå flere bildelenker</button>}
+          <button type="button" className={button} onClick={inspect}>Kontroller i Validator</button>
+          <button type="button" className={primary} onClick={onClose} data-link-receipt-close>Lukk</button>
         </div>
       </footer>
     </> : <>

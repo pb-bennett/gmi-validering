@@ -51,18 +51,18 @@ const isTabId = (value) => TABS.some((tab) => tab.id === value);
 
 function ReleaseMeta({ release: releaseEntry, current = false, announced = false }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-gmi-text-subtle">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-gmi-body font-medium text-gmi-text-subtle">
       <span className="rounded-md bg-gmi-navy px-2 py-1 font-semibold text-white">
         v{releaseEntry.version}
       </span>
       {releaseEntry.releasedOn && <span>{formatReleaseDate(releaseEntry.releasedOn)}</span>}
       {current && (
-        <span className="rounded-full bg-gmi-cyan-soft px-2 py-1 text-[11px] font-semibold text-gmi-interactive">
+        <span className="rounded-full bg-gmi-cyan-soft px-2 py-1 text-gmi-caption font-semibold text-gmi-interactive">
           Gjeldende versjon
         </span>
       )}
       {announced && (
-        <span className="rounded-full bg-blue-100 px-2 py-1 text-[11px] font-semibold text-blue-800">
+        <span className="rounded-full bg-blue-100 px-2 py-1 text-gmi-caption font-semibold text-blue-800">
           Ny
         </span>
       )}
@@ -76,7 +76,7 @@ function SourceCodeLink() {
       href={PUBLIC_REPO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-gmi-text bg-gmi-text px-4 text-sm font-semibold text-gmi-text-on-dark transition-colors hover:border-gmi-text-muted hover:bg-gmi-text-muted hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-brand-cyan"
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-gmi-text bg-gmi-text px-4 text-gmi-heading-sm font-semibold text-gmi-text-on-dark transition-colors hover:border-gmi-text-muted hover:bg-gmi-text-muted hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-brand-cyan"
     >
       <GithubLogoIcon size={23} weight="regular" aria-hidden="true" />
       Se kildekoden på GitHub
@@ -90,7 +90,7 @@ function SourceCodeLink() {
 // build. A Preview or local build can contain changes made after that release, and says so.
 function BuildIdentity({ build = BUILD_INFO, version = CURRENT_APP_VERSION }) {
   return (
-    <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-4 text-gmi-text-subtle" data-app-build={build.environment}>
+    <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gmi-caption leading-4 text-gmi-text-subtle" data-app-build={build.environment}>
       {build.shortSha && (
         <div className="flex gap-1">
           <dt>Commit:</dt>
@@ -116,7 +116,7 @@ function AppInfoHero({ title, eyebrow = 'GMI Validator', version = CURRENT_APP_V
       <section className="relative overflow-hidden rounded-t-2xl rounded-b-none bg-gmi-ink px-5 py-6 text-white shadow-sm sm:px-7 sm:py-5 app-info-hero">
       <div className="absolute right-0 top-0 h-32 w-32 translate-x-12 -translate-y-12 rounded-full border-[18px] border-gmi-brand-cyan/20" aria-hidden="true" />
       <div className="relative">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gmi-brand-cyan">
+        <div className="flex flex-wrap items-center gap-2 text-gmi-body font-semibold uppercase tracking-[0.16em] text-gmi-brand-cyan">
           <span>{eyebrow}</span>
           <span className="h-1 w-1 rounded-full bg-gmi-brand-cyan" aria-hidden="true" />
           <span>v{version}</span>
@@ -133,8 +133,8 @@ function AboutContent() {
       <AppInfoHero title="Et verktøy for kontroll, retting og levering av VA-innmålinger" />
 
       <section aria-labelledby="app-info-what-heading">
-        <h3 id="app-info-what-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-what-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             Dette er et verktøy for å utforske og validere VA-innmålingsfiler. Slike filer leveres typisk av entreprenører til kommuner i sluttfasen av infrastrukturprosjekter.
           </p>
@@ -159,8 +159,8 @@ function AboutContent() {
       </section>
 
       <section className="relative border-t border-gmi-border pt-7 before:absolute before:left-0 before:-top-px before:h-px before:w-12 before:bg-gmi-brand-cyan before:content-['']" aria-labelledby="app-info-why-heading">
-        <h3 id="app-info-why-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hvorfor finnes det?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-why-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hvorfor finnes det?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             Det finnes allerede gode og omfattende verktøy i bransjen, men de er ikke nødvendigvis laget for den konkrete oppgaven med å gå gjennom og kontrollere en innmålingsleveranse. Noen krever mye erfaring og opplæring, andre er kostbare og utviklet for langt flere oppgaver enn dette.
           </p>
@@ -177,8 +177,8 @@ function AboutContent() {
       </section>
 
       <section className="relative border-t border-gmi-border pt-7 before:absolute before:left-0 before:-top-px before:h-px before:w-12 before:bg-gmi-brand-cyan before:content-['']" aria-labelledby="app-info-not-heading">
-        <h3 id="app-info-not-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette ikke?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-not-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette ikke?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             GMI Validator er ikke ment å være en fasit på om en leveranse skal godkjennes eller avvises. Automatiske kontroller kan finne mangler, uventede verdier og andre forhold som bør undersøkes nærmere, men resultatene må fortsatt vurderes sammen med fagkunnskap, prosjektkrav og øvrig dokumentasjon.
           </p>
@@ -192,8 +192,8 @@ function AboutContent() {
       </section>
 
       <section className="relative border-t border-gmi-border pt-7 before:absolute before:left-0 before:-top-px before:h-px before:w-12 before:bg-gmi-brand-cyan before:content-['']" aria-labelledby="app-info-who-am-heading">
-        <h3 id="app-info-who-am-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hvem er jeg?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-who-am-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hvem er jeg?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             Jeg har jobbet med kommunalteknikk i over seks år, og har blant annet arbeidet med behandling og kontroll av VA-innmålinger i Gemini VA og Portal+. Den siste tiden har jeg også fått arbeide med Gemini Terrain, der jeg virkelig fikk erfare hvor nyttig en god 3D-visning kan være når man skal forstå og kontrollere innmålingsdata.
           </p>
@@ -204,8 +204,8 @@ function AboutContent() {
       </section>
 
       <section className="relative min-h-32 border-t border-gmi-border pt-7 before:absolute before:left-0 before:-top-px before:h-px before:w-12 before:bg-gmi-brand-cyan before:content-['']" aria-labelledby="app-info-who-heading">
-        <h3 id="app-info-who-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Hvem er du?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-who-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hvem er du?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             GMI Validator er først og fremst laget for deg som arbeider med innmålingsleveranser innen VA. Det kan være større leveranser fra entreprenører i forbindelse med kommunale infrastrukturprosjekter, der du allerede har god erfaring med Gemini VA eller andre GIS-verktøy og ønsker en raskere måte å få oversikt over og kontrollere dataene på.
           </p>
@@ -219,8 +219,8 @@ function AboutContent() {
       </section>
 
       <section className="relative border-t border-gmi-border pt-7 before:absolute before:left-0 before:-top-px before:h-px before:w-12 before:bg-gmi-brand-cyan before:content-['']" aria-labelledby="app-info-transparency-heading">
-        <h3 id="app-info-transparency-heading" className="text-xl font-bold tracking-[-0.01em] text-gmi-navy">Nysgjerrig eller bekymret?</h3>
-        <div className="mt-4 max-w-[54rem] space-y-4 text-base leading-[1.6] text-gmi-text">
+        <h3 id="app-info-transparency-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Nysgjerrig eller bekymret?</h3>
+        <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             Det er sunt å ta sikkerhet og personvern på alvor, særlig i dagens digitale hverdag. Det er derfor helt naturlig å være nysgjerrig på, eller litt skeptisk til, hva som skjer når man åpner en innmålingsfil i et nettbasert verktøy.
           </p>
@@ -268,24 +268,24 @@ function FutureContent() {
         <div className="space-y-4">
           <div className="rounded-xl border border-gmi-border bg-gmi-surface-soft px-4 py-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Prioritert</span>
+              <span className="text-gmi-body font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Prioritert</span>
             </div>
-            <h4 className="mt-3 text-base font-bold text-gmi-navy">Brukerdokumentasjon</h4>
-            <p className="mt-1.5 text-[15px] leading-[1.6] text-gmi-text-muted">
+            <h4 className="mt-3 text-gmi-heading font-bold text-gmi-navy">Brukerdokumentasjon</h4>
+            <p className="mt-1.5 text-gmi-heading leading-[1.6] text-gmi-text-muted">
               En mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler på hvordan de ulike funksjonene brukes.
             </p>
           </div>
           <div className="rounded-xl border border-gmi-border bg-gmi-surface-soft px-4 py-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Mulig</span>
+              <span className="text-gmi-body font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Mulig</span>
             </div>
-            <h4 className="mt-3 text-base font-bold text-gmi-navy">Bedre tilbakemeldinger</h4>
-            <p className="mt-1.5 text-[15px] leading-[1.6] text-gmi-text-muted">
+            <h4 className="mt-3 text-gmi-heading font-bold text-gmi-navy">Bedre tilbakemeldinger</h4>
+            <p className="mt-1.5 text-gmi-heading leading-[1.6] text-gmi-text-muted">
               Mulig støtte for å legge ved skjermbilder i Kontakt-skjemaet, slik at feil og visuelle problemer blir enklere å beskrive.
             </p>
           </div>
         </div>
-        <p className="mt-2 text-sm leading-6 text-gmi-text-subtle">Planene kan endres etter hvert som funksjonene utvikles og testes.</p>
+        <p className="mt-2 text-gmi-heading-sm leading-6 text-gmi-text-subtle">Planene kan endres etter hvert som funksjonene utvikles og testes.</p>
       </section>
     </div>
   );
@@ -294,8 +294,8 @@ function FutureContent() {
 function ReleaseDetails({ release: releaseEntry }) {
   return (
     <div className="mt-6 border-t border-gmi-border pt-5">
-      <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-gmi-text-subtle">Endringer</h3>
-      <ul className="mt-3 space-y-3 text-[15px] leading-[1.6] text-gmi-text-muted">
+      <h3 className="text-gmi-heading-sm font-bold uppercase tracking-[0.12em] text-gmi-text-subtle">Endringer</h3>
+      <ul className="mt-3 space-y-3 text-gmi-heading leading-[1.6] text-gmi-text-muted">
         {releaseEntry.changes.map((change) => (
           <li key={change} className="flex gap-3">
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gmi-brand-cyan" aria-hidden="true" />
@@ -313,71 +313,71 @@ function NewsContent() {
       <section aria-labelledby="app-info-news-heading" className="relative overflow-hidden rounded-t-2xl bg-gmi-ink px-5 py-4 text-gmi-text-on-dark shadow-sm sm:px-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 hidden size-60 rounded-full border-[18px] border-gmi-brand-cyan/15 sm:block" />
         <div className="relative">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em]">Ny storversjon · GMI Validator</p>
+          <p className="text-gmi-body font-semibold uppercase tracking-[0.16em]">Ny storversjon · GMI Validator</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-x-7">
             <h3 id="app-info-news-heading" className="shrink-0 text-[3.5rem] font-bold leading-none tracking-tight text-gmi-cyan-soft sm:text-[4.5rem]">
               <span className="sr-only">GMI Validator </span>2.0
             </h3>
             <div>
-              <p className="text-lg font-bold text-gmi-surface">Mye nytt!</p>
-              <p className="mt-0.5 text-sm leading-relaxed">FOTO, Rettinger og nye muligheter for levering med GMI og GML.</p>
+              <p className="text-gmi-title font-bold text-gmi-surface">Mye nytt!</p>
+              <p className="mt-0.5 text-gmi-heading-sm leading-relaxed">FOTO, Rettinger og nye muligheter for levering med GMI og GML.</p>
             </div>
           </div>
         </div>
       </section>
       <article className="mx-2 mt-2 rounded-xl border border-gmi-border bg-gmi-surface px-4 py-4 shadow-sm sm:px-6">
         <div className="max-w-[54rem] space-y-4">
-          <p className="text-[15px] leading-[1.7] text-gmi-text-muted">
+          <p className="text-gmi-heading leading-[1.7] text-gmi-text-muted">
             Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy.
           </p>
 
           <section aria-labelledby="app-info-news-foto" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-foto" className="text-base font-bold text-gmi-navy">FOTO – bilder med GMI og GML</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-foto" className="text-gmi-heading font-bold text-gmi-navy">FOTO – bilder med GMI og GML</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Den nye FOTO-modulen lar deg importere, plassere og kontrollere bilder i kartet. Bildene kan plasseres ved hjelp av GMI, GML, GPS-informasjon fra bildene eller manuelt.
             </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               I GMI knyttes bilder til objekter med lenker, mens GML beskriver hvert bilde med egen posisjon, retning og opptakstid. Du velger selv hvordan bildene skal inngå i leveransen.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-rettinger" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-rettinger" className="text-base font-bold text-gmi-navy">Rettinger – rett feltverdier</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-rettinger" className="text-gmi-heading font-bold text-gmi-navy">Rettinger – rett feltverdier</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Rett feltverdier direkte i GMI-filen, for enkeltobjekter eller flere samtidig. Forhåndsvis endringene før de legges til, og bruk angre og gjør om underveis.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-validator" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-validator" className="text-base font-bold text-gmi-navy">Validator, Rettinger og FOTO henger sammen</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-validator" className="text-gmi-heading font-bold text-gmi-navy">Validator, Rettinger og FOTO henger sammen</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Gå fra funn i Validator til de aktuelle objektene i Rettinger, og kontroller den rettede versjonen på nytt. Bildelenker på kumlokk (LOK/TOP) kan også gjennomgås og flyttes til andre punktobjekter i FOTO.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-leveranse" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-leveranse" className="text-base font-bold text-gmi-navy">Leveranse med GMI, GML og bilder</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-leveranse" className="text-gmi-heading font-bold text-gmi-navy">Leveranse med GMI, GML og bilder</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Last ned revidert GMI, GML med bilder eller en samlet leveranse. Endringene kontrolleres før nedlasting, og innholdet i GMI-filen som ikke er endret, beholdes uendret.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-gemini" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-gemini" className="text-base font-bold text-gmi-navy">Eksisterende VA-data fra Gemini</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-gemini" className="text-gmi-heading font-bold text-gmi-navy">Eksisterende VA-data fra Gemini</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Hent eksisterende VA-data fra Gemini WFS som referanse i kartet. Under Karttjenester finner du også WMS, og fra kartet kan du åpne Google Street View.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-dokumentasjon" className="border-t border-gmi-border pt-3">
-            <h4 id="app-info-news-dokumentasjon" className="text-base font-bold text-gmi-navy">Mer dokumentasjon kommer</h4>
-            <p className="mt-2 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <h4 id="app-info-news-dokumentasjon" className="text-gmi-heading font-bold text-gmi-navy">Mer dokumentasjon kommer</h4>
+            <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               GMI Validator har fått mange nye funksjoner og er blitt et mer omfattende verktøy. Det gjør god veiledning enda viktigere.
             </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Etter lanseringen av versjon 2.0 vil vi derfor prioritere en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.
             </p>
-            <p className="mt-3 text-[15px] leading-[1.7] text-gmi-text-muted">
+            <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.
             </p>
           </section>
@@ -392,7 +392,7 @@ function HistoryContent({ expandedVersion, onToggle }) {
     <div className={APP_INFO_TAB_CONTENT_CLASS}>
       <AppInfoHero title="Versjonshistorikk" />
       <div>
-        <p className="text-[15px] leading-[1.6] text-gmi-text-muted">Nyeste versjon først.</p>
+        <p className="text-gmi-heading leading-[1.6] text-gmi-text-muted">Nyeste versjon først.</p>
       </div>
       <ol className="relative space-y-3 border-l border-gmi-border pl-4 sm:pl-5">
         {APP_RELEASES.map((releaseEntry) => {
@@ -413,7 +413,7 @@ function HistoryContent({ expandedVersion, onToggle }) {
                   <span className="min-w-0">
                     <ReleaseMeta release={releaseEntry} current={releaseEntry.version === CURRENT_APP_VERSION} />
                     <span className="mt-3 block font-bold text-gmi-navy">{releaseEntry.title}</span>
-                    <span className="mt-1 block text-[15px] leading-[1.6] text-gmi-text-muted">{releaseEntry.summary}</span>
+                    <span className="mt-1 block text-gmi-heading leading-[1.6] text-gmi-text-muted">{releaseEntry.summary}</span>
                   </span>
                   <CaretDownIcon
                     size={20}
@@ -440,12 +440,12 @@ function ContactContent() {
       <AppInfoHero title="Kontakt" />
       <section aria-labelledby="app-info-contact-heading">
         <h3 id="app-info-contact-heading" className="sr-only">Tilbakemeldinger</h3>
-        <p className="max-w-[54rem] text-base leading-[1.6] text-gmi-text">
+        <p className="max-w-[54rem] text-gmi-heading leading-[1.6] text-gmi-text">
           Har du funnet en feil, har en kommentar, et forslag eller en idé til noe som kan gjøres bedre? Jeg vil gjerne høre fra deg.
         </p>
-        <div className="flex max-w-[54rem] items-start gap-2.5 rounded-lg border border-gmi-cyan-soft bg-gmi-cyan-soft/40 px-3 py-2.5 text-sm leading-6 text-gmi-text">
+        <div className="flex max-w-[54rem] items-start gap-2.5 rounded-lg border border-gmi-cyan-soft bg-gmi-cyan-soft/40 px-3 py-2.5 text-gmi-heading-sm leading-6 text-gmi-text">
           <p>
-            <span className="mr-1.5 inline-flex rounded-md bg-gmi-cyan-soft px-1.5 py-0.5 text-xs font-semibold leading-5 text-gmi-interactive">Merk</span>
+            <span className="mr-1.5 inline-flex rounded-md bg-gmi-cyan-soft px-1.5 py-0.5 text-gmi-body font-semibold leading-5 text-gmi-interactive">Merk</span>
             Skjermbilder kan foreløpig ikke legges ved i skjemaet.
           </p>
         </div>
@@ -584,10 +584,10 @@ export default function AppInfoModal({
             <h2 id="app-info-title" className="sr-only">GMI Validator</h2>
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <BrandWordmark appInfo />
-              <span className="rounded-full bg-gmi-cyan-soft px-2 py-1 text-[11px] font-bold text-gmi-interactive">v{CURRENT_APP_VERSION}</span>
+              <span className="rounded-full bg-gmi-cyan-soft px-2 py-1 text-gmi-caption font-bold text-gmi-interactive">v{CURRENT_APP_VERSION}</span>
               <BuildIdentity />
             </div>
-            <p className="min-w-0 text-sm leading-5 text-gmi-text-muted">Informasjon, nyheter og versjonshistorikk</p>
+            <p className="min-w-0 text-gmi-heading-sm leading-5 text-gmi-text-muted">Informasjon, nyheter og versjonshistorikk</p>
           </div>
           <button
             type="button"
@@ -619,7 +619,7 @@ export default function AppInfoModal({
                 tabIndex={activeTab === tab.id ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive sm:px-4 ${
+                className={`min-h-11 shrink-0 rounded-lg px-3 text-gmi-heading-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive sm:px-4 ${
                   activeTab === tab.id
                     ? 'gmi-selected-control shadow-sm'
                     : 'text-gmi-text-muted hover:bg-gmi-surface hover:text-gmi-navy'

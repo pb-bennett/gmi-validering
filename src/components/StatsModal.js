@@ -124,9 +124,9 @@ const MunicipalityStatIcon = () => (
 );
 
 const CompactMetric = ({ icon, value, label }) => (
-  <div className="flex items-center gap-1.5 text-xs text-gmi-text-subtle">
+  <div className="flex items-center gap-1.5 text-gmi-compact text-gmi-text-subtle">
     <span className="text-gmi-interactive">{icon}</span>
-    <strong className="text-sm tabular-nums text-gmi-navy">{value}</strong>
+    <strong className="text-gmi-heading-sm tabular-nums text-gmi-navy">{value}</strong>
     <span>{label}</span>
   </div>
 );
@@ -135,7 +135,7 @@ const TimeTooltip = ({ active, payload, label, resolution, chartMode }) => {
   if (!active || !payload?.length) return null;
   const visiblePayload = filterActiveTooltipEntries(payload, chartMode);
   return (
-    <div className="rounded-lg border border-gmi-border bg-gmi-surface px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-lg border border-gmi-border bg-gmi-surface px-3 py-2 text-gmi-compact shadow-lg">
       <p className="mb-1 font-medium text-gmi-navy">
         {formatPeriod(label, resolution)}
       </p>
@@ -440,14 +440,14 @@ export default function StatsModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="stats-dialog relative flex h-[94vh] w-[96vw] max-w-[1480px] flex-col overflow-hidden rounded-xl bg-gmi-surface-soft shadow-2xl"
+        className="stats-dialog relative flex h-[94vh] w-[96vw] max-w-[1480px] flex-col overflow-hidden rounded-2xl bg-gmi-surface-soft shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gmi-border bg-gmi-surface px-4 py-2.5">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <h2 id="stats-dialog-title" className="text-base font-bold text-gmi-navy">Bruksstatistikk</h2>
-              <p className="text-[11px] text-gmi-text-subtle">
+              <h2 id="stats-dialog-title" className="text-gmi-heading font-bold text-gmi-navy">Bruksstatistikk</h2>
+              <p className="text-gmi-caption text-gmi-text-subtle">
                 Statistikk fra {formatAnalyticsStartDate(analyticsStartDate)}
               </p>
             </div>
@@ -471,7 +471,7 @@ export default function StatsModal({ isOpen, onClose }) {
               aria-expanded={kommuneSelectorOpen}
               aria-haspopup="dialog"
               onClick={() => setKommuneSelectorOpen((current) => !current)}
-              className="gmi-focus-ring flex items-center gap-2 rounded-lg border border-gmi-border bg-gmi-surface-soft px-2.5 py-1.5 text-xs font-medium text-gmi-text hover:border-gmi-border-strong hover:bg-gmi-surface-soft"
+              className="gmi-focus-ring flex items-center gap-2 rounded-lg border border-gmi-border bg-gmi-surface-soft px-2.5 py-1.5 text-gmi-compact font-medium text-gmi-text hover:border-gmi-border-strong hover:bg-gmi-surface-soft"
             >
               <MunicipalityStatIcon />
               <span>Kommuner</span>
@@ -489,10 +489,10 @@ export default function StatsModal({ isOpen, onClose }) {
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-gmi-navy">Kommuner</h3>
-                    <p className="text-[10px] text-gmi-text-subtle">Avkryssede inngår</p>
+                    <h3 className="text-gmi-heading-sm font-semibold text-gmi-navy">Kommuner</h3>
+                    <p className="text-gmi-caption text-gmi-text-subtle">Avkryssede inngår</p>
                   </div>
-                  <span className="text-[10px] tabular-nums text-gmi-text-subtle">
+                  <span className="text-gmi-caption tabular-nums text-gmi-text-subtle">
                     {selectedKommuneIds.length} av {availableKommuner.length} valgt
                   </span>
                 </div>
@@ -502,14 +502,14 @@ export default function StatsModal({ isOpen, onClose }) {
                   onChange={(event) => setSelectionSearch(event.target.value)}
                   placeholder="Søk kommune"
                   aria-label="Søk kommune"
-                  className="mb-2 w-full rounded border border-gmi-border-strong px-2 py-1.5 text-xs text-gmi-text outline-none focus:border-gmi-interactive"
+                  className="mb-2 w-full rounded border border-gmi-border-strong px-2 py-1.5 text-gmi-compact text-gmi-text outline-none focus:border-gmi-interactive"
                 />
                 <div className="mb-2 flex gap-1">
                   <button
                     type="button"
                     onClick={selectAll}
                     disabled={hasSelectedAll}
-                    className="flex-1 rounded bg-gmi-cyan-soft px-2 py-1 text-[11px] font-medium text-gmi-interactive disabled:opacity-40"
+                    className="flex-1 rounded bg-gmi-cyan-soft px-2 py-1 text-gmi-caption font-medium text-gmi-interactive disabled:opacity-40"
                   >
                     Velg alle
                   </button>
@@ -517,7 +517,7 @@ export default function StatsModal({ isOpen, onClose }) {
                     type="button"
                     onClick={clearAll}
                     disabled={selectedKommuneIds.length === 0}
-                    className="flex-1 rounded bg-gmi-surface-soft px-2 py-1 text-[11px] font-medium text-gmi-text-muted disabled:opacity-40"
+                    className="flex-1 rounded bg-gmi-surface-soft px-2 py-1 text-gmi-caption font-medium text-gmi-text-muted disabled:opacity-40"
                   >
                     Fjern alle
                   </button>
@@ -526,7 +526,7 @@ export default function StatsModal({ isOpen, onClose }) {
                   {filteredKommuner.map((kommune) => (
                     <label
                       key={kommune.kommuneNumber}
-                      className="flex cursor-pointer items-center gap-2 border-b border-gmi-border px-2 py-1.5 text-xs last:border-b-0 hover:bg-gmi-surface-soft"
+                      className="flex cursor-pointer items-center gap-2 border-b border-gmi-border px-2 py-1.5 text-gmi-compact last:border-b-0 hover:bg-gmi-surface-soft"
                     >
                       <input
                         type="checkbox"
@@ -538,13 +538,13 @@ export default function StatsModal({ isOpen, onClose }) {
                     </label>
                   ))}
                   {filteredKommuner.length === 0 && (
-                    <p className="px-2 py-3 text-center text-[11px] text-gmi-text-subtle">
+                    <p className="px-2 py-3 text-center text-gmi-caption text-gmi-text-subtle">
                       Ingen kommuner å vise
                     </p>
                   )}
                 </div>
                 {unresolvedAvailable && (
-                  <label className="mt-2 flex cursor-pointer items-start gap-2 rounded bg-gmi-surface-soft px-2 py-1.5 text-[11px] text-gmi-text-muted">
+                  <label className="mt-2 flex cursor-pointer items-start gap-2 rounded bg-gmi-surface-soft px-2 py-1.5 text-gmi-caption text-gmi-text-muted">
                     <input
                       type="checkbox"
                       checked={includeUnknown}
@@ -553,11 +553,11 @@ export default function StatsModal({ isOpen, onClose }) {
                     />
                     <span>
                       <span className="block font-medium">Uten registrert kommune</span>
-                      <span className="block text-[10px] text-gmi-text-subtle">Tas med i totaltall, ikke kart eller kommune-linjer</span>
+                      <span className="block text-gmi-caption text-gmi-text-subtle">Tas med i totaltall, ikke kart eller kommune-linjer</span>
                     </span>
                   </label>
                 )}
-                <p className="mt-2 text-[10px] leading-4 text-gmi-text-subtle">
+                <p className="mt-2 text-gmi-caption leading-4 text-gmi-text-subtle">
                   Opplastinger uten registrert kommune inngår i totaltallene når de er valgt, men kan ikke vises i kommuneoversikten eller på kartet.
                 </p>
               </div>
@@ -579,12 +579,12 @@ export default function StatsModal({ isOpen, onClose }) {
             {loading && (
               <div className="flex h-8 items-center gap-2">
                 <Skeleton className="h-2 w-24" />
-                <span className="text-[11px] text-gmi-text-subtle">Henter statistikk ...</span>
+                <span className="text-gmi-caption text-gmi-text-subtle">Henter statistikk ...</span>
               </div>
             )}
 
             {!loading && error && (
-              <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-8 text-center text-sm text-red-700">
+              <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-8 text-center text-gmi-heading-sm text-red-700">
                 {error}
               </div>
             )}
@@ -592,7 +592,7 @@ export default function StatsModal({ isOpen, onClose }) {
             {!loading && !error && displayedStats && (
               <>
                 {!expandedChart && !expandedMap && summary.unresolvedUploads > 0 && (
-                  <p className="text-[11px] text-gmi-text-subtle">
+                  <p className="text-gmi-caption text-gmi-text-subtle">
                     {summary.unresolvedUploads} opplasting{summary.unresolvedUploads === 1 ? '' : 'er'} uten registrert kommune er med i totaltallet.
                   </p>
                 )}
@@ -601,10 +601,10 @@ export default function StatsModal({ isOpen, onClose }) {
                   <section className="rounded-lg border border-gmi-border bg-gmi-surface p-3 shadow-sm">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-semibold text-gmi-navy">Utvikling over tid</h3>
-                        <p className="text-[10px] text-gmi-text-subtle">Registrerte filopplastinger</p>
+                        <h3 className="text-gmi-heading-sm font-semibold text-gmi-navy">Utvikling over tid</h3>
+                        <p className="text-gmi-caption text-gmi-text-subtle">Registrerte filopplastinger</p>
                       </div>
-                      <div className="flex flex-wrap gap-1 text-[11px]">
+                      <div className="flex flex-wrap gap-1 text-gmi-caption">
                         <div className="flex rounded border border-gmi-border bg-gmi-surface-soft p-0.5">
                           {RESOLUTIONS.map((resolution) => (
                             <button
@@ -648,7 +648,7 @@ export default function StatsModal({ isOpen, onClose }) {
                         <button
                           type="button"
                           onClick={toggleChartExpansion}
-                          className="rounded border border-gmi-border bg-gmi-surface px-2 py-1 text-[11px] font-medium text-gmi-text-muted hover:border-gmi-border-strong hover:text-gmi-interactive"
+                          className="rounded border border-gmi-border bg-gmi-surface px-2 py-1 text-gmi-caption font-medium text-gmi-text-muted hover:border-gmi-border-strong hover:text-gmi-interactive"
                           aria-label={expandedChart ? 'Lukk utvidet visning' : 'Utvid diagram'}
                         >
                           {expandedChart ? 'Lukk utvidet visning' : 'Utvid diagram'}
@@ -657,7 +657,7 @@ export default function StatsModal({ isOpen, onClose }) {
                     </div>
 
                     {chartMode === 'per' && comparisonLineIds.length === 0 ? (
-                      <div className="flex h-56 items-center justify-center rounded border border-dashed border-gmi-border px-4 text-center text-sm text-gmi-text-subtle">
+                      <div className="flex h-56 items-center justify-center rounded border border-dashed border-gmi-border px-4 text-center text-gmi-heading-sm text-gmi-text-subtle">
                         Velg minst én kommune eller inkluder uten registrert kommune for å sammenligne utviklingen.
                       </div>
                     ) : (
@@ -715,23 +715,23 @@ export default function StatsModal({ isOpen, onClose }) {
 
                 {!hasData && !expandedMap && (
                   <div className="rounded-lg border border-gmi-border bg-gmi-cyan-soft px-4 py-10 text-center">
-                    <h3 className="text-sm font-semibold text-gmi-text">Ingen registrerte opplastinger i utvalget</h3>
-                    <p className="mt-1 text-xs text-gmi-text-subtle">Velg kommuner eller inkluder opplastinger uten registrert kommune.</p>
+                    <h3 className="text-gmi-heading-sm font-semibold text-gmi-text">Ingen registrerte opplastinger i utvalget</h3>
+                    <p className="mt-1 text-gmi-compact text-gmi-text-subtle">Velg kommuner eller inkluder opplastinger uten registrert kommune.</p>
                   </div>
                 )}
 
                 {hasData && !expandedChart && (
                   <section className={expandedMap ? 'space-y-2' : ''}>
                     <div className="mb-2 flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-gmi-navy">Kommuner</h3>
+                      <h3 className="text-gmi-heading-sm font-semibold text-gmi-navy">Kommuner</h3>
                       <div className="flex items-center gap-2">
                         {!expandedMap && (
-                          <span className="text-[10px] text-gmi-text-subtle">Ranking og kart følger samme utvalg</span>
+                          <span className="text-gmi-caption text-gmi-text-subtle">Ranking og kart følger samme utvalg</span>
                         )}
                         <button
                           type="button"
                           onClick={toggleMapExpansion}
-                          className="rounded border border-gmi-border bg-gmi-surface px-2 py-1 text-[11px] font-medium text-gmi-text-muted hover:border-gmi-border-strong hover:text-gmi-interactive"
+                          className="rounded border border-gmi-border bg-gmi-surface px-2 py-1 text-gmi-caption font-medium text-gmi-text-muted hover:border-gmi-border-strong hover:text-gmi-interactive"
                           aria-label={expandedMap ? 'Lukk utvidet visning' : 'Utvid kart'}
                         >
                           {expandedMap ? 'Lukk utvidet visning' : 'Utvid kart'}
@@ -751,13 +751,13 @@ export default function StatsModal({ isOpen, onClose }) {
                         />
                       </div>
                       {!expandedMap && <div className="rounded-lg border border-gmi-border bg-gmi-surface p-3 shadow-sm">
-                        <h4 className="mb-2 text-xs font-semibold text-gmi-text">Fordeling</h4>
+                        <h4 className="mb-2 text-gmi-compact font-semibold text-gmi-text">Fordeling</h4>
                         {ranking.length === 0 ? (
-                          <p className="py-12 text-center text-xs text-gmi-text-subtle">Ingen kommunedata i utvalget</p>
+                          <p className="py-12 text-center text-gmi-compact text-gmi-text-subtle">Ingen kommunedata i utvalget</p>
                         ) : (
                           <div className="space-y-1.5">
                             {ranking.slice(0, 10).map((kommune) => (
-                              <div key={kommune.isUnresolved ? UNRESOLVED_SERIES_KEY : kommune.kommuneNumber} className="flex items-center gap-2 text-xs">
+                              <div key={kommune.isUnresolved ? UNRESOLVED_SERIES_KEY : kommune.kommuneNumber} className="flex items-center gap-2 text-gmi-compact">
                                 <span className="w-28 truncate text-gmi-text-muted">{kommune.areaName}</span>
                                 <div className="h-2 min-w-0 flex-1 rounded bg-gmi-surface-soft">
                                   <div
@@ -778,7 +778,7 @@ export default function StatsModal({ isOpen, onClose }) {
             )}
 
             {!loading && !error && !displayedStats && (
-              <div className="rounded-lg border border-gmi-border bg-gmi-surface px-4 py-10 text-center text-sm text-gmi-text-subtle">
+              <div className="rounded-lg border border-gmi-border bg-gmi-surface px-4 py-10 text-center text-gmi-heading-sm text-gmi-text-subtle">
                 Henter statistikk …
               </div>
             )}

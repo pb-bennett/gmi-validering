@@ -154,7 +154,7 @@ export default function Tooltip3D({ object, position, onClose }) {
   return (
     <div
       ref={tooltipRef}
-      className="fixed z-10002 min-w-60 max-w-80 max-h-[70vh] rounded-xl border border-gmi-border-strong bg-gmi-surface/95 p-2.5 text-[11px] leading-tight text-gmi-text shadow-2xl backdrop-blur-sm"
+      className="fixed z-10002 min-w-60 max-w-80 max-h-[70vh] rounded-xl border border-gmi-border-strong bg-gmi-surface/95 p-2.5 text-gmi-caption leading-tight text-gmi-text shadow-2xl backdrop-blur-sm"
       style={{
         left: `${clampedPos?.x ?? position.x}px`,
         top: `${clampedPos?.y ?? position.y}px`,

@@ -230,9 +230,9 @@ function InclineAnalysisPanel() {
       {/* Header */}
       <div className="profile-analysis-header flex-none p-3 border-b border-gmi-border flex justify-between items-center bg-gmi-surface-soft">
         <div>
-          <h2 className="text-base font-semibold text-gmi-navy flex items-center gap-2">
+          <h2 className="text-gmi-heading font-semibold text-gmi-navy flex items-center gap-2">
             Profilanalyse
-            <span className="text-xs font-normal text-gmi-text-subtle">
+            <span className="text-gmi-compact font-normal text-gmi-text-subtle">
               {layerName && (
                 <span className="mr-1 inline-block max-w-60 truncate align-bottom text-gmi-text" title={layerName}>
                   {layerName}
@@ -256,7 +256,7 @@ function InclineAnalysisPanel() {
               }
             }}
             disabled={selectedPipeIndex === null}
-            className="gmi-compact-button gmi-focus-ring inline-flex items-center gap-1 text-xs bg-gmi-surface px-2 py-1 border border-gmi-border-strong disabled:opacity-50 disabled:cursor-not-allowed"
+            className="gmi-compact-button gmi-focus-ring inline-flex items-center gap-1 text-gmi-compact bg-gmi-surface px-2 py-1 border border-gmi-border-strong disabled:opacity-50 disabled:cursor-not-allowed"
             title="Hent terrengdata på nytt for valgt ledning"
           >
             {selectedTerrainStatus === 'loading' ? (
@@ -294,7 +294,7 @@ function InclineAnalysisPanel() {
               </>
             )}
           </button>
-          <label className="flex items-center gap-2 text-xs text-gmi-text">
+          <label className="flex items-center gap-2 text-gmi-compact text-gmi-text">
             <span className="font-medium">Overdekning (m)</span>
             <input
               type="number"
@@ -309,14 +309,14 @@ function InclineAnalysisPanel() {
                 if (!Number.isFinite(parsed)) return;
                 handleOvercoverChange(parsed);
               }}
-              className="gmi-compact-field w-20 px-2 py-1 text-xs"
+              className="gmi-compact-field w-20 px-2 py-1 text-gmi-compact"
               aria-label="Minstekrav til overdekning"
               title="Minstekrav til overdekning (m)"
             />
           </label>
           <button
             onClick={() => setShowStandardsModal(true)}
-            className="gmi-compact-button gmi-focus-ring text-xs bg-gmi-surface text-gmi-interactive px-2 py-1 border border-gmi-border-strong flex items-center gap-1"
+            className="gmi-compact-button gmi-focus-ring text-gmi-compact bg-gmi-surface text-gmi-interactive px-2 py-1 border border-gmi-border-strong flex items-center gap-1"
             title="Innstillinger"
           >
             <GearSixIcon size={12} weight="regular" aria-hidden="true" />
@@ -339,7 +339,7 @@ function InclineAnalysisPanel() {
           <div className="flex border-b border-gmi-border overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setSelectedType('ALL')}
-              className={`gmi-focus-ring px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 ${
+              className={`gmi-focus-ring px-3 py-2 text-gmi-compact font-medium whitespace-nowrap border-b-2 ${
                 selectedType === 'ALL'
                   ? 'border-gmi-interactive text-gmi-navy'
                   : 'border-transparent text-gmi-text-muted hover:text-gmi-navy'
@@ -351,7 +351,7 @@ function InclineAnalysisPanel() {
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`gmi-focus-ring px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 ${
+                className={`gmi-focus-ring px-3 py-2 text-gmi-compact font-medium whitespace-nowrap border-b-2 ${
                   selectedType === type
                     ? 'border-gmi-interactive text-gmi-navy'
                     : 'border-transparent text-gmi-text-muted hover:text-gmi-navy'
@@ -371,7 +371,7 @@ function InclineAnalysisPanel() {
                 onChange={(e) => setShowWarning(e.target.checked)}
                 className="rounded accent-gmi-interactive focus:ring-gmi-interactive h-3 w-3"
               />
-              <span className="text-xs text-gmi-text">Advarsel</span>
+              <span className="text-gmi-compact text-gmi-text">Advarsel</span>
             </label>
             <label className="flex items-center space-x-1 cursor-pointer">
               <input
@@ -380,7 +380,7 @@ function InclineAnalysisPanel() {
                 onChange={(e) => setShowOk(e.target.checked)}
                 className="rounded accent-gmi-interactive focus:ring-gmi-interactive h-3 w-3"
               />
-              <span className="text-xs text-gmi-text">OK</span>
+              <span className="text-gmi-compact text-gmi-text">OK</span>
             </label>
           </div>
 
@@ -403,7 +403,7 @@ function InclineAnalysisPanel() {
         <div className="profile-analysis-main flex-1 p-4 overflow-hidden bg-gmi-surface flex flex-col min-h-0">
           {selectedResult ? (
             <div className="profile-analysis-detail gap-4 flex-1 min-h-0 flex flex-col">
-              <div className="flex items-center justify-between flex-none bg-gmi-surface-soft border border-gmi-border rounded px-2 py-1 text-xs">
+              <div className="flex items-center justify-between flex-none bg-gmi-surface-soft border border-gmi-border rounded px-2 py-1 text-gmi-compact">
                 <div className="flex items-center gap-2 flex-wrap overflow-hidden">
                   <span className="font-semibold">
                     Ledning #{selectedResult.lineIndex}
@@ -508,7 +508,7 @@ function InclineAnalysisPanel() {
                         layerId: analysisLayerId || null,
                       })
                     }
-                    className="gmi-compact-button gmi-focus-ring px-2 py-1 text-[11px] border border-gmi-border-strong bg-gmi-surface text-gmi-interactive"
+                    className="gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-caption border border-gmi-border-strong bg-gmi-surface text-gmi-interactive"
                   >
                     Inspiser data
                   </button>
@@ -529,7 +529,7 @@ function InclineAnalysisPanel() {
               </div>
             </div>
           ) : (
-            <div className="h-full flex items-center justify-center text-gmi-text-subtle text-sm">
+            <div className="h-full flex items-center justify-center text-gmi-text-subtle text-gmi-heading-sm">
               Velg en ledning fra listen for å se detaljer
             </div>
           )}
@@ -547,18 +547,18 @@ function InclineAnalysisPanel() {
 function StatusBadge({ status }) {
   if (status === 'error')
     return (
-      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 uppercase">
+      <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-red-100 text-red-800 uppercase">
         Feil
       </span>
     );
   if (status === 'warning')
     return (
-      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-100 text-yellow-800 uppercase">
+      <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-yellow-100 text-yellow-800 uppercase">
         Advarsel
       </span>
     );
   return (
-    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800 uppercase">
+    <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-green-100 text-green-800 uppercase">
       OK
     </span>
   );
@@ -871,7 +871,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
       <div ref={containerRef} className="w-full h-full">
         <div
           role="status"
-          className="h-full flex items-center justify-center rounded bg-gmi-surface-soft p-3 text-center text-sm text-gmi-text-muted"
+          className="h-full flex items-center justify-center rounded bg-gmi-surface-soft p-3 text-center text-gmi-heading-sm text-gmi-text-muted"
         >
           Kan ikke vise profil: ledningen mangler Z-koordinater på ett eller flere punkter.
         </div>
@@ -1018,7 +1018,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
       <div className="absolute top-2 right-2 z-10 flex gap-1">
         <button
           onClick={() => setTransform({ x: 0, y: 0, k: 1 })}
-          className="gmi-compact-button gmi-focus-ring inline-flex items-center gap-1 bg-gmi-surface border border-gmi-border-strong px-2 py-1 text-xs shadow"
+          className="gmi-compact-button gmi-focus-ring inline-flex items-center gap-1 bg-gmi-surface border border-gmi-border-strong px-2 py-1 text-gmi-compact shadow"
           title="Nullstill visning"
         >
           <ArrowCounterClockwiseIcon
@@ -1031,7 +1031,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
       </div>
 
       {/* Legend */}
-      <div className="absolute top-2 left-2 z-10 bg-gmi-surface/90 border border-gmi-border rounded px-2 py-1.5 text-xs shadow flex gap-3 items-center">
+      <div className="absolute top-2 left-2 z-10 bg-gmi-surface/90 border border-gmi-border rounded px-2 py-1.5 text-gmi-compact shadow flex gap-3 items-center">
         <div className="flex items-center gap-1">
           <div
             className="w-4 h-1 rounded"
@@ -1052,7 +1052,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
           vertexOvercoverWarnings.length > 0) && (
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded-full bg-red-100 border border-red-500 flex items-center justify-center">
-              <span className="text-red-500 text-[8px] font-bold">
+              <span className="text-red-500 text-gmi-caption font-bold">
                 !
               </span>
             </div>
@@ -1062,7 +1062,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
         {terrainJumpMarkers.length > 0 && (
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded-full bg-yellow-100 border border-yellow-500 flex items-center justify-center">
-              <span className="text-yellow-600 text-[8px] font-bold">
+              <span className="text-yellow-600 text-gmi-caption font-bold">
                 !
               </span>
             </div>
@@ -1094,7 +1094,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <span className="text-xs text-gmi-text-muted font-medium">
+            <span className="text-gmi-compact text-gmi-text-muted font-medium">
               {terrainStatus === 'loading'
                 ? 'Henter terrengdata...'
                 : 'Venter på terrengdata...'}
@@ -1464,7 +1464,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                   x={x}
                   y={y + 14 / transform.k}
                   textAnchor="middle"
-                  className={`text-[12px] font-bold ${
+                  className={`text-gmi-compact font-bold ${
                     isHovered ? 'fill-red-600' : 'fill-gmi-text'
                   }`}
                   style={{ fontSize: `${12 / transform.k}px` }}
@@ -1475,7 +1475,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                   x={x}
                   y={height - padding + 20 / transform.k}
                   textAnchor="middle"
-                  className="text-[10px] fill-gmi-text-subtle"
+                  className="text-gmi-caption fill-gmi-text-subtle"
                   style={{ fontSize: `${10 / transform.k}px` }}
                 >
                   {formatNumber(p.dist, 1)}m
@@ -1519,7 +1519,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                   x={midX}
                   y={midY + 12 / transform.k}
                   textAnchor="middle"
-                  className="text-[11px] font-medium"
+                  className="text-gmi-caption font-medium"
                   fill={textColor}
                   style={{ fontSize: `${11 / transform.k}px` }}
                 >
@@ -1534,7 +1534,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
             x={padding}
             y={height - 10 / transform.k}
             textAnchor="middle"
-            className="text-[10px] font-bold fill-gmi-text-subtle"
+            className="text-gmi-caption font-bold fill-gmi-text-subtle"
             style={{ fontSize: `${10 / transform.k}px` }}
           >
             START (Høy)
@@ -1543,7 +1543,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
             x={width - padding}
             y={height - 10 / transform.k}
             textAnchor="middle"
-            className="text-[10px] font-bold fill-gmi-text-subtle"
+            className="text-gmi-caption font-bold fill-gmi-text-subtle"
             style={{ fontSize: `${10 / transform.k}px` }}
           >
             SLUTT (Lav)
@@ -1554,7 +1554,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
       {tooltip && (
         <div
           ref={tooltipRef}
-          className="absolute z-50 bg-gmi-surface text-gmi-navy text-xs p-2 rounded shadow-lg pointer-events-none whitespace-nowrap border border-gmi-border-strong"
+          className="absolute z-50 bg-gmi-surface text-gmi-navy text-gmi-compact p-2 rounded shadow-lg pointer-events-none whitespace-nowrap border border-gmi-border-strong"
           style={(() => {
             if (tooltip.type === 'terrain') {
               const anchorX =
@@ -1611,7 +1611,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                 </span>
               </div>
               {tooltip.data.warning && (
-                <div className="mt-1 pt-1 border-t border-gmi-border text-red-700 text-[10px]">
+                <div className="mt-1 pt-1 border-t border-gmi-border text-red-700 text-gmi-caption">
                   Under minstekrav ({formatNumber(minOvercover, 1)}m)
                 </div>
               )}
@@ -1657,7 +1657,7 @@ function PipeProfileVisualization({ result, analysisLayerId }) {
                 </span>
               </div>
               {tooltip.data.terreng && (
-                <div className="mt-1 pt-1 border-t border-gmi-border text-[10px] text-gmi-text-muted">
+                <div className="mt-1 pt-1 border-t border-gmi-border text-gmi-caption text-gmi-text-muted">
                   Terrengtype: {tooltip.data.terreng}
                 </div>
               )}
@@ -1747,10 +1747,10 @@ function AnalysisResultRow({
     >
       <div className="flex justify-between items-start">
         <div className="flex flex-col">
-          <span className={`font-bold text-sm ${typeTextClass}`}>
+          <span className={`font-bold text-gmi-heading-sm ${typeTextClass}`}>
             {fcode}
           </span>
-          <span className="text-xs text-gmi-text">
+          <span className="text-gmi-compact text-gmi-text">
             {result.attributes.Nett_type
               ? `${result.attributes.Nett_type} - `
               : ''}
@@ -1763,7 +1763,7 @@ function AnalysisResultRow({
         <div className="flex items-center gap-1">
           {isTerrainPending && (
             <span
-              className="inline-flex items-center px-1.5 py-0.5 text-[10px] bg-gmi-surface-soft text-gmi-text-muted rounded"
+              className="inline-flex items-center px-1.5 py-0.5 text-gmi-caption bg-gmi-surface-soft text-gmi-text-muted rounded"
               title={
                 terrainStatus === 'loading'
                   ? 'Henter terrengdata...'
@@ -1795,7 +1795,7 @@ function AnalysisResultRow({
 
           {terrainStatus === 'done' && !hasOvercoverWarning && (
             <span
-              className="inline-flex items-center px-1.5 py-0.5 text-[10px] bg-green-50 text-green-700 rounded"
+              className="inline-flex items-center px-1.5 py-0.5 text-gmi-caption bg-green-50 text-green-700 rounded"
               title="Terrengdata OK"
             >
               <MountainsIcon
@@ -1808,7 +1808,7 @@ function AnalysisResultRow({
 
           {hasOvercoverWarning && (
             <span
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] bg-red-50 text-red-700 rounded font-medium"
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-gmi-caption bg-red-50 text-red-700 rounded font-medium"
               title={`${terrain.overcover.warnings.length} punkt med lav overdekning`}
             >
               <MountainsIcon
@@ -1825,11 +1825,11 @@ function AnalysisResultRow({
       </div>
 
       {result.message !== 'OK' && (
-        <div className="text-xs text-gmi-text-muted mt-1">
+        <div className="text-gmi-compact text-gmi-text-muted mt-1">
           {result.message}
         </div>
       )}
-      <div className="text-xs text-gmi-text-subtle mt-1">
+      <div className="text-gmi-compact text-gmi-text-subtle mt-1">
         ID: {result.lineIndex}
       </div>
     </div>

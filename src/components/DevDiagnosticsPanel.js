@@ -251,7 +251,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
   if (!isOpen || !stats) return null;
 
   return (
-    <div className="absolute top-full left-1/2 z-[3000] mt-2 max-h-96 w-72 -translate-x-1/2 overflow-auto rounded-lg border border-gmi-border-strong bg-gmi-ink p-3 text-xs text-white shadow-lg">
+    <div className="absolute top-full left-1/2 z-[3000] mt-2 max-h-96 w-72 -translate-x-1/2 overflow-auto rounded-lg border border-gmi-border-strong bg-gmi-ink p-3 text-gmi-compact text-white shadow-lg">
       {/* Panel */}
       <div className="contents">
           <div className="mb-2 flex items-center justify-between border-b border-gmi-text-muted pb-2">
@@ -410,7 +410,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
               {lastSnapshot && (
                 <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 mb-2">
                   <span className="text-gmi-text-on-dark">Timestamp:</span>
-                  <span className="font-mono text-[10px]">
+                  <span className="font-mono text-gmi-caption">
                     {lastSnapshot.ts}
                   </span>
 
@@ -452,7 +452,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
               {lastEvent && (
                 <div className="border-t border-gmi-text-muted pt-2">
                   <div className="text-gmi-text-on-dark">Last Event:</div>
-                  <div className="font-mono text-[10px] break-all">
+                  <div className="font-mono text-gmi-caption break-all">
                     {lastEvent.ts} • {lastEvent.type} •{' '}
                     {lastEvent.message}
                   </div>
@@ -487,7 +487,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
                     );
                   }
                 }}
-                className="mt-2 text-[10px] text-gmi-text-on-dark hover:text-white"
+                className="mt-2 text-gmi-caption text-gmi-text-on-dark hover:text-white"
               >
                 Log persisted runtime history
               </button>
@@ -562,7 +562,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
                         terrainJumpStats,
                       )
                     }
-                    className="mt-2 text-[10px] text-gmi-text-on-dark hover:text-white"
+                    className="mt-2 text-gmi-caption text-gmi-text-on-dark hover:text-white"
                   >
                     Log terrain jumps
                   </button>
@@ -601,7 +601,7 @@ export default function DevDiagnosticsPanel({ isOpen = false }) {
                         selectedWarnings,
                       )
                     }
-                    className="mt-2 text-[10px] text-gmi-text-on-dark hover:text-white"
+                    className="mt-2 text-gmi-caption text-gmi-text-on-dark hover:text-white"
                   >
                     Log warnings to console
                   </button>

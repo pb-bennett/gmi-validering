@@ -86,7 +86,7 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
     <div className="flex flex-wrap gap-2"><button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => photoSession.selectAll()}>Velg alle</button>
     <button type="button" className="gmi-compact-button gmi-focus-ring" disabled={!session.batchSelectedIds.length} onClick={() => photoSession.clearSelection()}>Fjern valg</button>
     <button type="button" className="gmi-compact-button gmi-focus-ring" disabled={!session.batchSelectedIds.length} onClick={() => photoSession.removeSelected()}>Fjern valgte ({session.batchSelectedIds.length})</button></div>{acquisition}
-    {session.appendStatus && <p className="photo-append-summary text-sm">{plural(session.appendStatus.newCount, 'nytt bilde', 'nye bilder')} · {plural(session.appendStatus.skippedIds.length, 'bilde finnes', 'bilder finnes')} allerede · {session.appendStatus.appendableIds.length} legges til</p>}
+    {session.appendStatus && <p className="photo-append-summary text-gmi-heading-sm">{plural(session.appendStatus.newCount, 'nytt bilde', 'nye bilder')} · {plural(session.appendStatus.skippedIds.length, 'bilde finnes', 'bilder finnes')} allerede · {session.appendStatus.appendableIds.length} legges til</p>}
     {session.lastImport?.rejectedNames.length > 0 && <details><summary>Avviste filer ({session.lastImport.rejectedNames.length})</summary>{session.lastImport.rejectedNames.join(', ')}</details>}
     {session.duplicateNames.length > 0 && <details><summary>Like filnavn ({session.duplicateNames.length})</summary>{session.duplicateNames.map((item) => <p key={item.filename}>{item.filename}</p>)}</details>}
   </div>;
@@ -107,7 +107,7 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
     onDrop={(event) => { event.preventDefault(); event.stopPropagation(); fileDrag.reset(); if (acceptsDrop) addFiles(event.dataTransfer.files); }}>
     <div className="photo-collection-frame">
       {fileDragActive && <FileDropOverlay contained icon={ImagesIcon} title="Slipp bilder her" />}
-      <header className="photo-collection-header"><div><h2 id="photo-collection-title">Legg til bilder</h2><p className="text-sm text-gmi-text-muted">{context.kind === 'gmi-layer' ? `Til ${session.loadedImport?.binding?.filename || ''}` : target ? `Legg til i ${target.name}` : 'Nytt fotolag'}</p></div><button type="button" className="gmi-focus-ring" aria-label="Avbryt import" onClick={onClose}><XIcon size={22} /></button></header>
+      <header className="photo-collection-header"><div><h2 id="photo-collection-title">Legg til bilder</h2><p className="text-gmi-heading-sm text-gmi-text-muted">{context.kind === 'gmi-layer' ? `Til ${session.loadedImport?.binding?.filename || ''}` : target ? `Legg til i ${target.name}` : 'Nytt fotolag'}</p></div><button type="button" className="gmi-focus-ring" aria-label="Avbryt import" onClick={onClose}><XIcon size={22} /></button></header>
       <PhotoWizardSteps steps={steps.map((step) => ({ key: step, label: STEP_LABELS[step] }))} current={state.step}
         canGoBack={(step) => canNavigateBack(context, state, step)} onBack={navigateBack} />
       <h3 ref={heading} tabIndex={-1} className="photo-import-heading">{STEP_LABELS[state.step]}</h3>
@@ -130,10 +130,10 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
         </>}
       </div>}
       <footer className="photo-import-footer border-t border-gmi-border">
-        <div className="mr-auto text-sm" id="photo-import-status" role="status">{error || advance.reason || (preview ? `${plural(preview.outcome.total, 'bilde', 'bilder')} · ${preview.outcome.placed} plassert · ${preview.outcome.unplaced} uten posisjon` : '')}</div>
+        <div className="mr-auto text-gmi-heading-sm" id="photo-import-status" role="status">{error || advance.reason || (preview ? `${plural(preview.outcome.total, 'bilde', 'bilder')} · ${preview.outcome.placed} plassert · ${preview.outcome.unplaced} uten posisjon` : '')}</div>
         <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border px-3 py-2 text-gmi-text-muted" onClick={onClose}>Avbryt</button>
         {state.step !== 'photos' && <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface px-4 py-2" onClick={() => navigateBack(steps[steps.indexOf(state.step) - 1])}>Tilbake</button>}
-        <button type="button" className={`gmi-primary-control gmi-focus-ring min-h-10 px-4${final ? ' photo-import-final' : ''}`} disabled={!advance.ok || (final && (!preview || (!target && !preview.outcome.total)))} aria-describedby="photo-import-status" onClick={() => {
+        <button type="button" className={`gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4${final ? ' photo-import-final' : ''}`} disabled={!advance.ok || (final && (!preview || (!target && !preview.outcome.total)))} aria-describedby="photo-import-status" onClick={() => {
           if (!final) { dispatch({ type: 'step', step: steps[steps.indexOf(state.step) + 1] }); return; }
           const { sourceId: _sourceId, ...gmlCaptureTime } = gmlDecision;
           const result = photoSession.completeImport({ loadedReview: review, placement: state.placement, preview, captureSuggestions: state.captureSuggestions,

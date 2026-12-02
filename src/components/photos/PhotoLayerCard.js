@@ -16,7 +16,7 @@ function RenamePhotoLayerDialog({ layer, onClose }) {
   const modal = useModalDialog(true, onClose, { initialFocus: 'input' });
   return (
     <dialog {...modal} aria-labelledby={id}
-      className="gmi-elevated-surface m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-sm overflow-auto rounded-2xl bg-gmi-surface p-4 text-sm text-gmi-text backdrop:bg-gmi-ink/40">
+      className="gmi-elevated-surface m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-sm overflow-auto rounded-2xl bg-gmi-surface p-4 text-gmi-heading-sm text-gmi-text backdrop:bg-gmi-ink/40">
       <form className="grid gap-3" onSubmit={(event) => {
         event.preventDefault();
         if (photoSession.renameLayer(layer.id, name)) onClose();
@@ -54,8 +54,8 @@ export default function PhotoLayerCard({ layer, associated, onOpen }) {
           className="h-3.5 w-3.5 shrink-0 accent-gmi-interactive" />
         <span className="w-2 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5"><LayerTypeBadge layer={layer} /><span className="truncate text-xs font-medium" title={layer.name}>{layer.name}</span></div>
-          <p className="text-[10px] text-gmi-text-subtle">{plural(layer.assetCount ?? layer.photoCount, 'bilde', 'bilder')}{layer.assetCount < layer.photoCount ? ` · ${plural(layer.photoCount, 'plassering', 'plasseringer')}` : ''} · {layer.placedCount} plassert · {layer.unplacedCount} uplassert</p>
+          <div className="flex min-w-0 items-center gap-1.5"><LayerTypeBadge layer={layer} /><span className="truncate text-gmi-compact font-medium" title={layer.name}>{layer.name}</span></div>
+          <p className="text-gmi-caption text-gmi-text-subtle">{plural(layer.assetCount ?? layer.photoCount, 'bilde', 'bilder')}{layer.assetCount < layer.photoCount ? ` · ${plural(layer.photoCount, 'plassering', 'plasseringer')}` : ''} · {layer.placedCount} plassert · {layer.unplacedCount} uplassert</p>
         </div>
         {/* Compact icon action like the other layer-card actions; the card's own label names the layer. */}
         <PhotoIconButton icon={ImageIcon} size={14} label="Åpne FOTO" data-photo-layer-open={layer.id}

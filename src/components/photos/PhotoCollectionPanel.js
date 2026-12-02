@@ -20,9 +20,9 @@ export default function PhotoCollectionPanel({ photos, selectedId, batchSelected
       {toolbar}
       {photos.length === 0 ? (emptyState || (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-gmi-text-muted">
-          <h3 className="text-lg font-semibold text-gmi-navy">Ingen bilder ennå</h3>
-          <p className="max-w-sm text-sm">Importer flere bilder eller slipp dem her. Nye importer legges til i samlingen.</p>
-          <p className="text-xs">Forhåndsvisning: JPEG, PNG og WebP.</p>
+          <h3 className="text-gmi-title font-semibold text-gmi-navy">Ingen bilder ennå</h3>
+          <p className="max-w-sm text-gmi-heading-sm">Importer flere bilder eller slipp dem her. Nye importer legges til i samlingen.</p>
+          <p className="text-gmi-compact">Forhåndsvisning: JPEG, PNG og WebP.</p>
         </div>
       )) : (
         <ul className="photo-collection-grid">
@@ -39,14 +39,14 @@ export default function PhotoCollectionPanel({ photos, selectedId, batchSelected
                   {photo.preview.state === 'ready' ? (
                     <img src={photo.preview.thumbnailUrl} alt="" loading="lazy" decoding="async" />
                   ) : (
-                    <span className="p-2 text-xs text-gmi-text-muted">
+                    <span className="p-2 text-gmi-compact text-gmi-text-muted">
                       {photo.preview.state === 'pending' ? 'Lager miniatyrbilde …' : photoPreviewMessage(photo.preview.errorCode)}
                     </span>
                   )}
                   {collisions.has(photo.id) && <span className="photo-append-badge">{skipped.has(photo.id) ? 'Finnes allerede' : 'Legges til'}</span>}
                 </div>
-                <span className="block truncate px-2 pt-2 text-xs font-medium" title={photo.sourceRelativePath || photo.originalFilename}>{photo.originalFilename}</span>
-                <span className="block px-2 pb-2 pt-1 text-[11px] text-gmi-text-subtle">
+                <span className="block truncate px-2 pt-2 text-gmi-compact font-medium" title={photo.sourceRelativePath || photo.originalFilename}>{photo.originalFilename}</span>
+                <span className="block px-2 pb-2 pt-1 text-gmi-caption text-gmi-text-subtle">
                   {photo.id === selectedId ? 'Vises · ' : ''}{formatSize(photo.size)}
                 </span>
               </button>

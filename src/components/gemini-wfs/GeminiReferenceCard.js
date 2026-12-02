@@ -59,11 +59,11 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
           title={sourceVisible ? 'Skjul lag' : 'Vis lag'} />
         <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong" style={{ backgroundColor: visibility.marking.highlightStyle.color }} />
         <div className="min-w-0 flex-1">
-          <h3 className="flex min-w-0 items-center gap-1.5 text-xs font-medium">
+          <h3 className="flex min-w-0 items-center gap-1.5 text-gmi-compact font-medium">
             <LayerTypeBadge type="WFS" />
             <span className="truncate" title="Eksisterende anlegg · Gemini WFS">Eksisterende anlegg · Gemini WFS</span>
           </h3>
-          <p className="truncate text-[10px] text-gmi-text-subtle">
+          <p className="truncate text-gmi-caption text-gmi-text-subtle">
             {counts.lines} ledn. · {counts.points} punkt · {session.coverages.length} {session.coverages.length === 1 ? 'område' : 'områder'}
           </p>
         </div>
@@ -81,31 +81,31 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
         </div>
       </div>
       {/* Status and errors stay visible while collapsed. */}
-      {notice && <p role="status" className="px-2 pb-2 text-[10px] text-gmi-text-muted">{notice}</p>}
-      {filterView.hiddenCount > 0 && <p role="status" data-gemini-filter-summary className="px-2 pb-2 text-[10px] tabular-nums text-gmi-text-muted">
+      {notice && <p role="status" className="px-2 pb-2 text-gmi-caption text-gmi-text-muted">{notice}</p>}
+      {filterView.hiddenCount > 0 && <p role="status" data-gemini-filter-summary className="px-2 pb-2 text-gmi-caption tabular-nums text-gmi-text-muted">
         Filter viser {filterView.visible.lines} av {counts.lines} ledn. · {filterView.visible.points} av {counts.points} punkt · {filterView.hiddenCount} skjult
       </p>}
-      {filterView.statusNotice && <p role="status" data-gemini-status-notice className="px-2 pb-2 text-[10px] text-gmi-text-muted">
+      {filterView.statusNotice && <p role="status" data-gemini-status-notice className="px-2 pb-2 text-gmi-caption text-gmi-text-muted">
         {STATUS_NOTICES[filterView.statusNotice.kind](SIDE_NOUNS[filterView.statusNotice.side])}
       </p>}
-      {visibility.filterSaveFailed && <p role="status" data-gemini-filter-storage className="px-2 pb-2 text-[10px] text-gmi-text-muted">Filtervalgene gjelder nå, men kunne ikke lagres i nettleseren.</p>}
-      {!session.coverages.length && <p role="status" className="px-2 pb-2 text-[10px] text-gmi-text-muted">Last inn en innmålingsfil, eller bruk Hent for kartutsnitt.</p>}
+      {visibility.filterSaveFailed && <p role="status" data-gemini-filter-storage className="px-2 pb-2 text-gmi-caption text-gmi-text-muted">Filtervalgene gjelder nå, men kunne ikke lagres i nettleseren.</p>}
+      {!session.coverages.length && <p role="status" className="px-2 pb-2 text-gmi-caption text-gmi-text-muted">Last inn en innmålingsfil, eller bruk Hent for kartutsnitt.</p>}
       {/* Without a usable connection, providing access is the essential action: never hidden behind the chevron. */}
-      {!connected && onOpenConnection && <div className="px-2 pb-2 text-[10px]">
+      {!connected && onOpenConnection && <div className="px-2 pb-2 text-gmi-caption">
         <button type="button" disabled={session.status === 'loading'} onClick={() => onOpenConnection()} aria-label="Oppgi Gemini-tilgang"
           className="gmi-compact-button gmi-focus-ring flex items-center gap-1 px-2 py-1 disabled:opacity-50">
           <ArrowClockwiseIcon size={13} weight="regular" aria-hidden="true" />Oppgi tilgang
         </button>
       </div>}
       {expanded && <div id={detailsId} className="border-t border-gmi-border bg-gmi-surface-soft/60 pt-1">
-        <p className="truncate px-2 pb-1 text-[10px] text-gmi-text-subtle">{session.connection?.name} · Referanse</p>
+        <p className="truncate px-2 pb-1 text-gmi-caption text-gmi-text-subtle">{session.connection?.name} · Referanse</p>
         <div className="mx-2 mb-2 border-l border-gmi-border pl-2">
           {[["lines", "Ledninger"], ["points", "Punkter"]].map(([side, label]) => {
             const visible = visibility[`${side}Visible`];
             const Icon = visible ? EyeIcon : EyeSlashIcon;
-            return <div key={side} className="flex items-center gap-2 py-0.5 text-xs">
+            return <div key={side} className="flex items-center gap-2 py-0.5 text-gmi-compact">
               <span className="flex-1">{label}</span>
-              <span className="text-[10px] tabular-nums text-gmi-text-subtle" aria-label={`${label}: ${counts[side]}`}>{counts[side]}</span>
+              <span className="text-gmi-caption tabular-nums text-gmi-text-subtle" aria-label={`${label}: ${counts[side]}`}>{counts[side]}</span>
               <button type="button" onClick={() => geminiPresentation.setVisible(side, !visible)}
                 aria-label={`Vis ${label.toLowerCase()} fra Gemini WFS`} aria-pressed={visible}
                 title={`${visible ? 'Skjul' : 'Vis'} ${label.toLowerCase()} fra Gemini WFS`}
@@ -117,7 +117,7 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
         </div>
         {result && <GeminiFilterGroups view={filterView} tab={visibility.filterTab} openGroups={visibility.openFilterGroups}
           isDefault={isDefaultGeminiFilters(visibility.filters)} />}
-        <div className="flex flex-wrap items-center gap-2 px-2 pb-2 text-[10px]">
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-2 text-gmi-caption">
           {connected && <button type="button" disabled={session.status === 'loading'}
             onClick={() => void geminiSession.refresh()} aria-label="Oppdater Gemini-referanse"
             className="gmi-compact-button gmi-focus-ring flex items-center gap-1 px-2 py-1 disabled:opacity-50">
@@ -134,7 +134,7 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
         </div>
       </div>}
       {mapRequest && <dialog ref={confirmation} aria-label="Hent for kartutsnitt" onCancel={() => setMapRequest(null)}
-        className="m-auto w-[min(94vw,440px)] rounded-xl border border-gmi-border bg-gmi-surface p-4 text-sm text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
+        className="m-auto w-[min(94vw,440px)] rounded-xl border border-gmi-border bg-gmi-surface p-4 text-gmi-heading-sm text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
         <p>{mapRequest.level === 'confirm' ? GEMINI_MAP_WARNING : mapRequest.level === 'blocked' ? GEMINI_MAP_BLOCKED : getGeminiUiError(mapRequest.error)}</p>
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" autoFocus onClick={() => setMapRequest(null)} className="gmi-compact-button gmi-focus-ring px-3 py-2">Avbryt</button>

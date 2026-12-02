@@ -1,10 +1,10 @@
-.photo-link-review { inset: 0; margin: auto; padding: 0; width: min(1240px, calc(100vw - 32px)); height: calc(100dvh - 32px); max-width: none; max-height: none; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); overflow: hidden; font-size: 12px; }
+.photo-link-review { inset: 0; margin: auto; padding: 0; width: var(--gmi-wizard-wide-width); height: var(--gmi-wizard-wide-height); max-width: none; max-height: none; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); overflow: hidden; font-size: var(--gmi-font-compact); }
 .photo-link-review[open] { display: flex; flex-direction: column; }
 .photo-link-review::backdrop { background: color-mix(in srgb, var(--gmi-ink) 45%, transparent); }
 .photo-link-review > header, .photo-link-review > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 10px 16px; }
 .photo-link-review > header { border-bottom: 1px solid var(--gmi-border); }
-.photo-link-review h2 { font-size: 16px; font-weight: 700; color: var(--gmi-navy); }
-.photo-link-review h3 { font-size: 13px; font-weight: 700; color: var(--gmi-navy); margin-bottom: 6px; }
+.photo-link-review h2 { font-size: var(--gmi-font-title); font-weight: 700; color: var(--gmi-navy); }
+.photo-link-review h3 { font-size: var(--gmi-font-body); font-weight: 700; color: var(--gmi-navy); margin-bottom: 6px; }
 .photo-link-review > footer { border-top: 1px solid var(--gmi-border); }
 .photo-link-review .photo-link-boundary, .photo-link-review .photo-link-message { margin: 8px 16px; }
 .photo-link-review .photo-link-source-controls { display: flex; gap: 12px; padding: 0 16px 8px; flex-wrap: wrap; }
@@ -26,7 +26,7 @@
 .photo-link-review .photo-link-preview { border-left: 1px solid var(--gmi-border); }
 .photo-link-review .photo-collection-original { height: 200px; min-height: 0; }
 .photo-link-review .photo-collection-inspector { width: auto; border: 0; padding: 0; }
-.photo-link-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; padding: 6px; background: var(--gmi-surface-soft); }
+.photo-link-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--gmi-font-caption); padding: 6px; background: var(--gmi-surface-soft); }
 .photo-link-review .photo-link-facts summary { cursor: pointer; padding-block: 4px; }
 .photo-link-review .photo-link-facts summary:hover { color: var(--gmi-interactive); }
 .photo-link-review .photo-link-facts dl > div { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr); gap: 8px; padding-block: 3px; border-bottom: 1px solid var(--gmi-border); }
@@ -60,19 +60,19 @@
 .photo-link-review .photo-link-target:has(input:disabled) { cursor: default; }
 .photo-link-review .photo-link-target:has(input:disabled):hover { border-color: var(--gmi-border-strong); }
 .photo-link-review .photo-link-control-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; border-top: 1px solid var(--gmi-border); }
-.photo-link-review .photo-link-control { font-size: 13px; line-height: 1.5; }
-.photo-link-review .photo-link-control h3 { font-size: 15px; }
+.photo-link-review .photo-link-control { font-size: var(--gmi-font-body); line-height: 1.5; }
+.photo-link-review .photo-link-control h3 { font-size: var(--gmi-font-heading); }
 .photo-link-review .photo-link-control h3:focus { outline: none; }
 /* Batch 1B.4B: Kontroll review cards. The fact grid has the same tracks in every card, so decisions line up. */
 .photo-link-review .photo-link-decisions { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .photo-link-review .photo-link-decision { border: 1px solid var(--gmi-border-strong); border-radius: 12px; padding: 10px 12px; background: var(--gmi-surface); overflow-wrap: anywhere; }
 .photo-link-review .photo-link-decision[data-resolved='false'] { box-shadow: inset 3px 0 0 var(--gmi-validation-error-icon); }
 .photo-link-review .photo-link-decision-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.photo-link-review .photo-link-decision-head h5 { margin: 0; font-size: 13px; font-weight: 700; color: var(--gmi-navy); }
+.photo-link-review .photo-link-decision-head h5 { margin: 0; font-size: var(--gmi-font-body); font-weight: 700; color: var(--gmi-navy); }
 .photo-link-review .photo-link-decision-head button { margin-left: auto; }
 .photo-link-review .photo-link-decision-outcome { color: var(--gmi-text); }
 .photo-link-review .photo-link-decision-facts { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr) minmax(0, .8fr); gap: 4px 16px; margin: 8px 0 2px; }
-.photo-link-review .photo-link-decision-facts dt { font-size: 12px; font-weight: 500; color: var(--gmi-text-muted); }
+.photo-link-review .photo-link-decision-facts dt { font-size: var(--gmi-font-compact); font-weight: 500; color: var(--gmi-text-muted); }
 .photo-link-review .photo-link-decision-facts dd { margin: 2px 0 0; }
 .photo-link-review .photo-link-decision-facts small { display: block; color: var(--gmi-text-muted); }
 @media (max-width: 900px) { .photo-link-review .photo-link-decision-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
@@ -80,8 +80,8 @@
 .photo-link-review .photo-link-state[data-resolved='false'] { color: var(--gmi-validation-error-text); }
 .photo-link-review .photo-link-footer-actions { display: flex; gap: 8px; }
 @media (max-width: 1100px) { .photo-link-review .photo-link-columns { grid-template-columns: 180px minmax(0, 1fr); } .photo-link-review .photo-link-preview { display: none; } }
-.photo-link-review h4 { font-size: 12px; font-weight: 700; color: var(--gmi-navy); margin: 10px 0 4px; }
-.photo-link-review .photo-link-coordinate { font-family: monospace; font-size: 11px; }
+.photo-link-review h4 { font-size: var(--gmi-font-compact); font-weight: 700; color: var(--gmi-navy); margin: 10px 0 4px; }
+.photo-link-review .photo-link-coordinate { font-family: monospace; font-size: var(--gmi-font-caption); }
 .photo-link-review .photo-link-saved { margin-top: 8px; padding: 8px; border: 1px solid var(--gmi-border); border-radius: 12px; background: var(--gmi-surface-soft); }
 .photo-link-review .photo-link-saved ul, .photo-link-review .photo-link-receipt ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
 .photo-link-review .photo-link-saved h4 { margin-top: 0; }

@@ -474,11 +474,11 @@ export default function FileUpload({
           />
         </svg>
 
-        <div className="text-lg font-medium text-gmi-navy">
+        <div className="text-gmi-title font-medium text-gmi-navy">
           {isDragging ? 'Slipp filen her' : 'Dra og slipp fil her'}
         </div>
 
-        <div className="text-sm text-gmi-text-subtle">eller</div>
+        <div className="text-gmi-heading-sm text-gmi-text-subtle">eller</div>
 
         <button
           type="button"
@@ -497,7 +497,7 @@ export default function FileUpload({
           onChange={onInputChange}
         />
 
-        <p id={formatsId} className="mt-2 text-xs text-gmi-text-subtle">
+        <p id={formatsId} className="mt-2 text-gmi-compact text-gmi-text-subtle">
           Støtter .gmi, .sos/.sosi og .kof
         </p>
       </div>

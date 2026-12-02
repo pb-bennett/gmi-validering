@@ -255,6 +255,19 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
         assert.match(receipt, /Angre siste retting/);
         assert.equal(await browser.evaluate('document.activeElement?.id'), 'photo-link-receipt-heading');
         for (const [width, height] of [[1280, 720], [1366, 768]]) await bounded(width, height, 'save-receipt');
+        // Batch 2 (U5, added): the receipt uses the compact completion frame on the same dialog: content-sized up to
+        // the completion maximum, centred, with one primary «Lukk».
+        for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080], [2560, 1440]]) {
+          await size(width, height); await new Promise((resolve) => setTimeout(resolve, 200));
+          const frame = await browser.evaluate(`(() => { const r=${dialog}.getBoundingClientRect(); return { width: Math.round(r.width), height: Math.round(r.height),
+            cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, primary: Array.from(${dialog}.querySelectorAll('footer .gmi-primary-control')).map((b) => b.innerText.trim()) }; })()`);
+          assert.equal(frame.width, Math.min(width >= 1600 && height >= 860 ? 640 : 560, width - 32), `receipt width at ${width}x${height}`);
+          assert(frame.height <= Math.min(640, height - 64), `receipt height ${frame.height} at ${width}x${height}`);
+          assert(Math.abs(frame.cx - width / 2) <= 1 && Math.abs(frame.cy - height / 2) <= 1, `receipt centred at ${width}x${height}`);
+          assert.deepEqual(frame.primary, ['Lukk']);
+          await shot(`save-receipt-compact-${width}x${height}`);
+        }
+        await size(1366, 768);
       });
 
       await t.test('Kontroller i Validator opens the actual Foreslått dataset on the point S_HYPERLINK rule', async () => {
@@ -423,7 +436,8 @@ FOTO list: ${await fotoRows()}`); });
         await browser.waitFor(`${dialog}.querySelector('.photo-link-save-status')?.dataset.saveState === 'ready'`);
         await click(browser, 'Lagre endringer', dialog);
         await browser.waitFor(`${dialog}.querySelector('.photo-link-receipt')`);
-        await click(browser, 'Avslutt gjennomgang', dialog);
+        // Batch 2 (deliberate update, U5): the receipt's one primary close action is «Lukk».
+        await browser.evaluate(`${dialog}.querySelector('[data-link-receipt-close]').click()`);
         await browser.waitFor(`!${dialog}`);
         await click(browser, 'Eksporter…');
         const wizard = 'document.querySelector(".delivery-wizard[open]")';

@@ -17,7 +17,7 @@ test('map panel lists uploaded layers, handles long names, and has an empty stat
   assert.match(mapView, /<LayerHighlightPanel \/>/);
   assert.match(panel, /layerOrder\.map\(\(layerId, index\) =>/);
   assert.match(panel, /<LayerHighlightControls[\s\S]*?key=\{layerId\}[\s\S]*?index=\{index\}/);
-  assert.match(panel, /className="truncate text-sm font-medium text-gmi-text" title=\{layer\.name\}/);
+  assert.match(panel, /className="truncate text-gmi-heading-sm font-medium text-gmi-text" title=\{layer\.name\}/);
   assert.match(panel, /style=\{\{ backgroundColor: style\.color \}\}/);
   assert.match(panel, /Ingen lag er lastet inn\./);
 });
@@ -50,7 +50,7 @@ test('sidebar rows show each stored layer colour with a stable fallback and exis
   assert.match(layerPanel, /style=\{\{ backgroundColor: layerColor \}\}/);
   assert.match(layerPanel, /title=\{`Markeringsfarge: \$\{layerColor\}`\}/);
   assert.match(layerPanel, /<input[\s\S]*?checked=\{layer\.visible\}/);
-  assert.match(layerPanel, /truncate text-xs font-medium text-gmi-text/);
+  assert.match(layerPanel, /truncate text-gmi-compact font-medium text-gmi-text/);
   assert.match(layerPanel, /\{pointCount\} punkt, \{lineCount\} ledn\./);
   // A2: the shared icon control names them (aria-label + tooltip); no native title.
   assert.match(layerPanel, /<PhotoIconButton icon=\{CornersOutIcon\} size=\{14\} label="Zoom til lag" className="layer-card-icon-button"/);

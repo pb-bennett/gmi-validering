@@ -21,11 +21,11 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-gmi-surface border border-gmi-border-strong rounded-lg shadow-xl max-w-2xl w-full m-4 flex max-h-[calc(100dvh-2rem)] flex-col p-6 text-gmi-text"
+        className="bg-gmi-surface border border-gmi-border-strong rounded-2xl shadow-xl max-w-2xl w-full m-4 flex max-h-[calc(100dvh-2rem)] flex-col p-6 text-gmi-text"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-none justify-between items-start mb-4 border-b border-gmi-border pb-2">
-          <h2 id="standards-info-title" className="text-xl font-bold text-gmi-navy">
+          <h2 id="standards-info-title" className="text-gmi-title font-bold text-gmi-navy">
             Krav til selvfall (Norsk Vann)
           </h2>
           <button
@@ -37,7 +37,7 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-sm text-gmi-text">
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain text-gmi-heading-sm text-gmi-text">
           <p>
             Analysen baserer seg på Norsk Vanns standarder for
             minimumsfall på selvfallsledninger. Kravene varierer
@@ -49,7 +49,7 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
               Minimumskrav til fall:
             </h3>
             <div className="space-y-3 mb-3">
-              <label className="flex items-start gap-2 text-sm text-gmi-text cursor-pointer">
+              <label className="flex items-start gap-2 text-gmi-heading-sm text-gmi-text cursor-pointer">
                 <input
                   type="radio"
                   name="inclineRequirement"
@@ -62,12 +62,12 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
                   <div className="font-medium">
                     Fast krav til fall: 10‰ for alle dimensjoner
                   </div>
-                  <div className="text-xs text-gmi-text-muted">
+                  <div className="text-gmi-compact text-gmi-text-muted">
                     Dette er standard og vil være valgt ved lasting.
                   </div>
                 </div>
               </label>
-              <label className="flex items-start gap-2 text-sm text-gmi-text cursor-pointer">
+              <label className="flex items-start gap-2 text-gmi-heading-sm text-gmi-text cursor-pointer">
                 <input
                   type="radio"
                   name="inclineRequirement"
@@ -80,7 +80,7 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
                   <div className="font-medium">
                     Variabelt krav til fall basert på dimensjon
                   </div>
-                  <div className="text-xs text-gmi-text-muted">
+                  <div className="text-gmi-compact text-gmi-text-muted">
                     Dimensjon &lt; 200 mm: 10 ‰ (1:100) · Dimensjon
                     200 - 315 mm: 4 ‰ (1:250) · Dimensjon &gt; 315 mm:
                     2 ‰ (1:500)
@@ -114,17 +114,17 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
             <h3 className="mb-2 font-semibold">
               Krav til overdekning:
             </h3>
-            <p className="text-sm text-gmi-text mb-3">
+            <p className="text-gmi-heading-sm text-gmi-text mb-3">
               Overdekning er avstanden fra topp rør til
               terrengoverflaten. Minimumskrav sikrer at ledninger har
               tilstrekkelig beskyttelse mot frost og mekaniske
               påkjenninger.
             </p>
-            <div className="text-xs text-gmi-text-muted mb-3">
+            <div className="text-gmi-compact text-gmi-text-muted mb-3">
               Innstillingen for minstekrav til overdekning justeres nå
               direkte i profilanalysen.
             </div>
-            <div className="rounded bg-[color:var(--validation-bg)] p-2 text-xs">
+            <div className="rounded bg-[color:var(--validation-bg)] p-2 text-gmi-compact">
               <strong>Merk:</strong> Terrengdata hentes fra Geonorge
               Høydedata API. Overdekning beregnes som terreng-høyde
               minus rør-høyde.
@@ -159,7 +159,7 @@ export default function StandardsInfoModal({ isOpen, onClose }) {
             </ul>
           </div>
 
-          <div className="mt-4 text-xs text-gmi-text-subtle border-t border-gmi-border pt-2">
+          <div className="mt-4 text-gmi-compact text-gmi-text-subtle border-t border-gmi-border pt-2">
             <p>
               Merk: Analysen markerer ledninger med &quot;Advarsel&quot; (Gult)
               dersom fallet er under minimumskravet, men over 0.

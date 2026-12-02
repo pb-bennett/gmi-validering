@@ -15,7 +15,7 @@ export default function FieldValidationSidebar({ sidebarWidth, canDockInspector,
           onDeliveryScope={onDeliveryScope}
         />
       </ValidationV2ErrorBoundary>
-      <div className="flex flex-none gap-2 border-t border-gmi-border bg-gmi-surface px-2 py-2 text-xs">
+      <div className="flex flex-none gap-2 border-t border-gmi-border bg-gmi-surface px-2 py-2 text-gmi-compact">
         <button type="button" onClick={onOpenContact} aria-haspopup="dialog" className="gmi-compact-button gmi-focus-ring px-2 py-1 font-medium text-gmi-interactive">Kontakt</button>
       </div>
     </div>

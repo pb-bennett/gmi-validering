@@ -69,14 +69,14 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
   if (totalCount === 0) {
     return (
       <div className="p-3 text-center">
-        <p className="mb-3 text-sm text-gmi-text-muted">
+        <p className="mb-3 text-gmi-heading-sm text-gmi-text-muted">
           Ingen filer er åpnet ennå.
         </p>
         <button
           type="button"
           data-add-file
           onClick={onAddFile}
-          className="gmi-primary-control gmi-focus-ring px-4 py-2 text-sm font-medium"
+          className="gmi-primary-control gmi-focus-ring px-4 py-2 text-gmi-heading-sm font-medium"
         >
           Åpne fil
         </button>
@@ -92,25 +92,25 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
       >
         <div className="flex items-center gap-2">
           <span
-            className="text-xs font-semibold text-gmi-navy"
+            className="text-gmi-compact font-semibold text-gmi-navy"
           >
             Lag
           </span>
-          <span className="text-[10px] text-gmi-text-subtle">
+          <span className="text-gmi-caption text-gmi-text-subtle">
             ({visibleCount}/{totalCount} synlige)
           </span>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => { showAllLayers(); photoSession.setAllLayersVisible(true); }}
-            className="gmi-focus-ring rounded-lg px-2 py-1 text-[10px] font-medium text-gmi-interactive transition-colors hover:bg-gmi-surface-soft hover:text-gmi-navy"
+            className="gmi-focus-ring rounded-lg px-2 py-1 text-gmi-caption font-medium text-gmi-interactive transition-colors hover:bg-gmi-surface-soft hover:text-gmi-navy"
             title="Vis alle lag"
           >
             Vis alle
           </button>
           <button
             onClick={() => { hideAllLayers(); photoSession.setAllLayersVisible(false); }}
-            className="gmi-focus-ring rounded-lg px-2 py-1 text-[10px] font-medium text-gmi-interactive transition-colors hover:bg-gmi-surface-soft hover:text-gmi-navy"
+            className="gmi-focus-ring rounded-lg px-2 py-1 text-gmi-caption font-medium text-gmi-interactive transition-colors hover:bg-gmi-surface-soft hover:text-gmi-navy"
             title="Skjul alle lag"
           >
             Skjul alle
@@ -151,11 +151,11 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                 />
                 <div className="flex-1 min-w-0">
                   <div
-                    className="truncate text-xs font-medium text-gmi-text"
+                    className="truncate text-gmi-compact font-medium text-gmi-text"
                   >
                     Gemini WMS
                   </div>
-                  <div className="text-[10px] text-gmi-text-subtle">
+                  <div className="text-gmi-caption text-gmi-text-subtle">
                     Eksternt WMS-lag
                   </div>
                 </div>
@@ -187,10 +187,10 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                 <div className="px-2 pb-2">
                   <div className="ml-5 border-l border-gmi-border pl-2">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] text-gmi-text-muted">
+                      <span className="text-gmi-caption text-gmi-text-muted">
                         Opasitet
                       </span>
-                      <span className="font-mono text-[10px] text-gmi-text-subtle">
+                      <span className="font-mono text-gmi-caption text-gmi-text-subtle">
                         {Math.round(
                           (customWmsConfig?.opacity ?? 1) * 100,
                         )}
@@ -213,8 +213,9 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                           opacity: nextOpacity,
                         });
                       }}
-                      className="h-1.5 w-full accent-gmi-interactive"
-                      title="Juster opasitet for Gemini WMS"
+                      className="gmi-focus-ring h-1.5 w-full accent-gmi-interactive"
+                      aria-label="Opasitet for Gemini WMS"
+                      aria-valuetext={`${Math.round((customWmsConfig?.opacity ?? 1) * 100)} %`}
                     />
                   </div>
                 </div>
@@ -233,7 +234,7 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
           type="button"
           data-add-file
           onClick={onAddFile}
-          className="gmi-compact-button gmi-focus-ring flex min-w-0 flex-1 items-center justify-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-2 py-2 text-xs font-medium"
+          className="gmi-compact-button gmi-focus-ring flex min-w-0 flex-1 items-center justify-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-2 py-2 text-gmi-compact font-medium"
         >
           <PlusIcon size={16} weight="regular" aria-hidden="true" className="shrink-0" />
           <span className="truncate">Legg til fil</span>
@@ -242,7 +243,7 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
           type="button"
           onClick={(event) => onAddPhotos(event)}
           aria-haspopup="dialog"
-          className="gmi-compact-button gmi-focus-ring flex min-w-0 flex-1 items-center justify-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-2 py-2 text-xs font-medium"
+          className="gmi-compact-button gmi-focus-ring flex min-w-0 flex-1 items-center justify-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-2 py-2 text-gmi-compact font-medium"
         >
           <ImagesIcon size={16} weight="regular" aria-hidden="true" className="shrink-0" />
           <span className="truncate">Legg til bilder</span>

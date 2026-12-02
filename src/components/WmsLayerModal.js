@@ -212,14 +212,14 @@ export default function WmsLayerModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="gmi-elevated-surface rounded-lg max-w-md w-full mx-4 flex max-h-[calc(100dvh-2rem)] flex-col"
+        className="gmi-elevated-surface rounded-2xl max-w-md w-full mx-4 flex max-h-[calc(100dvh-2rem)] flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex flex-none items-center justify-between p-4 border-b border-gmi-border">
           <div className="flex items-center gap-2">
             <MapTrifoldIcon size={20} weight="regular" aria-hidden="true" className="text-gmi-interactive" />
-            <h2 id="wms-dialog-title" className="text-lg font-semibold text-gmi-navy">
+            <h2 id="wms-dialog-title" className="text-gmi-title font-semibold text-gmi-navy">
               Legg til Gemini WMS
             </h2>
           </div>
@@ -242,7 +242,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           <div data-validation-tone="warning" className="gmi-validation-panel rounded-lg border p-3">
             <div className="flex items-start gap-2">
               <WarningCircleIcon size={16} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />
-              <div className="text-xs">
+              <div className="text-gmi-compact">
                 <strong>Sikkerhet:</strong> URL-en lagres lokalt i
                 nettleseren din for enklere bruk. Brukernavn og
                 passord lagres <strong>ikke</strong> – du må oppgi dem
@@ -256,7 +256,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           <div>
             <label
               htmlFor="wms-url"
-              className="block text-sm font-medium text-gmi-text mb-1"
+              className="block text-gmi-heading-sm font-medium text-gmi-text mb-1"
             >
               WMS URL
             </label>
@@ -273,7 +273,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               aria-invalid={Boolean(addressError)}
               aria-describedby={addressError ? 'wms-address-error' : undefined}
               placeholder="https://eksempel.geminisuite.com/portal/api/proxy/map/wms"
-              className="gmi-compact-field w-full px-3 py-2 text-sm"
+              className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm"
               required
             />
           </div>
@@ -282,7 +282,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           <div>
             <label
               htmlFor="wms-username"
-              className="block text-sm font-medium text-gmi-text mb-1"
+              className="block text-gmi-heading-sm font-medium text-gmi-text mb-1"
             >
               Brukernavn
             </label>
@@ -294,7 +294,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Ditt brukernavn"
-              className="gmi-compact-field w-full px-3 py-2 text-sm"
+              className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm"
               required
             />
           </div>
@@ -303,7 +303,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           <div>
             <label
               htmlFor="wms-password"
-              className="block text-sm font-medium text-gmi-text mb-1"
+              className="block text-gmi-heading-sm font-medium text-gmi-text mb-1"
             >
               Passord
             </label>
@@ -315,7 +315,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Ditt passord"
-              className="gmi-compact-field w-full px-3 py-2 text-sm"
+              className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm"
               required
             />
           </div>
@@ -325,7 +325,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
             aria-expanded={showAdvanced}
-            className="gmi-focus-ring rounded-lg flex items-center gap-1 text-sm text-gmi-interactive hover:underline"
+            className="gmi-focus-ring rounded-lg flex items-center gap-1 text-gmi-heading-sm text-gmi-interactive hover:underline"
           >
             <CaretRightIcon
               size={12}
@@ -342,7 +342,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               <div>
                 <label
                   htmlFor="wms-layers"
-                  className="block text-sm font-medium text-gmi-text mb-1"
+                  className="block text-gmi-heading-sm font-medium text-gmi-text mb-1"
                 >
                   WMS Lag (påkrevd)
                 </label>
@@ -353,9 +353,9 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                   value={layers}
                   onChange={(e) => setLayers(e.target.value)}
                   placeholder="f.eks. va_ledninger,va_kummer"
-                  className="gmi-compact-field w-full px-3 py-2 text-sm"
+                  className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm"
                 />
-                <p className="mt-1 text-xs text-gmi-text-subtle">
+                <p className="mt-1 text-gmi-compact text-gmi-text-subtle">
                   Kommaseparert liste over lag. Bruk knappen under for
                   å hente lagliste.
                 </p>
@@ -364,14 +364,14 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                     type="button"
                     onClick={handleFetchLayers}
                     disabled={isFetchingLayers}
-                    className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-3 py-1.5 text-xs font-medium disabled:opacity-60"
+                    className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-3 py-1.5 text-gmi-compact font-medium disabled:opacity-60"
                   >
                     {isFetchingLayers
                       ? 'Henter lag...'
                       : 'Hent lagliste'}
                   </button>
                   {layersError && (
-                    <span data-validation-tone="error" className="text-xs text-[color:var(--validation-text)]">
+                    <span data-validation-tone="error" className="text-gmi-compact text-[color:var(--validation-text)]">
                       {layersError}
                     </span>
                   )}
@@ -379,7 +379,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
 
                 {availableLayers.length > 0 && (
                   <div className="gmi-elevated-surface mt-3 max-h-40 overflow-auto rounded-lg bg-gmi-surface-soft">
-                    <div className="border-b border-gmi-border bg-gmi-surface-soft px-2 py-1 text-xs text-gmi-text-muted">
+                    <div className="border-b border-gmi-border bg-gmi-surface-soft px-2 py-1 text-gmi-compact text-gmi-text-muted">
                       Klikk for å velge lag
                     </div>
                     <ul className="divide-y divide-gmi-border">
@@ -395,7 +395,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                               onClick={() =>
                                 toggleLayerSelection(layerName)
                               }
-                              className={`gmi-focus-ring w-full rounded-lg px-2 py-1 text-left text-xs ${
+                              className={`gmi-focus-ring w-full rounded-lg px-2 py-1 text-left text-gmi-compact ${
                                 isSelected
                                   ? 'gmi-selected-control'
                                   : 'text-gmi-text hover:bg-gmi-surface-soft'
@@ -416,7 +416,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
           {/* Error message */}
           {(addressError || error) && (
             <div role="alert" data-validation-tone="error" className="gmi-validation-panel rounded-lg border p-3">
-              <p id={addressError ? 'wms-address-error' : undefined} className="text-sm">{addressError || error}</p>
+              <p id={addressError ? 'wms-address-error' : undefined} className="text-gmi-heading-sm">{addressError || error}</p>
             </div>
           )}
 
@@ -427,7 +427,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                 type="button"
                 onClick={handleRemoveWms}
                 data-validation-tone="error"
-                className="gmi-compact-button gmi-focus-ring px-3 py-2 text-sm text-[color:var(--validation-text)] hover:bg-[color:var(--validation-bg)]"
+                className="gmi-compact-button gmi-focus-ring px-3 py-2 text-gmi-heading-sm text-[color:var(--validation-text)] hover:bg-[color:var(--validation-bg)]"
               >
                 Fjern WMS
               </button>
@@ -438,7 +438,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-4 py-2 text-sm"
+                className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-4 py-2 text-gmi-heading-sm"
               >
                 Avbryt
               </button>
@@ -446,7 +446,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                 type="submit"
                 disabled={isLoading}
                 aria-busy={isLoading}
-                className="gmi-primary-control gmi-focus-ring flex items-center gap-2 px-4 py-2 text-sm"
+                className="gmi-primary-control gmi-focus-ring flex items-center gap-2 px-4 py-2 text-gmi-heading-sm"
               >
                 {isLoading && (
                   <CircleNotchIcon size={16} weight="regular" aria-hidden="true" className="motion-safe:animate-spin" />

@@ -93,15 +93,15 @@ export default function MapView(props) {
         outlierResults.outliers &&
         outlierResults.outliers.length > 0 && (
           <div data-validation-tone="warning" className="gmi-validation-panel gmi-map-validation-prompt absolute top-48 left-1/2 transform -translate-x-1/2 z-1100 px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3">
-            <div className="text-sm">
+            <div className="text-gmi-heading-sm">
               {outlierLayerName && (
-                <div className="max-w-80 truncate text-xs" title={outlierLayerName}>{outlierLayerName}</div>
+                <div className="max-w-80 truncate text-gmi-compact" title={outlierLayerName}>{outlierLayerName}</div>
               )}
               <div className="font-medium">
                 Fant {outlierResults.outliers.length} avvikere langt
                 unna resten av dataene
               </div>
-              <div className="text-xs">
+              <div className="text-gmi-compact">
                 {outlierResults.summary
                   ? (() => {
                       const avgOutlierDist =
@@ -123,14 +123,14 @@ export default function MapView(props) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => chooseOutliers(true)}
-                className="gmi-primary-control gmi-focus-ring px-3 py-1.5 text-sm font-medium border border-gmi-navy"
+                className="gmi-primary-control gmi-focus-ring px-3 py-1.5 text-gmi-heading-sm font-medium border border-gmi-navy"
                 title="Skjul avvikere"
               >
                 Ignorer
               </button>
               <button
                 onClick={() => chooseOutliers(false)}
-                className="gmi-compact-button gmi-focus-ring px-3 py-1.5 text-sm font-medium border border-gmi-border-strong bg-gmi-surface"
+                className="gmi-compact-button gmi-focus-ring px-3 py-1.5 text-gmi-heading-sm font-medium border border-gmi-border-strong bg-gmi-surface"
                 title="Behold avvikere"
               >
                 Behold
@@ -147,9 +147,9 @@ export default function MapView(props) {
             outlierPromptOpen ? 'top-74' : 'top-48'
           }`}
         >
-          <div className="text-sm">
+          <div className="text-gmi-heading-sm">
             {zValidationLayerName && (
-              <div className="max-w-80 truncate text-xs" title={zValidationLayerName}>{zValidationLayerName}</div>
+              <div className="max-w-80 truncate text-gmi-compact" title={zValidationLayerName}>{zValidationLayerName}</div>
             )}
             <div className="font-medium">
               Fant objekter uten høyde (Z-verdi)
@@ -166,14 +166,14 @@ export default function MapView(props) {
                 else toggleZValidationModal(true);
                 setZValidationPromptOpen(false);
               }}
-              className="gmi-primary-control gmi-focus-ring px-3 py-1.5 text-sm font-medium border border-gmi-navy"
+              className="gmi-primary-control gmi-focus-ring px-3 py-1.5 text-gmi-heading-sm font-medium border border-gmi-navy"
               title="Åpne høydekontroll"
             >
               Åpne kontroll
             </button>
             <button
               onClick={() => setZValidationPromptOpen(false)}
-              className="gmi-compact-button gmi-focus-ring px-3 py-1.5 text-sm font-medium border border-gmi-border-strong bg-gmi-surface"
+              className="gmi-compact-button gmi-focus-ring px-3 py-1.5 text-gmi-heading-sm font-medium border border-gmi-border-strong bg-gmi-surface"
               title="Senere"
             >
               Senere

@@ -134,13 +134,13 @@ function ZValidationPanel() {
     <HeightControlPanel key={layerId} labelledBy={titleId} onClose={() => toggleZValidationModal(false)}>
         <div className="flex-none p-3 border-b border-gmi-border flex gap-2 justify-between items-start bg-gmi-surface-soft">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-semibold text-gmi-navy">
+            <h2 id={titleId} className="text-gmi-heading font-semibold text-gmi-navy">
               Høydekontroll (Z)
             </h2>
             {layerName && (
-              <p className="break-all text-sm font-medium text-gmi-text">{layerName}</p>
+              <p className="break-all text-gmi-heading-sm font-medium text-gmi-text">{layerName}</p>
             )}
-            <p className="text-xs text-gmi-text-muted">
+            <p className="text-gmi-compact text-gmi-text-muted">
               Kontrollerer at alle objekter har gyldig Z-verdi.
             </p>
           </div>
@@ -154,10 +154,10 @@ function ZValidationPanel() {
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="grid grid-cols-2 gap-2 text-gmi-heading-sm">
             <div className="rounded border border-gmi-border p-3 bg-gmi-surface-soft">
               <div className="font-medium text-gmi-navy">Punkter</div>
-              <div className="text-gmi-text-muted text-xs mt-1">
+              <div className="text-gmi-text-muted text-gmi-compact mt-1">
                 <span
                   data-validation-tone={summary?.missingPointObjects ? 'error' : 'success'}
                   className="font-semibold text-[color:var(--validation-text)]"
@@ -167,14 +167,14 @@ function ZValidationPanel() {
                 av{' '}
                 {summary?.totalPoints || 0} punkter mangler Z
               </div>
-              <div className="text-gmi-text-subtle text-xs">
+              <div className="text-gmi-text-subtle text-gmi-compact">
                 {summary?.missingPointCoords || 0} av{' '}
                 {summary?.totalPointCoords || 0} punktkoordinater
               </div>
             </div>
             <div className="rounded border border-gmi-border p-3 bg-gmi-surface-soft">
               <div className="font-medium text-gmi-navy">Linjer</div>
-              <div className="text-gmi-text-muted text-xs mt-1">
+              <div className="text-gmi-text-muted text-gmi-compact mt-1">
                 <span
                   data-validation-tone={summary?.missingLineObjects ? 'error' : 'success'}
                   className="font-semibold text-[color:var(--validation-text)]"
@@ -184,7 +184,7 @@ function ZValidationPanel() {
                 av{' '}
                 {summary?.totalLines || 0} linjer mangler Z
               </div>
-              <div className="text-gmi-text-subtle text-xs">
+              <div className="text-gmi-text-subtle text-gmi-compact">
                 {summary?.missingLineCoords || 0} av{' '}
                 {summary?.totalLineCoords || 0} linjepunkter
               </div>
@@ -193,18 +193,18 @@ function ZValidationPanel() {
 
           {missingPoints.length === 0 &&
             missingLines.length === 0 && (
-              <div data-validation-tone="success" className="text-sm text-[color:var(--validation-text)]">
+              <div data-validation-tone="success" className="text-gmi-heading-sm text-[color:var(--validation-text)]">
                 Ingen objekter mangler høyde (Z).
               </div>
             )}
 
           {missingPoints.length > 0 && (
             <div>
-              <h3 className="text-sm font-semibold text-gmi-text mb-2">
+              <h3 className="text-gmi-heading-sm font-semibold text-gmi-text mb-2">
                 Punkter uten Z ({missingPoints.length})
               </h3>
               <div className="border border-gmi-border rounded overflow-auto max-h-64">
-                <table className="min-w-full divide-y divide-gmi-border text-xs">
+                <table className="min-w-full divide-y divide-gmi-border text-gmi-compact">
                   <thead className="bg-gmi-surface-soft sticky top-0">
                     <tr>
                       <th className="px-2 py-1.5 text-left font-medium text-gmi-text-subtle uppercase tracking-wider">
@@ -251,11 +251,11 @@ function ZValidationPanel() {
 
           {missingLines.length > 0 && (
             <div>
-              <h3 className="text-sm font-semibold text-gmi-text mb-2">
+              <h3 className="text-gmi-heading-sm font-semibold text-gmi-text mb-2">
                 Linjer uten Z ({missingLines.length})
               </h3>
               <div className="border border-gmi-border rounded overflow-auto max-h-64">
-                <table className="min-w-full divide-y divide-gmi-border text-xs">
+                <table className="min-w-full divide-y divide-gmi-border text-gmi-compact">
                   <thead className="bg-gmi-surface-soft sticky top-0">
                     <tr>
                       <th className="px-2 py-1.5 text-left font-medium text-gmi-text-subtle uppercase tracking-wider">

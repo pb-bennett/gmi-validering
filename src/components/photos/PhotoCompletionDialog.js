@@ -83,8 +83,8 @@ export default function PhotoCompletionDialog({ layer, photos, config, onConfigC
       <div className="photo-collection-frame">
         <header className="photo-collection-header border-b border-gmi-border">
           {/* B6: a task hub, not a wizard; each action saves at once, so its save semantics are stated once here. */}
-          <div className="min-w-0"><h2 id={`${id}-title`}>Fullfør opplysninger</h2><p className="truncate text-sm text-gmi-text-muted">{layer.name}</p>
-            <p className="text-sm text-gmi-text-muted" data-completion-save-semantics>Endringer lagres i fotolaget med en gang.</p></div>
+          <div className="min-w-0"><h2 id={`${id}-title`}>Fullfør opplysninger</h2><p className="truncate text-gmi-heading-sm text-gmi-text-muted">{layer.name}</p>
+            <p className="text-gmi-heading-sm text-gmi-text-muted" data-completion-save-semantics>Endringer lagres i fotolaget med en gang.</p></div>
           <label className="photo-completion-target">Mål
             <select className="gmi-focus-ring" value={config.profile} onChange={(event) => { setMessage(''); onConfigChange({ profile: event.target.value }); }}>
               {PHOTO_COMPLETION_TARGETS.filter((target) => target.tier === 'primary').map((target) => <option key={target.value} value={target.value}>{target.label}</option>)}
@@ -115,7 +115,7 @@ export default function PhotoCompletionDialog({ layer, photos, config, onConfigC
             <p role="status">{message || returnNote || (reading ? photoReadingNote(reading) : '')}</p>
           </div>
           {!fromExport && <button type="button" className={photoSourceButton} onClick={onOpenExport}>Gå til eksport</button>}
-          <button type="button" className="gmi-primary-control gmi-focus-ring min-h-10 px-4" onClick={onClose}>{fromExport ? 'Tilbake til eksport' : 'Lukk'}</button>
+          <button type="button" className="gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4" onClick={onClose}>{fromExport ? 'Tilbake til eksport' : 'Lukk'}</button>
         </footer>
       </div>
     </dialog>

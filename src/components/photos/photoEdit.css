@@ -1,5 +1,5 @@
 /* Edit mode: a quiet inset outline marks the map as editable. */
-.leaflet-container.photo-edit-mode::after { content: ''; position: absolute; inset: 0; z-index: 1001; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gmi-interactive, #007595); }
+.leaflet-container.photo-edit-mode::after { content: ''; position: absolute; inset: 0; z-index: 1001; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gmi-interactive); }
 /* Click-to-place for an unplaced photo. Photo markers stay clickable so another photo can still be selected. */
 .leaflet-container.photo-edit-placing { cursor: crosshair; }
 .photo-edit-placing .leaflet-overlay-pane, .photo-edit-placing .leaflet-marker-pane { pointer-events: none; }
@@ -16,23 +16,23 @@
 .leaflet-photo-placement-pane .leaflet-marker-icon[data-edit-target]::before { content: ''; position: absolute; inset: -9px; border-radius: 999px; }
 .leaflet-photo-placement-pane .leaflet-marker-icon.photo-thumb-marker[data-edit-target]::before { inset: -7px; border-radius: 10px; }
 .leaflet-photo-placement-pane .leaflet-marker-icon[data-edit-target].leaflet-drag-target { cursor: grabbing; }
-.leaflet-photo-placement-pane .leaflet-marker-icon[data-edit-target]:focus-visible { outline: 2px solid var(--gmi-interactive, #007595); outline-offset: 3px; border-radius: 6px; }
+.leaflet-photo-placement-pane .leaflet-marker-icon[data-edit-target]:focus-visible { outline: 2px solid var(--gmi-interactive); outline-offset: 3px; border-radius: 6px; }
 /* While the knob is dragged it draws the live heading; the edit target's arrow hides, so only one arrow is ever shown. */
 .photo-edit-rotating .leaflet-photo-directions-pane .photo-direction-marker-editing { visibility: hidden; }
 
 /* Rotation knob: anchored at the photo position, offset in screen pixels along the heading. */
 .leaflet-marker-icon.photo-edit-knob-marker { background: transparent; border: 0; overflow: visible; }
 .photo-edit-knob-guide { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
-.photo-edit-knob-line { fill: none; stroke: var(--gmi-interactive, #007595); stroke-width: 1.5; stroke-dasharray: 2 3; stroke-linecap: round; opacity: .75; }
+.photo-edit-knob-line { fill: none; stroke: var(--gmi-interactive); stroke-width: 1.5; stroke-dasharray: 2 3; stroke-linecap: round; opacity: .75; }
 .photo-edit-knob-halo { fill: none; stroke: white; stroke-width: 5; stroke-linecap: round; }
-.photo-edit-knob-head { fill: none; stroke: #0F172B; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.photo-edit-knob-rotating .photo-edit-knob-line { stroke: #0F172B; stroke-width: 2.5; stroke-dasharray: 3.5 3; stroke-linecap: butt; opacity: 1; }
+.photo-edit-knob-head { fill: none; stroke: var(--gmi-navy); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.photo-edit-knob-rotating .photo-edit-knob-line { stroke: var(--gmi-navy); stroke-width: 2.5; stroke-dasharray: 3.5 3; stroke-linecap: butt; opacity: 1; }
 .photo-edit-knob { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 999px; pointer-events: auto; cursor: grab; touch-action: none; outline: none; }
-.photo-edit-knob::before { content: ''; position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 999px; background: white; border: 2px solid var(--gmi-interactive, #007595); box-shadow: 0 1px 4px #15233566; }
+.photo-edit-knob::before { content: ''; position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 999px; background: white; border: 2px solid var(--gmi-interactive); box-shadow: 0 1px 4px #15233566; }
 .photo-edit-knob-ghost::before { border-style: dashed; background: #ffffffd9; }
-.photo-edit-knob:focus-visible::before { box-shadow: 0 0 0 3px white, 0 0 0 5px var(--gmi-interactive, #007595); }
+.photo-edit-knob:focus-visible::before { box-shadow: 0 0 0 3px white, 0 0 0 5px var(--gmi-interactive); }
 .photo-edit-knob-rotating .photo-edit-knob { cursor: grabbing; }
-.photo-edit-knob-readout { position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 6px; background: var(--gmi-ink, #020618); color: white; font: 600 11px/16px system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.photo-edit-knob-readout { position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 6px; background: var(--gmi-ink); color: white; font: 600 11px/16px system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .photo-edit-knob-readout:empty { display: none; }
 .photo-edit-gesture .photo-icon-tooltip { display: none; }
 
@@ -44,13 +44,13 @@
 @media (max-width: 1150px) and (min-width: 701px) {
   .photo-edit-command-anchor { top: 160px; left: 8px; right: 8px; }
 }
-.photo-edit-command-bar { pointer-events: auto; display: grid; gap: 8px; width: 760px; max-width: 100%; padding: 10px; border-radius: 10px; box-shadow: 0 10px 28px #0206182e; font-size: 12px; }
+.photo-edit-command-bar { pointer-events: auto; display: grid; gap: 8px; width: 760px; max-width: 100%; padding: 10px; border-radius: 10px; box-shadow: 0 10px 28px #0206182e; font-size: var(--gmi-font-compact); }
 .photo-edit-command-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .photo-edit-status { flex: 1; white-space: nowrap; color: var(--gmi-text-muted); }
 .photo-edit-status strong { font-weight: 600; color: var(--gmi-navy); }
 .photo-edit-history, .photo-edit-commit-actions { display: inline-flex; align-items: center; gap: 4px; }
 .photo-edit-commit-actions { gap: 6px; padding-left: 8px; border-left: 1px solid var(--gmi-border); }
-.photo-edit-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--gmi-control); padding: 0 10px; border: 1px solid var(--gmi-border-strong); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.photo-edit-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--gmi-control); padding: 0 10px; border: 1px solid var(--gmi-border-strong); font-size: var(--gmi-font-compact); font-weight: 500; white-space: nowrap; }
 .photo-edit-icon.photo-icon-button { width: var(--gmi-control); height: var(--gmi-control); border: 1px solid var(--gmi-border); border-radius: 8px; }
 /* One height per command row: the labelled history buttons match the row's text buttons. */
 .photo-edit-history .gmi-history-button { height: var(--gmi-control); }
@@ -62,11 +62,11 @@
 .photo-edit-flow-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .photo-edit-button-unavailable { opacity: .45; cursor: default; }
 .photo-edit-context-row { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--gmi-border); }
-.photo-edit-hint { margin: 0; min-width: 0; font-size: 11px; line-height: 1.45; color: var(--gmi-text-muted); overflow-wrap: anywhere; }
-.photo-edit-sibling-note { color: #854d0e; }
+.photo-edit-hint { margin: 0; min-width: 0; font-size: var(--gmi-font-caption); line-height: 1.45; color: var(--gmi-text-muted); overflow-wrap: anywhere; }
+.photo-edit-sibling-note { color: var(--gmi-validation-warning-text); }
 .photo-edit-context-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .photo-edit-direction-field { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--gmi-text-muted); }
-.photo-edit-direction-field input { width: 4.25rem; min-height: 32px; padding: 0 6px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
+.photo-edit-direction-field input { width: 4.25rem; min-height: var(--gmi-control); padding: 0 6px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
 .photo-edit-moved { margin: 0; width: 100%; color: var(--gmi-interactive); font-weight: 500; }
 @container (max-width: 560px) {
   .photo-edit-long { display: none; }
@@ -75,7 +75,7 @@
 }
 @container (max-width: 410px) {
   .photo-edit-context-actions { gap: 4px; }
-  .photo-edit-context-actions .photo-edit-button { font-size: 11px; padding-inline: 6px; gap: 4px; }
+  .photo-edit-context-actions .photo-edit-button { font-size: var(--gmi-font-caption); padding-inline: 6px; gap: 4px; }
   .photo-edit-direction-field input { width: 3.5rem; }
   .photo-edit-direction-field { margin-left: 0; }
 }
@@ -89,8 +89,8 @@
 }
 
 /* Unsaved-changes boundary. */
-.photo-edit-boundary { margin: auto; width: min(480px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--gmi-border-strong); border-radius: 10px; background: var(--gmi-surface, #fff); color: var(--gmi-text, #24364b); }
+.photo-edit-boundary { margin: auto; width: min(480px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); }
 .photo-edit-boundary::backdrop { background: #15233588; }
-.photo-edit-boundary h2 { font-size: 18px; font-weight: 600; color: var(--gmi-navy); }
-.photo-edit-boundary p { margin: 10px 0 18px; font-size: 13px; }
+.photo-edit-boundary h2 { font-size: var(--gmi-font-title); font-weight: 600; color: var(--gmi-navy); }
+.photo-edit-boundary p { margin: 10px 0 18px; font-size: var(--gmi-font-body); }
 .photo-edit-boundary-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

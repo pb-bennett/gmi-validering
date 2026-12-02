@@ -21,7 +21,7 @@ export default function FilenameCopyButton({ filename, referenceNumber, tabIndex
       disabled={status === 'pending'}
       aria-label={`Kopier filnavn ${filename}`}
       title={feedback || `Kopier filnavn ${filename}`}
-      className="gmi-compact-button gmi-focus-ring flex h-5 shrink-0 items-center justify-center gap-0.5 px-1 text-[10px] text-gmi-interactive"
+      className="gmi-compact-button gmi-focus-ring flex h-5 shrink-0 items-center justify-center gap-0.5 px-1 text-gmi-caption text-gmi-interactive"
     >
       <Icon size={12} weight="regular" aria-hidden="true" />
       {referenceNumber && !feedback ? <span>{referenceNumber}</span> : null}

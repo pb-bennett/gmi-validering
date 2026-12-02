@@ -1,14 +1,14 @@
 /* The wizard uses the import wizard's frame (.photo-collection-dialog/-frame/-header, .photo-import-steps, .photo-import-footer)
    and source cards (.photo-import-source). A fixed height stops it jumping between steps; only the step body scrolls,
    so the header and footer stay in view at any size. */
-.photo-collection-dialog.photo-export-wizard { max-width: 1080px; height: min(94dvh, 760px); font-size: 13px; color: var(--gmi-text); }
-.photo-export-wizard h2 { font-size: 18px; font-weight: 600; color: var(--gmi-navy); }
+.photo-collection-dialog.photo-export-wizard { font-size: var(--gmi-font-body); color: var(--gmi-text); }
+.photo-export-wizard h2 { font-size: var(--gmi-font-title); font-weight: 600; color: var(--gmi-navy); }
 .photo-export-wizard .photo-collection-header { flex-wrap: nowrap; }
 .photo-export-wizard .photo-collection-header > div { flex: 1; min-width: 0; }
-.photo-export-wizard h3 { display: flex; align-items: flex-start; gap: 8px; font-size: 16px; font-weight: 600; line-height: 22px; color: var(--gmi-navy); outline: none; }
+.photo-export-wizard h3 { display: flex; align-items: flex-start; gap: 8px; font-size: var(--gmi-font-heading); font-weight: 600; line-height: calc(var(--gmi-font-heading) + 6px); color: var(--gmi-navy); outline: none; }
 .photo-export-tone { flex: none; margin-top: 1px; }
-.photo-export-tone[data-tone='good'] { color: #245d41; }
-.photo-export-tone[data-tone='caution'] { color: #875400; }
+.photo-export-tone[data-tone='good'] { color: var(--gmi-validation-success-text); }
+.photo-export-tone[data-tone='caution'] { color: var(--gmi-validation-warning-text); }
 .photo-export-tone[data-tone='stop'] { color: var(--gmi-validation-error-text); }
 .photo-export-tone[data-tone='info'], .photo-export-tone[data-tone='download'] { color: var(--gmi-interactive); }
 .photo-export-tone[data-tone='wait'] { color: var(--gmi-text-muted); }
@@ -20,14 +20,14 @@
 .photo-export-wizard .photo-import-source > label:first-child { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: start; cursor: pointer; }
 .photo-export-wizard .photo-import-source > label:first-child > strong { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--gmi-navy); }
 .photo-export-wizard .photo-import-source input[type='radio'] { width: 14px; height: 14px; margin: 3px 0 0; accent-color: var(--gmi-interactive); }
-.photo-export-badge { padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 999px; background: var(--gmi-surface); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.photo-export-badge { padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 999px; background: var(--gmi-surface); font-size: var(--gmi-font-compact); font-weight: 500; white-space: nowrap; }
 .photo-export-wizard summary:focus-visible, .photo-export-wizard input[type='radio']:focus-visible { outline: 2px solid var(--gmi-interactive); outline-offset: 2px; border-radius: 2px; }
 .photo-export-wizard .photo-export-levels { padding: 8px 12px; border: 1px solid var(--gmi-border); border-radius: 8px; }
 .photo-export-crs { display: grid; gap: 4px; margin: 0.5rem 0 0 1.4rem; font-weight: 500; }
-.photo-export-crs select { width: 100%; min-height: 34px; padding: 4px 8px; border: 1px solid var(--gmi-border-strong); border-radius: 4px; background: var(--gmi-surface); font-weight: 400; }
+.photo-export-crs select { width: 100%; min-height: calc(var(--gmi-control) + 2px); padding: 4px 8px; border: 1px solid var(--gmi-border-strong); border-radius: 4px; background: var(--gmi-surface); font-weight: 400; }
 .photo-export-more { margin-bottom: 0.75rem; }
 .photo-export-more > summary { margin-bottom: 0.5rem; cursor: pointer; font-weight: 600; color: var(--gmi-navy); }
-.photo-export-hint { margin-top: 4px; font-size: 12px; color: var(--gmi-text-muted); overflow-wrap: anywhere; }
+.photo-export-hint { margin-top: 4px; font-size: var(--gmi-font-compact); color: var(--gmi-text-muted); overflow-wrap: anywhere; }
 .photo-export-diagnostic summary, .photo-export-disclosure summary { cursor: pointer; font-weight: 600; color: var(--gmi-navy); }
 .photo-export-diagnostic ul, .photo-export-disclosure ul { margin: 4px 0 8px; padding-left: 20px; list-style: disc; overflow-wrap: anywhere; }
 .photo-export-disclosure > p { margin: 4px 0; overflow-wrap: anywhere; }
@@ -35,7 +35,7 @@
 .photo-export-summary > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 8px; }
 .photo-export-summary dt { font-weight: 600; }
 .photo-export-summary dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.photo-export-footer-status { flex: 1 1 12rem; min-width: 0; margin-right: auto; font-size: 12px; color: var(--gmi-text-muted); }
+.photo-export-footer-status { flex: 1 1 12rem; min-width: 0; margin-right: auto; font-size: var(--gmi-font-compact); color: var(--gmi-text-muted); }
 /* A laptop, or any screen at 125%: every row of chrome taken here goes to the step body. */
 @media (max-height: 750px) {
   .photo-export-wizard .photo-collection-header { padding: 0.375rem 1rem; }

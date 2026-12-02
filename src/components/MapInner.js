@@ -641,7 +641,7 @@ function MeasureTool() {
           }}
         >
           <Tooltip permanent direction="top" offset={[0, -10]}>
-            <span className="text-xs font-medium">
+            <span className="text-gmi-compact font-medium">
               {i === 0 ? 'Start' : `Punkt ${i + 1}`}
             </span>
           </Tooltip>
@@ -681,7 +681,7 @@ function MeasureTool() {
             pathOptions={{ opacity: 0, fillOpacity: 0 }}
           >
             <Tooltip permanent direction="right" offset={[12, 0]}>
-              <span className="text-xs font-bold bg-white px-1 rounded">
+              <span className="text-gmi-compact font-bold bg-white px-1 rounded">
                 {formatDistance(hoverDistance)}
               </span>
             </Tooltip>
@@ -705,7 +705,7 @@ function MeasureTool() {
               pathOptions={{ opacity: 0, fillOpacity: 0 }}
             >
               <Tooltip permanent direction="center">
-                <span className="text-xs font-bold bg-white px-1 rounded">
+                <span className="text-gmi-compact font-bold bg-white px-1 rounded">
                   {formatDistance(segmentDist)}
                 </span>
               </Tooltip>
@@ -730,7 +730,7 @@ function MeasureTool() {
         }}
       >
         <div style={{ minWidth: '280px' }}>
-          <div className="text-sm">
+          <div className="text-gmi-heading-sm">
             <span className="text-gmi-text-muted">Total avstand: </span>
             <span className="font-bold text-gmi-navy">
               {formatDistance(totalDistance)}
@@ -743,7 +743,7 @@ function MeasureTool() {
 
           {measurePoints.length >= 2 && (
             <div
-              className="mt-2 border-t border-gmi-border pt-1.5 text-xs text-gmi-text"
+              className="mt-2 border-t border-gmi-border pt-1.5 text-gmi-compact text-gmi-text"
               style={{ maxHeight: '110px', overflowY: 'auto' }}
             >
               {measurePoints.slice(1).map((point, i) => {
@@ -779,7 +779,7 @@ function MeasureTool() {
         >
           <button
             onClick={() => clearMeasurePoints()}
-            className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface-soft px-3 py-1 text-xs"
+            className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface-soft px-3 py-1 text-gmi-compact"
             title="Nullstill måling"
           >
             Nullstill
@@ -787,7 +787,7 @@ function MeasureTool() {
 
           <button
             onClick={() => toggleMeasureMode(false)}
-            className="gmi-compact-button gmi-focus-ring flex items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-3 py-1 text-xs"
+            className="gmi-compact-button gmi-focus-ring flex items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-3 py-1 text-gmi-compact"
             title="Lukk måleverktøy"
           >
             <XIcon size={14} weight="regular" aria-hidden="true" /> Lukk

@@ -2,8 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- Reuses session-owned thumbnail URLs only. */
 
-export const completionButton = 'gmi-compact-button gmi-focus-ring min-h-9 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-sm font-medium disabled:opacity-40';
-export const completionRowButton = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-xs font-medium';
+export const completionButton = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-heading-sm font-medium disabled:opacity-40';
+export const completionRowButton = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-gmi-compact font-medium';
 
 export function CompletionHeading({ title, requirementLabel, note, excluded = 0 }) {
   return <header className="photo-completion-panel-heading">

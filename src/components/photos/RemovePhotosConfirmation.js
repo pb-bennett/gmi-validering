@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-sm';
+const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-gmi-heading-sm';
 
 export default function RemovePhotosConfirmation({ count, occurrences, onCancel, onConfirm }) {
   const ref = useRef(null);

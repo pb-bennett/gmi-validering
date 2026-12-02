@@ -16,7 +16,7 @@ export default class ValidationV2ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div data-validation-tone="error" className="gmi-validation-panel m-4 rounded-xl border p-4 text-sm shadow-sm">
+        <div data-validation-tone="error" className="gmi-validation-panel m-4 rounded-xl border p-4 text-gmi-heading-sm shadow-sm">
           <h2 className="font-semibold">
             Validator kunne ikke kjøres for dette laget.
           </h2>

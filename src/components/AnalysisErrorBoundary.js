@@ -35,10 +35,10 @@ export default class AnalysisErrorBoundary extends React.Component {
 }
 
 export function AnalysisErrorMessage({ kind, title, closeLabel, onRetry, onClose, compact = false }) {
-  const size = compact ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs';
+  const size = compact ? 'px-2 py-1 text-gmi-caption' : 'px-3 py-1.5 text-gmi-compact';
   return (
     <div data-analysis-error={kind} className={`flex flex-col gap-2 ${compact ? 'p-2' : 'p-4'}`}>
-      <div role="alert" data-validation-tone="error" className={`gmi-validation-panel rounded-lg border ${compact ? 'p-2 text-[10px]' : 'p-3 text-sm'}`}>
+      <div role="alert" data-validation-tone="error" className={`gmi-validation-panel rounded-lg border ${compact ? 'p-2 text-gmi-caption' : 'p-3 text-gmi-heading-sm'}`}>
         <p className="font-semibold">{title}</p>
         <p>Kartet, lagene, rettingene og bildene er ikke endret.</p>
       </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 
-const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-sm';
+const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-3 py-1.5 text-gmi-heading-sm';
 
 /**
  * Modal confirmation used by every action that could lose GMI corrections.

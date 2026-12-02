@@ -9,7 +9,7 @@ import { formatPhotoCaptureTime, photoMetadataSourceLabel, photoSourceLabel } fr
 import PhotoCaptureTimeField from './PhotoCaptureTimeField';
 import './photoTheme.css';
 
-const button = 'gmi-compact-button gmi-focus-ring min-h-9 border px-3 py-1.5 text-sm font-medium';
+const button = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] border px-3 py-1.5 text-gmi-heading-sm font-medium';
 const timeText = (value) => { const formatted = formatPhotoCaptureTime(value); return formatted ? [formatted.text, ...formatted.notes].join(' · ') : value?.iso || ''; };
 
 // The initial choice reflects the accepted value: the matching evidence, or "Annen verdi" for a manual value. With nothing
@@ -141,7 +141,7 @@ export default function PhotoCaptureMetadataDialog({ photo, layerId, occurrenceC
           </Choice>)}
           <Choice name={`${id}-name`} value="other" checked={nameChoice === 'other'} onChange={touch('photographer', setNameChoice)}>Annen verdi</Choice>
           {nameChoice === 'other' && <label className="photo-metadata-text">Navn
-            <input className="gmi-focus-ring rounded border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-sm" value={nameText} onChange={(event) => touch('photographer', setNameText)(event.target.value)} autoComplete="off" />
+            <input className="gmi-focus-ring rounded border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-gmi-heading-sm" value={nameText} onChange={(event) => touch('photographer', setNameText)(event.target.value)} autoComplete="off" />
           </label>}
           {accepted.photographer && <Choice name={`${id}-name`} value="remove" checked={nameChoice === 'remove'} onChange={touch('photographer', setNameChoice)} className="photo-metadata-remove">
             Fjern godtatt fotograf

@@ -13,7 +13,7 @@ const errors = {
 export default function PhotoGmlSummary({ source, ledger, state = 'ready', errorCode, onDiscardError }) {
   if (!source && state === 'empty') return null;
   return (
-    <section className="mt-1 text-xs" aria-label="GML-posisjoner">
+    <section className="mt-1 text-gmi-compact" aria-label="GML-posisjoner">
       {state === 'pending' && <p role="status">Leser GML-posisjoner …</p>}
       {state === 'error' && <div role="alert" className="text-red-700">
         <p>{errors[errorCode] || 'GML-posisjonene kunne ikke leses.'} {source ? 'Forrige GML-fil er beholdt.' : ''}</p>

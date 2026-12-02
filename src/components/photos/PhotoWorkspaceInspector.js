@@ -62,8 +62,8 @@ function Preview({ photo, onOpenViewer }) {
       <img ref={imageRef} alt={photo.originalFilename} decoding="async" onError={() => setInspectionFailed(true)} hidden={inspectionFailed} />
       {!inspectionFailed && photo.dimensions && <PhotoIconButton icon={ArrowsOutIcon} size={20} label={`Vis ${photo.originalFilename} i fullskjerm`}
         tooltip="Vis stort" aria-haspopup="dialog" className="photo-preview-open" onClick={() => onOpenViewer?.()} />}
-      {inspectionFailed && <p className="p-4 text-sm text-gmi-text-muted">Originalbildet kunne ikke vises.</p>}
-    </> : <p className="p-6 text-center text-sm text-gmi-text-muted">
+      {inspectionFailed && <p className="p-4 text-gmi-heading-sm text-gmi-text-muted">Originalbildet kunne ikke vises.</p>}
+    </> : <p className="p-6 text-center text-gmi-heading-sm text-gmi-text-muted">
       {!photo ? 'Velg et bilde i listen eller på kartet for å se det her.' : photo.preview.state === 'pending' ? 'Forhåndsvisningen klargjøres …' : photoPreviewMessage(photo.preview.errorCode)}
     </p>}
   </div>;
@@ -126,7 +126,7 @@ function Section({ title, scope, children, className = '' }) {
 // Provenance, evidence, associations, file details and raw diagnostics are kept, one click away.
 export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = layer, siblings = [], editing = false, delivery = null, proposal, onSelect, onLocate, onEditMetadata, onOpenViewer, onDeliveryResult }) {
   if (!photo) return <section className="photo-collection-inspector photo-workspace-inspector-body" aria-label="Bilde som vises">
-    <h2 className="truncate text-sm font-semibold text-gmi-navy">Velg et bilde</h2>
+    <h2 className="truncate text-gmi-heading-sm font-semibold text-gmi-navy">Velg et bilde</h2>
     <Preview photo={null} />
   </section>;
   const current = photo.spatial.current, placed = isPhotoPosition(current?.position);
@@ -150,11 +150,11 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
   const siblingEntries = delivery?.byPhotoId || {};
   return <section className="photo-collection-inspector photo-workspace-inspector-body" aria-label="Bilde som vises" data-photo-id={photo.id}>
     <header className="photo-inspector-header">
-      <h2 className="truncate text-sm font-semibold text-gmi-navy" title={photo.sourceRelativePath || filename}>{filename}</h2>
-      {proposed ? <dl className="photo-inspector-facts break-words text-xs">
+      <h2 className="truncate text-gmi-heading-sm font-semibold text-gmi-navy" title={photo.sourceRelativePath || filename}>{filename}</h2>
+      {proposed ? <dl className="photo-inspector-facts break-words text-gmi-compact">
         <Fact term="Original"><strong>{photoTransferObjectLabel(transfer.original?.occurrence?.object)}</strong></Fact>
         <Fact term="Foreslått"><strong>{transfer.recipientLabel}</strong></Fact>
-      </dl> : siblings.length <= 1 && objectTerm && <dl className="photo-inspector-facts break-words text-xs">
+      </dl> : siblings.length <= 1 && objectTerm && <dl className="photo-inspector-facts break-words text-gmi-compact">
         <Fact term={objectTerm}><strong>{photoTransferObjectLabel(photo.occurrence.object)}</strong></Fact>
       </dl>}
       {/* Each placement shows its own destination, so no asset-level delivery state is implied for a shared photo. */}
@@ -173,7 +173,7 @@ export default function PhotoWorkspaceInspector({ photo, layer, linkLayer = laye
           </button>;
         })}
       </div>}
-      {otherLinks.length > 0 && <ul className="break-words text-xs" aria-label="Tilknyttede GMI-objekter">
+      {otherLinks.length > 0 && <ul className="break-words text-gmi-compact" aria-label="Tilknyttede GMI-objekter">
         {otherLinks.map(({ association, sourceId, sourceFilename, object }) => <li key={`${sourceId}:${association.id}`}>
           <strong>{photoTransferObjectLabel(object)}</strong><span className="photo-inspector-note"> · {sourceFilename}</span>
         </li>)}

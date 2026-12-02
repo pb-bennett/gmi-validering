@@ -112,7 +112,9 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
             right: ${inspector}.getBoundingClientRect().width, scroll: document.documentElement.scrollWidth > innerWidth,
             wrapped: document.querySelector('.photo-workspace-title-row').getBoundingClientRect().height > 40 }; })()`);
           assert.equal(layout.left, layout.shared);
-          assert(Math.abs(layout.right - Math.min(560, Math.max(380, width * 0.30))) < 1);
+          // Batch 2 (deliberate update, D12): on the Large tier the inspector uses clamp(400px, 30vw, 680px).
+          const large = width >= 1600 && height >= 860;
+          assert(Math.abs(layout.right - (large ? Math.min(680, Math.max(400, width * 0.30)) : Math.min(560, Math.max(380, width * 0.30)))) < 1);
           assert(Math.abs(layout.map - (width - layout.left - layout.right)) < 1 && !layout.scroll && !layout.wrapped, `${width}: ${JSON.stringify(layout)}`);
         }
         await setViewport(1920, 1080);

@@ -20,8 +20,8 @@ const CATEGORIES = Object.freeze([
 ]);
 
 const FIELD_CLASS =
-  'gmi-compact-field mt-1 block w-full px-3 py-2.5 text-sm transition disabled:bg-gmi-surface-soft';
-const ERROR_CLASS = 'mt-1 text-sm text-rose-700';
+  'gmi-compact-field mt-1 block w-full px-3 py-2.5 text-gmi-heading-sm transition disabled:bg-gmi-surface-soft';
+const ERROR_CLASS = 'mt-1 text-gmi-heading-sm text-rose-700';
 
 const ERROR_MESSAGES = Object.freeze({
   invalid_request: 'Kontroller feltene og prøv igjen.',
@@ -184,14 +184,14 @@ export default function ContactForm() {
   if (status === 'success') {
     return (
       <div className="mt-6 rounded-xl border border-gmi-cyan-soft bg-gmi-cyan-soft/40 p-5">
-        <p role="status" aria-live="polite" className="text-sm font-semibold text-gmi-navy">
+        <p role="status" aria-live="polite" className="text-gmi-heading-sm font-semibold text-gmi-navy">
           Takk! Tilbakemeldingen er sendt.
         </p>
         <button
           type="button"
           ref={successActionRef}
           onClick={() => setStatus('idle')}
-          className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-gmi-border-strong bg-gmi-surface px-3.5 text-sm font-semibold text-gmi-text transition-colors hover:bg-gmi-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive"
+          className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-gmi-border-strong bg-gmi-surface px-3.5 text-gmi-heading-sm font-semibold text-gmi-text transition-colors hover:bg-gmi-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive"
         >
           Send en ny tilbakemelding
         </button>
@@ -207,7 +207,7 @@ export default function ContactForm() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-category" className="text-sm font-semibold text-gmi-text">
+          <label htmlFor="contact-category" className="text-gmi-heading-sm font-semibold text-gmi-text">
             Kategori <span className="font-normal text-gmi-text-subtle">(påkrevd)</span>
           </label>
           <select
@@ -240,7 +240,7 @@ export default function ContactForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="text-sm font-semibold text-gmi-text">
+          <label htmlFor="contact-name" className="text-gmi-heading-sm font-semibold text-gmi-text">
             Navn <span className="font-normal text-gmi-text-subtle">(valgfritt)</span>
           </label>
           <input
@@ -261,7 +261,7 @@ export default function ContactForm() {
         </div>
 
         <div>
-          <label htmlFor="contact-email" className="text-sm font-semibold text-gmi-text">
+          <label htmlFor="contact-email" className="text-gmi-heading-sm font-semibold text-gmi-text">
             E-post <span className="font-normal text-gmi-text-subtle">(valgfritt)</span>
           </label>
           <input
@@ -283,7 +283,7 @@ export default function ContactForm() {
             }
             className={FIELD_CLASS}
           />
-          <p id="contact-email-help" className="mt-1 text-xs text-gmi-text-subtle">
+          <p id="contact-email-help" className="mt-1 text-gmi-body text-gmi-text-subtle">
             Bare nødvendig hvis du ønsker svar.
           </p>
           {fieldErrors.email && (
@@ -295,7 +295,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="text-sm font-semibold text-gmi-text">
+        <label htmlFor="contact-message" className="text-gmi-heading-sm font-semibold text-gmi-text">
           Melding <span className="font-normal text-gmi-text-subtle">(påkrevd)</span>
         </label>
         <textarea
@@ -334,7 +334,7 @@ export default function ContactForm() {
         />
       </div>
 
-      <p className="max-w-[54rem] text-xs leading-5 text-gmi-text-subtle">
+      <p className="max-w-[54rem] text-gmi-body leading-5 text-gmi-text-subtle">
         Navn og e-post huskes lokalt i nettleseren for enkelhets skyld. Bare det du skriver her, og appversjonen som vises over, sendes på e-post via Resend til mottakerens postkasse. E-postadressen er valgfri og brukes bare hvis du ønsker svar. Ingen fil- eller valideringsdata legges ved.
       </p>
 
@@ -342,7 +342,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="gmi-primary-control inline-flex min-h-11 items-center justify-center px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive disabled:cursor-wait disabled:opacity-60"
+          className="gmi-primary-control inline-flex min-h-11 items-center justify-center px-5 text-gmi-heading-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive disabled:cursor-wait disabled:opacity-60"
         >
           {isSubmitting ? 'Sender …' : 'Send tilbakemelding'}
         </button>
@@ -350,7 +350,7 @@ export default function ContactForm() {
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="min-h-5 text-sm"
+          className="min-h-5 text-gmi-heading-sm"
         >
           {formError && <span className="text-rose-700">{formError}</span>}
         </div>

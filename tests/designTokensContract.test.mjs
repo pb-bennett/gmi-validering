@@ -33,6 +33,8 @@ const STANDARD = {
   '--gmi-wizard-standard-width': 'min(1120px, 100vw - 32px)', '--gmi-wizard-standard-height': 'min(800px, 100dvh - 32px)',
   '--gmi-wizard-wide-width': 'min(1440px, 100vw - 32px)', '--gmi-wizard-wide-height': 'min(900px, 100dvh - 32px)',
   '--gmi-wizard-complete-width': 'min(560px, 100vw - 32px)', '--gmi-wizard-complete-max-height': 'min(640px, 100dvh - 64px)',
+  // Batch 2 (D12): workspace space tokens.
+  '--gmi-sidebar-default': '380px', '--gmi-edit-inspector-width': 'clamp(380px, 32vw, 600px)', '--gmi-photo-inspector-width': 'clamp(380px, 30vw, 560px)',
 };
 const LARGE_VALUES = {
   '--gmi-font-table': '11px', '--gmi-font-caption': '12px', '--gmi-font-compact': '14px', '--gmi-font-body': '15px',
@@ -42,6 +44,7 @@ const LARGE_VALUES = {
   '--gmi-wizard-standard-width': 'min(1280px, 100vw - 32px)', '--gmi-wizard-standard-height': 'min(920px, 100dvh - 32px)',
   '--gmi-wizard-wide-width': 'min(1600px, 100vw - 32px)', '--gmi-wizard-wide-height': 'min(1040px, 100dvh - 32px)',
   '--gmi-wizard-complete-width': 'min(640px, 100vw - 32px)',
+  '--gmi-sidebar-default': '440px', '--gmi-edit-inspector-width': 'clamp(400px, 30vw, 680px)', '--gmi-photo-inspector-width': 'clamp(400px, 30vw, 680px)',
 };
 
 test('Standard tokens carry the approved D3 values and the Large tier changes only tokens', () => {
@@ -95,7 +98,8 @@ test('shared recipes take their size from tokens; Standard equals the former px 
 });
 
 test('one wizard footer button rule replaces the per-wizard duplicates', () => {
-  assert.match(globals, /:is\(\.delivery-wizard, \.photo-positioning-wizard, \.photo-import-wizard\) \.photo-import-footer button \{[^}]*height: var\(--gmi-control-footer\); min-height: var\(--gmi-control-footer\)/);
+  // Batch 2 (deliberate update, U4): the FOTO completion hub and the hyperlink review footer join the shared rule.
+  assert.match(globals, /:is\(\.delivery-wizard, \.photo-positioning-wizard, \.photo-import-wizard, \.photo-completion-dialog\) \.photo-import-footer button, \.photo-link-review > footer button \{[^}]*height: var\(--gmi-control-footer\); min-height: var\(--gmi-control-footer\)/);
   for (const file of ['src/components/delivery/deliveryWizard.css', 'src/components/photos/photoPositioningWizard.css', 'src/components/photos/photoCollectionPanel.css'])
     assert.doesNotMatch(read(file), /\.photo-import-footer >? ?button \{[^}]*height: 40px/, file);
 });
@@ -142,4 +146,59 @@ test('AGENTS.md records the approved tier switch point and the size tokens', () 
   for (const token of ['--gmi-font-caption', '--gmi-control-footer', '--gmi-icon-step', '--gmi-wizard-standard-*', 'GmiHistoryButton', 'src/lib/norwegianCount.mjs', 'Behold uendret'])
     assert(agents.includes(token), token);
   assert.doesNotMatch(agents, /There is no global rule yet/);
+});
+
+// Batch 2 (U3a–U3d, U4, U5): module migration, wizard frames, completion frames and workspace space.
+test('wizard frames: two fixed-height sizes, no per-step override, compact completion state', () => {
+  assert.match(globals, /\.photo-collection-dialog \{\s*width: var\(--gmi-wizard-wide-width\);\s*max-width: none;\s*height: var\(--gmi-wizard-wide-height\);\s*max-height: none;/);
+  assert.match(globals, /\.photo-collection-dialog\.photo-positioning-wizard, \.photo-collection-dialog\.photo-export-wizard \{ width: var\(--gmi-wizard-standard-width\); height: var\(--gmi-wizard-standard-height\); \}/);
+  assert.match(read('src/components/photos/photoHyperlinkReview.css'), /\.photo-link-review \{[^}]*width: var\(--gmi-wizard-wide-width\); height: var\(--gmi-wizard-wide-height\);/);
+  assert.doesNotMatch(read('src/components/delivery/deliveryWizard.css'), /data-delivery-step=package\][^{]*\{[^}]*height/, 'Pakke no longer changes the frame');
+  assert.doesNotMatch(read('src/components/photos/photoExportWizard.css'), /photo-export-wizard \{[^}]*(max-width|height):/);
+  assert.match(globals, /\.photo-collection-dialog\.photo-collection-dialog\[data-saved\], \.photo-link-review\.photo-link-review\[data-receipt\] \{ width: var\(--gmi-wizard-complete-width\); height: fit-content; max-height: var\(--gmi-wizard-complete-max-height\); \}/);
+  const review = read('src/components/photos/PhotoHyperlinkReviewDialog.js');
+  assert.match(review, /data-receipt=\{receipt \? '' : undefined\}/);
+  assert.match(review, /className=\{primary\} onClick=\{onClose\} data-link-receipt-close>Lukk<\/button>/, 'one primary «Lukk» on the receipt');
+});
+
+test('workspace space follows the tier: sidebar default and inspector widths are tokens', () => {
+  const page = read('src/app/page.js');
+  assert.match(page, /getPropertyValue\('--gmi-sidebar-default'\)/);
+  assert.match(page, /if \(sidebarResizedRef\.current\) return;/, 'a user-dragged width is kept');
+  assert.match(read('src/components/gmi-edit/gmiEdit.css'), /\.gmi-edit-inspector \{ width: var\(--gmi-edit-inspector-width\);/);
+  assert.match(read('src/components/photos/photoWorkspace.css'), /\.photo-workspace-inspector \{ width: var\(--gmi-photo-inspector-width\);/);
+});
+
+test('migrated modules use size tokens: no px font sizes or arbitrary text sizes outside the listed exemptions', () => {
+  const root = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  // Exempt: the logo (BrandWordmark), the AppInfo hero display numeral, chart and 3D marks (inline SVG/recharts
+  // font sizes), and map marker badges drawn with the font shorthand.
+  const JS_EXEMPT = new Set(['BrandWordmark.js']);
+  for (const file of sources(root)) {
+    if (JS_EXEMPT.has(path.basename(file))) continue;
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /(?<![\w:-])text-\[\d+(\.\d+)?px\]/, `${file}: use text-gmi-*`);
+    assert.doesNotMatch(text, /(?<![\w:\-[])text-(xs|sm|base|lg|xl)(?![\w\-/])/, `${file}: use text-gmi-*`);
+  }
+  const cssFiles = (dir) => readdirSync(dir).flatMap((name) => {
+    const file = path.join(dir, name);
+    return statSync(file).isDirectory() ? cssFiles(file) : name.endsWith('.css') ? [file] : [];
+  });
+  const CSS_EXEMPT = /\.photo-import-outcome|\.photo-import-figures dd/;
+  for (const file of cssFiles(root)) {
+    const text = readFileSync(file, 'utf8');
+    for (const rule of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      if (CSS_EXEMPT.test(rule[1])) continue;
+      assert.doesNotMatch(rule[2], /font-size:\s*[\d.]+(px|rem)/, `${file}: ${rule[1].trim()}`);
+    }
+  }
+  assert.doesNotMatch(read('src/components/photos/photoPositioningWizard.css'), /content: '[▸▾]'/, 'carets are Phosphor icons');
+  assert.doesNotMatch(read('src/components/LayerManager.js'), /title="Juster opasitet/, 'no native title on the WMS opacity range');
+});
+
+test('Testmodus moves into «Mer» when the pane is too narrow for it beside the view switcher', async () => {
+  const { isTestModeInline, MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH } = await import('../src/lib/workspace/mapPanePresentation.mjs');
+  assert.equal(MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH, 1600);
+  assert.equal(isTestModeInline(1366 - 380), false, '1366×768 with the default sidebar');
+  assert.equal(isTestModeInline(2560 - 440), true, '2560×1440 with the Large sidebar');
 });

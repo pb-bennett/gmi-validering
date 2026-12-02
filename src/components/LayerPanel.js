@@ -182,7 +182,7 @@ function LayerTopplokSection({
       className="px-3 py-2 border-b"
       style={{ borderColor: 'var(--gmi-border)' }}
     >
-      <div className="text-[10px] text-gmi-text-muted space-y-1">
+      <div className="text-gmi-caption text-gmi-text-muted space-y-1">
         <div className="flex justify-between">
           <span>{results.summary.total} kontrollert</span>
           <span
@@ -209,7 +209,7 @@ function LayerTopplokSection({
               type="button"
               onClick={() => setActiveTab('missing')}
               aria-pressed={activeTab === 'missing'}
-              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-[10px] font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
+              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-gmi-caption font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
             >
               Mangler LOK ({results.summary.missing})
             </button>
@@ -217,7 +217,7 @@ function LayerTopplokSection({
               type="button"
               onClick={() => setActiveTab('orphan')}
               aria-pressed={activeTab === 'orphan'}
-              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-[10px] font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
+              className="gmi-compact-button gmi-focus-ring flex-1 py-1 text-gmi-caption font-medium aria-pressed:bg-gmi-cyan-soft aria-pressed:text-gmi-navy aria-pressed:inset-ring-1 aria-pressed:inset-ring-gmi-interactive aria-pressed:hover:bg-gmi-cyan-soft/80"
             >
               LOK uten eier ({results.summary.orphanLokCount})
             </button>
@@ -234,7 +234,7 @@ function LayerTopplokSection({
                       onClick={() => highlightPoint(r.pointIndex)}
                       type="button"
                       data-validation-tone="error"
-                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-[10px] hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
+                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-gmi-caption hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
                     >
                       <span className="font-medium text-[color:var(--validation-text)]">
                         {r.fcode}
@@ -256,7 +256,7 @@ function LayerTopplokSection({
                     onClick={() => highlightPoint(r.pointIndex)}
                     type="button"
                       data-validation-tone="warning"
-                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-[10px] hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
+                      className="gmi-compact-button gmi-focus-ring w-full rounded border border-transparent p-1.5 text-left text-gmi-caption hover:border-[color:var(--validation-border)] hover:bg-[color:var(--validation-bg)]"
                   >
                     <span className="font-medium text-[color:var(--validation-text)]">
                       {r.fcode}
@@ -289,13 +289,13 @@ function LayerOutlierRow({ layerId, layer }) {
   const noun = count === 1 ? 'avviker' : 'avvikere';
   return (
     <div className="flex items-center justify-between gap-2 border-b border-gmi-border px-3 py-2" data-layer-outliers={hidden ? 'hidden' : 'shown'}>
-      <span className="text-[10px] text-gmi-text-muted" role="status">
+      <span className="text-gmi-caption text-gmi-text-muted" role="status">
         {count} {noun} {hidden ? 'skjult i kartet' : 'vist i kartet'}
       </span>
       <button
         type="button"
         onClick={() => setLayerOutliersHidden(layerId, !hidden)}
-        className="gmi-compact-button gmi-focus-ring shrink-0 border border-gmi-border-strong bg-gmi-surface px-2 py-0.5 text-[10px] font-medium"
+        className="gmi-compact-button gmi-focus-ring shrink-0 border border-gmi-border-strong bg-gmi-surface px-2 py-0.5 text-gmi-caption font-medium"
       >
         {hidden ? 'Vis avvikere' : 'Ignorer avvikere'}
       </button>
@@ -434,9 +434,9 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
             className="gmi-focus-ring min-w-0 flex-1 rounded text-left">
             <span className="flex min-w-0 items-center gap-1.5">
               <LayerTypeBadge layer={layer} />
-              <span className="truncate text-xs font-medium text-gmi-text" title={layer.name}>{layer.name}</span>
+              <span className="truncate text-gmi-compact font-medium text-gmi-text" title={layer.name}>{layer.name}</span>
             </span>
-            <span className="block text-[10px] text-gmi-text-subtle">
+            <span className="block text-gmi-caption text-gmi-text-subtle">
               {pointCount} punkt, {lineCount} ledn.
               {!isExpanded && ignoredOutliers > 0 && ` · ${ignoredOutliers} ${ignoredOutliers === 1 ? 'avviker' : 'avvikere'} skjult i kartet`}
               {gmiEditStatus?.changeSetCount > 0 && (
@@ -511,7 +511,7 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
             }}>
                 <p className="break-words">Er du sikker på at du vil fjerne lag “{layer.name}”?</p>
                 {removeWarning && (
-                  <div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900" role="alert" data-gmi-remove-warning>
+                  <div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-gmi-compact text-amber-900" role="alert" data-gmi-remove-warning>
                     <p className="font-semibold">Laget har rettinger som ikke er lastet ned.</p>
                     <UnsavedGmiLayers layers={removeWarning} names={{ [layerId]: layer.name }} />
                     <p>Fjerner du laget, forkastes rettingene. Velg «Avbryt» og last ned revidert GMI først for å beholde dem.</p>
@@ -530,7 +530,7 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
             <div
               className="flex items-center justify-between border-b border-gmi-border px-3 py-2"
             >
-              <span className="text-[10px] text-gmi-text-subtle">
+              <span className="text-gmi-caption text-gmi-text-subtle">
                 Analyse
               </span>
               <div className="flex items-center gap-1">

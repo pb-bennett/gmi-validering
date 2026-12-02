@@ -45,7 +45,7 @@ test('shared model and presentation retain diagnostics, qualifiers, details, and
   assert.match(content, /onMouseEnter=.*setHovered/);
   assert.match(content, /onFocus=.*setFocused/);
   assert.match(content, /onClick=.*setClickedOpen/);
-  assert.match(content, /<summary className="cursor-pointer px-2\.5 py-2 text-xs font-semibold text-gmi-text[^>]*>Detaljer<\/summary>/);
+  assert.match(content, /<summary className="cursor-pointer px-2\.5 py-2 text-gmi-compact font-semibold text-gmi-text[^>]*>Detaljer<\/summary>/);
   assert.match(content, /Tolket verdi/);
   assert.match(content, /function SourceValueTable/);
   assert.match(content, /composeFieldRulePresentation\(\{ field, rule \}\)/);

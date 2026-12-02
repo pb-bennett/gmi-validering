@@ -18,7 +18,7 @@ export default function Controls3D() {
           className="flex items-center justify-between border-b border-gmi-border px-4 py-2.5 cursor-pointer transition-colors hover:bg-gmi-surface-soft"
           onClick={() => setIsMinimized(!isMinimized)}
         >
-          <h3 className="text-sm font-semibold text-gmi-navy">
+          <h3 className="text-gmi-heading-sm font-semibold text-gmi-navy">
             Kontroller
           </h3>
           <CaretDownIcon
@@ -39,7 +39,7 @@ export default function Controls3D() {
                   new CustomEvent('reset3DCamera'),
                 );
               }}
-              className="gmi-primary-control gmi-focus-ring w-full px-3 py-2 text-sm font-medium"
+              className="gmi-primary-control gmi-focus-ring w-full px-3 py-2 text-gmi-heading-sm font-medium"
             >
               Nullstill kamera
             </button>
@@ -50,7 +50,7 @@ export default function Controls3D() {
                 setGridOn(!gridOn);
                 window.dispatchEvent(new CustomEvent('toggle3DGrid'));
               }}
-              className={`gmi-focus-ring w-full rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`gmi-focus-ring w-full rounded-lg px-3 py-2 text-gmi-heading-sm font-medium transition-colors ${
                 gridOn
                   ? 'gmi-selected-control'
                   : 'bg-gmi-surface-soft text-gmi-text-muted hover:bg-gmi-border'
@@ -64,7 +64,7 @@ export default function Controls3D() {
                 e.stopPropagation();
                 setShowLegend(!showLegend);
               }}
-              className="gmi-compact-button gmi-focus-ring w-full bg-gmi-surface-soft px-3 py-2 text-sm font-medium"
+              className="gmi-compact-button gmi-focus-ring w-full bg-gmi-surface-soft px-3 py-2 text-gmi-heading-sm font-medium"
             >
               {showLegend ? 'Skjul' : 'Vis'} tegnforklaring
             </button>
@@ -76,7 +76,7 @@ export default function Controls3D() {
       {showLegend && <Legend3D />}
 
       {/* Instructions - more subtle */}
-      <div className="gmi-elevated-surface absolute bottom-20 right-4 z-50 max-w-xs rounded-xl bg-gmi-surface/90 p-3 text-xs text-gmi-text-muted backdrop-blur-sm">
+      <div className="gmi-elevated-surface absolute bottom-20 right-4 z-50 max-w-xs rounded-xl bg-gmi-surface/90 p-3 text-gmi-compact text-gmi-text-muted backdrop-blur-sm">
         <p className="font-semibold mb-1.5 text-gmi-navy">
           Navigasjon:
         </p>

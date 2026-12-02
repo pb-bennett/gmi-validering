@@ -15,8 +15,8 @@ function getRowId(presentation) {
 function SummaryCount({ label, value, tone }) {
   return (
     <div data-validation-tone={tone} className={`inline-flex items-baseline gap-0.5 whitespace-nowrap ${tone ? 'gmi-validation-accent' : 'text-gmi-text'}`}>
-      <dt className="text-[10px] font-medium">{label}</dt>
-      <dd className="text-[11px] font-bold">{value}</dd>
+      <dt className="text-gmi-caption font-medium">{label}</dt>
+      <dd className="text-gmi-caption font-bold">{value}</dd>
     </div>
   );
 }
@@ -58,7 +58,7 @@ export default function ValidationV2RuleList({
               aria-controls={panelId}
               aria-label={`${presentation.displayName}: ${presentation.status.label} for denne kontrollen for valgt geometri. ${countLabel}`}
               onClick={() => onToggle(presentation.expansionKey)}
-              className={`flex min-h-10 w-full items-center gap-1.5 px-2 py-1.5 text-left text-xs transition-colors hover:bg-gmi-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gmi-interactive ${isExpanded ? 'bg-gmi-surface-soft' : 'bg-gmi-surface'}`}
+              className={`flex min-h-10 w-full items-center gap-1.5 px-2 py-1.5 text-left text-gmi-compact transition-colors hover:bg-gmi-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gmi-interactive ${isExpanded ? 'bg-gmi-surface-soft' : 'bg-gmi-surface'}`}
             >
               <span
                 role="img"
@@ -66,10 +66,10 @@ export default function ValidationV2RuleList({
                 data-validation-tone={STATUS_TONES[presentation.status.visualToken] || 'warning'}
                 className="gmi-validation-dot h-2.5 w-2.5 shrink-0 rounded-full"
               />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-gmi-navy">
+              <span className="min-w-0 flex-1 truncate text-gmi-caption font-semibold text-gmi-navy">
                 {presentation.displayName}
               </span>
-              <span title={countLabel} aria-hidden="true" className={`gmi-validation-rule-counts inline-grid shrink-0 items-baseline gap-x-[1.5ch] whitespace-nowrap text-[11px] font-medium tabular-nums text-gmi-text ${isExpanded ? 'invisible' : ''}`}
+              <span title={countLabel} aria-hidden="true" className={`gmi-validation-rule-counts inline-grid shrink-0 items-baseline gap-x-[1.5ch] whitespace-nowrap text-gmi-caption font-medium tabular-nums text-gmi-text ${isExpanded ? 'invisible' : ''}`}
                 style={{ gridTemplateColumns: `repeat(3, ${countSlotWidth}ch)` }}>
                 {visibleCounts.length === 0 ? <span className="col-span-3 text-right font-normal">Ingen resultater</span> : countSlots.map(({ tone, value }) => (
                   <span key={tone} data-validation-count-slot={tone} data-validation-tone={value > 0 ? tone : undefined} className="gmi-validation-accent text-right font-medium">{value > 0 ? value : null}</span>
@@ -99,13 +99,13 @@ export default function ValidationV2RuleList({
                     type="button"
                     aria-label={`Vis detaljer: ${presentation.displayName}`}
                     onClick={(event) => onInfo?.(presentation, event.currentTarget)}
-                    className="gmi-compact-button gmi-focus-ring inline-flex shrink-0 items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-1.5 py-1 text-[11px] font-semibold text-gmi-interactive shadow-sm"
+                    className="gmi-compact-button gmi-focus-ring inline-flex shrink-0 items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-1.5 py-1 text-gmi-caption font-semibold text-gmi-interactive shadow-sm"
                   >
                     <ArrowSquareOutIcon aria-hidden="true" size={16} weight="regular" />
                     <span>Vis</span>
                   </button>
                 </div>
-                {canReviewPhotoLinks?.(presentation) && <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1 text-gmi-interactive text-[11px]"
+                {canReviewPhotoLinks?.(presentation) && <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1 text-gmi-interactive text-gmi-caption"
                   onClick={() => onReviewPhotoLinks(presentation)}>Gjennomgå i FOTO</button>}
               </section>
             )}

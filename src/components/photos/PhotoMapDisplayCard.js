@@ -44,7 +44,7 @@ export default function PhotoMapDisplayCard({ mode, onModeChange, zoom, editing 
   const thumbnails = photoThumbnailsVisible(mode, zoom);
   return (
     <section aria-label="Bilder på kartet" className="photo-map-display-card gmi-elevated-surface absolute bottom-20 right-4 z-1000 rounded-lg px-3 py-2 text-gmi-text">
-      <h2 className="mb-1.5 text-xs font-semibold">Bilder på kartet</h2>
+      <h2 className="mb-1.5 text-gmi-compact font-semibold">Bilder på kartet</h2>
       <PhotoMapDisplayModes mode={mode} onModeChange={onModeChange} zoom={zoom} />
       <label className="photo-map-colour-switch">Farge etter
         <select className="gmi-focus-ring" aria-label="Farge etter" value={colourMode} onChange={(event) => onColourModeChange?.(event.target.value)}>

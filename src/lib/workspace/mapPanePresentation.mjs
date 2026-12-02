@@ -7,11 +7,18 @@ export const MapToolbarMode = Object.freeze({
 export const MAP_TOOLBAR_NARROW_WIDTH = 580;
 export const MAP_TOOLBAR_CONSTRAINED_WIDTH = 860;
 export const MAP_LEGEND_COMPACT_WIDTH = 1100;
+// Testmodus adds a wide group to the right cluster; below this pane width it would reach the centred view switcher
+// (1366×768 with the default sidebar), so it moves into «Mer» instead.
+export const MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH = 1600;
 
 export function getMapToolbarMode(width) {
   if (width < MAP_TOOLBAR_NARROW_WIDTH) return MapToolbarMode.NARROW;
   if (width < MAP_TOOLBAR_CONSTRAINED_WIDTH) return MapToolbarMode.CONSTRAINED;
   return MapToolbarMode.NORMAL;
+}
+
+export function isTestModeInline(width) {
+  return width >= MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH;
 }
 
 export function isMapLegendCompact(width) {
@@ -26,6 +33,7 @@ export function createMapPanePresentationState() {
   return {
     mode: null,
     legendCompact: null,
+    testModeInline: null,
     legendCollapsed: false,
   };
 }
@@ -51,7 +59,8 @@ export function reduceMapPanePresentation(state, action) {
 
   if (
     action.type !== 'pane-measured' ||
-    (state.mode === action.mode && state.legendCompact === action.legendCompact)
+    (state.mode === action.mode && state.legendCompact === action.legendCompact
+      && state.testModeInline === (action.testModeInline ?? state.testModeInline))
   ) return state;
 
   const enteringLegendCompact = action.legendCompact && state.legendCompact !== true;
@@ -59,6 +68,7 @@ export function reduceMapPanePresentation(state, action) {
     ...state,
     mode: action.mode,
     legendCompact: action.legendCompact,
+    testModeInline: action.testModeInline ?? state.testModeInline,
     legendCollapsed: enteringLegendCompact ? true : state.legendCollapsed,
   };
 }

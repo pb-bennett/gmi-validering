@@ -75,15 +75,15 @@ export default function ValidationV2FieldInfoModal({
       >
         <header className="flex items-start justify-between gap-3 border-b border-gmi-border bg-gmi-surface px-3 py-2.5">
           <div className="min-w-0">
-            <h2 id="validation-v2-field-info-title" className="truncate text-sm font-bold text-gmi-navy">{datasetLabel && `${datasetLabel} · `}{field.displayName}</h2>
-            <p className="mt-0.5 text-[11px] text-gmi-text-subtle">Feltinformasjon for valgt geometri</p>
+            <h2 id="validation-v2-field-info-title" className="truncate text-gmi-heading-sm font-bold text-gmi-navy">{datasetLabel && `${datasetLabel} · `}{field.displayName}</h2>
+            <p className="mt-0.5 text-gmi-caption text-gmi-text-subtle">Feltinformasjon for valgt geometri</p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             aria-label="Lukk feltinformasjon"
             onClick={onClose}
-            className="gmi-compact-button inline-flex h-8 w-8 flex-none items-center justify-center text-gmi-text-muted hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive"
+            className="gmi-compact-button inline-flex h-(--gmi-control) w-(--gmi-control) flex-none items-center justify-center text-gmi-text-muted hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive"
           >
             <XIcon aria-hidden="true" size={16} weight="regular" />
           </button>

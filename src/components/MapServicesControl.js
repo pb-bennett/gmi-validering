@@ -57,14 +57,14 @@ export default function MapServicesControl({ onOpenWfs, onOpenWms }) {
       <button type="button" className={optionClass} aria-label="Åpne Gemini WFS" aria-describedby={`${id}-wfs`}
         onClick={() => choose(onOpenWfs)}>
         <PlugsIcon size={16} weight="regular" aria-hidden="true" className="mt-0.5" />
-        <span><span className="block text-xs font-semibold text-gmi-navy">Gemini WFS</span>
-          <span id={`${id}-wfs`} className="block text-[11px] text-gmi-text-muted">Hent VA-data fra Gemini{wfsState && ` · ${wfsState}`}</span></span>
+        <span><span className="block text-gmi-compact font-semibold text-gmi-navy">Gemini WFS</span>
+          <span id={`${id}-wfs`} className="block text-gmi-caption text-gmi-text-muted">Hent VA-data fra Gemini{wfsState && ` · ${wfsState}`}</span></span>
       </button>
       <button type="button" className={optionClass} aria-label={wmsConfigured ? 'Endre WMS-innstillinger' : 'Legg til Gemini WMS'}
         aria-describedby={`${id}-wms`} onClick={() => choose(onOpenWms)}>
         <WmsIcon size={16} weight="regular" aria-hidden="true" className="mt-0.5" />
-        <span><span className="block text-xs font-semibold text-gmi-navy">WMS</span>
-          <span id={`${id}-wms`} className="block text-[11px] text-gmi-text-muted">{wmsConfigured ? 'Konfigurert · Endre innstillinger' : 'Legg til karttjeneste'}</span></span>
+        <span><span className="block text-gmi-compact font-semibold text-gmi-navy">WMS</span>
+          <span id={`${id}-wms`} className="block text-gmi-caption text-gmi-text-muted">{wmsConfigured ? 'Konfigurert · Endre innstillinger' : 'Legg til karttjeneste'}</span></span>
       </button>
     </div>
   </div>;

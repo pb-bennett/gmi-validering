@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { CAPTURE_TIMEZONE_OPTIONS, captureTimeHelp } from '@/lib/photos/photoCaptureTimeInput.mjs';
 
-const input = 'gmi-focus-ring rounded border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-sm';
+const input = 'gmi-focus-ring rounded border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-gmi-heading-sm';
 
 // Controlled: value = { date, time, zone, customOffset } from captureTimeFields/composeCaptureTime.
 export default function PhotoCaptureTimeField({ value, onChange, error = null, legend = 'Opptakstid', help = captureTimeHelp(), dateOnly = false }) {

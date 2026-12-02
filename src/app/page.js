@@ -130,6 +130,23 @@ export default function Home() {
   const viewer3DOpen = useStore((state) => state.ui.viewer3DOpen);
   const activeViewTab = useStore((state) => state.ui.activeViewTab);
   const [sidebarWidth, setSidebarWidth] = useState(380);
+  // D12: the default width comes from --gmi-sidebar-default (Standard 380px, Large 440px) and follows the size tier
+  // until the user drags the sidebar edge; from then on the user's width is kept.
+  const sidebarResizedRef = useRef(false);
+  const resizeSidebar = useCallback((width) => {
+    sidebarResizedRef.current = true;
+    setSidebarWidth(width);
+  }, []);
+  useLayoutEffect(() => {
+    const applyDefaultWidth = () => {
+      if (sidebarResizedRef.current) return;
+      const width = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gmi-sidebar-default'));
+      if (Number.isFinite(width) && width > 0) setSidebarWidth(width);
+    };
+    applyDefaultWidth();
+    window.addEventListener('resize', applyDefaultWidth);
+    return () => window.removeEventListener('resize', applyDefaultWidth);
+  }, []);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [dockedInspectorOpen, setDockedInspectorOpen] = useState(false);
   const openDataInspector = useStore(
@@ -976,16 +993,16 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <WarningCircleIcon size={24} weight="regular" aria-hidden="true" className="gmi-validation-accent mt-0.5 shrink-0" />
                   <div>
-                    <h3 className="text-sm font-semibold">
+                    <h3 className="text-gmi-heading-sm font-semibold">
                       Feil ved lasting av fil
                     </h3>
-                    <p className="mt-1 text-sm">
+                    <p className="mt-1 text-gmi-heading-sm">
                       {parsingError}
                     </p>
                     <button
                       type="button"
                       onClick={() => requestReset()}
-                      className="gmi-focus-ring mt-3 rounded text-sm font-medium underline hover:decoration-2"
+                      className="gmi-focus-ring mt-3 rounded text-gmi-heading-sm font-medium underline hover:decoration-2"
                     >
                       Prøv igjen med en annen fil
                     </button>
@@ -1001,7 +1018,7 @@ export default function Home() {
                   type="button"
                   onClick={openPhotos}
                   aria-haspopup="dialog"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-9 items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-xs font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <ImagesIcon size={15} aria-hidden="true" />Bilder
                 </button>
@@ -1012,7 +1029,7 @@ export default function Home() {
                   aria-haspopup="dialog"
                   aria-label={`Om appen, versjon ${CURRENT_APP_VERSION}`}
                   title="Informasjon om appen og versjonshistorikk"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-9 items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-xs font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <InfoIcon size={15} weight="regular" aria-hidden="true" />
                   <span className="whitespace-nowrap">Om appen · v{CURRENT_APP_VERSION}</span>
@@ -1021,7 +1038,7 @@ export default function Home() {
                   type="button"
                   onClick={(event) => openAppInfo('contact', event.currentTarget)}
                   aria-haspopup="dialog"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-9 items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-xs font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <EnvelopeSimpleIcon size={15} weight="regular" aria-hidden="true" />
                   <span className="whitespace-nowrap">Kontakt</span>
@@ -1068,7 +1085,7 @@ export default function Home() {
                 onAddPhotos={openPhotos}
                 onOpenContact={(event) => openAppInfo('contact', event.currentTarget)}
                 width={sidebarWidth}
-                onWidthChange={setSidebarWidth}
+                onWidthChange={resizeSidebar}
               />
             )}
             bottomDockOpen={!workspaceLayer && layerDataTableOpen}
@@ -1079,12 +1096,12 @@ export default function Home() {
                 <MapPanePresentationProvider analysisOpen={analysisOpen} workspaceActive={Boolean(gmiEditLayerId || fieldValidationOpen)} className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col">
                 {(hasSurveyLayers || hasPhotoLayers) && !showAddLayerModal && parsingStatus === 'error' && parsingError && (
                   <div role="alert" data-import-error="workspace" data-validation-tone="error"
-                    className="absolute inset-x-3 top-16 z-[2100] flex items-start gap-3 rounded-lg border border-gmi-border-strong bg-gmi-surface p-3 text-sm text-gmi-text shadow-lg">
+                    className="absolute inset-x-3 top-16 z-[2100] flex items-start gap-3 rounded-lg border border-gmi-border-strong bg-gmi-surface p-3 text-gmi-heading-sm text-gmi-text shadow-lg">
                     <span className="gmi-validation-dot mt-1.5 size-2 shrink-0 rounded-full" data-validation-tone="error" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 break-words">Feil ved lasting av fil: {parsingError}<span className="block text-xs text-gmi-text-muted">Lagene som er åpne, er beholdt.</span></span>
+                    <span className="min-w-0 flex-1 break-words">Feil ved lasting av fil: {parsingError}<span className="block text-gmi-compact text-gmi-text-muted">Lagene som er åpne, er beholdt.</span></span>
                     {!workspaceLayer && (
                       <button type="button" onClick={() => guardGmiEditDraft(() => setShowAddLayerModal(true))}
-                        className="gmi-compact-button gmi-focus-ring shrink-0 border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-xs font-medium">Prøv igjen</button>
+                        className="gmi-compact-button gmi-focus-ring shrink-0 border border-gmi-border-strong bg-gmi-surface px-2 py-1 text-gmi-compact font-medium">Prøv igjen</button>
                     )}
                     <button type="button" onClick={() => restoreParsing()} aria-label="Lukk feilmelding"
                       className="gmi-compact-button gmi-focus-ring shrink-0 p-1 text-gmi-text-muted">
@@ -1141,13 +1158,13 @@ export default function Home() {
                     <PhotoWorkspaceToast key={photoNotice.id} notice={photoNotice} onDismiss={dismissPhotoNotice} />
                   </div>}
                   {hasPhotoLayers && !hasSurveyData && !photoEditing && photoLayers.every((layer) => layer.placedCount === 0) && (
-                    <div className="pointer-events-none absolute bottom-16 left-3 right-3 rounded-lg border border-gmi-border bg-gmi-surface/95 p-3 text-center text-xs text-gmi-text-muted">
+                    <div className="pointer-events-none absolute bottom-16 left-3 right-3 rounded-lg border border-gmi-border bg-gmi-surface/95 p-3 text-center text-gmi-compact text-gmi-text-muted">
                       {workspaceLayer ? 'Bildene er uplassert. Bruk «Verktøy» → «Koble og posisjoner bilder…» for GMI, GML eller EXIF GPS, eller plasser dem med «Juster plassering og retning».' : 'Bildene er uplassert. Åpne FOTO for å kontrollere og bruke posisjoner.'}
                     </div>
                   )}
 
                   <div className="absolute bottom-4 left-4 z-[1000] flex items-end gap-2">
-                    <div data-map-zoom className="rounded border border-gmi-border bg-gmi-surface/90 px-3 py-2 font-mono text-sm text-gmi-text shadow backdrop-blur">
+                    <div data-map-zoom className="rounded border border-gmi-border bg-gmi-surface/90 px-3 py-2 font-mono text-gmi-heading-sm text-gmi-text shadow backdrop-blur">
                       Zoom: {zoomLevel}
                     </div>
                     <div className="flex items-center gap-1">
@@ -1157,7 +1174,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => openDataInspector(null)}
-                          className="gmi-compact-button gmi-focus-ring ml-1 px-2 py-1.5 shadow text-xs font-medium border border-gmi-border bg-gmi-surface/90 backdrop-blur"
+                          className="gmi-compact-button gmi-focus-ring ml-1 px-2 py-1.5 shadow text-gmi-compact font-medium border border-gmi-border bg-gmi-surface/90 backdrop-blur"
                         >
                           Inspiser data
                         </button>
@@ -1219,11 +1236,11 @@ export default function Home() {
           onClick={closeAddLayer}
         >
           <div
-            className="mx-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-xl border border-gmi-border bg-gmi-surface p-6 shadow-xl"
+            className="mx-4 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-gmi-border bg-gmi-surface p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 id="add-layer-title" className="text-xl font-bold text-gmi-navy">
+              <h2 id="add-layer-title" className="text-gmi-title font-bold text-gmi-navy">
                 Legg til nytt lag
               </h2>
               <button
@@ -1236,7 +1253,7 @@ export default function Home() {
               </button>
             </div>
             {parsingStatus === 'error' && parsingError && (
-              <div role="alert" data-import-error="dialog" data-validation-tone="error" className="gmi-validation-panel mb-4 rounded-lg border p-3 text-sm">
+              <div role="alert" data-import-error="dialog" data-validation-tone="error" className="gmi-validation-panel mb-4 rounded-lg border p-3 text-gmi-heading-sm">
                 <p className="font-semibold">Feil ved lasting av fil</p>
                 <p className="break-words">{parsingError}</p>
                 <p>Lagene som er åpne, er beholdt. Velg filen på nytt eller en annen fil.</p>

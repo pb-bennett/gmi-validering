@@ -30,7 +30,7 @@ import '@/components/photos/photoCollectionPanel.css';
 import '@/components/photos/photoExportWizard.css';
 import './deliveryWizard.css';
 
-const primary = 'gmi-primary-control gmi-focus-ring min-h-10 px-4';
+const primary = 'gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4';
 const HEADINGS = { building: 'Kontrollerer leveransen …', packaging: 'Lager leveransen …', blocked: 'Leveransen er blokkert',
   failed: 'Kontrollen kunne ikke fullføres', stale: 'Kontrollen er utdatert', ready: 'Eksportkontroll fullført',
   done: 'Nedlastingen er startet', 'download-failed': 'Nedlastingen kunne ikke startes' };
@@ -302,7 +302,7 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
     onClose={(event) => { if (work.current.active && !event.currentTarget.open) close(); }}>
     <div className="photo-collection-frame">
       <header className="photo-collection-header border-b border-gmi-border">
-        <div><h2 id={`${id}-title`}>Eksporter leveranse</h2><p className="text-sm text-gmi-text-muted">Originalfilene endres ikke</p></div>
+        <div><h2 id={`${id}-title`}>Eksporter leveranse</h2><p className="text-gmi-heading-sm text-gmi-text-muted">Originalfilene endres ikke</p></div>
         <button type="button" className="gmi-focus-ring" aria-label="Lukk eksport" onClick={close}><XIcon size={22} aria-hidden="true" /></button>
       </header>
       <PhotoWizardSteps steps={DELIVERY_STEPS} current={state.step}

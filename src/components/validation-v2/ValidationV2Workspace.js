@@ -52,7 +52,7 @@ function UnknownFields({ diagnostics }) {
     (diagnostic) => diagnostic.classification === 'UNKNOWN_SOURCE_FIELD',
   ).length;
   return (
-    <details className="mt-2 border-t border-gmi-border pt-2 text-[11px]">
+    <details className="mt-2 border-t border-gmi-border pt-2 text-gmi-caption">
       <summary className="cursor-pointer font-medium text-gmi-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive">
         Andre felt i datasettet · {diagnostics.length}
       </summary>
@@ -443,17 +443,17 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-gmi-surface-soft">
       <div className="flex-none border-b border-gmi-border bg-gmi-surface px-2 py-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-gmi-navy">Validator · {datasetLabel}</h2>
+          <h2 className="text-gmi-heading-sm font-bold text-gmi-navy">Validator · {datasetLabel}</h2>
           <PhotoIconButton icon={XIcon} size={18} label="Lukk Validator" onClick={closeValidator} className="gmi-workspace-close" data-workspace-close="validator" />
         </div>
         <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5">
-          <label className="text-[11px] font-medium text-gmi-text" htmlFor="validation-v2-layer">Lag</label>
+          <label className="text-gmi-caption font-medium text-gmi-text" htmlFor="validation-v2-layer">Lag</label>
           <select
             id="validation-v2-layer"
             value={selectedLayerId}
             onChange={selectLayer}
             disabled={availableLayerIds.length === 0}
-            className="gmi-compact-field min-w-0 flex-1 px-1.5 py-1 text-xs disabled:cursor-default disabled:opacity-60"
+            className="gmi-compact-field min-w-0 flex-1 px-1.5 py-1 text-gmi-compact disabled:cursor-default disabled:opacity-60"
           >
             {availableLayerIds.length === 0 && <option value="">Ingen lag tilgjengelig</option>}
             {availableLayerIds.map((layerId) => (
@@ -461,14 +461,14 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
             ))}
           </select>
         </div>
-        {isGmi && <div className="mt-2 text-[11px]" data-validator-dataset={datasetKind}>
-          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-dataset" className="text-[11px] font-medium text-gmi-text">Datasett</label><select id="validation-v2-dataset" aria-label="Datasett i Validator" className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-xs" value={datasetKind} onChange={changeDataset}>
+        {isGmi && <div className="mt-2 text-gmi-caption" data-validator-dataset={datasetKind}>
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-dataset" className="text-gmi-caption font-medium text-gmi-text">Datasett</label><select id="validation-v2-dataset" aria-label="Datasett i Validator" className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-gmi-compact" value={datasetKind} onChange={changeDataset}>
             <option value="original">Original</option><option value="proposed" disabled={!proposed?.ok}>Foreslått</option>
           </select></div>
-          <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-date" className="text-[11px] font-medium text-gmi-text" title="Datoen kontrollen regnes mot, for eksempel alder på datafangst og fremtidige datoer. Ikke filens opprettelses- eller innmålingsdato.">Kontrolldato</label><input id="validation-v2-date" type="date" aria-label="Kontrolldato" value={referenceDate} onChange={(event) => { if (event.target.value) useStore.getState().setGmiValidatorReferenceDate(event.target.value); }} className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-xs" /></div>
+          <div className="mt-2 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5"><label htmlFor="validation-v2-date" className="text-gmi-caption font-medium text-gmi-text" title="Datoen kontrollen regnes mot, for eksempel alder på datafangst og fremtidige datoer. Ikke filens opprettelses- eller innmålingsdato.">Kontrolldato</label><input id="validation-v2-date" type="date" aria-label="Kontrolldato" value={referenceDate} onChange={(event) => { if (event.target.value) useStore.getState().setGmiValidatorReferenceDate(event.target.value); }} className="gmi-compact-field min-w-0 w-full px-1.5 py-1 text-gmi-compact" /></div>
           {datasetKind === 'proposed' ? <>
             {scopeLayers.length > 1 && <label className="mt-1 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-1.5">
-              Fotolag<select className="gmi-compact-field min-w-0 px-1.5 py-1 text-xs" value={scopeLayers.some(({ id }) => id === scopeId) ? scopeId : ''}
+              Fotolag<select className="gmi-compact-field min-w-0 px-1.5 py-1 text-gmi-compact" value={scopeLayers.some(({ id }) => id === scopeId) ? scopeId : ''}
                 onChange={(event) => onDeliveryScope?.(event.target.value, { deliverySurveyId: selectedLayerId })}>
                 <option value="" disabled>Velg fotolag</option>
                 {scopeLayers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -491,9 +491,9 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        {!selectedLayer && <p className="text-xs text-gmi-text-muted">Velg et lag for å starte.</p>}
+        {!selectedLayer && <p className="text-gmi-compact text-gmi-text-muted">Velg et lag for å starte.</p>}
         {selectedLayer && !isGmi && (
-          <p className="text-xs text-gmi-text">Validator støtter foreløpig bare GMI-data.</p>
+          <p className="text-gmi-compact text-gmi-text">Validator støtter foreløpig bare GMI-data.</p>
         )}
         {selectedLayer && isGmi && (
           <>
@@ -509,7 +509,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                   aria-selected={activeGeometry === scope}
                   aria-controls="validation-v2-geometry-panel"
                   onClick={() => selectGeometry(scope)}
-                  className={`gmi-compact-button gmi-focus-ring flex-1 px-2 py-1.5 text-xs font-medium ${activeGeometry === scope ? 'gmi-selected-control' : 'text-gmi-text-subtle hover:text-gmi-navy'}`}
+                  className={`gmi-compact-button gmi-focus-ring flex-1 px-2 py-1.5 text-gmi-compact font-medium ${activeGeometry === scope ? 'gmi-selected-control' : 'text-gmi-text-subtle hover:text-gmi-navy'}`}
                 >
                   {label} {count}
                 </button>
@@ -517,12 +517,12 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
             </div>
 
             {!result && (
-              <p className="py-3 text-[11px] text-gmi-text-subtle">
+              <p className="py-3 text-gmi-caption text-gmi-text-subtle">
                 Kontrollerer…
               </p>
             )}
             {result && geometrySummary && (
-              <div id="validation-v2-geometry-panel" role="tabpanel" className="py-2 text-[11px] text-gmi-text-muted">
+              <div id="validation-v2-geometry-panel" role="tabpanel" className="py-2 text-gmi-caption text-gmi-text-muted">
                 <div className="mb-2">
                   {datasetLabel} · {geometrySummary.objectCount} {activeGeometry === 'point' ? 'punkter' : 'ledninger'} · {geometrySummary.failCount} feil · {(geometrySummary.checkCount || 0) + geometrySummary.indeterminateCount} sjekk
                 </div>
@@ -543,7 +543,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                         setFilterPanelOpen((open) => !open);
                         setOpenMenu(null);
                       }}
-                      className={`gmi-compact-button gmi-focus-ring relative inline-flex h-8 w-8 items-center justify-center border ${filtersActive ? 'gmi-selected-control' : 'gmi-elevated-surface'}`}
+                      className={`gmi-compact-button gmi-focus-ring relative inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center border ${filtersActive ? 'gmi-selected-control' : 'gmi-elevated-surface'}`}
                     >
                       <FunnelIcon aria-hidden="true" size={16} weight="regular" />
                       {filtersActive && <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gmi-interactive" />}
@@ -559,7 +559,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                           setOpenMenu((menu) => menu === 'sort' ? null : 'sort');
                           setFilterPanelOpen(false);
                         }}
-                        className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-8 w-8 items-center justify-center"
+                        className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center"
                       >
                         <ArrowsDownUpIcon aria-hidden="true" size={16} weight="regular" />
                       </button>
@@ -577,7 +577,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                               role="menuitemradio"
                               aria-checked={presentationState.sortMode === sortMode}
                               onClick={() => chooseSortMode(sortMode)}
-                              className={`gmi-compact-button gmi-focus-ring block min-h-9 w-full px-2 text-left text-xs ${presentationState.sortMode === sortMode ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
+                              className={`gmi-compact-button gmi-focus-ring block min-h-[calc(var(--gmi-control)+4px)] w-full px-2 text-left text-gmi-compact ${presentationState.sortMode === sortMode ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
                             >
                               {label}
                             </button>
@@ -591,7 +591,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                       title="Nullstill filter og sortering"
                       disabled={presentationStateIsDefault}
                       onClick={resetPresentation}
-                      className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-8 w-8 items-center justify-center disabled:cursor-default disabled:opacity-40"
+                      className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center disabled:cursor-default disabled:opacity-40"
                     >
                       <ArrowCounterClockwiseIcon aria-hidden="true" size={16} weight="regular" />
                     </button>
@@ -606,7 +606,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                           onChange={updateSearch}
                           placeholder="Søk i kontroller"
                           aria-label="Søk i kontroller"
-                          className="gmi-compact-field min-h-9 w-full px-2 text-xs placeholder:text-gmi-text-subtle"
+                          className="gmi-compact-field min-h-[calc(var(--gmi-control)+4px)] w-full px-2 text-gmi-compact placeholder:text-gmi-text-subtle"
                         />
                       </label>
                       <div className="mt-1 grid grid-cols-2 gap-1" role="group" aria-label="Statusfilter">
@@ -622,7 +622,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                             type="button"
                             aria-pressed={presentationState.statusFilter === filter}
                             onClick={() => chooseStatusFilter(filter)}
-                            className={`gmi-compact-button gmi-focus-ring min-h-8 min-w-0 px-1.5 text-left text-[11px] ${presentationState.statusFilter === filter ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
+                            className={`gmi-compact-button gmi-focus-ring min-h-(--gmi-control) min-w-0 px-1.5 text-left text-gmi-caption ${presentationState.statusFilter === filter ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
                           >
                             {label}
                           </button>
@@ -643,7 +643,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
               </div>
             )}
             {runError && isCurrentRun && (
-              <div data-validation-tone="error" className="gmi-validation-panel mt-2 rounded-lg border px-2 py-2 text-xs shadow-sm">
+              <div data-validation-tone="error" className="gmi-validation-panel mt-2 rounded-lg border px-2 py-2 text-gmi-compact shadow-sm">
                 Validator kunne ikke kjøres for dette laget. Prøv å laste inn datasettet på nytt.
               </div>
             )}

@@ -48,7 +48,7 @@ export default function GmiFullValidation({ view, layerId, guard, effective }) {
     } catch (failure) { setError(failure.message); }
     finally { setBusy(false); }
   };
-  return <section className="max-h-64 shrink-0 overflow-y-auto border-t border-gmi-border p-2 text-xs" aria-label="Full kontroll av endringer">
+  return <section className="max-h-64 shrink-0 overflow-y-auto border-t border-gmi-border p-2 text-gmi-compact" aria-label="Full kontroll av endringer">
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" className="gmi-compact-button gmi-focus-ring inline-flex items-center gap-1 border border-gmi-border-strong px-2 py-1 text-gmi-interactive" disabled={!view || busy} onClick={run}><CheckCircleIcon size={16} /> {busy ? 'Kontrollerer…' : 'Kontroller endringer'}</button>
       <button type="button" className="gmi-edit-link" onClick={() => inspect()}>Åpne Validator</button>

@@ -97,45 +97,45 @@ export default function GeminiConnectionModal({ onClose }) {
     onCancel={(event) => { event.preventDefault(); close(); }}
     className="m-auto max-h-[90dvh] w-[min(94vw,440px)] overflow-y-auto rounded-xl border border-gmi-border-strong bg-gmi-surface p-0 text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
     <header className="flex items-center justify-between border-b border-gmi-border p-4">
-      <h2 id="gemini-va-heading" className="text-lg font-semibold text-gmi-navy">Gemini WFS</h2>
+      <h2 id="gemini-va-heading" className="text-gmi-title font-semibold text-gmi-navy">Gemini WFS</h2>
       <button type="button" onClick={close} aria-label="Lukk Gemini WFS"
         className="gmi-compact-button gmi-focus-ring p-1"><XIcon size={20} weight="regular" aria-hidden="true" /></button>
     </header>
     <form ref={formRef} id="gemini-va-connection-form" method="post" onSubmit={submit} aria-busy={busy}
       aria-describedby={errorText ? 'gemini-va-error' : 'gemini-va-description'} className="space-y-3 p-4">
-      <p id="gemini-va-description" className="text-xs text-gmi-text-muted">Gemini WFS henter eksisterende VA-anlegg rundt innlastede innmålingslag. Nye innmålingslag legges til automatisk mens tilkoblingen er aktiv. Tilgangen brukes bare i denne økten. Nettleserens passordbehandler kan huske den for deg.</p>
+      <p id="gemini-va-description" className="text-gmi-compact text-gmi-text-muted">Gemini WFS henter eksisterende VA-anlegg rundt innlastede innmålingslag. Nye innmålingslag legges til automatisk mens tilkoblingen er aktiv. Tilgangen brukes bare i denne økten. Nettleserens passordbehandler kan huske den for deg.</p>
       <div className="space-y-2">
-        <label htmlFor="gemini-wfs-connection-name" className="block text-sm font-medium">Tilkoblingsnavn</label>
+        <label htmlFor="gemini-wfs-connection-name" className="block text-gmi-heading-sm font-medium">Tilkoblingsnavn</label>
         <input id="gemini-wfs-connection-name" name="connectionName" defaultValue={initialConnection?.name ?? ''}
-          type="text" required maxLength={100} disabled={busy} className="gmi-compact-field w-full px-3 py-2 text-sm" />
-        <label htmlFor="gemini-wfs-url" className="block text-sm font-medium">WFS-URL</label>
+          type="text" required maxLength={100} disabled={busy} className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
+        <label htmlFor="gemini-wfs-url" className="block text-gmi-heading-sm font-medium">WFS-URL</label>
         <input id="gemini-wfs-url" name="connectionUrl" defaultValue={initialConnection?.url ?? ''}
           type="url" required maxLength={500} disabled={busy} autoComplete="off"
-          className="gmi-compact-field w-full px-3 py-2 text-sm" />
-        <p className="text-xs text-gmi-text-muted">HTTPS-adresse på en Gemini Suite-vert med stien /portal/api/proxy/map/… .wfs, uten URL-parametere. Navn og URL lagres her; passord lagres ikke av appen.</p>
-        <button type="button" disabled={busy} aria-label="Lagre Gemini WFS-tilkobling" className="gmi-compact-button gmi-focus-ring px-2 py-1 text-xs"
+          className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
+        <p className="text-gmi-compact text-gmi-text-muted">HTTPS-adresse på en Gemini Suite-vert med stien /portal/api/proxy/map/… .wfs, uten URL-parametere. Navn og URL lagres her; passord lagres ikke av appen.</p>
+        <button type="button" disabled={busy} aria-label="Lagre Gemini WFS-tilkobling" className="gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-compact"
           onClick={() => { try { applyConnection(formRef.current); setError(null); } catch (failure) { setError(failure); } }}>Lagre tilkobling</button>
-        {storageNotice && <p role="status" className="text-xs text-gmi-text-muted">{storageNotice}</p>}
+        {storageNotice && <p role="status" className="text-gmi-compact text-gmi-text-muted">{storageNotice}</p>}
       </div>
-      {connected && <p className="text-xs text-gmi-text-muted">Tilgang er oppgitt for økten. La begge feltene stå tomme for å bruke den, eller fyll ut begge for å bytte bruker.</p>}
+      {connected && <p className="text-gmi-compact text-gmi-text-muted">Tilgang er oppgitt for økten. La begge feltene stå tomme for å bruke den, eller fyll ut begge for å bytte bruker.</p>}
       <fieldset disabled={busy} className="space-y-3">
         <div>
-          <label htmlFor="gemini-va-username" className="mb-1 block text-sm font-medium">Brukernavn</label>
+          <label htmlFor="gemini-va-username" className="mb-1 block text-gmi-heading-sm font-medium">Brukernavn</label>
           <input id="gemini-va-username" name="username" type="text" autoComplete="username" required={!connected} maxLength={256}
-            className="gmi-compact-field w-full px-3 py-2 text-sm" />
+            className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
         </div>
         <div>
-          <label htmlFor="gemini-va-password" className="mb-1 block text-sm font-medium">Passord</label>
+          <label htmlFor="gemini-va-password" className="mb-1 block text-gmi-heading-sm font-medium">Passord</label>
           <input id="gemini-va-password" name="password" type="password" autoComplete="current-password" required={!connected} maxLength={1024}
-            className="gmi-compact-field w-full px-3 py-2 text-sm" />
+            className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
         </div>
       </fieldset>
-      {errorText && <p id="gemini-va-error" role="alert" className="rounded-lg border border-gmi-border bg-gmi-surface-soft p-2 text-sm">{errorText}</p>}
-      {busy && <p role="status" className="flex items-center gap-2 text-xs text-gmi-text-muted"><CircleNotchIcon size={16} weight="regular" className="animate-spin" aria-hidden="true" />Henter eksisterende anlegg … Lukk for å avbryte.</p>}
+      {errorText && <p id="gemini-va-error" role="alert" className="rounded-lg border border-gmi-border bg-gmi-surface-soft p-2 text-gmi-heading-sm">{errorText}</p>}
+      {busy && <p role="status" className="flex items-center gap-2 text-gmi-compact text-gmi-text-muted"><CircleNotchIcon size={16} weight="regular" className="animate-spin" aria-hidden="true" />Henter eksisterende anlegg … Lukk for å avbryte.</p>}
       <footer className="flex flex-wrap items-center justify-end gap-2 pt-2">
-        {connected && <button type="button" onClick={() => { geminiSession.disconnect(); close(); }} className="gmi-compact-button gmi-focus-ring mr-auto px-2 py-2 text-xs">Koble fra Gemini WFS</button>}
-        <button type="button" onClick={close} className="gmi-compact-button gmi-focus-ring px-3 py-2 text-sm">{busy ? 'Avbryt henting' : 'Avbryt'}</button>
-        <button type="submit" disabled={busy} className="gmi-primary-control gmi-focus-ring px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50">Hent eksisterende anlegg</button>
+        {connected && <button type="button" onClick={() => { geminiSession.disconnect(); close(); }} className="gmi-compact-button gmi-focus-ring mr-auto px-2 py-2 text-gmi-compact">Koble fra Gemini WFS</button>}
+        <button type="button" onClick={close} className="gmi-compact-button gmi-focus-ring px-3 py-2 text-gmi-heading-sm">{busy ? 'Avbryt henting' : 'Avbryt'}</button>
+        <button type="submit" disabled={busy} className="gmi-primary-control gmi-focus-ring px-3 py-2 text-gmi-heading-sm disabled:cursor-not-allowed disabled:opacity-50">Hent eksisterende anlegg</button>
       </footer>
     </form>
   </dialog>;

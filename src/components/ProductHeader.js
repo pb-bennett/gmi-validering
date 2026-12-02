@@ -15,7 +15,7 @@ export default function ProductHeader({ onOpenAppInfo, appInfoTriggerRef }) {
           aria-haspopup="dialog"
           aria-label={`Om appen, versjon ${CURRENT_APP_VERSION}`}
           title={`Om appen, versjon ${CURRENT_APP_VERSION}`}
-          className="gmi-focus-ring inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy"
+          className="gmi-focus-ring inline-flex h-[calc(var(--gmi-control)+4px)] w-[calc(var(--gmi-control)+4px)] flex-none items-center justify-center rounded-lg text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy"
         >
           <InfoIcon size={18} weight="regular" aria-hidden="true" />
         </button>

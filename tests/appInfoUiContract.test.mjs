@@ -72,7 +72,7 @@ test('shared working header and both Kontakt actions use the one page-owned moda
   assert.match(sidebarSource, /Kontakt/);
   assert.match(sidebarSource, /onClick=\{onOpenContact\}/);
   assert.match(sidebarSource, /mt-auto border-t border-gmi-border bg-gmi-surface px-4 py-3/);
-  assert.match(sidebarSource, /gmi-compact-button gmi-focus-ring flex min-h-9 w-full items-center justify-center gap-2/);
+  assert.match(sidebarSource, /gmi-compact-button gmi-focus-ring flex min-h-\[calc\(var\(--gmi-control\)\+4px\)\] w-full items-center justify-center gap-2/);
   assert.match(pageSource, /onOpenAppInfo=\{\(event\) => openAppInfo\('about', event\.currentTarget\)\}/);
   assert.match(pageSource, /onOpenContact=\{\(event\) => openAppInfo\('contact', event\.currentTarget\)\}/);
   assert.match(pageSource, /initialTab=\{appInfoInitialTab\}/);
@@ -177,7 +177,7 @@ test('AppInfo reclaims desktop height only in constrained viewports', () => {
   assert.match(compactCss, /\.app-info-scroll\s*\{\s*padding-top: 0\.75rem;\s*padding-bottom: 1\.25rem;/);
   assert.match(compactCss, /\.app-info-hero\s*\{\s*padding-block: 0\.75rem;/);
   assert.match(modalSource, /<main className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7"/);
-  assert.match(modalSource, /min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold/);
+  assert.match(modalSource, /min-h-11 shrink-0 rounded-lg px-3 text-gmi-heading-sm font-semibold/);
   assert.doesNotMatch(compactCss, /font-size:|line-height:|max-width:|overflow: hidden/);
 });
 
@@ -429,7 +429,7 @@ test('contact form keeps the C1 payload boundary and accessible form contract', 
   assert.match(contactSource, /Har du funnet en feil/);
   assert.match(contactSource, /flex max-w-\[54rem\] items-start gap-2\.5 rounded-lg border border-gmi-cyan-soft bg-gmi-cyan-soft\/40 px-3 py-2\.5/);
   assert.doesNotMatch(contactSource, /<InfoIcon size=\{17\} weight="regular" aria-hidden="true"/);
-  assert.match(contactSource, /<span className="mr-1\.5 inline-flex rounded-md bg-gmi-cyan-soft px-1\.5 py-0\.5 text-xs font-semibold leading-5 text-gmi-interactive">Merk<\/span>/);
+  assert.match(contactSource, /<span className="mr-1\.5 inline-flex rounded-md bg-gmi-cyan-soft px-1\.5 py-0\.5 text-gmi-body font-semibold leading-5 text-gmi-interactive">Merk<\/span>/);
   assert.match(contactSource, /Skjermbilder kan foreløpig ikke legges ved i skjemaet\./);
   assert.doesNotMatch(contactSource, /kommer i en senere versjon/);
   assert.doesNotMatch(contactSource, /GitHub|github|SourceCodeLink|Kildekode/);

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import './photoEdit.css';
 import './photoTheme.css';
 
-const button = 'gmi-compact-button gmi-focus-ring min-h-9 border px-3 py-1.5 text-sm font-medium';
+const button = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] border px-3 py-1.5 text-gmi-heading-sm font-medium';
 const photos = (count) => `${count} ${count === 1 ? 'bilde' : 'bilder'}`;
 
 // variant: 'boundary' (an action needs Edit mode to end), 'discard' (Forkast endringer), 'conflict' (commit refused).

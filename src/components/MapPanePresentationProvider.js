@@ -14,6 +14,7 @@ import {
   didProfileAnalysisOpen,
   getMapToolbarMode,
   isMapLegendCompact,
+  isTestModeInline,
   MapToolbarMode,
   reduceMapPanePresentation,
 } from '@/lib/workspace/mapPanePresentation.mjs';
@@ -39,6 +40,7 @@ export function MapPanePresentationProvider({ children, className, analysisOpen 
         type: 'pane-measured',
         mode: getMapToolbarMode(width),
         legendCompact: isMapLegendCompact(width),
+        testModeInline: isTestModeInline(width),
       });
     };
 
@@ -67,6 +69,7 @@ export function MapPanePresentationProvider({ children, className, analysisOpen 
     mode: presentation.mode ?? MapToolbarMode.NORMAL,
     modeMeasured: presentation.mode !== null,
     legendCompact: presentation.legendCompact ?? false,
+    testModeInline: presentation.testModeInline ?? true,
     legendCollapsed: presentation.legendCollapsed,
     toggleLegend,
   }), [presentation, toggleLegend]);

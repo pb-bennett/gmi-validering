@@ -303,7 +303,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
               <Tooltip direction="top" offset={[0, -8]}>
                 <div className="text-center">
                   <div className="font-semibold">{m.areaName}</div>
-                  <div className="text-xs text-gmi-text-muted">
+                  <div className="text-gmi-compact text-gmi-text-muted">
                     {m.count} opplasting{m.count !== 1 ? 'er' : ''}
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
       </MapContainer>
 
       {!cartoTileUrl && (
-        <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-lg border border-gmi-border bg-gmi-surface/95 px-3 py-2 text-xs text-gmi-text-muted shadow-sm">
+        <div className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-lg border border-gmi-border bg-gmi-surface/95 px-3 py-2 text-gmi-compact text-gmi-text-muted shadow-sm">
           Kartbakgrunn mangler (NEXT_PUBLIC_CARTO_BASEMAP_KEY). Punktene vises fortsatt.
         </div>
       )}
@@ -323,7 +323,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
       {!hasMapData && (
         <div className="absolute inset-0 flex items-center justify-center z-[400] pointer-events-none">
           <div className="rounded-lg border border-gmi-border bg-gmi-surface/90 px-6 py-4 text-center shadow-sm backdrop-blur">
-            <p className="text-gmi-text-muted text-sm">
+            <p className="text-gmi-text-muted text-gmi-heading-sm">
               Ingen kommunedata å vise ennå
             </p>
           </div>
@@ -335,7 +335,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
         onClick={resetViewport}
         disabled={!hasMapData}
         aria-label="Vis alle punkter"
-        className="gmi-focus-ring absolute right-3 top-3 z-[1000] rounded-lg border border-gmi-border bg-gmi-surface/95 px-2.5 py-1.5 text-[11px] font-medium text-gmi-text-muted shadow-md backdrop-blur-sm hover:border-gmi-border-strong hover:text-gmi-interactive disabled:cursor-not-allowed disabled:opacity-50"
+        className="gmi-focus-ring absolute right-3 top-3 z-[1000] rounded-lg border border-gmi-border bg-gmi-surface/95 px-2.5 py-1.5 text-gmi-caption font-medium text-gmi-text-muted shadow-md backdrop-blur-sm hover:border-gmi-border-strong hover:text-gmi-interactive disabled:cursor-not-allowed disabled:opacity-50"
       >
         Vis alle punkter
       </button>
@@ -349,7 +349,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
               type="button"
               onClick={togglePlay}
               aria-label={playing ? 'Pause' : 'Spill av'}
-              className="gmi-focus-ring w-8 h-8 flex items-center justify-center rounded-full text-gmi-interactive hover:bg-gmi-surface-soft transition-colors flex-shrink-0"
+              className="gmi-focus-ring w-(--gmi-control) h-(--gmi-control) flex items-center justify-center rounded-full text-gmi-interactive hover:bg-gmi-surface-soft transition-colors flex-shrink-0"
               title={playing ? 'Pause' : 'Spill av'}
             >
               {playing ? (
@@ -373,13 +373,13 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
             />
 
             {/* Date label */}
-            <span className="text-xs text-gmi-text-muted font-medium min-w-[100px] text-right tabular-nums">
+            <span className="text-gmi-compact text-gmi-text-muted font-medium min-w-[100px] text-right tabular-nums">
               {fmtDate(uniqueDates[displayDateIdx])}
             </span>
           </div>
 
           {/* Date range hint */}
-          <div className="flex justify-between mt-1 text-[10px] text-gmi-text-subtle px-11">
+          <div className="flex justify-between mt-1 text-gmi-caption text-gmi-text-subtle px-11">
             <span>{fmtDate(uniqueDates[0])}</span>
             <span>
               {fmtDate(uniqueDates[uniqueDates.length - 1])}

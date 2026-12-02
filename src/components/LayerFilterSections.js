@@ -88,14 +88,14 @@ export function LayerTemaSection({
         className="gmi-focus-ring flex w-full items-center gap-2 p-2 text-left transition-colors hover:bg-gmi-surface-soft"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-gmi-text">
+          <span className="text-gmi-compact font-medium text-gmi-text">
             Tema
           </span>
-          <span className="text-[10px] text-gmi-text-subtle">
+          <span className="text-gmi-caption text-gmi-text-subtle">
             {pointCount} punkt, {lineCount} linje
           </span>
           {totalHidden > 0 && (
-            <span className="text-[9px] bg-yellow-100 text-yellow-700 px-1 rounded">
+            <span className="text-gmi-caption bg-yellow-100 text-yellow-700 px-1 rounded">
               {totalHidden} skjult
             </span>
           )}
@@ -113,7 +113,7 @@ export function LayerTemaSection({
           {/* Points */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h4 className="text-[10px] font-bold uppercase text-gmi-text-muted">
+              <h4 className="text-gmi-caption font-bold uppercase text-gmi-text-muted">
                 Punkter
               </h4>
               {pointCount > 0 && (
@@ -133,7 +133,7 @@ export function LayerTemaSection({
                       }
                     });
                   }}
-                  className="gmi-focus-ring rounded text-[10px] text-gmi-interactive hover:text-gmi-navy hover:underline"
+                  className="gmi-focus-ring rounded text-gmi-caption text-gmi-interactive hover:text-gmi-navy hover:underline"
                 >
                   {Object.keys(temaStats.points).every((c) =>
                     hiddenCodes.includes(c),
@@ -162,7 +162,7 @@ export function LayerTemaSection({
                     return (
                       <React.Fragment key={code}>
                         <div
-                          className={`flex cursor-pointer items-center justify-between rounded px-1 py-0.5 text-[11px] hover:bg-gmi-surface-soft ${isHidden ? 'opacity-50' : ''}`}
+                          className={`flex cursor-pointer items-center justify-between rounded px-1 py-0.5 text-gmi-caption hover:bg-gmi-surface-soft ${isHidden ? 'opacity-50' : ''}`}
                           onMouseEnter={() =>
                             setHighlightedCode(code)
                           }
@@ -206,7 +206,7 @@ export function LayerTemaSection({
                                 return (
                                   <div
                                     key={`${code}-${typeVal}`}
-                                    className={`-mx-1 flex cursor-pointer items-center justify-between rounded px-1 text-[10px] text-gmi-text-subtle hover:bg-gmi-surface-soft ${isTypeHidden ? 'opacity-50' : ''}`}
+                                    className={`-mx-1 flex cursor-pointer items-center justify-between rounded px-1 text-gmi-caption text-gmi-text-subtle hover:bg-gmi-surface-soft ${isTypeHidden ? 'opacity-50' : ''}`}
                                     onMouseEnter={() =>
                                       setHighlightedType(
                                         typeVal,
@@ -254,7 +254,7 @@ export function LayerTemaSection({
                   })}
               </div>
             ) : (
-              <p className="text-[10px] italic text-gmi-text-subtle">
+              <p className="text-gmi-caption italic text-gmi-text-subtle">
                 Ingen punkter
               </p>
             )}
@@ -263,7 +263,7 @@ export function LayerTemaSection({
           {/* Lines */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <h4 className="text-[10px] font-bold uppercase text-gmi-text-muted">
+              <h4 className="text-gmi-caption font-bold uppercase text-gmi-text-muted">
                 Ledninger
               </h4>
               {lineCount > 0 && (
@@ -283,7 +283,7 @@ export function LayerTemaSection({
                       }
                     });
                   }}
-                  className="gmi-focus-ring rounded text-[10px] text-gmi-interactive hover:text-gmi-navy hover:underline"
+                  className="gmi-focus-ring rounded text-gmi-caption text-gmi-interactive hover:text-gmi-navy hover:underline"
                 >
                   {Object.keys(temaStats.lines).every((c) =>
                     hiddenCodes.includes(c),
@@ -303,7 +303,7 @@ export function LayerTemaSection({
                     return (
                       <div
                         key={code}
-                        className={`flex cursor-pointer items-center justify-between rounded px-1 py-0.5 text-[11px] hover:bg-gmi-surface-soft ${isHidden ? 'opacity-50' : ''}`}
+                        className={`flex cursor-pointer items-center justify-between rounded px-1 py-0.5 text-gmi-caption hover:bg-gmi-surface-soft ${isHidden ? 'opacity-50' : ''}`}
                         onMouseEnter={() => setHighlightedCode(code)}
                         onMouseLeave={() => setHighlightedCode(null)}
                         onClick={() =>
@@ -334,7 +334,7 @@ export function LayerTemaSection({
                   })}
               </div>
             ) : (
-              <p className="text-[10px] italic text-gmi-text-subtle">
+              <p className="text-gmi-caption italic text-gmi-text-subtle">
                 Ingen ledninger
               </p>
             )}
@@ -412,12 +412,12 @@ function LayerFeltValueSection({
         <div className="flex-1 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div
-              className={`truncate text-[11px] font-semibold text-gmi-text ${someHidden ? 'opacity-60' : ''}`}
+              className={`truncate text-gmi-caption font-semibold text-gmi-text ${someHidden ? 'opacity-60' : ''}`}
             >
               {fieldName}
             </div>
             {someHidden && (
-              <span className="text-[9px] bg-yellow-100 text-yellow-700 px-1 rounded whitespace-nowrap">
+              <span className="text-gmi-caption bg-yellow-100 text-yellow-700 px-1 rounded whitespace-nowrap">
                 {
                   sortedValues.filter(([v]) => isValueHidden(v))
                     .length
@@ -426,7 +426,7 @@ function LayerFeltValueSection({
               </span>
             )}
           </div>
-          <div className="whitespace-nowrap text-[10px] text-gmi-text-subtle">
+          <div className="whitespace-nowrap text-gmi-caption text-gmi-text-subtle">
             {sortedValues.length}{' '}
             {sortedValues.length === 1 ? 'verdi' : 'verdier'}
           </div>
@@ -443,24 +443,24 @@ function LayerFeltValueSection({
           <div className="flex justify-end border-b border-gmi-border px-2 py-1">
             <button
               onClick={toggleAllValues}
-              className="gmi-focus-ring rounded text-[10px] text-gmi-interactive hover:text-gmi-navy hover:underline"
+              className="gmi-focus-ring rounded text-gmi-caption text-gmi-interactive hover:text-gmi-navy hover:underline"
             >
               {allHidden ? 'Vis alle' : 'Skjul alle'}
             </button>
           </div>
-          <table className="w-full text-xs">
+          <table className="w-full text-gmi-compact">
             <thead className="bg-gmi-surface-soft">
               <tr>
-                <th className="w-6 px-2 py-1 text-left text-[10px] font-medium uppercase text-gmi-text-muted">
+                <th className="w-6 px-2 py-1 text-left text-gmi-caption font-medium uppercase text-gmi-text-muted">
                   Vis
                 </th>
-                <th className="px-2 py-1 text-left text-[10px] font-medium uppercase text-gmi-text-muted">
+                <th className="px-2 py-1 text-left text-gmi-caption font-medium uppercase text-gmi-text-muted">
                   Verdi
                 </th>
-                <th className="px-2 py-1 text-right text-[10px] font-medium uppercase text-gmi-text-muted">
+                <th className="px-2 py-1 text-right text-gmi-caption font-medium uppercase text-gmi-text-muted">
                   Antall
                 </th>
-                <th className="px-2 py-1 text-right text-[10px] font-medium uppercase text-gmi-text-muted">
+                <th className="px-2 py-1 text-right text-gmi-caption font-medium uppercase text-gmi-text-muted">
                   %
                 </th>
               </tr>
@@ -666,14 +666,14 @@ export function LayerFeltSection({
         className="gmi-focus-ring flex w-full items-center gap-2 p-2 text-left transition-colors hover:bg-gmi-surface-soft"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-gmi-text">
+          <span className="text-gmi-compact font-medium text-gmi-text">
             Felt
           </span>
-          <span className="text-[10px] text-gmi-text-subtle">
+          <span className="text-gmi-caption text-gmi-text-subtle">
             {pointFieldCount + lineFieldCount} felt
           </span>
           {hiddenCount > 0 && (
-            <span className="text-[9px] bg-yellow-100 text-yellow-700 px-1 rounded">
+            <span className="text-gmi-caption bg-yellow-100 text-yellow-700 px-1 rounded">
               {hiddenCount} skjult
             </span>
           )}
@@ -695,14 +695,14 @@ export function LayerFeltSection({
             <button
               aria-pressed={tab === 'punkter'}
               onClick={() => setTab('punkter')}
-              className={`gmi-focus-ring flex-1 px-2 py-1 text-[10px] font-medium transition-colors ${tab === 'punkter' ? 'border-b-2 border-gmi-interactive text-gmi-navy' : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'}`}
+              className={`gmi-focus-ring flex-1 px-2 py-1 text-gmi-caption font-medium transition-colors ${tab === 'punkter' ? 'border-b-2 border-gmi-interactive text-gmi-navy' : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'}`}
             >
               Punkter ({pointFieldCount})
             </button>
             <button
               aria-pressed={tab === 'ledninger'}
               onClick={() => setTab('ledninger')}
-              className={`gmi-focus-ring flex-1 px-2 py-1 text-[10px] font-medium transition-colors ${tab === 'ledninger' ? 'border-b-2 border-gmi-interactive text-gmi-navy' : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'}`}
+              className={`gmi-focus-ring flex-1 px-2 py-1 text-gmi-caption font-medium transition-colors ${tab === 'ledninger' ? 'border-b-2 border-gmi-interactive text-gmi-navy' : 'text-gmi-text-subtle hover:bg-gmi-surface-soft'}`}
             >
               Ledninger ({lineFieldCount})
             </button>

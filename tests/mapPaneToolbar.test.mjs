@@ -40,7 +40,7 @@ test('toolbar width modes use the measured map pane and preserve the intended co
   assert.match(toolbar, /useMapPanePresentation\(\)/);
   assert.doesNotMatch(toolbar, /ResizeObserver|getBoundingClientRect/);
   assert.match(toolbar, /flex-nowrap/);
-  assert.match(toolbar, /paneMode === MapToolbarMode\.NORMAL && <TestModeControl \/>/);
+  assert.match(toolbar, /showTestModeInline && <TestModeControl \/>/);
   assert.match(toolbar, /showTestModeControls && <TestModeControl \/>/);
   assert.match(switcher, /compact \? 'Kart' : 'Kartoversikt'/);
   assert.match(switcher, /compact \? '3D' : '3D-visning'/);
@@ -102,7 +102,7 @@ test('map-pane owner preserves legend state across delayed mounts and compact pe
   assert.match(provider, /useLayoutEffect/);
   assert.match(provider, /data-map-pane-mode=\{presentation\.mode \?\? 'unmeasured'\}/);
   assert.match(provider, /legendCompact: isMapLegendCompact\(width\)/);
-  assert.match(toolbar, /const \{ mode: paneMode \} = useMapPanePresentation\(\)/);
+  assert.match(toolbar, /const \{ mode: paneMode, testModeInline \} = useMapPanePresentation\(\)/);
   assert.match(mapView, /dynamic\(\(\) => import\('\.\/MapLegend'\)/);
   assert.match(legend, /legendCollapsed: isCollapsed, toggleLegend/);
   assert.match(legend, /onClick=\{toggleLegend\}/);
@@ -201,7 +201,7 @@ test('map controls are descendants of the map pane, beside rather than inside th
   // Batch 1 (deliberate update): the row height follows the map control token (36px Standard, as min-h-9).
   assert.match(toolbar, /className="relative min-h-\(--gmi-map-control\)"/);
   assert.match(toolbar, /pointer-events-auto absolute right-0 top-0 flex min-w-0 flex-none flex-nowrap items-center justify-end gap-1\.5/);
-  assert.match(toolbar, /absolute right-0 top-0[\s\S]*?paneMode === MapToolbarMode\.NORMAL && <TestModeControl \/>[\s\S]*?showShare &&[\s\S]*?ref=\{resetButtonRef\}/);
+  assert.match(toolbar, /absolute right-0 top-0[\s\S]*?showTestModeInline && <TestModeControl \/>[\s\S]*?showShare &&[\s\S]*?ref=\{resetButtonRef\}/);
   assert.match(globals, /\.statistics-button\.gmi-compact-button \{\s*position: fixed;\s*right: 16px;\s*bottom: 16px;/);
   assert.match(globals, /\.statistics-button--workspace \{\s*bottom: 30px;/);
   assert.match(mapView, /className="relative h-full w-full"/);
@@ -267,7 +267,7 @@ test('start-screen Testmodus host and map toolbar are mutually exclusive and sha
   assert.match(mapBranch, /<MapPaneToolbar/);
   assert.match(page, /<TestModeActivation \/>/);
   assert.match(testControl, /isTestModeActivation\(params\)[\s\S]*?updateSettings\(\{ testMode: true \}\)/);
-  assert.match(toolbar, /paneMode === MapToolbarMode\.NORMAL && <TestModeControl \/>/);
+  assert.match(toolbar, /showTestModeInline && <TestModeControl \/>/);
   assert.match(toolbar, /showTestModeControls && <TestModeControl \/>/);
   assert.match(testControl, /if \(!hydrated \|\| !testMode\) return null/);
   assert.match(testControl, /Utviklerverkt/);

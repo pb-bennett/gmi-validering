@@ -57,6 +57,7 @@ export default function Sidebar({ onAddFile, onAddPhotos, onOpenContact, onOpenP
   return (
     <div
       ref={sidebarRef}
+      data-app-sidebar
       style={{
         width: `${width}px`,
         backgroundColor: 'var(--gmi-surface)',
@@ -92,7 +93,7 @@ export default function Sidebar({ onAddFile, onAddPhotos, onOpenContact, onOpenP
           type="button"
           onClick={onOpenContact}
           aria-haspopup="dialog"
-          className="gmi-compact-button gmi-focus-ring flex min-h-9 w-full items-center justify-center gap-2 px-2.5 py-2 text-sm font-medium"
+          className="gmi-compact-button gmi-focus-ring flex min-h-[calc(var(--gmi-control)+4px)] w-full items-center justify-center gap-2 px-2.5 py-2 text-gmi-heading-sm font-medium"
         >
           <EnvelopeSimpleIcon size={17} weight="regular" aria-hidden="true" />
           Kontakt

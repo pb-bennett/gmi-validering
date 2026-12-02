@@ -118,7 +118,7 @@ function EstimatedDateForm({ model, number, layerId, onStatus, dateUndo, onDateU
       </div>}
       <PhotoCaptureTimeField value={{ date }} onChange={(fields) => setChosenDate(fields.date)} dateOnly legend="Anslått dato for alle bilder uten opptaksdato" help={ESTIMATED_DATE_HELP} error={error} />
       <p data-estimated-date-summary>{photoCount(model.missing)} uten opptaksdato i hele FOTO-laget{date ? ` får ${displayDate(date)}` : ''}. Eksisterende datoer beholdes.</p>
-      <button type="submit" className="gmi-primary-control gmi-focus-ring min-h-9 px-3 py-1.5 text-sm font-medium" disabled={!date}>
+      <button type="submit" className="gmi-primary-control gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] px-3 py-1.5 text-gmi-heading-sm font-medium" disabled={!date}>
         Bruk {suggested ? 'foreslått' : 'valgt'} dato på {photoCount(model.missing)}
       </button>
     </form>}
