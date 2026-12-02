@@ -173,6 +173,20 @@ test('G4 production: general points/lines, exact reviewed bytes, gates, cancella
         await click('Forhåndsvis endringer', inspector);
         await browser.waitFor(`${inspector}.getAttribute('aria-busy')==='false'`);
         assert.match(await text(), /Erstatt tidligere rettinger for 2/);
+        // Batch 1 (D10): the overwrite approval renders in teal with one teal keyboard focus indicator (ring, no outline).
+        {
+          await browser.evaluate(`Array.from(${inspector}.querySelectorAll('label')).find(e=>e.innerText.includes('Erstatt tidligere rettinger')).querySelector('input').setAttribute('data-test-overwrite', '')`);
+          const { root } = await browser.send('DOM.getDocument', { depth: 0 });
+          const { nodeId } = await browser.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-test-overwrite]' });
+          await browser.send('CSS.enable');
+          await browser.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
+          const style = await browser.evaluate(`(() => { const s = getComputedStyle(document.querySelector('[data-test-overwrite]')); return { accent: s.accentColor, outline: s.outlineStyle, shadow: s.boxShadow }; })()`);
+          await browser.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+          await browser.evaluate(`document.querySelector('[data-test-overwrite]').removeAttribute('data-test-overwrite')`);
+          assert.equal(style.accent, 'rgb(0, 117, 149)');
+          assert.equal(style.outline, 'none', 'no second (outline) indicator next to the ring');
+          assert.match(style.shadow, /rgb\(0, 117, 149\)/, 'teal focus ring');
+        }
         await browser.evaluate(`Array.from(${inspector}.querySelectorAll('label')).find(e=>e.innerText.includes('Erstatt tidligere rettinger')).querySelector('input').click()`);
         await ready(); await click('Legg til endringer', inspector); await browser.waitFor(risk);
         assert.match(await text(risk), /2 tidligere rettinger erstattes/); await click('Avbryt', risk);

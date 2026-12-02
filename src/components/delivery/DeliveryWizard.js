@@ -9,6 +9,7 @@ import { isLoadedGmiSurveyLayer, loadedGmiSources } from '@/lib/photos/loadedGmi
 import { parseSourceFilename, exportFilenamePreview } from '@/lib/photos/export/photoExportNaming.mjs';
 import { committedDeliveryPhotoLayer, DEFAULT_PHOTO_EXPORT_CONFIG, photoExportConfigFor } from '@/lib/photos/photoExportConfig.mjs';
 import { photosBeingRead, photoReadingNote, photoCount, placementCount } from '@/lib/photos/photoCompletion.mjs';
+import { plural } from '@/lib/norwegianCount.mjs';
 import { PHOTO_EXPORT_PROFILE_METADATA } from '@/lib/photos/export/photoExportRules.mjs';
 import { photoExportDeliveryReadiness, photoExportDeliveryModel } from '@/lib/photos/photoExportWizard.mjs';
 import { captureDeliverySnapshot, buildDeliveryPlan, DELIVERY_PHOTO_SCOPES, deliveryPhotoScope, deliveryTransferredUnplaced } from '@/lib/delivery/index.mjs';
@@ -87,8 +88,8 @@ function ReviewDetails({ review, photoReadiness }) {
     {unplaced && <p data-export-excluded>{unplaced}</p>}
     {(photoPlan || notNeededAssets > 0) && <details className="photo-export-disclosure" data-export-technical><summary>Tekniske detaljer</summary>
       {photoPlan && <p data-export-format={photoPlan.profile}>{profile.title}</p>}
-      {photoPlan && <p>{photoPlan.counts.uniqueImages} unike bilder i valgt omfang · {placementCount(photoPlan.counts.totalOccurrences)}</p>}
-      {notNeededAssets > 0 && <p>{notNeededAssets} bilder er ikke valgt og er ikke påkrevd av beholdte GMI-lenker. Disse er forskjellige fra plasseringene du har valgt Ikke med for.</p>}
+      {photoPlan && <p>{plural(photoPlan.counts.uniqueImages, 'unikt bilde', 'unike bilder')} i valgt omfang · {placementCount(photoPlan.counts.totalOccurrences)}</p>}
+      {notNeededAssets > 0 && <p>{photoCount(notNeededAssets)} er ikke valgt og er ikke påkrevd av beholdte GMI-lenker. Disse er forskjellige fra plasseringene du har valgt Ikke med for.</p>}
     </details>}
     <p className="photo-export-hint">Dette er eksportkontroll, ikke en ny Validator-kjøring eller full XSD-sertifisering. Originalfilen endres ikke.</p>
   </>;
@@ -347,8 +348,8 @@ export default function DeliveryWizard({ initialMode = 'photos-only', initialPho
               {transferredUnplaced && <label className="delivery-exclusion" data-delivery-transfer-inclusion><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" aria-label="Ta med flyttede bilder som var uplassert"
                 checked={includeTransferredUnplaced} onChange={(event) => setTransferInclusion(event.target.checked ? transferKey : null)} /> Ta med {photoCount(transferredUnplaced.assets)} som var uplassert før bildelenken ble flyttet, på mottakerens GMI-posisjon. Uten bekreftelse utelates {transferredUnplaced.assets === 1 ? 'bildet' : 'bildene'} fra GML.</label>}
               </>
-              : <p>{decision?.occurrences.transfer ?? 0} plasseringer er valgt for overføring til GML. {decision?.occurrences.include ?? 0} er valgt uten GMI-lenke.
-                {' '}{decision?.occurrences.exclude ?? 0} er valgt Ikke med i leveransen. Endre valgene under Samlet levering i FOTO.</p>}
+              : <p>{placementCount(decision?.occurrences.transfer ?? 0)} er valgt for overføring til GML. {placementCount(decision?.occurrences.include ?? 0)} er valgt uten GMI-lenke.
+                {' '}{placementCount(decision?.occurrences.exclude ?? 0)} er valgt Ikke med i leveransen. Endre valgene under Samlet levering i FOTO.</p>}
             {onOpenCompletion && photoId === initialPhotoLayerId && <button type="button" className={photoSourceButton} data-export-completion
               onClick={() => onOpenCompletion({ mode, photoScope, photoId, surveyId, configs: draftConfigs })}>Fullfør opplysninger…</button>}
           </>}

@@ -50,6 +50,9 @@
 .photo-collection-dialog::backdrop { background: rgb(2 6 24 / 60%); backdrop-filter: blur(3px); }
 .photo-collection-frame { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .photo-import-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1rem; flex: none; }
+/* One wizard footer action height (--gmi-control-footer, 40px Standard); replaces three identical per-wizard rules. */
+:is(.delivery-wizard, .photo-positioning-wizard, .photo-import-wizard) .photo-import-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--gmi-control-footer); min-height: var(--gmi-control-footer); border-radius: 8px; white-space: nowrap; }
+:is(.delivery-wizard, .photo-positioning-wizard) .photo-import-footer button:disabled { cursor: not-allowed; }
 .photo-batch-toggle { position: absolute; top: 0.375rem; right: 0.375rem; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gmi-surface); box-shadow: 0 1px 4px rgb(2 6 24 / 20%); }
 .photo-batch-circle { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 2px solid var(--gmi-text-subtle); border-radius: 50%; }
 .photo-batch-toggle[aria-pressed='true'] .photo-batch-circle { border-color: var(--gmi-interactive); }
@@ -57,21 +60,30 @@
 .layer-type-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 1.125rem; border: 1px solid var(--gmi-border-strong); border-radius: 0.25rem; background: var(--gmi-surface-soft); color: var(--gmi-text-muted); font-size: 9px; font-weight: 700; letter-spacing: 0.025em; }
 .layer-type-badge-photo { background: var(--gmi-cyan-soft); border-color: var(--gmi-interactive); color: var(--gmi-interactive); }
 .layer-type-badge-wfs { background: #eef0fb; border-color: #4338ca; color: #3730a3; }
-/* Compact icon-only action inside layer-card headers; same footprint as the existing p-1 icon buttons. */
+/* Shared icon-only button (PhotoIconButton) and its tooltip; used app-wide, so the base lives here, before the
+   recipes below that refine it. Standard is 32px (--gmi-control). */
+.photo-icon-button { display: inline-grid; place-items: center; width: var(--gmi-control); height: var(--gmi-control); padding: 0; border-radius: 999px; color: var(--gmi-text, #24364b); background: transparent; position: relative; }
+.photo-icon-button:hover:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
+.photo-icon-button:active:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-surface)); }
+.photo-icon-button-unavailable { opacity: .45; cursor: default; }
+/* Labelled history controls (D7): visible «Angre» / «Gjør om» secondary buttons; never icon-only. */
+.gmi-history-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: var(--gmi-control-compact); padding: 0 8px; border: 1px solid var(--gmi-border-strong); background: var(--gmi-surface); font-size: var(--gmi-font-compact); font-weight: 500; line-height: 1; white-space: nowrap; }
+.gmi-history-button svg { flex: none; width: var(--gmi-icon-dense); height: var(--gmi-icon-dense); }
+/* Compact icon-only action inside layer-card headers; same footprint as the existing p-1 icon buttons (22px Standard). */
 /* One muted grey for both layer-card action rows (header and Analyse); hover is navy. */
-.photo-icon-button.layer-card-icon-button { width: 22px; height: 22px; border-radius: 0.5rem; color: var(--gmi-text-muted); }
+.photo-icon-button.layer-card-icon-button { width: calc(var(--gmi-control-dense) - 2px); height: calc(var(--gmi-control-dense) - 2px); border-radius: 0.5rem; color: var(--gmi-text-muted); }
 .photo-icon-button.layer-card-icon-button:hover:not(.photo-icon-button-unavailable) { color: var(--gmi-navy); }
 /* «Fjern lag» keeps the destructive red on hover only (DA2a); at rest it matches its neighbours. */
 .photo-icon-button.layer-card-icon-button.layer-card-icon-button-destructive:hover:not(.photo-icon-button-unavailable) { background: var(--gmi-validation-error-bg); color: var(--gmi-validation-error-text); }
 .photo-icon-button.layer-card-icon-button.gmi-selected-control { background: var(--gmi-border); color: var(--gmi-navy); }
 .photo-icon-button.layer-card-icon-button.gmi-selected-control:hover:not(.photo-icon-button-unavailable) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-border)); }
 /* Workspace exits share Validator's compact 32px X footprint. */
-.photo-icon-button.gmi-workspace-close { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gmi-text-muted); }
+.photo-icon-button.gmi-workspace-close { width: var(--gmi-control); height: var(--gmi-control); padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gmi-text-muted); }
 .photo-icon-button.gmi-workspace-close:hover:not(:disabled) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button.gmi-workspace-close:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-surface)); }
 /* Batch F: Google Street View, beside the measure tool in the shared map's left control stack. */
 /* Above the «Lagmarkering» button (1200) so an open panel is never covered; below the map toolbar menus (1300). */
-.gmi-street-view { position: absolute; top: 79px; left: 50px; z-index: 1210; display: flex; align-items: flex-start; gap: 6px; }
+.gmi-street-view { position: absolute; top: 79px; left: calc(14px + var(--gmi-map-control)); z-index: 1210; display: flex; align-items: flex-start; gap: 6px; }
 .gmi-street-view .photo-icon-button.gmi-street-view-button { cursor: grab; touch-action: none; }
 .gmi-street-view[data-street-view='dragging'] .photo-icon-button.gmi-street-view-button { cursor: grabbing; }
 .gmi-street-view-panel { display: grid; gap: 6px; max-width: 16rem; padding: 8px 10px; border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: 12px; }
@@ -80,16 +92,16 @@
 .gmi-street-view .photo-icon-button.gmi-street-view-close { width: 28px; height: 28px; border-radius: 8px; color: var(--gmi-text-muted); }
 .gmi-street-view-ghost { position: fixed; z-index: 2000; pointer-events: none; transform: translate(-50%, -100%); color: var(--gmi-interactive); filter: drop-shadow(0 1px 1px rgb(2 6 24 / 35%)); }
 .leaflet-container.gmi-street-view-picking, .leaflet-container.gmi-street-view-dragging { cursor: crosshair; }
-/* Custom map icon buttons share a 36px footprint and 8px radius. */
-.photo-icon-button.gmi-map-toolbar-icon-button { width: 36px; height: 36px; flex: none; border-radius: 0.5rem; border-color: var(--gmi-border-strong); background: color-mix(in srgb, var(--gmi-surface) 95%, transparent); color: var(--gmi-text); }
+/* Custom map icon buttons share one footprint (--gmi-map-control, 36px Standard) and an 8px radius. */
+.photo-icon-button.gmi-map-toolbar-icon-button { width: var(--gmi-map-control); height: var(--gmi-map-control); flex: none; border-radius: 0.5rem; border-color: var(--gmi-border-strong); background: color-mix(in srgb, var(--gmi-surface) 95%, transparent); color: var(--gmi-text); }
 .photo-icon-button.gmi-map-toolbar-icon-button:hover:not(.photo-icon-button-unavailable) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true'] { background: var(--gmi-cyan-soft); border-color: var(--gmi-interactive); color: var(--gmi-interactive); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true']:hover { background: color-mix(in srgb, var(--gmi-cyan-soft) 80%, var(--gmi-interactive)); color: var(--gmi-navy); }
-.photo-icon-button.gmi-map-services-trigger { width: 30px; height: 30px; border: 1px solid var(--gmi-border); border-radius: 8px; background: color-mix(in srgb, var(--gmi-surface) 90%, transparent); }
+.photo-icon-button.gmi-map-services-trigger { width: calc(var(--gmi-control) - 2px); height: calc(var(--gmi-control) - 2px); border: 1px solid var(--gmi-border); border-radius: 8px; background: color-mix(in srgb, var(--gmi-surface) 90%, transparent); }
 .photo-icon-button.gmi-map-services-trigger:hover, .photo-icon-button.gmi-map-services-trigger[aria-expanded='true'] { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .layer-manager-add-actions { display: flex; gap: 0.375rem; }
 /* Shared icon tooltip (hover after a delay, keyboard focus immediately); used inside and outside the FOTO workspace. */
-.photo-icon-tooltip { position: fixed; z-index: 1400; max-width: 16rem; padding: 4px 8px; border-radius: .5rem; background: var(--gmi-ink, #020618); color: var(--gmi-text-on-dark, #cbd5e1); font-size: 12px; line-height: 16px; font-weight: 400; white-space: normal; box-shadow: 0 4px 12px #02061833; pointer-events: auto; }
+.photo-icon-tooltip { position: fixed; z-index: 1400; max-width: 16rem; padding: 4px 8px; border-radius: .5rem; background: var(--gmi-ink, #020618); color: var(--gmi-text-on-dark, #cbd5e1); font-size: var(--gmi-font-compact); line-height: calc(var(--gmi-font-compact) + 4px); font-weight: 400; white-space: normal; box-shadow: 0 4px 12px #02061833; pointer-events: auto; }
 .photo-icon-tooltip[data-validation-tone] { background: var(--validation-bg); color: var(--validation-text); border: 1px solid var(--validation-border); white-space: pre-line; }
 /* Every layer-card action (header and Analyse row) lives in the sidebar's stacking layer. */
 .photo-icon-tooltip.layer-card-tooltip { z-index: 10000; }
@@ -235,6 +247,86 @@
   --gmi-delivery-gml-ink: var(--gmi-delivery-ink);
   --gmi-delivery-excluded-ink: var(--gmi-delivery-ink);
   --gmi-delivery-neutral: #64748b;
+}
+
+/* Size tokens (D1–D3, approved 2026-12-02 as initial values). Standard is the accepted laptop tier and equals the
+   sizes the recipes had before the tokens; only the Large tier below changes them. Never change the root font size. */
+:root {
+  /* Type */
+  --gmi-font-table: 10px;
+  --gmi-font-caption: 11px;
+  --gmi-font-compact: 12px;
+  --gmi-font-body: 13px;
+  --gmi-font-heading-sm: 14px;
+  --gmi-font-heading: 16px;
+  --gmi-font-title: 18px;
+  /* Control heights */
+  --gmi-control-dense: 24px;
+  --gmi-control-compact: 28px;
+  --gmi-control: 32px;
+  --gmi-control-footer: 40px;
+  --gmi-map-control: 36px;
+  /* Icons. A control that keeps its Standard icon size from a call site adds --gmi-icon-step (PhotoIconButton). */
+  --gmi-icon-step: 0px;
+  --gmi-icon-dense: calc(14px + var(--gmi-icon-step));
+  --gmi-icon: calc(16px + var(--gmi-icon-step));
+  --gmi-icon-close: calc(20px + var(--gmi-icon-step));
+  /* Wizard and completion frames (D5, D6); consumed from U4/U5. */
+  --gmi-wizard-standard-width: min(1120px, 100vw - 32px);
+  --gmi-wizard-standard-height: min(800px, 100dvh - 32px);
+  --gmi-wizard-wide-width: min(1440px, 100vw - 32px);
+  --gmi-wizard-wide-height: min(900px, 100dvh - 32px);
+  --gmi-wizard-complete-width: min(560px, 100vw - 32px);
+  --gmi-wizard-complete-max-height: min(640px, 100dvh - 64px);
+}
+
+/* Large tier (D2): 27-inch and larger monitors at 100–125 % scaling. Only tokens change here; components never add
+   their own size breakpoint. */
+@media (min-width: 1600px) and (min-height: 860px) {
+  :root {
+    --gmi-font-table: 11px;
+    --gmi-font-caption: 12px;
+    --gmi-font-compact: 14px;
+    --gmi-font-body: 15px;
+    --gmi-font-heading-sm: 16px;
+    --gmi-font-heading: 18px;
+    --gmi-font-title: 20px;
+    --gmi-control-dense: 28px;
+    --gmi-control-compact: 32px;
+    --gmi-control: 36px;
+    --gmi-control-footer: 44px;
+    --gmi-map-control: 40px;
+    --gmi-icon-step: 2px;
+    --gmi-wizard-standard-width: min(1280px, 100vw - 32px);
+    --gmi-wizard-standard-height: min(920px, 100dvh - 32px);
+    --gmi-wizard-wide-width: min(1600px, 100vw - 32px);
+    --gmi-wizard-wide-height: min(1040px, 100dvh - 32px);
+    --gmi-wizard-complete-width: min(640px, 100vw - 32px);
+  }
+}
+
+/* Type-size utilities for migrating call sites (text-gmi-compact, ...); colour utilities keep their own names. */
+@theme inline {
+  --text-gmi-table: var(--gmi-font-table);
+  --text-gmi-caption: var(--gmi-font-caption);
+  --text-gmi-compact: var(--gmi-font-compact);
+  --text-gmi-body: var(--gmi-font-body);
+  --text-gmi-heading-sm: var(--gmi-font-heading-sm);
+  --text-gmi-heading: var(--gmi-font-heading);
+  --text-gmi-title: var(--gmi-font-title);
+}
+
+/* D10: zero-specificity guard, so a native control rendered outside its module (portal, new dialog) is never browser
+   blue. In the base layer: .gmi-focus-ring, accent utilities and module rules all still take precedence. */
+@layer base {
+  :where(input[type='checkbox'], input[type='radio'], input[type='range']) {
+    accent-color: var(--gmi-interactive);
+  }
+
+  :where(input[type='checkbox']:focus-visible, input[type='radio']:focus-visible) {
+    outline: 2px solid var(--gmi-interactive);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {

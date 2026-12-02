@@ -25,6 +25,7 @@ import PhotoIconButton from './PhotoIconButton';
 import PhotoImportPreview from './PhotoImportPreview';
 import './photoTheme.css';
 import './photoHyperlinkReview.css';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 const ReviewMap = dynamic(() => import('./PhotoHyperlinkReviewMap'), { ssr: false });
 const button = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1 text-xs';
@@ -142,7 +143,7 @@ function ControlStep({ model, decisions, progress, headingRef, onEdit, savedStat
             <div data-fact="distance"><dt>XY-avstand</dt><dd className="photo-link-number">{move && entry.target ? distance(entry.distanceMetres) : '–'}</dd></div>
             <div data-fact="target"><dt>Mottaker</dt><dd>{!move ? '–' : entry.target ? <>{objectName(entry.target)}{entry.target.identifierText && <small>{entry.target.identifierText}</small>}
               <small className="photo-link-coordinate">{position(entry.target.placement?.position)}</small>
-              <small>{entry.target.photoReferenceCount ? `${entry.target.photoReferenceCount} eksisterende bildereferanse(r) beholdes` : 'Ingen eksisterende bildereferanser'}{entry.target.savedIncoming?.length ? ` · ${entry.target.savedIncoming.length} lagret flytting(er)` : ''}</small></> : 'Ikke valgt'}</dd></div>
+              <small>{entry.target.photoReferenceCount ? `${plural(entry.target.photoReferenceCount, 'eksisterende bildereferanse', 'eksisterende bildereferanser')} beholdes` : 'Ingen eksisterende bildereferanser'}{entry.target.savedIncoming?.length ? ` · ${plural(entry.target.savedIncoming.length, 'lagret flytting', 'lagrede flyttinger')}` : ''}</small></> : 'Ikke valgt'}</dd></div>
             <div data-fact="photo"><dt>Bilde</dt><dd>{move ? <>{photoNow(entry)}{entry.target && <small>Foreslått: mottakerens GMI-posisjon</small>}</>
               : entry.deliveryEntry ? `Nå: ${photoDeliveryStatusText(entry.deliveryEntry)}` : '–'}</dd></div>
           </dl>
@@ -297,7 +298,7 @@ function ReviewBody({ model, onClose, save, onSaved }) {
                 return <article key={group.key} className="photo-link-group" data-decision-key={group.decisionKey} data-active={active || undefined} data-saved={group.saved ? 'true' : undefined}>
                   <label className="photo-link-group-select"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={Boolean(decision)} disabled={Boolean(group.saved) && !decision}
                     onChange={(event) => { choose(group, { type: 'select', selected: event.target.checked }); setActiveDecisionKey(event.target.checked ? group.decisionKey : null); }} />
-                    <span><strong>{groupName(group)}</strong> · {group.references.length} referanse(r)</span></label>
+                    <span><strong>{groupName(group)}</strong> · {plural(group.references.length, 'referanse', 'referanser')}</span></label>
                   {group.saved && <p className="photo-link-saved-note">Lagret i Rettinger: flyttet til {savedTarget ? objectName(savedTarget) : 'en annen mottaker'} i Foreslått. Originalen viser fortsatt koblingen til dette objektet. Angre i Rettinger for å endre.</p>}
                   <p>{resolutionText(group.references[0].resolution)}</p>
                   {group.photos.map((entry, index) => <div key={entry.id} className="photo-link-photo-row"><button type="button" className={`${button}${photo?.id === entry.id ? ' gmi-selected-control' : ''}`} aria-pressed={photo?.id === entry.id} onClick={() => setPhotoId(entry.id)}>{group.assetId ? 'Vis' : `Mulig fil ${index + 1}:`} {entry.sourceRelativePath || entry.originalFilename}</button>
@@ -338,7 +339,7 @@ function ReviewBody({ model, onClose, save, onSaved }) {
                 <span>{page + 1} / {pages}</span><button type="button" className={button} aria-label="Neste side med punktobjekter" disabled={page + 1 >= pages} onClick={() => setCandidatePage(page + 1)}>Neste</button></div>}
             </section>
             <section aria-label="Foreslått mottaker"><h3>Foreslått mottaker</h3>
-              {selected ? <><p><strong>{objectName(selected.target)}</strong>{selected.target.identifierText && ` · ${selected.target.identifierText}`} · XY: {distance(selected.distanceMetres)} · {groupName(activeGroup)}, {activeGroup.references.length} referanse(r)</p>
+              {selected ? <><p><strong>{objectName(selected.target)}</strong>{selected.target.identifierText && ` · ${selected.target.identifierText}`} · XY: {distance(selected.distanceMetres)} · {groupName(activeGroup)}, {plural(activeGroup.references.length, 'referanse', 'referanser')}</p>
                 <ObjectFacts object={selected.target} source={model.source} /><Cells object={selected.target} /></>
                 : <p>{pairing ? `Velg et punktobjekt for ${groupName(activeGroup)}.` : 'Ingen mottaker er valgt for et aktivt bilde.'}</p>}
               <PositionEvidence row={row} decision={selected ? activeDecision : null} />

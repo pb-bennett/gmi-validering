@@ -218,7 +218,7 @@ export default function LayerHighlightPanel() {
         controls="layer-highlight-panel"
         expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="gmi-map-toolbar-icon-button gmi-elevated-surface absolute! left-[10px] top-[124px] z-[1200]"
+        className="gmi-map-toolbar-icon-button gmi-elevated-surface absolute! left-[10px] top-[calc(88px_+_var(--gmi-map-control))] z-[1200]"
       />
 
       {open && (

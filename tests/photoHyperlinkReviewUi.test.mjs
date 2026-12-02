@@ -128,7 +128,8 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
       await t.test('FOTO choices remain temporary, duplicate/reference and target evidence are inspectable; both laptop sizes', async () => {
         await openTools();
         assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-source-controls select').selectedOptions[0].textContent`), / · FOTO-kilde$/);
-        assert(await browser.evaluate(`${dialog}.innerText.includes('2 referanse(r)') && ${dialog}.innerText.includes('Samme bilde finnes allerede på mottakeren')`));
+        // Batch 1 U7 (deliberate update): proper plural instead of «referanse(r)».
+        assert(await browser.evaluate(`${dialog}.innerText.includes('2 referanser') && ${dialog}.innerText.includes('Samme bilde finnes allerede på mottakeren')`));
         assert(await browser.evaluate(`${dialog}.innerText.includes('Punktobjekter i samme kilde (91)')`));
         // Search label and field are stacked with the module's field spacing.
         assert(await browser.evaluate(`(() => { const f=Array.from(${dialog}.querySelectorAll('.photo-link-search-field')).find(e=>e.textContent.includes('Søk punktobjekt')), l=f.querySelector('label').getBoundingClientRect(), i=f.querySelector('input').getBoundingClientRect(); return i.top-l.bottom>=3; })()`));
@@ -143,7 +144,7 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,''); input.dispatchEvent(new Event('input',{bubbles:true})); })()`);
         await selectGroup(0);
         await chooseTarget('Recipient A');
-        assert(await browser.evaluate(`${dialog}.querySelector('[aria-label="Foreslått mottaker"]').innerText.includes('a.png, 2 referanse(r)')`));
+        assert(await browser.evaluate(`${dialog}.querySelector('[aria-label="Foreslått mottaker"]').innerText.includes('a.png, 2 referanser')`));
         assert(await browser.evaluate(`${dialog}.querySelector('.photo-link-recipient-line').innerText.includes('KUM · Punkt 66')`));
         assert.equal(await browser.evaluate(`getComputedStyle(Array.from(${dialog}.querySelectorAll('footer button')).find(e=>e.textContent==='Kontroll')).backgroundColor`), 'rgb(0, 117, 149)', 'FOTO teal primary');
         assert.deepEqual(await browser.evaluate(`Array.from(${dialog}.querySelectorAll('.photo-link-group[data-active] .photo-link-outcomes label')).map(e=>e.textContent.trim())`),

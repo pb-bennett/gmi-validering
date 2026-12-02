@@ -1,7 +1,7 @@
 /* Rettinger workspace (GMI editing M4). Same shell, tokens and density as the FOTO workspace. */
 .gmi-edit-workspace { display: flex; flex-direction: column; height: 100%; min-height: 0; font-size: 12px; background: var(--gmi-surface); border-right: 1px solid #dce3ea; color: var(--gmi-text); }
 .gmi-edit-header { flex-shrink: 0; display: grid; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #dce3ea; }
-.gmi-edit-title-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 6px; }
+.gmi-edit-title-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--gmi-control); align-items: center; gap: 6px; }
 .gmi-edit-title-row h1 { font-size: 15px; font-weight: 600; color: var(--gmi-navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gmi-edit-kicker { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--gmi-interactive); }
 .gmi-edit-status-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--gmi-text-muted); }
@@ -89,7 +89,7 @@
 .gmi-edit-footer { flex-shrink: 0; display: grid; gap: 6px; padding: 8px 10px; border-top: 1px solid #dce3ea; background: var(--gmi-surface); }
 .gmi-edit-history { display: flex; align-items: center; gap: 4px; }
 .gmi-edit-history .gmi-edit-link { margin-left: auto; color: var(--gmi-validation-error-text); }
-.gmi-edit-download { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; background: var(--gmi-interactive); }
+.gmi-edit-download { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--gmi-control) + 4px); padding: 0 12px; font-size: var(--gmi-font-body); font-weight: 500; background: var(--gmi-interactive); }
 
 /* Right inspector: object editor. */
 .gmi-edit-inspector { width: clamp(380px, 32vw, 600px); flex-shrink: 0; min-height: 0; overflow: auto; scrollbar-gutter: stable; border-left: 1px solid #dce3ea; background: #fff; font-size: 12px; color: var(--gmi-text); }
@@ -102,7 +102,7 @@
 .gmi-inspector-config fieldset { grid-column: 1 / -1; }
 .gmi-inspector-config .gmi-batch-field-policy { grid-column: 1 / -1; margin: 0; }
 .gmi-batch-inspector input { accent-color: var(--gmi-interactive); }
-.gmi-batch-inspector input:focus-visible, .gmi-batch-inspector select:focus-visible { outline: 2px solid var(--gmi-interactive); outline-offset: 2px; }
+.gmi-batch-inspector :is(input, select):focus-visible:not(.gmi-focus-ring) { outline: 2px solid var(--gmi-interactive); outline-offset: 2px; }
 .gmi-batch-inspector .gmi-primary-control, [data-gmi-selection-bar] .gmi-primary-control,
 .gmi-edit-editor [data-gmi-object-preview] { background: var(--gmi-interactive); border-color: var(--gmi-interactive); color: var(--gmi-surface); }
 .gmi-inspector-configuration > summary { cursor: pointer; color: var(--gmi-interactive); font-size: 11px; margin-bottom: 4px; }
@@ -205,13 +205,13 @@
 .gmi-selection-summary strong { font-size: 13px; font-weight: 700; color: var(--gmi-navy); font-variant-numeric: tabular-nums; }
 .gmi-selection-scope { color: var(--gmi-text-subtle); }
 .gmi-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.gmi-bar-button { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); color: var(--gmi-text); font-size: 11px; font-weight: 500; white-space: nowrap; transition: border-color .12s, color .12s, background-color .12s; }
+.gmi-bar-button { display: inline-flex; align-items: center; gap: 4px; height: var(--gmi-control-dense); padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-caption); font-weight: 500; white-space: nowrap; transition: border-color .12s, color .12s, background-color .12s; }
 .gmi-bar-button:hover:not(:disabled) { border-color: var(--gmi-interactive); color: var(--gmi-interactive); background: #e6f6f9; }
 .gmi-bar-button:disabled { opacity: .5; cursor: default; }
 .gmi-bar-segmented { display: inline-flex; padding: 1px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
-.gmi-bar-segmented button { height: 22px; padding: 0 8px; border-radius: 5px; font-size: 11px; font-weight: 500; color: var(--gmi-text-muted); white-space: nowrap; }
-.gmi-batch-entry { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.gmi-batch-mode-indicator { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--gmi-interactive); border-radius: 6px; background: #e6f6f9; color: var(--gmi-interactive); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.gmi-bar-segmented button { height: calc(var(--gmi-control-dense) - 2px); padding: 0 8px; border-radius: 5px; font-size: var(--gmi-font-caption); font-weight: 500; color: var(--gmi-text-muted); white-space: nowrap; }
+.gmi-batch-entry { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: calc(var(--gmi-control-dense) + 4px); padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gmi-batch-mode-indicator { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: calc(var(--gmi-control-dense) + 2px); padding: 0 10px; border: 1px solid var(--gmi-interactive); border-radius: 6px; background: #e6f6f9; color: var(--gmi-interactive); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .photo-icon-button.gmi-table-icon-button { width: 26px; height: 22px; border-radius: 6px; border: 1px solid var(--gmi-border-strong); color: var(--gmi-interactive); background: var(--gmi-surface); }
 .photo-icon-button.gmi-table-icon-button:hover { background: #e6f6f9; border-color: var(--gmi-interactive); }
 .gmi-column-focus { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px dashed var(--gmi-border-strong); border-radius: 999px; font-size: 10px; font-weight: 600; color: var(--gmi-text-muted); background: var(--gmi-surface); }

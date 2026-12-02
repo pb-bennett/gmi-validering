@@ -91,8 +91,6 @@
 }
 
 /* Batch 3: scoped dialog navigation, using the existing teal and navy recipes. */
-.photo-positioning-wizard .photo-import-footer > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; height: 40px; border-radius: 8px; white-space: nowrap; }
-.photo-positioning-wizard .photo-import-footer button:disabled { cursor: not-allowed; }
 .photo-positioning-wizard .gmi-primary-control.photo-positioning-final { background: var(--gmi-navy); border-color: var(--gmi-navy); color: var(--gmi-surface); }
 .photo-positioning-wizard .gmi-primary-control.photo-positioning-final:hover:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 82%, var(--gmi-ink)); opacity: 1; }
 .photo-positioning-wizard .gmi-primary-control.photo-positioning-final:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 64%, var(--gmi-ink)); }

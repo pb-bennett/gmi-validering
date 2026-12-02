@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import useStore from '@/lib/store';
 import LayerHighlightPanel from './LayerHighlightPanel';
 import PhotoMapDisplayCard from './photos/PhotoMapDisplayCard';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 const MapInner = dynamic(() => import('./MapInner'), {
   ssr: false,
@@ -154,10 +155,8 @@ export default function MapView(props) {
               Fant objekter uten høyde (Z-verdi)
             </div>
             <div>
-              {zValidationResults.summary?.missingPointObjects || 0}{' '}
-              punkt og{' '}
-              {zValidationResults.summary?.missingLineObjects || 0}{' '}
-              linje(r)
+              {plural(zValidationResults.summary?.missingPointObjects || 0, 'punkt', 'punkter')} og{' '}
+              {plural(zValidationResults.summary?.missingLineObjects || 0, 'linje', 'linjer')}
             </div>
           </div>
           <div className="flex items-center gap-2">

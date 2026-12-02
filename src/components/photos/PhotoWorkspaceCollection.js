@@ -16,9 +16,8 @@ import PhotoIconButton from './PhotoIconButton';
 import PhotoWorkspaceToolsMenu from './PhotoWorkspaceToolsMenu';
 import PhotoDeliveryCycleButton from './PhotoDeliveryCycleButton';
 import RemovePhotosConfirmation from './RemovePhotosConfirmation';
+import { plural } from '@/lib/norwegianCount.mjs';
 import './photoWorkspace.css';
-
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export function photoRowLabel(photo, changed, deliveryStatus = null) {
   const placed = photoIsPlaced(photo);

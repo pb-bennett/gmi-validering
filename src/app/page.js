@@ -71,6 +71,7 @@ import { VALIDATION_V2_DOCKED_FIELD_DETAIL_WIDTH_REM } from '@/components/valida
 import { getTerrainStats } from '@/lib/analysis/terrain';
 import TestModeControl from '@/components/TestModeControl';
 import useStore from '@/lib/store';
+import { photoCount } from '@/lib/photos/photoCompletion.mjs';
 
 const DEV_RUNTIME_SNAPSHOTS_KEY = 'gmi:dev:runtime:snapshots';
 const DEV_RUNTIME_EVENTS_KEY = 'gmi:dev:runtime:events';
@@ -623,7 +624,7 @@ export default function Home() {
     setPhotoImport(null);
     useStore.getState().toggleFieldValidation(false);
     openPhotoLayer(result.layer.id, null, null, { fit: !append && result.outcome.placed > 0 });
-    const receipt = `${append ? `${result.addedCount} bilder er lagt til.` : 'Fotolaget er opprettet.'} ${result.outcome.placed} av ${result.outcome.total} bilder er plassert.`;
+    const receipt = `${append ? `${photoCount(result.addedCount)} er lagt til.` : 'Fotolaget er opprettet.'} ${result.outcome.placed} av ${photoCount(result.outcome.total)} er plassert.`;
     const delivery = photoPositionDeliveryLines(result.delivery, true).map(({ text }) => text.endsWith('.') ? text : `${text}.`);
     notifyPhoto([receipt, ...delivery].join(' '));
   };

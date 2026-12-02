@@ -42,22 +42,27 @@ These rules apply to every module: shell, Validator, Rettinger, FOTO, Data Table
 
 - The product name is "GMI Validator". `src/components/BrandWordmark.js` renders the approved logo as the G followed by "MI Validator" and the "Innmålingskontroll" subtitle, with the accessible name "GMI Validator". Reuse it; do not redraw, recolour or trace `public/brand/gmi-validator-logo.svg`, and do not add logos to feature panels.
 - Roboto is the only UI typeface (`--font-roboto`; weights 300, 400, 500 and 700 are loaded). Use monospace for raw values and coordinates, and tabular numerals for aligned counts. Do not change the root font size.
-- Keep the three densities separate: reading (AppInfo/Om), compact workspace (sidebars, inspectors, wizards) and dense table. Do not copy reading-size controls, hero blocks or 44px targets into workspace or table surfaces.
+- The primary desktop design target is a 27-inch 2560×1440 monitor; readability takes priority over information density. The laptop sizes below must stay usable.
+- Sizes come from the size tokens in `globals.css`. Type: `--gmi-font-table`, `-caption`, `-compact`, `-body`, `-heading-sm`, `-heading`, `-title` (Tailwind `text-gmi-*`). Do not add px or arbitrary Tailwind font sizes (`text-[11px]`) or half-pixel sizes in new or touched chrome. No UI text is smaller than `--gmi-font-caption`, except Data Table cells (`--gmi-font-table`).
+- Two size tiers: Standard (the accepted laptop values) and Large at `(min-width: 1600px) and (min-height: 860px)`. Only the tokens change between tiers; components never add their own size breakpoint.
+- Keep the three densities separate: reading (AppInfo/Om: body and heading tokens at reading line length), compact workspace (sidebars, inspectors, wizards: `--gmi-font-compact`) and dense table (`--gmi-font-table`). Do not copy reading-size controls, hero blocks or 44px targets into workspace or table surfaces. The Data Table keeps its protected geometry on both tiers.
 - Radius vocabulary for new work: 8px controls, 12px cards, 16px dialogs, full radius for pills. Existing compact controls keep their footprint.
 
 ### Buttons
 
 - Show hierarchy; do not highlight every action equally. Use at most one primary action per view or wizard step (`.gmi-primary-control`). Secondary and neutral actions use `.gmi-compact-button`, with a `--gmi-border-strong` border where they sit in a toolbar (`.gmi-bar-button` in the Rettinger table bar). Navigation and low-emphasis actions are text or link styled. Destructive actions use the red treatment (`.gmi-edit-destructive`), are never styled as the primary action, and need confirmation when they discard work.
 - Use teal for forward actions such as preview and wizard progression. Use navy for final commitment and shell primaries. Keep the explicitly approved risk action warning-toned, with its warning text token as the resting fill. Segmented selection uses cyan-soft fill, a teal edge and navy text. Rettinger sidebar tabs use a teal underline.
+- Control heights come from `--gmi-control-dense`, `--gmi-control-compact`, `--gmi-control`, `--gmi-control-footer` and `--gmi-map-control`; every button in one row, toolbar or footer shares one height. Icon sizes come from `--gmi-icon-dense`, `--gmi-icon` and `--gmi-icon-close`, applied by the recipe; `PhotoIconButton` adds `--gmi-icon-step` to the Standard size its call site passes.
+- History controls are labelled: visible «Angre» and «Gjør om» secondary buttons (`GmiHistoryButton`, `ArrowUUpLeftIcon`/`ArrowUUpRightIcon`), never icon-only. Their accessible names contain the visible text and their tooltips name the operation.
 - Every enabled button, including icon-only and close controls, must have visible hover feedback, a `:focus-visible` indicator (`.gmi-focus-ring`) and a distinct disabled state (reduced opacity, no hover change, `cursor: not-allowed` or `default`). A bare `<button>` carrying only `.gmi-focus-ring` is not acceptable.
 - Busy actions set `aria-busy`, disable the control and state progress in text (for example "Sender ...") or with a Phosphor `CircleNotchIcon`; do not change layout while busy.
-- Icon-only controls use `src/components/photos/PhotoIconButton.js`: `aria-label`, tooltip after hover delay and immediately on keyboard focus, no native `title`. Unavailable controls stay focusable with `aria-disabled` so the tooltip can explain why.
+- Icon-only controls use `src/components/photos/PhotoIconButton.js`: `aria-label`, tooltip after hover delay and immediately on keyboard focus, no native `title`. Unavailable controls stay focusable with `aria-disabled` so the tooltip can explain why. Any disabled control that needs an explanation uses `aria-disabled` with the shared tooltip, never a native `title`.
 - Close controls use Phosphor `XIcon` (regular) at the top right of the header, with a specific accessible name ("Lukk eksport", not only "Lukk") and hover feedback. Reuse `.gmi-workspace-close` for the shared 32×32 px workspace close button. Keep established compact card and dialog placements when changing unrelated styles.
 - Leading icon, then label, with a 4–6 px gap. The shared map icon toolbar uses 36×36 px controls with an 8 px radius. The compact bottom toolbar uses a 30×30 px Karttjenester trigger with an 8 px radius. Keep one height per toolbar or footer row and verify keyboard and pointer reachability at 1280×720 and 1366×768.
 
 ### Form controls
 
-- Checkboxes, radios and range inputs must render in project teal: add `accent-gmi-interactive`, or a module-scoped `accent-color: var(--gmi-interactive)`, to every new or touched native control and confirm the computed colour. Native browser-blue controls must never ship. There is no global rule yet, so an unstyled `<input type="checkbox">` is a defect.
+- Checkboxes, radios and range inputs must render in project teal. A zero-specificity global guard in the base layer of `globals.css` sets the teal accent on every native checkbox, radio and range and a teal focus outline on checkboxes and radios. Still add `accent-gmi-interactive` and `.gmi-focus-ring` to new or touched controls, including confirmation, overwrite and risk-approval checkboxes, and confirm the computed accent and focus colours in a browser check. Native browser-blue controls must never ship.
 - Text inputs, selects and textareas use `.gmi-compact-field` or the module's equivalent: `--gmi-border-strong` border, `--gmi-surface` background and a teal focus indicator. Disabled fields look disabled.
 - All form controls share the same hover, focus, checked and disabled treatment within a module. Confirmation and risk-approval checkboxes follow the same rule.
 - Prefer native elements. Every control needs a visible `<label>` or an `aria-label`; validation errors use `aria-invalid` and `aria-describedby` and are stated in text.
@@ -67,6 +72,19 @@ These rules apply to every module: shell, Validator, Rettinger, FOTO, Data Table
 - Use `@phosphor-icons/react` with `weight="regular"` and `aria-hidden="true"` next to a named control. Do not add another icon library, hand-drawn SVG for ordinary actions, text glyphs (`▼`, `✕`) or emoji.
 - Reuse established icons and sizes. Use `XIcon` for close, `CaretRightIcon` or `CaretDownIcon` for disclosure, `ImageIcon` to enter FOTO and `ArrowSquareOutIcon` for external links. Use 12–14 px in dense rows, 16 px for standard icon buttons and 20–22 px for dialog close icons.
 - Exceptions that keep their own graphics: the logo, GIS and legend marks, chart marks, QR codes, 3D markers and meaning-bearing domain symbols.
+
+### Dialogs, wizards and review workflows
+
+- Wizards use the shared frame (`.photo-collection-dialog` family) at one of two sizes, `--gmi-wizard-standard-*` or `--gmi-wizard-wide-*`. The height is fixed across all active steps; only the step body scrolls, and no step may change the frame size. Footer actions use `--gmi-control-footer`, with Avbryt and Tilbake to the left of the forward or final action.
+- Completion states (after the final confirmation has saved) use the compact completion frame on the same dialog: content-sized up to `--gmi-wizard-complete-*`, centred, body scrolling, one primary «Lukk» and at most one contextual action. State the outcome once.
+- Single-step dialogs are content-sized (confirmations 460 px, forms up to 620 px), use the 16 px dialog radius and tokens only, and use `GmiConfirmDialog` for confirmations.
+- A wizard does not stop on a notice-only screen: after a successful staging action that leaves nothing to decide on the current step, advance to the next step and announce the result.
+- When a review reopens over saved decisions, show what is already saved, with a text and icon cue, separately from new changes. Saved items default to keeping their saved state (for example «Behold uendret»). A choice equal to the saved explicit state is not a change: it is not counted, saved or listed as one. A saved automatic choice may still be confirmed deliberately as an explicit choice.
+
+### Wording
+
+- Counts use the singular for 1 through the shared helper (`src/lib/norwegianCount.mjs`); never «(r)», «(er)» or a hard-coded plural after a variable count. «n av m» agrees with m.
+- Format names in UI text match the export picker labels (for example «Skråfoto 2019 (standard)», «Norsk Vann AsBuilt 5.2»); internal profile keys never appear in UI text.
 
 ### Data Table
 
@@ -103,7 +121,7 @@ These rules apply to every module: shell, Validator, Rettinger, FOTO, Data Table
   2. **Expanded:** changes to shared UI components, application state or integrated workflows. Run the affected tests together with the relevant integration tests.
   3. **Full regression:** broad architectural changes, high-risk shared behaviour and pre-release verification. Run the complete relevant suites; do not automatically require both the full Node and full browser suites when the risk affects only one domain.
 - Never weaken assertions, remove tests or skip necessary safety checks merely to reduce execution time. Escalate to a higher level when targeted tests reveal regressions or the implementation scope expands.
-- For UI changes, scope browser and visual checks to the affected behavior. For consequential workflow or layout changes, use the existing browser harness and inspect screenshots at relevant sizes, including 1280×720 and 1366×768. Use a fresh production build for production-workflow tests; configure required harness variables and run shared-server browser tests serially. Use a free port and stop only processes you started.
+- For UI changes, scope browser and visual checks to the affected behavior. For consequential workflow or layout changes, use the existing browser harness and inspect screenshots at relevant sizes: 1280×720 and 1366×768 (Standard tier) and 1920×1080 and 2560×1440 CSS px (Large tier). Measure bounding boxes for overlap, footer reachability and wizard height constancy. Use a fresh production build for production-workflow tests; configure required harness variables and run shared-server browser tests serially. Use a free port and stop only processes you started.
 - Report passed, failed and skipped checks separately. Establish evidence before calling a failure pre-existing; historical counts are not an exemption. Do not equate skipped/private-corpus tests or synthetic automation with real-file/manual acceptance. Record blocked checks and remaining acceptance work. In substantive implementation completion reports, state the selected testing level, commands executed, results, suites deliberately omitted and residual risks.
 - Run `git diff --check`. Documentation-only work needs relevant content/link checks, not application builds.
 

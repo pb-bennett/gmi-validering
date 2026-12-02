@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowArcLeftIcon, ArrowArcRightIcon, ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, TableIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, TableIcon, TrashIcon, XIcon } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import {
@@ -10,7 +10,8 @@ import {
   gmiChangeSetTableScope, gmiObjectKey, gmiObjectFocusIntent, scopeToTableTab, summarizeGmiEditCounts, GMI_EDIT_TABLE_VIEWS,
 } from '@/lib/gmiEditView.mjs';
 import { isGmiHyperlinkTransferSet } from '@/lib/gmi-edit/index.mjs';
-import PhotoIconButton from '@/components/photos/PhotoIconButton';
+import PhotoIconButton, { usePhotoIconTooltip } from '@/components/photos/PhotoIconButton';
+import GmiHistoryButton from '@/components/GmiHistoryButton';
 import useGmiEditLayer from './useGmiEditLayer';
 import GmiObjectEditor from './GmiObjectEditor';
 import GmiChangeList from './GmiChangeList';
@@ -25,6 +26,16 @@ import GmiLayerFilters from './GmiLayerFilters';
 import './gmiEdit.css';
 
 export const GMI_EDIT_INSPECTOR_ROOT_ID = 'gmi-edit-inspector-root';
+
+// Unavailable stays focusable (aria-disabled) so the shared tooltip, not a native title, can explain why.
+function DownloadRevisedButton({ editable, onOpen }) {
+  const ref = useRef(null);
+  usePhotoIconTooltip(ref, editable ? '' : 'Filen kan ikke lastes ned som revidert GMI fordi den ikke kan rettes sikkert.', 'Last ned revidert GMI');
+  return <button ref={ref} type="button" className="gmi-primary-control gmi-focus-ring gmi-edit-download" aria-disabled={!editable || undefined}
+    onClick={(event) => { if (!editable) { event.preventDefault(); return; } onOpen(); }}>
+    <DownloadSimpleIcon size={16} aria-hidden="true" /> Last ned revidert GMI
+  </button>;
+}
 
 function tableFeatureId(layerId, target) {
   return `${scopeToTableTab(target.scope)}-${layerId}-${target.sourceIndex}`;
@@ -360,7 +371,7 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
   const movedLinks = view?.changeSets.findLast(isGmiHyperlinkTransferSet)?.transfers.length || 0;
   const discardAll = () => setPending({
     title: 'Forkaste alle rettinger?',
-    body: <p>Alle {view.changeSets.length} rettinger for laget fjernes{status?.unsaved ? ', og de er ikke lastet ned' : ''}.{movedLinks > 0 && ` Forkastingen omfatter ${movedLinks} ${movedLinks === 1 ? 'flyttet bildelenke' : 'flyttede bildelenker'}.`} Du kan angre forkastingen.</p>,
+    body: <p>{view.changeSets.length === 1 ? 'Rettingen' : `Alle ${view.changeSets.length} rettinger`} for laget fjernes{status?.unsaved ? ', og de er ikke lastet ned' : ''}.{movedLinks > 0 && ` Forkastingen omfatter ${movedLinks} ${movedLinks === 1 ? 'flyttet bildelenke' : 'flyttede bildelenker'}.`} Du kan angre forkastingen.</p>,
     confirmLabel: 'Forkast alle',
     run: () => {
       const result = gmiEditSessions.discardAll(view.handle);
@@ -422,16 +433,13 @@ export default function GmiEditWorkspace({ layerId, inspectorRoot = null, onExit
     </div>
     <footer className="gmi-edit-footer">
       <div className="gmi-edit-history">
-        <PhotoIconButton icon={ArrowArcLeftIcon} label="Angre siste retting" tooltip={view?.summary.canUndo ? historyLabel('Angre', undoOperation) : 'Ingenting å angre'}
+        <GmiHistoryButton direction="undo" label="Angre siste retting" tooltip={view?.summary.canUndo ? historyLabel('Angre', undoOperation) : 'Ingenting å angre'}
           unavailable={!editable || !view?.summary.canUndo} onClick={undo} />
-        <PhotoIconButton icon={ArrowArcRightIcon} label="Gjør om retting" tooltip={view?.summary.canRedo ? historyLabel('Gjør om', redoOperation) : 'Ingenting å gjøre om'}
+        <GmiHistoryButton direction="redo" label="Gjør om retting" tooltip={view?.summary.canRedo ? historyLabel('Gjør om', redoOperation) : 'Ingenting å gjøre om'}
           unavailable={!editable || !view?.summary.canRedo} onClick={redo} />
         {editable && view.changeSets.length > 0 && <button type="button" className="gmi-edit-link gmi-focus-ring" onClick={discardAll}>Forkast alle</button>}
       </div>
-      <button type="button" className="gmi-primary-control gmi-focus-ring gmi-edit-download" disabled={!editable} onClick={() => guard(() => setExportOpen(true))}
-        title={editable ? undefined : 'Filen kan ikke lastes ned som revidert GMI fordi den ikke kan rettes sikkert.'}>
-        <DownloadSimpleIcon size={16} aria-hidden="true" /> Last ned revidert GMI
-      </button>
+      <DownloadRevisedButton editable={editable} onOpen={() => guard(() => setExportOpen(true))} />
     </footer>
     {inspectorRoot && createPortal(batchInspector && view ? <GmiBatchInspector key={`batch:${formRevision}`} view={view} onDirtyChange={onBatchDirtyChange} registerReset={registerBatchReset}
       onClose={closeBatchInspector} onRequestClose={() => guard(closeBatchInspector)}

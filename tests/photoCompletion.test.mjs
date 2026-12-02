@@ -339,7 +339,8 @@ test('capture-time input: bulk needs a clock with seconds, and help follows the 
   assert.equal(composeCaptureTime({ date: '2026-05-12', time: '14:33:00' }).value.timezoneKnown, false, 'an unknown timezone stays unknown');
   assert.match(captureTimeHelp('gemini-legacy2019'), /Bare dato eksporteres ikke til Gemini VA/);
   assert.match(captureTimeHelp('asbuilt52'), /krever sekunder/);
-  assert.match(captureTimeHelp(), /Legacy og AsBuilt krever sekunder/);
+  // Batch 1 U7 (deliberate update): format names match the export picker labels.
+  assert.match(captureTimeHelp(), /Skråfoto 2019 \(standard\) og Norsk Vann AsBuilt 5\.2 krever sekunder/);
   const value = { iso: '2026-05-12T14:33', precision: 'minute' };
   assert.equal(hasPlaceholderSeconds(value, captureTimeFields(value.iso)), true);
 });

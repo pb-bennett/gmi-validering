@@ -141,5 +141,6 @@ test('layer card: compact Phosphor image icon, accessible name Åpne FOTO, match
   assert.doesNotMatch(card, /\bbildemodul\b/i);
   const popup = await read('components/photos/PhotoMapPopup.js');
   assert.match(popup, /<ImageIcon size=\{15\} weight="regular" aria-hidden="true" \/>Åpne i FOTO/);
-  assert.match(card, /bilder\{layer\.assetCount < layer\.photoCount/, 'counts and status line unchanged');
+  // Batch 1 U7 (deliberate update): the same counts, through the shared singular/plural helper.
+  assert.match(card, /plural\(layer\.assetCount \?\? layer\.photoCount, 'bilde', 'bilder'\)\}\{layer\.assetCount < layer\.photoCount/, 'counts and status line unchanged');
 });

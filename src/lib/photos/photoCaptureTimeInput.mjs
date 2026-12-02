@@ -29,7 +29,7 @@ export const hasPlaceholderSeconds = (value, fields) => value?.precision === 'mi
 // What a value without seconds means for the chosen delivery. Without a delivery the field stays general.
 export function captureTimeHelp(profile) {
   if (profile === 'gemini-legacy2019') return 'Uten klokkeslett lagres bare dato. Bare dato eksporteres ikke til Gemini VA.';
-  return profile ? 'Uten klokkeslett lagres bare dato. Denne leveransen krever sekunder.' : 'Uten klokkeslett lagres bare dato. Legacy og AsBuilt krever sekunder.';
+  return profile ? 'Uten klokkeslett lagres bare dato. Denne leveransen krever sekunder.' : 'Uten klokkeslett lagres bare dato. Skråfoto 2019 (standard) og Norsk Vann AsBuilt 5.2 krever sekunder.';
 }
 
 // Returns { ok, value } where value is the canonical normalized capture time, or { ok:false, error }.

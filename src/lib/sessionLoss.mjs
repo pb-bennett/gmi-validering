@@ -1,6 +1,6 @@
 // Roadmap D: what a reload, tab close or reset would lose. Nothing here is persisted (store.js keeps only settings and
 // UI preferences), so every loaded file counts (DD1); validator results and preferences are re-derived and do not.
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+import { plural } from './norwegianCount.mjs';
 
 /**
  * One consolidated answer for every guard. Inputs are counts from their existing owners:

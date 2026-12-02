@@ -62,7 +62,8 @@ test('G8 production: linked Tema review, ambiguity, explicit/stale consent, poin
       await t.test('exact replacement excludes disagreeing pairs and proposal changes invalidate approval', async () => {
         await select('Punkter', [0, 1]); await mode('Erstatt verdi'); await change(value, 'KUM');
         const matches = `${inspector}.querySelector('[aria-label="Eksisterende verdi som skal erstattes"]')`;
-        assert.match(await browser.evaluate(`${inspector}.innerText`), /1 objekter har ulike Tema-verdier/);
+        // Batch 1 U7 (deliberate update): singular for a count of 1.
+        assert.match(await browser.evaluate(`${inspector}.innerText`), /1 objekt har ulike Tema-verdier/);
         await change(matches, '0'); await preview();
         assert.equal(await browser.evaluate(`${inspector}.querySelector('[data-gmi-batch-changed]').dataset.gmiBatchChanged`), '1');
         assert.match(await browser.evaluate(`document.querySelector('[role=grid] [data-table-row="0"]').innerText`), /Sett verdi/);

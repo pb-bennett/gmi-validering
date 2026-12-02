@@ -95,7 +95,8 @@ test('slider drafts commit on release or keyboard completion, leaving the map fr
 
 test('floating control has bounded stacking and isolates map interactions', () => {
   assert.match(panel, /<PhotoIconButton\s+icon=\{PaletteIcon\}/);
-  assert.match(panel, /absolute! left-\[10px\] top-\[124px\] z-\[1200\]/);
+  // Batch 1 (deliberate update): the offset follows the map control token; Standard is still 80 + 36 + 8 = 124px.
+  assert.match(panel, /absolute! left-\[10px\] top-\[calc\(88px_\+_var\(--gmi-map-control\)\)\] z-\[1200\]/);
   assert.match(panel, /absolute right-4 top-26 z-\[1250\]/);
   assert.match(panel, /layer-highlight-panel gmi-elevated-surface/);
   assert.match(panel, /overflow-y-auto p-3/);
@@ -111,7 +112,7 @@ test('floating control has bounded stacking and isolates map interactions', () =
 });
 
 test('Lagmarkering trigger aligns with the left edge below zoom and ruler', () => {
-  assert.match(panel, /absolute! left-\[10px\] top-\[124px\] z-\[1200\]/);
+  assert.match(panel, /absolute! left-\[10px\] top-\[calc\(88px_\+_var\(--gmi-map-control\)\)\] z-\[1200\]/);
   assert.doesNotMatch(panel, /absolute right-\[14rem\] top-14/);
   assert.match(mapInner, /top: '80px',[\s\S]*?left: '10px'/);
   assert.match(mapInner, /<LayersControl[\s\S]*?position="topright"/);

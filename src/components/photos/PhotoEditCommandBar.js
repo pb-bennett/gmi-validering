@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeftIcon, ArrowUUpLeftIcon, ArrowUUpRightIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CrosshairIcon, CursorClickIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CrosshairIcon, CursorClickIcon } from '@phosphor-icons/react';
 import PhotoIconButton from './PhotoIconButton';
+import GmiHistoryButton from '@/components/GmiHistoryButton';
 import { photoPositionDistance } from '@/lib/photos/photoPositioning.mjs';
 import { isPhotoPosition } from '@/lib/photos/photoSpatial.mjs';
 import { normalizePhotoDirection } from '@/lib/photos/photoDirection.mjs';
@@ -83,10 +84,10 @@ export default function PhotoEditCommandBar({ photo, siblingCount = 1, changedCo
     <div role="toolbar" aria-label="Juster plassering og retning" className="photo-edit-command-row">
       <span className="photo-edit-status"><strong>Justerer</strong>{changedCount > 0 && <> · <span data-edit-count>{changedCount} endret</span></>}</span>
       <span className="photo-edit-history" role="group" aria-label="Endringshistorikk">
-      <PhotoIconButton icon={ArrowUUpLeftIcon} label="Angre" tooltip={canUndo ? 'Angre' : 'Angre – ingen endringer å angre'}
-        unavailable={!canUndo} keyshortcuts="Control+Z" onClick={onUndo} className="photo-edit-icon" />
-      <PhotoIconButton icon={ArrowUUpRightIcon} label="Gjør om" tooltip={canRedo ? 'Gjør om' : 'Gjør om – ingenting å gjøre om'}
-        unavailable={!canRedo} keyshortcuts="Control+Shift+Z Control+Y" onClick={onRedo} className="photo-edit-icon" />
+      <GmiHistoryButton direction="undo" tooltip={canUndo ? 'Angre' : 'Angre – ingen endringer å angre'}
+        unavailable={!canUndo} keyshortcuts="Control+Z" onClick={onUndo} />
+      <GmiHistoryButton direction="redo" tooltip={canRedo ? 'Gjør om' : 'Gjør om – ingenting å gjøre om'}
+        unavailable={!canRedo} keyshortcuts="Control+Shift+Z Control+Y" onClick={onRedo} />
       </span>
       <span className="photo-edit-commit-actions" role="group" aria-label="Lagre eller avslutt">
       {changedCount > 0 ? <>

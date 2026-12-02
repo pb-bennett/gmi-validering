@@ -89,8 +89,6 @@
 }
 
 /* Batch 3: scoped dialog navigation, using the existing teal and navy recipes. */
-.delivery-wizard .photo-import-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; height: 40px; border-radius: 8px; white-space: nowrap; }
-.delivery-wizard .photo-import-footer button:disabled { cursor: not-allowed; }
 .delivery-wizard .gmi-primary-control.delivery-final-action { background: var(--gmi-navy); border-color: var(--gmi-navy); color: var(--gmi-surface); }
 .delivery-wizard .gmi-primary-control.delivery-final-action:hover:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 82%, var(--gmi-ink)); opacity: 1; }
 .delivery-wizard .gmi-primary-control.delivery-final-action:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-navy) 64%, var(--gmi-ink)); }

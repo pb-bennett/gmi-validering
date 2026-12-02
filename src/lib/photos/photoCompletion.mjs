@@ -2,6 +2,7 @@ import { PHOTO_EXPORT_PROFILE_METADATA } from './export/photoExportRules.mjs';
 import { photoDirectionLabel } from './photoDirection.mjs';
 import { evidenceEligibility } from './photoEvidenceAdoption.mjs';
 import { planCaptureCompletion } from './photoCaptureCompletion.mjs';
+import { plural as counted } from '../norwegianCount.mjs';
 import { formatPhotoCaptureTime, photoDirectionEvidenceText, photoDirectionSourceLabel, photoMetadataOrigin, photoMetadataSourceLabel, photoSourceLabel } from './photoPresentation.mjs';
 
 // Presentation over photoExportReadiness. States come from readiness and every write goes through the session,
@@ -14,7 +15,6 @@ export const PHOTO_COMPLETION_TARGETS = Object.freeze([
 
 const REQUIREMENT_LABELS = Object.freeze({ required: 'Påkrevd', recommended: 'Anbefalt', optional: 'Valgfritt', omitted: 'Tas ikke med i denne leveransen' });
 
-const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 export const photoCount = (count) => counted(count, 'bilde', 'bilder');
 export const placementCount = (count) => counted(count, 'plassering', 'plasseringer');
 export const selectedPhotoCount = (count) => counted(count, 'valgt bilde', 'valgte bilder');

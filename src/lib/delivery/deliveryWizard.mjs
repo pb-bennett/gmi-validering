@@ -7,6 +7,7 @@ import { isGmiFieldEditReservedColumn } from '../gmi-edit/changeSet.mjs';
 import { activeGmiHyperlinkTransferSet, isGmiHyperlinkTransferSet } from '../gmi-edit/session.mjs';
 import { ADJUSTED_PHOTO_GMI_WARNING } from '../photos/photoPositionDeliveryPresentation.mjs';
 import { photoCount, placementCount } from '../photos/photoCompletion.mjs';
+import { plural } from '../norwegianCount.mjs';
 
 export const DELIVERY_CHOICES = Object.freeze([
   { mode: 'gmi-only', title: 'Kun GMI', text: 'Revidert GMI med feltrettinger fra Rettinger. Eksisterende bildelenker beholdes.' },
@@ -202,11 +203,10 @@ export function deliveryFieldCorrectionCount(plan) {
   return Array.isArray(changes) ? changes.filter((item) => !isGmiFieldEditReservedColumn(item.field)).length : summary.changedCells ?? 0;
 }
 export function deliverySummary({ plan, fieldCount = 0 }) {
-  const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
   const fields = deliveryFieldCorrectionCount(plan);
-  const corrections = plan.mode === 'split' ? fieldCount ? `${count(fieldCount, 'feltretting', 'feltrettinger')} utelates (uttrykkelig valgt)` : 'Ingen feltrettinger'
+  const corrections = plan.mode === 'split' ? fieldCount ? `${plural(fieldCount, 'feltretting', 'feltrettinger')} utelates (uttrykkelig valgt)` : 'Ingen feltrettinger'
     : plan.mode === 'photos-only' ? 'Ingen GMI-eksport; rettingene beholdes i Rettinger'
-      : fields ? `${count(fields, 'feltretting', 'feltrettinger')} tas med` : 'Ingen feltrettinger';
+      : fields ? `${plural(fields, 'feltretting', 'feltrettinger')} tas med` : 'Ingen feltrettinger';
   const counts = plan.counts, coordinated = ['combined', 'split'].includes(plan.mode);
   const kept = counts.retainedReferences;
   return [
@@ -215,17 +215,17 @@ export function deliverySummary({ plan, fieldCount = 0 }) {
     ['Bildelenker', plan.mode === 'photos-only' ? 'GMI endres ikke' : plan.status !== 'ready' ? 'Ingen endringer kan leveres før feilene er rettet'
       : !coordinated ? `${kept ?? 'Alle'} beholdes i GMI`
         : `${kept} beholdes i GMI · ${counts.transferredReferences} overføres til GML · ${counts.excludedReferences} fjernet (ikke med)`],
-    ['Bilder', plan.mode === 'gmi-only' ? 'Ingen bildefiler legges ved; eksisterende bildelenker beholdes' : count(counts.includedAssets, 'bilde i leveransen', 'bilder i leveransen')],
+    ['Bilder', plan.mode === 'gmi-only' ? 'Ingen bildefiler legges ved; eksisterende bildelenker beholdes' : plural(counts.includedAssets, 'bilde i leveransen', 'bilder i leveransen')],
     ...(coordinated ? [['Plasseringer', `${counts.gmiPlacements ?? 0} i GMI · ${counts.gmlPlacements} i GML`]] : []),
     // Batch 1B.3A: photographs (assets) and hyperlink references moved to another point object, counted apart.
     // Delt levering leaves out field corrections but always includes the moved links; the row says so.
     ...(counts.hyperlinkTransfers ? [['Flyttede bildelenker', plan.mode === 'photos-only'
-      ? [...(counts.hyperlinkTransferGmlAssets || !counts.hyperlinkTransferWithheldAssets ? [`${count(counts.hyperlinkTransferGmlAssets, 'bilde', 'bilder')} plassert på mottakerens GMI-posisjon i GML`] : []),
-        ...(counts.hyperlinkTransferWithheldAssets ? [`${count(counts.hyperlinkTransferWithheldAssets, 'bilde', 'bilder')} ikke tatt med (uplassert før flyttingen, ikke bekreftet)`] : [])].join(' · ')
-      : `${plan.mode === 'split' ? 'Inkluderes: ' : ''}${count(counts.hyperlinkTransferAssets, 'bilde', 'bilder')} · ${count(counts.movedReferences, 'bildereferanse', 'bildereferanser')} flyttet til et annet punktobjekt i GMI`]] : []),
-    ['GML', `${count(plan.counts.features, 'post', 'poster')} i GML`], ['Vedlegg', count(plan.counts.attachments, 'fil', 'filer')],
-    ...(counts.excludedOccurrences ? [['Ikke med', `${count(counts.excludedOccurrences, 'plassering', 'plasseringer')} valgt · ${count(counts.excludedEntirelyAssets, 'bilde', 'bilder')} helt ute · ${count(counts.partialAssets, 'bilde', 'bilder')} delvis med`]] : []),
-    ...(counts.notNeededAssets ? [['Ikke valgt', `${count(counts.notNeededAssets, 'bilde', 'bilder')} ikke valgt og ikke påkrevd av GMI`]] : []),
+      ? [...(counts.hyperlinkTransferGmlAssets || !counts.hyperlinkTransferWithheldAssets ? [`${plural(counts.hyperlinkTransferGmlAssets, 'bilde', 'bilder')} plassert på mottakerens GMI-posisjon i GML`] : []),
+        ...(counts.hyperlinkTransferWithheldAssets ? [`${plural(counts.hyperlinkTransferWithheldAssets, 'bilde', 'bilder')} ikke tatt med (uplassert før flyttingen, ikke bekreftet)`] : [])].join(' · ')
+      : `${plan.mode === 'split' ? 'Inkluderes: ' : ''}${plural(counts.hyperlinkTransferAssets, 'bilde', 'bilder')} · ${plural(counts.movedReferences, 'bildereferanse', 'bildereferanser')} flyttet til et annet punktobjekt i GMI`]] : []),
+    ['GML', `${plural(plan.counts.features, 'post', 'poster')} i GML`], ['Vedlegg', plural(plan.counts.attachments, 'fil', 'filer')],
+    ...(counts.excludedOccurrences ? [['Ikke med', `${plural(counts.excludedOccurrences, 'plassering', 'plasseringer')} valgt · ${plural(counts.excludedEntirelyAssets, 'bilde', 'bilder')} helt ute · ${plural(counts.partialAssets, 'bilde', 'bilder')} delvis med`]] : []),
+    ...(counts.notNeededAssets ? [['Ikke valgt', `${plural(counts.notNeededAssets, 'bilde', 'bilder')} ikke valgt og ikke påkrevd av GMI`]] : []),
     ...(counts.unresolvedOccurrences || counts.blockedOccurrences ? [['Krever gjennomgang', `${counts.unresolvedOccurrences} uavklarte · ${counts.blockedOccurrences} blokkerte plasseringer`]] : []),
     ['Filnavn', plan.filename],
   ];
@@ -253,10 +253,9 @@ export function deliveryExclusionLines(plan) {
 }
 /** Pakke: one compact line about the package (files, photos, GML records). */
 export function deliveryPackageFacts(plan) {
-  const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
-  return [count(deliveryContents(plan).length, 'fil', 'filer'),
-    ...(plan.counts.includedAssets > 0 ? [count(plan.counts.includedAssets, 'bilde', 'bilder')] : []),
-    ...(plan.photoPlan ? [`${count(plan.counts.features, 'post', 'poster')} i GML`] : [])];
+  return [plural(deliveryContents(plan).length, 'fil', 'filer'),
+    ...(plan.counts.includedAssets > 0 ? [plural(plan.counts.includedAssets, 'bilde', 'bilder')] : []),
+    ...(plan.photoPlan ? [`${plural(plan.counts.features, 'post', 'poster')} i GML`] : [])];
 }
 /**
  * Pakke: one status line pointing back to Kontroll. Notes are the «Bør

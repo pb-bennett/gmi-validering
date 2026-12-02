@@ -286,8 +286,13 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
           { disabled: 'true', tip: 'Bildene vises mens du redigerer' });
         assert.equal(await browser.evaluate(`${commandBar}.querySelector('[role=toolbar]').getAttribute('aria-label')`), 'Juster plassering og retning');
         assert.match(await browser.evaluate(`${commandBar}.innerText`), /Avslutt redigering/);
-        assert.deepEqual(await browser.evaluate(`Array.from(${commandBar}.querySelectorAll('.photo-edit-icon')).map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-disabled'), b.dataset.iconTooltip, b.getAttribute('aria-keyshortcuts')])`),
+        // Batch 1 (deliberate update, D7): the history controls are labelled GmiHistoryButtons, no longer .photo-edit-icon;
+        // names, aria-disabled, tooltips and shortcuts are unchanged.
+        assert.deepEqual(await browser.evaluate(`Array.from(${commandBar}.querySelectorAll('.gmi-history-button')).map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-disabled'), b.dataset.iconTooltip, b.getAttribute('aria-keyshortcuts')])`),
           [['Angre', 'true', 'Angre – ingen endringer å angre', 'Control+Z'], ['Gjør om', 'true', 'Gjør om – ingenting å gjøre om', 'Control+Shift+Z Control+Y']]);
+        assert.deepEqual(await browser.evaluate(`(() => { const row = ${commandBar}.querySelector('[role=toolbar]'), buttons = Array.from(row.querySelectorAll('button')).filter((b) => b.offsetParent);
+          return { text: Array.from(row.querySelectorAll('.gmi-history-button')).map((b) => b.innerText.trim()), heights: new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().height))).size }; })()`),
+          { text: ['Angre', 'Gjør om'], heights: 1 }, 'visible history labels; one height in the command row (tier values: sizeTiersUi)');
         // Unavailable controls stay focusable; a reason that differs from the name is exposed as a described tooltip.
         const undo = `${commandBar}.querySelector('[aria-label="Angre"]')`;
         await keyboardFocus(undo);
@@ -320,7 +325,7 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
         await openInspectorDetails();
         assert.match(await browser.evaluate(`${inspector}.innerText`), /Grunnlag\s+Endret – ikke lagret/);
         assert(await browser.evaluate(`Boolean(${row(ids.IMG_10)}.querySelector('.photo-workspace-changed'))`));
-        assert(!await browser.evaluate(`${commandBar}.querySelector('.photo-edit-icon').hasAttribute('aria-disabled')`), 'undo available');
+        assert(!await browser.evaluate(`${commandBar}.querySelector('.gmi-history-button').hasAttribute('aria-disabled')`), 'undo available');
         assert.equal(exceptions().length, 0);
       });
 

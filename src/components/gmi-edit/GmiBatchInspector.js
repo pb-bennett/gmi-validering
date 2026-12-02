@@ -17,6 +17,7 @@ import GmiSeverityIcon from './GmiSeverityIcon';
 import { Lexeme } from './GmiObjectEditor';
 import GmiSelectionProfile, { GmiCurrentFindingSplit } from './GmiSelectionProfile';
 import { buildGmiSelectionProfile, gmiSelectionNarrowing, gmiSelectionProfileSources, gmiProfileMixedColumns, gmiProfileDistributionText } from '@/lib/gmiSelectionProfile.mjs';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 const control = 'gmi-compact-button gmi-focus-ring border border-gmi-border-strong px-2 py-1';
 const primary = 'gmi-primary-control gmi-focus-ring gmi-batch-primary';
@@ -303,8 +304,8 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
         </option>)}
       </select></label>
       <p className="gmi-edit-muted">Bare helt like verdier erstattes. Mellomrom og store/små bokstaver teller med. · viser mellomrom.</p>
-      {matchValues?.blocked > 0 && <p className="gmi-edit-muted">{matchValues.blocked} objekter kan ikke leses som sikre kildeceller.</p>}
-      {matchValues?.ambiguous > 0 && <p className="gmi-edit-muted">{matchValues.ambiguous} objekter har ulike Tema-verdier og kan bare rettes med «Sett verdi».</p>}
+      {matchValues?.blocked > 0 && <p className="gmi-edit-muted">{plural(matchValues.blocked, 'objekt', 'objekter')} kan ikke leses som sikre kildeceller.</p>}
+      {matchValues?.ambiguous > 0 && <p className="gmi-edit-muted">{plural(matchValues.ambiguous, 'objekt', 'objekter')} har ulike Tema-verdier og kan bare rettes med «Sett verdi».</p>}
     </div>}
     {mode === 'clear' && <p className="gmi-edit-muted">Verdien fjernes bare fra objektene som kan endres. Allerede tomme verdier hoppes over.</p>}
     {problem && <p role="alert" className="gmi-edit-problem">{problem}</p>}
@@ -384,9 +385,9 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
       <GmiSelectionProfile profile={profile} disabled={busy} notice={profileNotice?.selection === selection ? profileNotice.text : null} onNarrow={narrowSelection} />
 
       {plan?.counts && !stale && <div className="gmi-batch-options">
-        <label className="gmi-edit-check gmi-batch-advanced"><input type="checkbox" checked={advanced} onChange={(event) => { setRisk(null); setReplace(false); setAdvanced(event.target.checked); setManual(new Set()); }} />Tillat manuelt utvalg utenfor Validatorens anbefaling</label>
+        <label className="gmi-edit-check gmi-batch-advanced"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={advanced} onChange={(event) => { setRisk(null); setReplace(false); setAdvanced(event.target.checked); setManual(new Set()); }} />Tillat manuelt utvalg utenfor Validatorens anbefaling</label>
         {advanced && <p className="gmi-manual-note"><HandPointingIcon size={14} weight="regular" aria-hidden="true" /><span>Bruk «Inkluder manuelt» per objekt i tabellen. Manuelle tillegg kan gi FEIL og krever egen godkjenning.</span></p>}
-        {conflicts > 0 && <label className="gmi-edit-check"><input type="checkbox" checked={replace} onChange={(event) => { setRisk(null); setReplace(event.target.checked); }} />Erstatt tidligere rettinger for {conflicts} valgte objekter</label>}
+        {conflicts > 0 && <label className="gmi-edit-check"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={replace} onChange={(event) => { setRisk(null); setReplace(event.target.checked); }} />Erstatt tidligere rettinger for {plural(conflicts, 'valgt objekt', 'valgte objekter')}</label>}
       </div>}
       {/* The full-control status gates approval and is never collapsed. */}
       {candidate?.ok && candidate.changeSet.cells.length > 0 && !stale && <div className="gmi-edit-muted" data-gmi-batch-dry-run role="status">

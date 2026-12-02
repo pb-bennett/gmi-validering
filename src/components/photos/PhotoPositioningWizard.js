@@ -1,5 +1,6 @@
 'use client';
 import { photoPositionDeliveryLines } from '@/lib/photos/photoPositionDeliveryPresentation.mjs';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 /* eslint-disable @next/next/no-img-element -- Reuses session-owned thumbnail URLs only. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -55,7 +56,6 @@ const draftErrors = {
   'hyperlink-transfer-active': PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT,
 };
 const errorText = (code) => draftErrors[code] || readErrors[code] || 'Bildene eller kilden er endret. Kontroller kilden på nytt.';
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 // How a staged source change is named, on its card (tag) and in Kontroll and the receipt.
 const opTag = (op) => op.kind === 'remove-gmi' ? 'Fjernes' : op.rebinding ? `Kobles til lag «${op.rebinding.filename}»` : op.recheck ? 'Kontrolleres på nytt' : 'Ny';
 const captureOptionText = (decision) => [decision?.complete && 'fullstendig', decision?.partial && 'ufullstendig eller kun dato', decision?.conflicts === 'gml' && 'avvik erstattes']
@@ -346,7 +346,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
     data-step={step} data-saved={done || undefined} onCancel={(event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); requestClose(); }}>
     <div className="photo-collection-frame">
       <header className="photo-collection-header"><div><h2 id="photo-positioning-title">Koble og posisjoner bilder</h2>
-        <p className="text-sm text-gmi-text-muted">{layer.name} · {assets.length} bilder{photos.length > assets.length ? ` · ${photos.length} plasseringer` : ''}</p></div>
+        <p className="text-sm text-gmi-text-muted">{layer.name} · {plural(assets.length, 'bilde', 'bilder')}{photos.length > assets.length ? ` · ${plural(photos.length, 'plassering', 'plasseringer')}` : ''}</p></div>
         <button type="button" className="gmi-focus-ring disabled:pointer-events-none disabled:opacity-50" aria-label={done ? 'Lukk kildekontroll' : 'Avbryt kildekontroll'} disabled={saving} onClick={requestClose}><XIcon size={22} aria-hidden="true" /></button>
       </header>
       <PhotoWizardSteps label="Steg i kildekontroll" steps={steps} current={done ? null : step} done={done}
@@ -359,8 +359,8 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
             <h4 className="photo-positioning-subheading">Kilder i fotolaget</h4>
             <div className="photo-source-inventory">
               <PhotoSourceOption as="section" value="exif" label="Fra EXIF-data i bildene"
-                hint={`${viableExif} bilder: Posisjon tilgjengelig · ${assets.length - viableExif - pendingExif} uten brukbar GPS`}>
-                {pendingExif > 0 && <p role="status">Leser GPS … {pendingExif} bilder. Nye posisjoner velges ikke automatisk.</p>}
+                hint={`${plural(viableExif, 'bilde', 'bilder')}: Posisjon tilgjengelig · ${assets.length - viableExif - pendingExif} uten brukbar GPS`}>
+                {pendingExif > 0 && <p role="status">Leser GPS … {plural(pendingExif, 'bilde', 'bilder')}. Nye posisjoner velges ikke automatisk.</p>}
               </PhotoSourceOption>
               {layer.spatialSources.map((source, index) => {
                 const op = opsBySource.get(source.id);

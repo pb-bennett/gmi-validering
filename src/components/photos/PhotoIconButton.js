@@ -12,6 +12,12 @@ export function usePhotoIconTooltip(ref, text, label, tone) {
   useEffect(() => { handle.current?.update({ text, label, tone }); }, [text, label, tone]);
 }
 
+// `size` is the Standard-tier icon size; the Large tier adds --gmi-icon-step (globals.css), so call sites keep one value.
+export const tieredIconStyle = (size) => {
+  const length = `calc(${size}px + var(--gmi-icon-step, 0px))`;
+  return { width: length, height: length };
+};
+
 // Every icon-only control in the FOTO workspace: aria-label, hover/focus tooltip, no native title.
 // Unavailable controls stay focusable (aria-disabled) so the tooltip can explain why; clicks are no-ops.
 export default function PhotoIconButton({ icon: Icon, label, tooltip = label, onClick, pressed, expanded, controls,
@@ -23,7 +29,7 @@ export default function PhotoIconButton({ icon: Icon, label, tooltip = label, on
     aria-disabled={unavailable || undefined} aria-keyshortcuts={keyshortcuts} data-icon-tooltip={tooltip}
     className={`photo-icon-button gmi-compact-button gmi-focus-ring${unavailable ? ' photo-icon-button-unavailable' : ''}${className ? ` ${className}` : ''}`}
     onClick={(event) => { if (unavailable) { event.preventDefault(); return; } onClick?.(event); }} {...rest}>
-    <Icon size={size} weight="regular" aria-hidden="true" />
+    <Icon size={size} weight="regular" aria-hidden="true" style={tieredIconStyle(size)} />
     {children}
   </button>;
 }

@@ -10,6 +10,7 @@ import { gmiPointPosition, reviewGmiPhotoSource } from './gmiPhotoSource.mjs';
 import { photoPositionDistance } from './photoPositioning.mjs';
 import { photoDeliveryOptions } from './photoDeliveryChoice.mjs';
 import { PHOTO_TRANSFER_POSITION_TEXT, photoTransferPositionConflict } from './photoHyperlinkTransferEligibility.mjs';
+import { plural } from '../norwegianCount.mjs';
 
 const collections = { point: 'points', line: 'lines' };
 const identifiers = ['AnleggsID', 'S_OBJID', 'PUNKT-NAVN', 'PUNKT-KODE'];
@@ -225,8 +226,8 @@ export function photoLinkReviewCandidate(model, row, target) {
   if (row.groups.some((group) => group.assetId && incoming.some((entry) => entry.assetId === group.assetId)))
     conflicts.push(issue('target-saved-same-photo', 'Samme bilde er allerede flyttet til denne mottakeren i Rettinger. Angre den lagrede flyttingen i Rettinger for å endre den.'));
   if (!target.tema) conflicts.push(issue('target-tema', 'Mottakerens Tema er uavklart. Kontroller Tema og S_FCODE i Validator.', false));
-  if (target.photoReferenceCount) conflicts.push(issue('target-existing-links', `Mottakeren har ${target.photoReferenceCount} eksisterende bildereferanse(r). De beholdes uendret.`, false));
-  if (incoming.length) conflicts.push(issue('target-saved-transfers', `Mottakeren har allerede ${incoming.length} lagret flytting(er) av bildelenker i Foreslått. De beholdes.`, false));
+  if (target.photoReferenceCount) conflicts.push(issue('target-existing-links', `Mottakeren har ${plural(target.photoReferenceCount, 'eksisterende bildereferanse', 'eksisterende bildereferanser')}. ${target.photoReferenceCount === 1 ? 'Den' : 'De'} beholdes uendret.`, false));
+  if (incoming.length) conflicts.push(issue('target-saved-transfers', `Mottakeren har allerede ${plural(incoming.length, 'lagret flytting', 'lagrede flyttinger')} av bildelenker i Foreslått. ${incoming.length === 1 ? 'Den' : 'De'} beholdes.`, false));
   return { target, distanceMetres: xyDistance(model.source, row, target), sameIdentifiers, reusedAssets,
     deltaZ: Number.isFinite(zSource) && Number.isFinite(zTarget) ? zTarget - zSource : null, conflicts };
 }

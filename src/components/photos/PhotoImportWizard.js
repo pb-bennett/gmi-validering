@@ -14,6 +14,7 @@ import PhotoImportReviewStep from './PhotoImportReviewStep';
 import PhotoImportCaptureTimeChoices from './PhotoImportCaptureTimeChoices';
 import PhotoGmlCaptureTimeChoices from './PhotoGmlCaptureTimeChoices';
 import PhotoWizardSteps from './PhotoWizardSteps';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 const STEP_LABELS = { photos: 'Bilder', placement: 'Plassering', review: 'Kontroll' };
 
@@ -81,11 +82,11 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
     <button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => folderRef.current.click()}><FolderOpenIcon size={22} aria-hidden="true" />Velg mappe</button>
   </div>;
   const toolbar = photos.length > 0 && <div className="photo-import-grid-toolbar">
-    <p>{photos.length} bilder · {session.batchSelectedIds.length} valgt for fjerning</p>
+    <p>{plural(photos.length, 'bilde', 'bilder')} · {session.batchSelectedIds.length} valgt for fjerning</p>
     <div className="flex flex-wrap gap-2"><button type="button" className="gmi-compact-button gmi-focus-ring" onClick={() => photoSession.selectAll()}>Velg alle</button>
     <button type="button" className="gmi-compact-button gmi-focus-ring" disabled={!session.batchSelectedIds.length} onClick={() => photoSession.clearSelection()}>Fjern valg</button>
     <button type="button" className="gmi-compact-button gmi-focus-ring" disabled={!session.batchSelectedIds.length} onClick={() => photoSession.removeSelected()}>Fjern valgte ({session.batchSelectedIds.length})</button></div>{acquisition}
-    {session.appendStatus && <p className="photo-append-summary text-sm">{session.appendStatus.newCount} nye bilder · {session.appendStatus.skippedIds.length} bilder finnes allerede · {session.appendStatus.appendableIds.length} legges til</p>}
+    {session.appendStatus && <p className="photo-append-summary text-sm">{plural(session.appendStatus.newCount, 'nytt bilde', 'nye bilder')} · {plural(session.appendStatus.skippedIds.length, 'bilde finnes', 'bilder finnes')} allerede · {session.appendStatus.appendableIds.length} legges til</p>}
     {session.lastImport?.rejectedNames.length > 0 && <details><summary>Avviste filer ({session.lastImport.rejectedNames.length})</summary>{session.lastImport.rejectedNames.join(', ')}</details>}
     {session.duplicateNames.length > 0 && <details><summary>Like filnavn ({session.duplicateNames.length})</summary>{session.duplicateNames.map((item) => <p key={item.filename}>{item.filename}</p>)}</details>}
   </div>;
@@ -129,7 +130,7 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
         </>}
       </div>}
       <footer className="photo-import-footer border-t border-gmi-border">
-        <div className="mr-auto text-sm" id="photo-import-status" role="status">{error || advance.reason || (preview ? `${preview.outcome.total} bilder · ${preview.outcome.placed} plassert · ${preview.outcome.unplaced} uten posisjon` : '')}</div>
+        <div className="mr-auto text-sm" id="photo-import-status" role="status">{error || advance.reason || (preview ? `${plural(preview.outcome.total, 'bilde', 'bilder')} · ${preview.outcome.placed} plassert · ${preview.outcome.unplaced} uten posisjon` : '')}</div>
         <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border px-3 py-2 text-gmi-text-muted" onClick={onClose}>Avbryt</button>
         {state.step !== 'photos' && <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface px-4 py-2" onClick={() => navigateBack(steps[steps.indexOf(state.step) - 1])}>Tilbake</button>}
         <button type="button" className={`gmi-primary-control gmi-focus-ring min-h-10 px-4${final ? ' photo-import-final' : ''}`} disabled={!advance.ok || (final && (!preview || (!target && !preview.outcome.total)))} aria-describedby="photo-import-status" onClick={() => {

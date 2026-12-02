@@ -8,6 +8,7 @@ import LayerTypeBadge from '../LayerTypeBadge';
 import GmiConfirmDialog from '../gmi-edit/GmiConfirmDialog';
 import useModalDialog from '../useModalDialog';
 import useStore from '@/lib/store';
+import { plural } from '@/lib/norwegianCount.mjs';
 
 function RenamePhotoLayerDialog({ layer, onClose }) {
   const [name, setName] = useState(layer.name);
@@ -54,7 +55,7 @@ export default function PhotoLayerCard({ layer, associated, onOpen }) {
         <span className="w-2 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5"><LayerTypeBadge layer={layer} /><span className="truncate text-xs font-medium" title={layer.name}>{layer.name}</span></div>
-          <p className="text-[10px] text-gmi-text-subtle">{layer.assetCount ?? layer.photoCount} bilder{layer.assetCount < layer.photoCount ? ` · ${layer.photoCount} plasseringer` : ''} · {layer.placedCount} plassert · {layer.unplacedCount} uplassert</p>
+          <p className="text-[10px] text-gmi-text-subtle">{plural(layer.assetCount ?? layer.photoCount, 'bilde', 'bilder')}{layer.assetCount < layer.photoCount ? ` · ${plural(layer.photoCount, 'plassering', 'plasseringer')}` : ''} · {layer.placedCount} plassert · {layer.unplacedCount} uplassert</p>
         </div>
         {/* Compact icon action like the other layer-card actions; the card's own label names the layer. */}
         <PhotoIconButton icon={ImageIcon} size={14} label="Åpne FOTO" data-photo-layer-open={layer.id}

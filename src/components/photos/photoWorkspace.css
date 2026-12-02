@@ -3,7 +3,7 @@
 /* Header: layer name, visibility, close, counts, tools/filter/sort. */
 .photo-workspace-header { flex-shrink: 0; padding: 8px 10px 8px; border-bottom: 1px solid #dce3ea; display: grid; gap: 6px; }
 /* A8.1: photo visibility moved to the shared map toolbar control, so the row is the title and the close control. */
-.photo-workspace-title-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 4px; }
+.photo-workspace-title-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--gmi-control); align-items: center; gap: 4px; }
 .photo-workspace-collection h1 { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gmi-navy); }
 .photo-workspace-counts { margin: 0; color: var(--gmi-text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .photo-workspace-unplaced-count { color: #8a5a00; }
@@ -12,14 +12,9 @@
 .photo-workspace-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .photo-workspace-toolbar-icons { display: inline-flex; align-items: center; gap: 4px; }
 
-/* Shared icon-only button and its tooltip (hover after a delay, focus immediately). */
-.photo-icon-button { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 999px; color: var(--gmi-text, #24364b); background: transparent; position: relative; }
-.photo-icon-button:hover:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
-.photo-icon-button:active:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-surface)); }
-.photo-icon-button-unavailable { opacity: .45; cursor: default; }
+/* The shared .photo-icon-button base and .photo-icon-tooltip live in globals.css: they are used app-wide. */
 .photo-toolbar-square { border-radius: 8px; border: 1px solid var(--gmi-border-strong); background: var(--gmi-surface); }
 .photo-filter-dot { position: absolute; right: 5px; top: 5px; width: 6px; height: 6px; border-radius: 999px; background: var(--gmi-interactive); }
-/* .photo-icon-tooltip lives in globals.css: layer cards use the same tooltip outside the workspace. */
 
 /* Verktøy menu. */
 .photo-tools-menu { position: relative; }

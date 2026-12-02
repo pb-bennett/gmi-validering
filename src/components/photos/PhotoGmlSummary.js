@@ -1,5 +1,7 @@
 'use client';
 
+import { plural } from '@/lib/norwegianCount.mjs';
+
 const errors = {
   'invalid-xml': 'GML-filen er ikke gyldig XML.',
   'unsupported-gml-profile': 'Filen må inneholde Skråfoto i Terrain-formatet fra 2019.',
@@ -23,7 +25,7 @@ export default function PhotoGmlSummary({ source, ledger, state = 'ready', error
           <summary className="cursor-pointer">Kildefil og detaljer</summary>
           <p className="break-all">{source.filename}</p>
           {source.issues.includes('terrain-envelope-fallback') && <p>Eldre Terrain GML: koordinatsystem fra samlingens avgrensning. Høyde og retning beholdes som kildedata.</p>}
-          <p>{ledger.unmatchedPhotoIds.length} bilder uten entydig GML-treff. {ledger.summary.invalidCount} GML-punkter uten brukbar geometri eller CRS.</p>
+          <p>{plural(ledger.unmatchedPhotoIds.length, 'bilde', 'bilder')} uten entydig GML-treff. {plural(ledger.summary.invalidCount, 'GML-punkt', 'GML-punkter')} uten brukbar geometri eller CRS.</p>
           <ul className="list-inside list-disc break-all">
             {ledger.matches.filter((match) => match.status !== 'matched').map((match) => <li key={match.entryId}>{source.entries.find((entry) => entry.id === match.entryId)?.raw.fotolink || 'Mangler bildereferanse'}: {match.status === 'ambiguous' ? 'Tvetydig referanse' : 'Ingen treff'} ({match.reason})</li>)}
             {source.entries.filter((entry) => entry.status !== 'viable').map((entry) => <li key={`invalid-${entry.id}`}>{entry.raw.fotolink || entry.id}: {entry.errorCode}</li>)}
