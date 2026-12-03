@@ -102,7 +102,9 @@ test('FOTO delivery intent: compact inspector toggle, direct-click planning, ind
       assert.equal(await pill('Kum 1'), 'Ikke');
       assert.equal(await pill('Kum 2'), 'GMI');
       assert.match(await browser.evaluate(`${section}.innerText`), /Bildefilen er fortsatt med via andre/);
-      assert.match(await browser.evaluate(`${option('excluded')}.title`), /Behold bildet i FOTO/);
+      // U10 (2026-12-03, deliberate update): the explanation is in the shared tooltip, not a native title.
+      assert.match(await browser.evaluate(`${option('excluded')}.dataset.iconTooltip`), /Behold bildet i FOTO/);
+      assert.equal(await browser.evaluate(`${option('excluded')}.getAttribute('title')`), null);
       assert.equal(await browser.evaluate('Boolean(document.querySelector(".photo-delivery-summary"))'), false);
       assert.match(await browser.evaluate('document.querySelector(".photo-delivery-counts").innerText'), /GML 0\b/);
       for (const [width, height] of [[1280, 720], [1366, 768]]) {

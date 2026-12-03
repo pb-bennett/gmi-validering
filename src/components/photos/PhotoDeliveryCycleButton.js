@@ -1,5 +1,6 @@
 'use client';
 
+import { TooltipButton } from './PhotoIconButton';
 import { PHOTO_DELIVERY_COLOURS } from '@/lib/photos/photoMarkerPresentation.mjs';
 import { photoDeliveryDestination, photoDeliveryStatusText, photoDeliveryToggleTarget, photoDeliveryUnavailableReason } from '@/lib/photos/photoDeliveryChoice.mjs';
 
@@ -10,9 +11,9 @@ export default function PhotoDeliveryCycleButton({ entry, label, onCycle }) {
   const action = target ? `Klikk for ${nextAction[target.key]}. Bare denne plasseringen endres. Bildet beholdes i FOTO.`
     : photoDeliveryUnavailableReason(entry);
   const description = `${label}: ${photoDeliveryStatusText(entry)}. ${action}`;
-  return <button type="button" className="photo-delivery-pill photo-delivery-row-button gmi-focus-ring"
+  return <TooltipButton className="photo-delivery-pill photo-delivery-row-button gmi-focus-ring"
     data-destination={destination} data-delivery-status={entry.status} aria-disabled={!target || undefined}
-    aria-label={description} title={description} onClick={(event) => { event.stopPropagation(); onCycle(entry.photoId); }}>
+    aria-label={description} onClick={(event) => { event.stopPropagation(); onCycle(entry.photoId); }}>
     {PHOTO_DELIVERY_COLOURS[destination].short}
-  </button>;
+  </TooltipButton>;
 }

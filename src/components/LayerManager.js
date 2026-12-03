@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import LayerPanel from './LayerPanel';
 import PhotoLayerCard from './photos/PhotoLayerCard';
 import LayerTypeBadge from './LayerTypeBadge';
-import { tieredIconStyle } from './photos/PhotoIconButton';
+import { TooltipButton, tieredIconStyle } from './photos/PhotoIconButton';
 import GeminiReferenceCard from './gemini-wfs/GeminiReferenceCard';
 import usePhotoSession from './photos/usePhotoSession';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
@@ -163,16 +163,10 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                   Eksternt WMS-lag
                 </p>
                 <div className="layer-card-actions">
-                <button
-                  type="button"
+                <TooltipButton
                   onClick={() => setIsWmsExpanded((prev) => !prev)}
                   aria-expanded={isWmsExpanded}
                   className="photo-icon-button layer-card-icon-button gmi-focus-ring"
-                  title={
-                    isWmsExpanded
-                      ? 'Skjul innstillinger'
-                      : 'Vis innstillinger'
-                  }
                   aria-label={
                     isWmsExpanded
                       ? 'Skjul innstillinger'
@@ -186,7 +180,7 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                     style={tieredIconStyle(14)}
                     className={`transition-transform ${isWmsExpanded ? 'rotate-180' : ''}`}
                   />
-                </button>
+                </TooltipButton>
                 </div>
               </div>
 

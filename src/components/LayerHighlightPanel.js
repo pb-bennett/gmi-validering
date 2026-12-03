@@ -9,7 +9,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
-import PhotoIconButton from './photos/PhotoIconButton';
+import PhotoIconButton, { TooltipButton } from './photos/PhotoIconButton';
 import useGeminiSession from './gemini-wfs/useGeminiSession';
 import useGeminiPresentation from './gemini-wfs/useGeminiPresentation';
 import { geminiMarkingActions } from '@/lib/gemini-wfs/geminiReferencePresentation.mjs';
@@ -79,37 +79,34 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {moveLayerUp && moveLayerDown && <>
-          <button
-            type="button"
+          <TooltipButton
             onClick={() => moveLayerUp(layerId)}
             disabled={index === 0}
             className="gmi-focus-ring rounded p-1 text-gmi-interactive hover:bg-gmi-surface-soft disabled:cursor-default disabled:opacity-40"
-            title="Flytt laget opp"
+            tooltip="Flytt laget opp"
             aria-label={`Flytt laget opp: ${layer.name}`}
           >
             <CaretUpIcon size={16} weight="regular" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
+          </TooltipButton>
+          <TooltipButton
             onClick={() => moveLayerDown(layerId)}
             disabled={index === layerCount - 1}
             className="gmi-focus-ring rounded p-1 text-gmi-interactive hover:bg-gmi-surface-soft disabled:cursor-default disabled:opacity-40"
-            title="Flytt laget ned"
+            tooltip="Flytt laget ned"
             aria-label={`Flytt laget ned: ${layer.name}`}
           >
             <CaretDownIcon size={16} weight="regular" aria-hidden="true" />
-          </button>
+          </TooltipButton>
           </>}
-          <button
-            type="button"
+          <TooltipButton
             onClick={() => resetStyle(layerId)}
             className="gmi-focus-ring rounded p-1 text-gmi-interactive hover:bg-gmi-surface-soft"
-            title="Nullstill lagmarkering"
+            tooltip="Nullstill lagmarkering"
             aria-label={`Nullstill lagmarkering for ${layer.name}`}
           >
             <ArrowCounterClockwiseIcon size={16} weight="regular" aria-hidden="true" />
             <span className="sr-only">Nullstill</span>
-          </button>
+          </TooltipButton>
         </div>
       </div>
 

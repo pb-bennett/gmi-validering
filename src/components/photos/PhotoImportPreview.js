@@ -6,6 +6,7 @@ import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { photoPreviewMessage } from '@/lib/photos/imagePreview.mjs';
 import { formatPhotoCaptureTime } from '@/lib/photos/photoPresentation.mjs';
 import PhotoImageViewer from './PhotoImageViewer';
+import PhotoIconButton from './PhotoIconButton';
 const formatSize = (size) => `${(size / 1024).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} kB`;
 export default function PhotoImportPreview({ photo, enableLargeView = true }) {
   const imageRef = useRef(null);
@@ -37,9 +38,9 @@ export default function PhotoImportPreview({ photo, enableLargeView = true }) {
         {photo && canInspect ? (
           <>
             <img ref={imageRef} alt={photo.originalFilename} decoding="async" onError={() => setInspectionFailed(true)} hidden={inspectionFailed} />
-            {enableLargeView && !inspectionFailed && <button type="button" className="photo-preview-open gmi-focus-ring" title="Vis stort" aria-label="Vis stort" onClick={() => {
+            {enableLargeView && !inspectionFailed && <PhotoIconButton icon={ArrowsOutIcon} size={20} label="Vis stort" className="photo-preview-open" onClick={() => {
               const src = imageRef.current?.getAttribute('src'); if (src) setLargeImageUrl(src);
-            }}><ArrowsOutIcon size={20} aria-hidden="true" /></button>}
+            }} />}
             {inspectionFailed && <p className="p-4 text-gmi-heading-sm text-gmi-text-muted">Originalbildet kunne ikke vises.</p>}
           </>
         ) : (

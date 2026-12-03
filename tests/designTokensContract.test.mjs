@@ -262,6 +262,91 @@ test('migrated modules use size tokens: no px font sizes or arbitrary text sizes
   assert.doesNotMatch(read('src/components/LayerManager.js'), /title="Juster opasitet/, 'no native title on the WMS opacity range');
 });
 
+// U10 closure (2026-12-03): icons, tooltips and status colours stay on the shared recipes. Every exemption is named.
+const SRC_ROOT = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const allFiles = (dir, pattern) => readdirSync(dir).flatMap((name) => {
+  const file = path.join(dir, name);
+  return statSync(file).isDirectory() ? allFiles(file, pattern) : pattern.test(name) ? [file] : [];
+});
+// Opening tag and text content of every <button> in a JSX source (attribute values may hold braces and quotes).
+const buttons = (source) => {
+  const found = [];
+  for (const match of source.matchAll(/<button\b/g)) {
+    let i = match.index + 7, depth = 0, quote = null;
+    for (; i < source.length; i++) {
+      const c = source[i];
+      if (quote) { if (c === quote && source[i - 1] !== '\\') quote = null; continue; }
+      if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (c === '>' && depth === 0) break;
+    }
+    const open = source.slice(match.index, i + 1);
+    const body = open.endsWith('/>') ? '' : source.slice(i + 1, source.indexOf('</button>', i));
+    const text = body.replace(/<[A-Z]\w*Icon\b[\s\S]*?\/>/g, '').replace(/<[^>]+>/g, '').replace(/\{[^{}]*\}/g, 'x').trim();
+    found.push({ open, iconOnly: !text, line: source.slice(0, match.index).split('\n').length });
+  }
+  return found;
+};
+
+test('U10: Phosphor icons only, no text glyphs, regular weight', () => {
+  for (const file of allFiles(SRC_ROOT, /\.(m?js|css)$/)) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /[▸▾▴▵►◄▼▲✕✖✗✓✔⚠]/u, `${file}: use a Phosphor icon, not a text glyph`);
+    assert.doesNotMatch(text, /from '(lucide-react|react-icons[^']*|@heroicons\/[^']*|@mui\/icons-material[^']*)'/, `${file}: one icon library`);
+    assert.doesNotMatch(text, /weight="(bold|fill|duotone|thin|light)"/, `${file}: Phosphor icons use weight="regular"`);
+  }
+});
+
+test('U10: icon-only, close and unavailable controls use the shared tooltip, not a native title', () => {
+  // Exempt: the 3D object popup (restored pre-styling file; no 3D overhaul), the per-row Data Table zoom cell (protected
+  // table; the shared tooltip would take the first Escape inside the table), the Data Table view modes and sortable
+  // headers (native disabled, pinned by the Rettinger suites), the filename copy control (title carries its copy status)
+  // and the Profilanalyse terrain refetch (compact surface).
+  const EXEMPT = new Map([
+    ['Tooltip3D.js', /title="Lukk"/],
+    ['LayerDataTable.js', /title="Zoom til"|title=\{mode\.description\}|title=\{isIdentity \?/],
+    ['FilenameCopyButton.js', /title=\{feedback \|\|/],
+    ['InclineAnalysisModal.js', /title="Hent terrengdata på nytt for valgt ledning"/],
+  ]);
+  for (const file of allFiles(SRC_ROOT, /\.js$/)) {
+    const source = readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /<(PhotoIconButton|TooltipButton|GmiHistoryButton)\b[^>]*?\stitle=/, `${file}: tooltip components take no native title`);
+    for (const button of buttons(source)) {
+      if (!/\stitle=/.test(button.open)) continue;
+      const closeControl = /aria-label=["'{`]*Lukk/.test(button.open);
+      const unavailable = /\s(disabled|aria-disabled)=/.test(button.open);
+      if (!button.iconOnly && !closeControl && !unavailable) continue;
+      if (EXEMPT.get(path.basename(file))?.test(button.open)) continue;
+      assert.fail(`${file}:${button.line}: use PhotoIconButton or TooltipButton instead of a native title`);
+    }
+  }
+  const tooltipButton = readRaw('src/components/photos/PhotoIconButton.js');
+  assert.match(tooltipButton, /export function TooltipButton\(/);
+  assert.match(tooltipButton, /usePhotoIconTooltip\(ref, text, label, tooltipTone\);/);
+});
+
+test('U10: module CSS carries no status hues; status colour comes from the validation palette', () => {
+  // A saturated red, orange, yellow or green literal in module CSS is a status colour outside --gmi-validation-*.
+  // globals.css defines the palette and is exempt. Information colours (GIS symbology, provenance, charts) live in JS.
+  const hsl = (hex) => {
+    let h = hex.slice(1);
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('');
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    const hue = d === 0 ? 0 : max === r ? 60 * (((g - b) / d + 6) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    return { hue, s };
+  };
+  for (const file of allFiles(SRC_ROOT, /\.css$/)) {
+    if (path.basename(file) === 'globals.css') continue;
+    for (const [hex] of readFileSync(file, 'utf8').matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+      const { hue, s } = hsl(hex);
+      assert(!(s > 0.2 && (hue < 170 || hue > 330)), `${file}: ${hex} is a status hue; use --gmi-validation-*`);
+    }
+  }
+});
+
 test('Testmodus moves into «Mer» when the pane is too narrow for it beside the view switcher', async () => {
   const { isTestModeInline, MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH } = await import('../src/lib/workspace/mapPanePresentation.mjs');
   assert.equal(MAP_TOOLBAR_TEST_MODE_INLINE_WIDTH, 1600);

@@ -788,7 +788,7 @@ function MeasureTool() {
           <button
             onClick={() => toggleMeasureMode(false)}
             className="gmi-compact-button gmi-focus-ring flex items-center gap-1 border border-gmi-border-strong bg-gmi-surface px-3 py-1 text-gmi-compact"
-            title="Lukk måleverktøy"
+            aria-label="Lukk måleverktøy"
           >
             <XIcon size={14} weight="regular" aria-hidden="true" /> Lukk
           </button>

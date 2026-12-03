@@ -492,7 +492,10 @@ layerTest('a selection narrows the work list, survives the trip, and a double-cl
   await typeDirection(browser, 200);
   await browser.waitFor(`${flowCount}.dataset.flowStaged === '2'`);
   assert.equal(await browser.evaluate(`${buttonIn(flowRow, 'Neste')}.getAttribute('aria-disabled')`), 'true');
-  assert.equal(await browser.evaluate(`${buttonIn(flowRow, 'Neste')}.title`), 'Ingen flere i listen');
+  // U10 (2026-12-03, deliberate update): the unavailable explanation moved from a native title to the shared tooltip
+  // (AGENTS.md: a disabled control that needs an explanation uses aria-disabled with the shared tooltip).
+  assert.equal(await browser.evaluate(`${buttonIn(flowRow, 'Neste')}.dataset.iconTooltip`), 'Ingen flere i listen');
+  assert.equal(await browser.evaluate(`${buttonIn(flowRow, 'Neste')}.getAttribute('title')`), null);
 
   await realClick(browser, buttonIn(commandBar, 'Lagre endringer'), 2);
   await browser.waitFor(hub);

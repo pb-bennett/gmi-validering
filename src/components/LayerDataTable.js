@@ -20,7 +20,7 @@ import {
   ArrowBendUpLeftIcon, ArrowCounterClockwiseIcon, ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, ListChecksIcon, MagnifyingGlassIcon, MagnifyingGlassPlusIcon,
   MinusCircleIcon, PencilSimpleIcon, PlusCircleIcon, TextColumnsIcon, XIcon,
 } from '@phosphor-icons/react';
-import PhotoIconButton from '@/components/photos/PhotoIconButton';
+import PhotoIconButton, { TooltipButton } from '@/components/photos/PhotoIconButton';
 import { normalizeTableSearchQuery, segmentTableSearchText, tableSearchScalarText } from '@/lib/tableSearch';
 import { deriveLayerTableRows } from '@/lib/layerTableRows.mjs';
 import { classifyLayerTableReveal } from '@/lib/layerTableReveal.mjs';
@@ -1104,14 +1104,13 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
           label={tableExpanded ? 'Mindre tabell' : 'Større tabell'} data-gmi-table-size={tableExpanded ? 'expanded' : 'normal'}
           tooltip={tableExpanded ? 'Mindre tabell: gi kartet og inspektøren mer plass igjen' : 'Større tabell: vis flere rader (kart og inspektør blir lavere)'}
           className="gmi-table-icon-button" onClick={() => useStore.setState({ gmiEditTableExpanded: !tableExpanded })} />}
-        <button
+        <TooltipButton
           onClick={closeLayerDataTable}
           className="gmi-compact-button gmi-focus-ring flex h-[19px] w-[26px] items-center justify-center text-gmi-text-muted hover:text-gmi-navy"
-          title="Lukk datatabell"
           aria-label="Lukk datatabell"
         >
           <XIcon size={12} weight="regular" aria-hidden="true" />
-        </button>
+        </TooltipButton>
       </div>
 
       {selectionUnavailable && <div data-gmi-selection-unavailable className="gmi-selection-bar" role="status">

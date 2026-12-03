@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
-import { photoLayerMapFit, resolvePhotoLocate } from '@/lib/photos/photoMapFeatures.mjs';
+import { photoLayerMapFit, photoOverlayPaddingFromBoxes, resolvePhotoLocate } from '@/lib/photos/photoMapFeatures.mjs';
 import { photoHyperlinkTransferPresentedPhotos } from '@/lib/photos/photoHyperlinkTransferScope.mjs';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 
@@ -79,21 +79,11 @@ function panClearOfOverlays(map, lat, lng) {
   map.panInside(location, photoOverlayPadding(map, map.latLngToContainerPoint(location)));
 }
 
-// A fit reserves both overlay bands. A selection pan only reserves the band containing the selected point.
+// Measures the map and the workspace overlays (command bar, «Bilder på kartet» card); the geometry is shared and tested.
 function photoOverlayPadding(map, point = null) {
   const container = map.getContainer();
-  const box = container.getBoundingClientRect();
   const workspace = container.closest('.photo-workspace-primary');
-  const bar = workspace?.querySelector('.photo-edit-command-bar')?.getBoundingClientRect();
-  const card = workspace?.querySelector('.photo-map-display-card')?.getBoundingClientRect();
-  const margin = point ? 60 : 32;
-  const x = box.left + (point?.x ?? 0), y = box.top + (point?.y ?? 0);
-  let top = bar && (!point || (x >= bar.left - 24 && x <= bar.right + 24)) ? Math.max(margin, Math.round(bar.bottom - box.top + (point ? 40 : 24))) : margin;
-  const landedY = Math.min(Math.max(y, box.top + top), box.bottom - margin);
-  let right = card && (!point || (landedY >= card.top - 24 && landedY <= card.bottom + 24)) ? Math.max(margin, Math.round(box.right - card.left + 24)) : margin;
-  // On narrow maps a pan can still clear an overlay even when the remaining band is too small for a bounds fit.
-  const minimumSpan = point ? 1 : 80;
-  if (box.height - top - margin < minimumSpan) top = margin;
-  if (box.width - right - margin < minimumSpan) right = margin;
-  return { paddingTopLeft: [margin, top], paddingBottomRight: [right, margin] };
+  return photoOverlayPaddingFromBoxes({ box: container.getBoundingClientRect(), point,
+    bar: workspace?.querySelector('.photo-edit-command-bar')?.getBoundingClientRect() || null,
+    card: workspace?.querySelector('.photo-map-display-card')?.getBoundingClientRect() || null });
 }

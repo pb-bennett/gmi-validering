@@ -55,11 +55,13 @@ test('shared working header and both Kontakt actions use the one page-owned moda
   assert.match(headerSource, /<InfoIcon\b/);
   assert.match(headerSource, /items-center justify-between gap-2/);
   assert.match(headerSource, /aria-label=\{`Om appen, versjon \$\{CURRENT_APP_VERSION\}`\}/);
-  assert.match(headerSource, /title=\{`Om appen, versjon \$\{CURRENT_APP_VERSION\}`\}/);
+  // U10 (2026-12-03, deliberate update): the icon-only trigger shows its name in the shared tooltip, not a native title.
+  assert.match(headerSource, /<TooltipButton\b/);
+  assert.doesNotMatch(headerSource, /\btitle=/);
   assert.match(headerSource, /text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy/);
   assert.match(headerSource, /gmi-focus-ring/);
   assert.doesNotMatch(headerSource, /Om appen · v\{CURRENT_APP_VERSION\}|text-gmi-interactive/);
-  assert.match(headerSource, /ref=\{appInfoTriggerRef\}/);
+  assert.match(headerSource, /buttonRef=\{appInfoTriggerRef\}/);
   assert.match(headerSource, /onClick=\{onOpenAppInfo\}/);
   assert.doesNotMatch(sidebarSource, /Om appen|<InfoIcon\b|appInfoTriggerRef/);
   assert.doesNotMatch(fieldValidationSidebarSource, /Om appen|appInfoTriggerRef/);

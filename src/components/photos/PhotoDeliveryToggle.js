@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckIcon } from '@phosphor-icons/react';
+import { TooltipButton } from './PhotoIconButton';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
 import { applyPhotoDeliveryChoice, photoDeliveryOptions } from '@/lib/photos/photoDeliveryChoice.mjs';
 
@@ -27,11 +28,11 @@ export default function PhotoDeliveryToggle({ entry, layerId, label, describedBy
       choose(next);
       event.currentTarget.querySelector(`[data-destination="${next.key}"]`)?.focus();
     }}>
-    {options.map((item) => <button key={item.key} type="button" role="radio" aria-checked={item.active} data-destination={item.key}
+    {options.map((item) => <TooltipButton key={item.key} role="radio" aria-checked={item.active} data-destination={item.key}
       aria-label={item.key === 'gmi' ? 'Beholdes i GMI' : item.key === 'gml' ? 'Tas med i GML' : entry.linked ? 'Ikke med i leveransen' : 'Ikke valgt for GML'}
-      aria-disabled={item.disabled || undefined} tabIndex={item.key === focusKey ? 0 : -1} title={item.reason || (item.key === 'excluded' ? 'Ikke med i leveransen. Behold bildet i FOTO-arbeidsområdet.' : item.key === 'gmi' ? 'Behold bildelenken i GMI' : 'Ta med plasseringen i GML')}
+      aria-disabled={item.disabled || undefined} tabIndex={item.key === focusKey ? 0 : -1} tooltip={item.reason || (item.key === 'excluded' ? 'Ikke med i leveransen. Behold bildet i FOTO-arbeidsområdet.' : item.key === 'gmi' ? 'Behold bildelenken i GMI' : 'Ta med plasseringen i GML')}
       className="photo-delivery-option gmi-focus-ring" onClick={() => choose(item)}>
       {item.active && <CheckIcon size={12} weight="regular" aria-hidden="true" />}{item.label}
-    </button>)}
+    </TooltipButton>)}
   </div>;
 }

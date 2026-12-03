@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { XIcon, FunnelIcon, ArrowsDownUpIcon, ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
-import PhotoIconButton from '@/components/photos/PhotoIconButton';
+import PhotoIconButton, { TooltipButton } from '@/components/photos/PhotoIconButton';
 import useStore from '@/lib/store';
 import { loadedGmiSources } from '@/lib/photos/loadedGmiSource.mjs';
 import { preparePhotoLinkReviewHandoff } from '@/lib/photos/photoHyperlinkReview.mjs';
@@ -533,12 +533,10 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                 )}
                 <div className="relative mb-2" data-validation-v2-controls>
                   <div className="flex items-center justify-end gap-1">
-                    <button
-                      type="button"
+                    <TooltipButton
                       aria-expanded={filterPanelOpen}
                       aria-controls="validation-v2-filter-panel"
                       aria-label={filterPanelOpen ? 'Lukk filtre' : 'Åpne filtre'}
-                      title={filterPanelOpen ? 'Lukk filtre' : 'Åpne filtre'}
                       onClick={() => {
                         setFilterPanelOpen((open) => !open);
                         setOpenMenu(null);
@@ -547,14 +545,12 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                     >
                       <FunnelIcon aria-hidden="true" size={16} weight="regular" />
                       {filtersActive && <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gmi-interactive" />}
-                    </button>
+                    </TooltipButton>
                     <div className="relative">
-                      <button
-                        type="button"
+                      <TooltipButton
                         aria-expanded={openMenu === 'sort'}
                         aria-controls="validation-v2-sort-menu"
                         aria-label={`Sorter: ${getValidationV2SortModeLabel(presentationState.sortMode)}`}
-                        title={`Sorter: ${getValidationV2SortModeLabel(presentationState.sortMode)}`}
                         onClick={() => {
                           setOpenMenu((menu) => menu === 'sort' ? null : 'sort');
                           setFilterPanelOpen(false);
@@ -562,7 +558,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                         className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] items-center justify-center"
                       >
                         <ArrowsDownUpIcon aria-hidden="true" size={16} weight="regular" />
-                      </button>
+                      </TooltipButton>
                       {openMenu === 'sort' && (
                         <div id="validation-v2-sort-menu" role="menu" className="gmi-elevated-surface absolute right-0 z-20 mt-1 min-w-52 rounded-lg p-1 shadow-lg">
                           {[
@@ -585,16 +581,14 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
+                    <TooltipButton
                       aria-label="Nullstill filter og sortering"
-                      title="Nullstill filter og sortering"
                       disabled={presentationStateIsDefault}
                       onClick={resetPresentation}
                       className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] items-center justify-center disabled:cursor-default disabled:opacity-40"
                     >
                       <ArrowCounterClockwiseIcon aria-hidden="true" size={16} weight="regular" />
-                    </button>
+                    </TooltipButton>
                   </div>
                   {filterPanelOpen && (
                     <div id="validation-v2-filter-panel" className="gmi-elevated-surface mt-1 rounded-lg p-1.5">

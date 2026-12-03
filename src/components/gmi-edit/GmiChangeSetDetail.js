@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowArcLeftIcon, ArrowSquareOutIcon, CheckCircleIcon, HandPointingIcon, TableIcon, XIcon } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
+import { TooltipButton } from '@/components/photos/PhotoIconButton';
 import { describeGmiObject, formatGmiChangeTime, gmiChangeSetCellViews, gmiHyperlinkTransferSummary, gmiSkipReasonLabel, summarizeGmiChangeSet } from '@/lib/gmiEditView.mjs';
 import { gmiBatchSkipSummary } from '@/lib/gmiBatchInspectorView.mjs';
 import { Lexeme } from './GmiObjectEditor';
@@ -47,9 +48,9 @@ export default function GmiChangeSetDetail({ layerId, changeSet, number, effecti
             title="Originalfilen er uendret. Endringen leveres først når du laster ned revidert GMI.">{downloadState === 'downloaded' ? 'Med i siste nedlasting' : 'I arbeidskopien · ikke lastet ned'}</span>
         </p>
       </div>
-      {onClose && <button type="button" className="gmi-compact-button gmi-focus-ring flex h-6 w-6 shrink-0 items-center justify-center text-gmi-text-muted" aria-label="Lukk detaljer" title="Lukk detaljer" onClick={onClose}>
+      {onClose && <TooltipButton className="gmi-compact-button gmi-focus-ring flex h-6 w-6 shrink-0 items-center justify-center text-gmi-text-muted" aria-label="Lukk detaljer" onClick={onClose}>
         <XIcon size={14} weight="regular" aria-hidden="true" />
-      </button>}
+      </TooltipButton>}
     </div>
     {manual.length > 0 && <div className="gmi-manual-note">
       <HandPointingIcon size={14} weight="regular" aria-hidden="true" />

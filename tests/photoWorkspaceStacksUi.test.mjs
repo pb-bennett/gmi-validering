@@ -169,28 +169,40 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
       await t.test('Pass 1C: command groups fit laptop/narrow maps; controls and selected photo stay reachable', async () => {
         await selectPhotoRow(browser, ids['stack-4.png']);
         await enterEditMode(browser);
-        await clickText(browser, 'Flytt til kartsenter', commandBar);
-        await browser.waitFor(`${editCount()} === 1`);
-        for (const [width, height] of [[1920,1080], [1366,768], [1280,720], [1024,620]]) {
-          await setViewport(width, height);
-          // Re-select requests the existing overlay-aware pan using the resized command bar.
-          await selectPhotoRow(browser, ids['stack-2.png']);
-          await selectPhotoRow(browser, ids['stack-4.png']);
-          await waitForStableEditTarget(browser);
-          const layout = await browser.evaluate(`(() => { const bar = ${commandBar}, b = bar.getBoundingClientRect(), map = document.querySelector('.leaflet-container').getBoundingClientRect();
-            const controls = Array.from(bar.querySelectorAll('button,input'));
-            return { width:b.width, height:b.height, inside:b.left>=map.left && b.right<=map.right && b.top>=map.top && b.bottom<=map.bottom,
-              overflow:bar.scrollWidth > bar.clientWidth, groups:bar.querySelectorAll('[role=group]').length,
-              reachable:controls.every(e => { const r=e.getBoundingClientRect(); return r.left>=b.left && r.right<=b.right && r.top>=b.top && r.bottom<=b.bottom && e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)); }) }; })()`);
-          assert(layout.inside && !layout.overflow && layout.reachable && layout.groups === 3 && layout.height <= 220, `${width}: ${JSON.stringify(layout)}`);
-          const selected = await elementCentre(browser, editTarget);
-          assert.equal(await hitAt(selected), ids['stack-4.png'], 'selected photo stays clear of overlays');
-          await screenshot(`pass1c-command-${width}`);
+        try {
+          await clickText(browser, 'Flytt til kartsenter', commandBar);
+          await browser.waitFor(`${editCount()} === 1`);
+          // 1280×720 is the minimum supported viewport: the three supported sizes carry the full layout contract, including
+          // the 220 px height limit. 1024×620 is below the minimum and is a resilience check only: the bar stays usable
+          // (inside the map, no horizontal overflow, three groups, every control reachable, at most half the map height)
+          // but may wrap to more rows, because the accepted equal-width «Angre»/«Gjør om» pair (V15) does not fit beside
+          // the status on its 248 px bar (U10 O4, operator decision 2026-12-03). The selected photo stays clear at every size.
+          for (const [width, height, supported] of [[1920,1080,true], [1366,768,true], [1280,720,true], [1024,620,false]]) {
+            await setViewport(width, height);
+            // Re-select requests the existing overlay-aware pan using the resized command bar.
+            await selectPhotoRow(browser, ids['stack-2.png']);
+            await selectPhotoRow(browser, ids['stack-4.png']);
+            await waitForStableEditTarget(browser);
+            const layout = await browser.evaluate(`(() => { const bar = ${commandBar}, b = bar.getBoundingClientRect(), map = document.querySelector('.leaflet-container').getBoundingClientRect();
+              const controls = Array.from(bar.querySelectorAll('button,input'));
+              return { width:b.width, height:b.height, mapHeight:map.height, inside:b.left>=map.left && b.right<=map.right && b.top>=map.top && b.bottom<=map.bottom,
+                overflow:bar.scrollWidth > bar.clientWidth, groups:bar.querySelectorAll('[role=group]').length,
+                reachable:controls.every(e => { const r=e.getBoundingClientRect(); return r.left>=b.left && r.right<=b.right && r.top>=b.top && r.bottom<=b.bottom && e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)); }) }; })()`);
+            assert(layout.inside && !layout.overflow && layout.reachable && layout.groups === 3, `${width}: ${JSON.stringify(layout)}`);
+            if (supported) assert(layout.height <= 220, `${width}: supported layout height ${JSON.stringify(layout)}`);
+            else assert(layout.height <= layout.mapHeight / 2, `${width}: below-minimum resilience ${JSON.stringify(layout)}`);
+            const selected = await elementCentre(browser, editTarget);
+            assert.equal(await hitAt(selected), ids['stack-4.png'], 'selected photo stays clear of overlays');
+            await screenshot(`pass1c-command-${width}`);
+          }
+          await clickText(browser, 'Angre', commandBar); await browser.waitFor(`${editCount()} === 0`);
+          await clickText(browser, 'Gjør om', commandBar); await browser.waitFor(`${editCount()} === 1`);
+        } finally {
+          // Leave the shared session in its starting state even when an assertion fails, so later subtests still run.
+          await setViewport(1920,1080);
+          if (await browser.evaluate(`Boolean(${commandBar}) && ${editCount()} > 0`)) await discardEdits(browser);
+          else if (await browser.evaluate(`Boolean(${commandBar})`)) { await clickText(browser, 'Avslutt redigering'); await browser.waitFor(`!${commandBar}`); }
         }
-        await clickText(browser, 'Angre', commandBar); await browser.waitFor(`${editCount()} === 0`);
-        await clickText(browser, 'Gjør om', commandBar); await browser.waitFor(`${editCount()} === 1`);
-        await discardEdits(browser);
-        await setViewport(1920,1080);
       });
 
       await t.test('Edit mode: each of six stacked occurrences is selectable from the list, on top and draggable', async () => {
@@ -238,6 +250,16 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
 
       await t.test('Edit mode: «Flytt med klikk» moves through other markers; Escape leaves the mode only', async () => {
         await selectPhotoRow(browser, ids['stack-3.png']);
+        await waitForStableEditTarget(browser);
+        // The target marker must be visible in the map, not hidden behind the inspector or a map overlay: the selection
+        // pan keeps only the selected photo in view. Zoom out with the map control until the marker is hit at its centre.
+        const soloMarker = `document.querySelector('.leaflet-photo-markers-pane [data-photo-id="${ids.solo1}"]')`;
+        for (let i = 0; i < 4 && await hitAt(await elementCentre(browser, soloMarker)) !== ids.solo1; i++) {
+          await browser.evaluate('document.querySelector(".leaflet-control-zoom-out").click()');
+          await browser.waitFor('!document.querySelector(".leaflet-zoom-anim")');
+          await waitForStableMap(browser);
+        }
+        assert.equal(await hitAt(await elementCentre(browser, soloMarker)), ids.solo1, 'the solo marker is a real click target before the mode starts');
         await clickText(browser, 'Flytt med klikk', commandBar);
         await browser.waitFor('document.querySelector(".leaflet-container").classList.contains("photo-edit-click-move")');
         await pressKey(browser, 'Escape', KEYS.Escape);
@@ -247,7 +269,7 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         await clickText(browser, 'Flytt med klikk', commandBar);
         assert.equal(await browser.evaluate(`Array.from(${commandBar}.querySelectorAll('button')).find((b) => b.innerText.includes('Flytt med klikk')).getAttribute('aria-pressed')`), 'true');
         // Target the solo photo's marker: the click goes through it to the map instead of selecting it.
-        const solo = await elementCentre(browser, `document.querySelector('.leaflet-photo-markers-pane [data-photo-id="${ids.solo1}"]')`);
+        const solo = await elementCentre(browser, soloMarker);
         await click(solo);
         await browser.waitFor(`${editCount()} === 1`);
         assert.equal(await activeId(), ids['stack-3.png'], 'the other marker did not take the selection');

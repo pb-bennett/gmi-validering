@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowClockwiseIcon, CaretDownIcon, CornersOutIcon, EyeIcon, EyeSlashIcon, PlugsIcon } from '@phosphor-icons/react';
 import LayerTypeBadge from '../LayerTypeBadge';
-import { tieredIconStyle } from '../photos/PhotoIconButton';
+import { TooltipButton, tieredIconStyle } from '../photos/PhotoIconButton';
 import GeminiFilterGroups from './GeminiFilterGroups';
 import useGeminiSession from './useGeminiSession';
 import useGeminiPresentation from './useGeminiPresentation';
@@ -23,7 +23,7 @@ const SIDE_NOUNS = { lines: 'ledninger', points: 'punkter' };
 // Secondary actions of the Gemini card: bordered, one row height equal to the card's icon actions
 // (--gmi-control-dense − 2px: 22px Standard, 26px Large) with matching 6px padding (V26, revised 2026-12-03).
 const GEMINI_ACTION = 'gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control-dense,24px)-2px)] items-center justify-center gap-1 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-1.5 font-medium leading-none disabled:cursor-not-allowed disabled:opacity-50';
-// Header icon actions share the layer-card footprint and centring (V01); they keep their native names and titles.
+// Header icon actions share the layer-card footprint and centring (V01) and the shared tooltip (no native title).
 const HEADER_ACTION = 'photo-icon-button layer-card-icon-button gmi-focus-ring disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function GeminiReferenceCard({ onOpenConnection }) {
@@ -73,16 +73,16 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
           {counts.lines} ledn. · {counts.points} punkt · {session.coverages.length} {session.coverages.length === 1 ? 'område' : 'områder'}
         </p>
         <div className="layer-card-actions">
-          <button type="button" onClick={() => geminiPresentation.requestZoom()} disabled={!bounds}
-            aria-label="Zoom til Gemini-referanse" title="Zoom til Gemini-referanse"
+          <TooltipButton onClick={() => geminiPresentation.requestZoom()} disabled={!bounds}
+            aria-label="Zoom til Gemini-referanse"
             className={HEADER_ACTION}>
             <CornersOutIcon size={14} weight="regular" aria-hidden="true" style={tieredIconStyle(14)} />
-          </button>
-          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls={detailsId}
-            aria-label={expanded ? 'Skjul detaljer for Gemini WFS' : 'Vis detaljer for Gemini WFS'} title={expanded ? 'Skjul detaljer' : 'Vis detaljer'}
+          </TooltipButton>
+          <TooltipButton onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls={detailsId}
+            aria-label={expanded ? 'Skjul detaljer for Gemini WFS' : 'Vis detaljer for Gemini WFS'}
             className={HEADER_ACTION}>
             <CaretDownIcon size={14} weight="regular" aria-hidden="true" style={tieredIconStyle(14)} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
-          </button>
+          </TooltipButton>
         </div>
       </div>
       {/* Status and errors stay visible while collapsed. */}
@@ -111,12 +111,12 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
             return <div key={side} className="flex items-center gap-2 py-0.5 text-gmi-compact">
               <span className="flex-1">{label}</span>
               <span className="text-gmi-caption tabular-nums text-gmi-text-subtle" aria-label={`${label}: ${counts[side]}`}>{counts[side]}</span>
-              <button type="button" onClick={() => geminiPresentation.setVisible(side, !visible)}
+              <TooltipButton onClick={() => geminiPresentation.setVisible(side, !visible)}
                 aria-label={`Vis ${label.toLowerCase()} fra Gemini WFS`} aria-pressed={visible}
-                title={`${visible ? 'Skjul' : 'Vis'} ${label.toLowerCase()} fra Gemini WFS`}
+                tooltip={`${visible ? 'Skjul' : 'Vis'} ${label.toLowerCase()} fra Gemini WFS`}
                 className="gmi-focus-ring rounded-lg p-1 text-gmi-text-muted hover:bg-gmi-surface-soft hover:text-gmi-navy">
                 <Icon size={14} weight="regular" aria-hidden="true" />
-              </button>
+              </TooltipButton>
             </div>;
           })}
         </div>

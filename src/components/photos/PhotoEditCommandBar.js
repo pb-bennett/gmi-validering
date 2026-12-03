@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CrosshairIcon, CursorClickIcon } from '@phosphor-icons/react';
-import PhotoIconButton from './PhotoIconButton';
+import PhotoIconButton, { TooltipButton } from './PhotoIconButton';
 import GmiHistoryButton from '@/components/GmiHistoryButton';
 import { photoPositionDistance } from '@/lib/photos/photoPositioning.mjs';
 import { isPhotoPosition } from '@/lib/photos/photoSpatial.mjs';
@@ -60,8 +60,8 @@ function PhotoEditFlowRow({ progress, onSelect, onReturn }) {
     <span className="photo-edit-flow-actions">
       <PhotoIconButton icon={CaretLeftIcon} label="Forrige bilde" tooltip={previousId ? 'Forrige bilde' : 'Forrige bilde – dette er det første'} unavailable={!previousId}
         onClick={() => onSelect(previousId)} className="photo-edit-icon" />
-      <button type="button" aria-disabled={!nextId || undefined} title={nextId ? undefined : 'Ingen flere i listen'} className={`${textButton} border-gmi-border-strong bg-gmi-surface${nextId ? '' : ' photo-edit-button-unavailable'}`}
-        onClick={() => { if (nextId) onSelect(nextId); }}>Neste<CaretRightIcon size={14} weight="regular" aria-hidden="true" /></button>
+      <TooltipButton aria-disabled={!nextId || undefined} tooltip={nextId ? '' : 'Ingen flere i listen'} className={`${textButton} border-gmi-border-strong bg-gmi-surface${nextId ? '' : ' photo-edit-button-unavailable'}`}
+        onClick={() => { if (nextId) onSelect(nextId); }}>Neste<CaretRightIcon size={14} weight="regular" aria-hidden="true" /></TooltipButton>
       <button type="button" aria-label="Tilbake til opplysninger" className={`${textButton} border-gmi-border-strong bg-gmi-surface`} onClick={onReturn}>
         <ArrowLeftIcon size={14} weight="regular" aria-hidden="true" />Tilbake<span className="photo-edit-long">&nbsp;til opplysninger</span></button>
     </span>
