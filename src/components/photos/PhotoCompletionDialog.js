@@ -115,7 +115,7 @@ export default function PhotoCompletionDialog({ layer, photos, config, onConfigC
             <p role="status">{message || returnNote || (reading ? photoReadingNote(reading) : '')}</p>
           </div>
           {!fromExport && <button type="button" className={photoSourceButton} onClick={onOpenExport}>Gå til eksport</button>}
-          <button type="button" className="gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4" onClick={onClose}>{fromExport ? 'Tilbake til eksport' : 'Lukk'}</button>
+          <button type="button" className="gmi-primary-control gmi-focus-ring min-h-[var(--gmi-control-footer,40px)] px-4" onClick={onClose}>{fromExport ? 'Tilbake til eksport' : 'Lukk'}</button>
         </footer>
       </div>
     </dialog>

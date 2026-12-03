@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { getFallbackLayerHighlightColor, getLayerHighlightStyle } from '../src/lib/map/layerHighlight.mjs';
+import { withoutSizeTokenFallbacks } from './helpers/sizeTokenFallbacks.mjs';
 
-const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+// Size tokens carry literal Standard fallbacks (2026-12-03); these contracts compare the source without them.
+const read = async (path) => withoutSizeTokenFallbacks(await readFile(new URL(path, import.meta.url), 'utf8'));
 const [panel, mapView, layerPanel, layerManager, mapInner, styles] = await Promise.all([
   read('../src/components/LayerHighlightPanel.js'),
   read('../src/components/MapView.js'),
@@ -46,7 +48,7 @@ test('panel controls target each layer and share the sidebar enable state', () =
 
 test('sidebar rows show each stored layer colour with a stable fallback and existing controls', () => {
   assert.match(layerPanel, /getLayerHighlightStyle\(layer, layerId\)\.color/);
-  assert.match(layerPanel, /className="h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong"/);
+  assert.match(layerPanel, /className="layer-card-swatch h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong"/);
   assert.match(layerPanel, /style=\{\{ backgroundColor: layerColor \}\}/);
   assert.match(layerPanel, /title=\{`Markeringsfarge: \$\{layerColor\}`\}/);
   assert.match(layerPanel, /<input[\s\S]*?checked=\{layer\.visible\}/);

@@ -212,7 +212,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
       onClick={onClose}
     >
       <div
-        className="gmi-elevated-surface rounded-2xl max-w-md w-full mx-4 flex max-h-[calc(100dvh-2rem)] flex-col"
+        className="gmi-elevated-surface rounded-2xl w-[min(calc(100vw-2rem),620px)] flex max-h-[calc(100dvh-2rem)] flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -344,7 +344,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                   htmlFor="wms-layers"
                   className="block text-gmi-heading-sm font-medium text-gmi-text mb-1"
                 >
-                  WMS Lag (påkrevd)
+                  WMS-lag (valgfritt)
                 </label>
                 <input
                   type="text"
@@ -356,15 +356,15 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                   className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm"
                 />
                 <p className="mt-1 text-gmi-compact text-gmi-text-subtle">
-                  Kommaseparert liste over lag. Bruk knappen under for
-                  å hente lagliste.
+                  Kommaseparert liste over lag. Står feltet tomt, brukes alle
+                  lagene tjenesten tilbyr.
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleFetchLayers}
                     disabled={isFetchingLayers}
-                    className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-3 py-1.5 text-gmi-compact font-medium disabled:opacity-60"
+                    className="gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-3 text-gmi-compact font-medium disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isFetchingLayers
                       ? 'Henter lag...'
@@ -427,7 +427,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                 type="button"
                 onClick={handleRemoveWms}
                 data-validation-tone="error"
-                className="gmi-compact-button gmi-focus-ring px-3 py-2 text-gmi-heading-sm text-[color:var(--validation-text)] hover:bg-[color:var(--validation-bg)]"
+                className="gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center whitespace-nowrap px-3 text-gmi-heading-sm text-[color:var(--validation-text)] hover:bg-[color:var(--validation-bg)]"
               >
                 Fjern WMS
               </button>
@@ -438,7 +438,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="gmi-elevated-surface gmi-compact-button gmi-focus-ring px-4 py-2 text-gmi-heading-sm"
+                className="gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-4 text-gmi-heading-sm font-medium"
               >
                 Avbryt
               </button>
@@ -446,7 +446,7 @@ export default function WmsLayerModal({ isOpen, onClose }) {
                 type="submit"
                 disabled={isLoading}
                 aria-busy={isLoading}
-                className="gmi-primary-control gmi-focus-ring flex items-center gap-2 px-4 py-2 text-gmi-heading-sm"
+                className="gmi-primary-control gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap px-4 text-gmi-heading-sm"
               >
                 {isLoading && (
                   <CircleNotchIcon size={16} weight="regular" aria-hidden="true" className="motion-safe:animate-spin" />

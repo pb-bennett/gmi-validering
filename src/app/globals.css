@@ -38,10 +38,12 @@
 /* Intermediate, session-only Bilder shell. Both panes retain their own scroll. */
 /* Wizard frames (D5): the wide frame by default (import, completion hub); positioning and delivery/export use the
    standard frame. The height is fixed across every active step; only the step body scrolls. */
+/* Fail closed (2026-12-03): every frame and panel dimension carries a literal Standard fallback, so a token that does
+   not resolve can never leave a dialog or docked panel content-sized (auto width on a fixed dialog fills the viewport). */
 .photo-collection-dialog {
-  width: var(--gmi-wizard-wide-width);
+  width: var(--gmi-wizard-wide-width, min(1440px, 100vw - 32px));
   max-width: none;
-  height: var(--gmi-wizard-wide-height);
+  height: var(--gmi-wizard-wide-height, min(900px, 100dvh - 32px));
   max-height: none;
   margin: auto;
   padding: 0;
@@ -49,72 +51,88 @@
   border: 1px solid var(--gmi-border-strong);
   border-radius: 1rem;
 }
-.photo-collection-dialog.photo-positioning-wizard, .photo-collection-dialog.photo-export-wizard { width: var(--gmi-wizard-standard-width); height: var(--gmi-wizard-standard-height); }
+.photo-collection-dialog.photo-positioning-wizard, .photo-collection-dialog.photo-export-wizard { width: var(--gmi-wizard-standard-width, min(1120px, 100vw - 32px)); height: var(--gmi-wizard-standard-height, min(800px, 100dvh - 32px)); }
 /* Completion state (D6): after the final save the same dialog shrinks to a compact, centred, content-sized frame;
    only the body scrolls. Positioning marks it with data-saved, the hyperlink review with data-receipt. */
-.photo-collection-dialog.photo-collection-dialog[data-saved], .photo-link-review.photo-link-review[data-receipt] { width: var(--gmi-wizard-complete-width); height: fit-content; max-height: var(--gmi-wizard-complete-max-height); }
-.photo-collection-dialog[data-saved] .photo-collection-frame { height: auto; max-height: var(--gmi-wizard-complete-max-height); }
+.photo-collection-dialog.photo-collection-dialog[data-saved], .photo-link-review.photo-link-review[data-receipt] { width: var(--gmi-wizard-complete-width, min(560px, 100vw - 32px)); min-width: 0; height: fit-content; min-height: 0; max-height: var(--gmi-wizard-complete-max-height, min(640px, 100dvh - 64px)); }
+.photo-collection-dialog[data-saved] .photo-collection-frame { height: auto; max-height: var(--gmi-wizard-complete-max-height, min(640px, 100dvh - 64px)); }
 .photo-collection-dialog::backdrop { background: rgb(2 6 24 / 60%); backdrop-filter: blur(3px); }
 .photo-collection-frame { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .photo-import-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1rem; flex: none; }
-/* One wizard footer action height (--gmi-control-footer, 40px Standard); replaces three identical per-wizard rules. */
-:is(.delivery-wizard, .photo-positioning-wizard, .photo-import-wizard, .photo-completion-dialog) .photo-import-footer button, .photo-link-review > footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--gmi-control-footer); min-height: var(--gmi-control-footer); border-radius: 8px; white-space: nowrap; }
+/* One wizard footer action height (--gmi-control-footer, 40px Standard) for every action in all five wizards and the
+   completion hub, enabled or disabled, primary or secondary: one row, icon and label centred on one line, width from
+   the label. Fixed height and padding win over call-site min-h/py utilities, so a footer never mixes heights. */
+:is(.delivery-wizard, .photo-positioning-wizard, .photo-import-wizard, .photo-completion-dialog) .photo-import-footer button, .photo-link-review > footer button { display: inline-flex; flex: none; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; width: auto; height: var(--gmi-control-footer, 40px); min-height: var(--gmi-control-footer, 40px); padding-block: 0; padding-inline: 16px; border-radius: 8px; line-height: 1.2; white-space: nowrap; }
+:is(.delivery-wizard, .photo-positioning-wizard, .photo-import-wizard, .photo-completion-dialog) .photo-import-footer button > svg, .photo-link-review > footer button > svg { display: block; flex: none; width: var(--gmi-icon, 16px); height: var(--gmi-icon, 16px); }
 :is(.delivery-wizard, .photo-positioning-wizard, .photo-completion-dialog) .photo-import-footer button:disabled, .photo-link-review > footer button:disabled { cursor: not-allowed; }
 .photo-batch-toggle { position: absolute; top: 0.375rem; right: 0.375rem; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gmi-surface); box-shadow: 0 1px 4px rgb(2 6 24 / 20%); }
 .photo-batch-circle { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 2px solid var(--gmi-text-subtle); border-radius: 50%; }
 .photo-batch-toggle[aria-pressed='true'] .photo-batch-circle { border-color: var(--gmi-interactive); }
 .photo-batch-toggle[aria-pressed='true'] .photo-batch-circle span { width: 12px; height: 12px; background: var(--gmi-interactive); border-radius: 50%; }
-.layer-type-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 1.125rem; border: 1px solid var(--gmi-border-strong); border-radius: 0.25rem; background: var(--gmi-surface-soft); color: var(--gmi-text-muted); font-size: var(--gmi-font-caption); font-weight: 700; letter-spacing: 0.025em; }
+.layer-type-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 1.125rem; border: 1px solid var(--gmi-border-strong); border-radius: 0.25rem; background: var(--gmi-surface-soft); color: var(--gmi-text-muted); font-size: var(--gmi-font-caption, 11px); font-weight: 700; letter-spacing: 0.025em; }
 .layer-type-badge-photo { background: var(--gmi-cyan-soft); border-color: var(--gmi-interactive); color: var(--gmi-interactive); }
 .layer-type-badge-wfs { background: #eef0fb; border-color: #4338ca; color: #3730a3; }
 /* Shared icon-only button (PhotoIconButton) and its tooltip; used app-wide, so the base lives here, before the
    recipes below that refine it. Standard is 32px (--gmi-control). */
-.photo-icon-button { display: inline-grid; place-items: center; width: var(--gmi-control); height: var(--gmi-control); padding: 0; border-radius: 999px; color: var(--gmi-text, #24364b); background: transparent; position: relative; }
+.photo-icon-button { display: inline-grid; place-items: center; place-content: center; box-sizing: border-box; width: var(--gmi-control, 32px); height: var(--gmi-control, 32px); padding: 0; border-radius: 999px; color: var(--gmi-text, #24364b); background: transparent; position: relative; }
 .photo-icon-button:hover:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button:active:not(:disabled):not(.photo-icon-button-unavailable):not([aria-pressed='true']) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-surface)); }
+.photo-icon-button > svg { display: block; flex: none; margin: auto; }
 .photo-icon-button-unavailable { opacity: .45; cursor: default; }
 /* Labelled history controls (D7): visible «Angre» / «Gjør om» secondary buttons; never icon-only. */
-.gmi-history-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: var(--gmi-control-compact); padding: 0 8px; border: 1px solid var(--gmi-border-strong); background: var(--gmi-surface); font-size: var(--gmi-font-compact); font-weight: 500; line-height: 1; white-space: nowrap; }
-.gmi-history-button svg { flex: none; width: var(--gmi-icon-dense); height: var(--gmi-icon-dense); }
+.gmi-history-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: calc(4.6em + var(--gmi-icon-dense, 14px) + 22px); height: var(--gmi-control-compact, 28px); padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-compact, 12px); font-weight: 500; line-height: 1; white-space: nowrap; }
+/* The pair is one control group: identical width and height whatever the label (V15, 2026-12-03). */
+.gmi-history-button svg { display: block; flex: none; width: var(--gmi-icon-dense, 14px); height: var(--gmi-icon-dense, 14px); }
+/* V01 (2026-12-03): one layer-card header for GMI/SOSI, FOTO and Gemini WFS cards. The layer name has the whole first
+   row; the metadata line and the actions share the second, so actions never squeeze the name. */
+.layer-card-header { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'toggle swatch title title' '. . meta actions'; align-items: center; column-gap: 8px; row-gap: 2px; padding: 8px; }
+.layer-card-header > .layer-card-toggle { grid-area: toggle; }
+.layer-card-header > .layer-card-swatch { grid-area: swatch; }
+.layer-card-header > .layer-card-title { grid-area: title; min-width: 0; }
+.layer-card-header > .layer-card-meta { grid-area: meta; min-width: 0; overflow-wrap: anywhere; }
+.layer-card-header > .layer-card-actions { grid-area: actions; display: flex; align-items: center; justify-self: end; gap: 4px; }
 /* Compact icon-only action inside layer-card headers; same footprint as the existing p-1 icon buttons (22px Standard). */
 /* One muted grey for both layer-card action rows (header and Analyse); hover is navy. */
-.photo-icon-button.layer-card-icon-button { width: calc(var(--gmi-control-dense) - 2px); height: calc(var(--gmi-control-dense) - 2px); border-radius: 0.5rem; color: var(--gmi-text-muted); }
+.photo-icon-button.layer-card-icon-button { width: calc(var(--gmi-control-dense, 24px) - 2px); height: calc(var(--gmi-control-dense, 24px) - 2px); border-radius: 0.5rem; color: var(--gmi-text-muted); }
 .photo-icon-button.layer-card-icon-button:hover:not(.photo-icon-button-unavailable) { color: var(--gmi-navy); }
 /* «Fjern lag» keeps the destructive red on hover only (DA2a); at rest it matches its neighbours. */
 .photo-icon-button.layer-card-icon-button.layer-card-icon-button-destructive:hover:not(.photo-icon-button-unavailable) { background: var(--gmi-validation-error-bg); color: var(--gmi-validation-error-text); }
 .photo-icon-button.layer-card-icon-button.gmi-selected-control { background: var(--gmi-border); color: var(--gmi-navy); }
 .photo-icon-button.layer-card-icon-button.gmi-selected-control:hover:not(.photo-icon-button-unavailable) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-border)); }
 /* Workspace exits share Validator's compact 32px X footprint. */
-.photo-icon-button.gmi-workspace-close { width: var(--gmi-control); height: var(--gmi-control); padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gmi-text-muted); }
+/* V10 (2026-12-03): a module's close control stays at the top right of its header, beside a title of any length;
+   the header grids give it its own auto column, so it never wraps under the title or moves with the content. */
+.photo-icon-button.gmi-workspace-close { flex: none; align-self: start; justify-self: end; width: var(--gmi-control, 32px); height: var(--gmi-control, 32px); padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--gmi-text-muted); }
 .photo-icon-button.gmi-workspace-close:hover:not(:disabled) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button.gmi-workspace-close:active:not(:disabled) { background: color-mix(in srgb, var(--gmi-border-strong) 35%, var(--gmi-surface)); }
 /* Batch F: Google Street View, beside the measure tool in the shared map's left control stack. */
 /* Above the «Lagmarkering» button (1200) so an open panel is never covered; below the map toolbar menus (1300). */
-.gmi-street-view { position: absolute; top: 79px; left: calc(14px + var(--gmi-map-control)); z-index: 1210; display: flex; align-items: flex-start; gap: 6px; }
+.gmi-street-view { position: absolute; top: 79px; left: calc(14px + var(--gmi-map-control, 36px)); z-index: 1210; display: flex; align-items: flex-start; gap: 6px; }
 .gmi-street-view .photo-icon-button.gmi-street-view-button { cursor: grab; touch-action: none; }
 .gmi-street-view[data-street-view='dragging'] .photo-icon-button.gmi-street-view-button { cursor: grabbing; }
-.gmi-street-view-panel { display: grid; gap: 6px; max-width: 16rem; padding: 8px 10px; border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-compact); }
+.gmi-street-view-panel { display: grid; gap: 6px; max-width: 16rem; padding: 8px 10px; border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-compact, 12px); }
 .gmi-street-view-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gmi-street-view-actions .gmi-compact-button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 8px; border: 1px solid var(--gmi-border-strong); border-radius: 8px; color: var(--gmi-text); }
 .gmi-street-view .photo-icon-button.gmi-street-view-close { width: 28px; height: 28px; border-radius: 8px; color: var(--gmi-text-muted); }
 .gmi-street-view-ghost { position: fixed; z-index: 2000; pointer-events: none; transform: translate(-50%, -100%); color: var(--gmi-interactive); filter: drop-shadow(0 1px 1px rgb(2 6 24 / 35%)); }
 .leaflet-container.gmi-street-view-picking, .leaflet-container.gmi-street-view-dragging { cursor: crosshair; }
 /* Custom map icon buttons share one footprint (--gmi-map-control, 36px Standard) and an 8px radius. */
-.photo-icon-button.gmi-map-toolbar-icon-button { width: var(--gmi-map-control); height: var(--gmi-map-control); flex: none; border-radius: 0.5rem; border-color: var(--gmi-border-strong); background: color-mix(in srgb, var(--gmi-surface) 95%, transparent); color: var(--gmi-text); }
+/* Map control glyphs scale with the control (V16): 20px in the 36px Standard control, 22px in the 40px Large one. */
+.photo-icon-button.gmi-map-toolbar-icon-button { --gmi-icon-glyph: calc(var(--gmi-map-control, 36px) / 2 + 2px); width: var(--gmi-map-control, 36px); height: var(--gmi-map-control, 36px); flex: none; border-radius: 0.5rem; border-color: var(--gmi-border-strong); background: color-mix(in srgb, var(--gmi-surface) 95%, transparent); color: var(--gmi-text); }
 .photo-icon-button.gmi-map-toolbar-icon-button:hover:not(.photo-icon-button-unavailable) { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true'] { background: var(--gmi-cyan-soft); border-color: var(--gmi-interactive); color: var(--gmi-interactive); }
 .photo-icon-button.gmi-map-toolbar-icon-button[aria-pressed='true']:hover { background: color-mix(in srgb, var(--gmi-cyan-soft) 80%, var(--gmi-interactive)); color: var(--gmi-navy); }
-.photo-icon-button.gmi-map-services-trigger { width: calc(var(--gmi-control) - 2px); height: calc(var(--gmi-control) - 2px); border: 1px solid var(--gmi-border); border-radius: 8px; background: color-mix(in srgb, var(--gmi-surface) 90%, transparent); }
+.photo-icon-button.gmi-map-services-trigger { --gmi-icon-glyph: calc(var(--gmi-control, 32px) / 2 + 2px); width: calc(var(--gmi-control, 32px) - 2px); height: calc(var(--gmi-control, 32px) - 2px); border: 1px solid var(--gmi-border); border-radius: 8px; background: color-mix(in srgb, var(--gmi-surface) 90%, transparent); }
 .photo-icon-button.gmi-map-services-trigger:hover, .photo-icon-button.gmi-map-services-trigger[aria-expanded='true'] { background: var(--gmi-surface-soft); color: var(--gmi-navy); }
 .layer-manager-add-actions { display: flex; gap: 0.375rem; }
 /* Shared icon tooltip (hover after a delay, keyboard focus immediately); used inside and outside the FOTO workspace. */
-.photo-icon-tooltip { position: fixed; z-index: 1400; max-width: 16rem; padding: 4px 8px; border-radius: .5rem; background: var(--gmi-ink, #020618); color: var(--gmi-text-on-dark, #cbd5e1); font-size: var(--gmi-font-compact); line-height: calc(var(--gmi-font-compact) + 4px); font-weight: 400; white-space: normal; box-shadow: 0 4px 12px #02061833; pointer-events: auto; }
+.photo-icon-tooltip { position: fixed; z-index: 1400; max-width: 16rem; padding: 4px 8px; border-radius: .5rem; background: var(--gmi-ink, #020618); color: var(--gmi-text-on-dark, #cbd5e1); font-size: var(--gmi-font-compact, 12px); line-height: calc(var(--gmi-font-compact, 12px) + 4px); font-weight: 400; white-space: normal; box-shadow: 0 4px 12px #02061833; pointer-events: auto; }
 .photo-icon-tooltip[data-validation-tone] { background: var(--validation-bg); color: var(--validation-text); border: 1px solid var(--validation-border); white-space: pre-line; }
 /* Every layer-card action (header and Analyse row) lives in the sidebar's stacking layer. */
 .photo-icon-tooltip.layer-card-tooltip { z-index: 10000; }
 .photo-collection-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 1rem; flex: none; }
 /* Wizard titles (D3): one title size in every frame; the delivery/export and hub rules already set it. */
-.photo-collection-header h2 { font-size: var(--gmi-font-title); line-height: 1.4; font-weight: 600; color: var(--gmi-navy); }
+.photo-collection-header h2 { font-size: var(--gmi-font-title, 18px); line-height: 1.4; font-weight: 600; color: var(--gmi-navy); }
 .photo-collection-rejections { max-height: 5rem; overflow: auto; }
 .photo-collection-body { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); flex: 1; min-height: 0; }
 .photo-collection-gallery { overflow: auto; min-height: 0; min-width: 0; padding: 0.75rem; overscroll-behavior: contain; background: var(--gmi-surface-soft); }
@@ -225,8 +243,8 @@
 .file-drop-overlay-contained { position: absolute; inset: 8px; z-index: 20; }
 .file-drop-overlay-message { display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 12px 18px; border: 1px solid var(--gmi-border); border-radius: 10px; background: var(--gmi-surface); color: var(--gmi-interactive); box-shadow: 0 10px 28px #0206182e; }
 .file-drop-overlay[data-tone='refused'] .file-drop-overlay-message { color: var(--gmi-text-subtle); }
-.file-drop-overlay-title { margin: 0; color: var(--gmi-navy); font-size: var(--gmi-font-heading); font-weight: 600; }
-.file-drop-overlay-hint { margin: 2px 0 0; color: var(--gmi-text-muted); font-size: var(--gmi-font-compact); }
+.file-drop-overlay-title { margin: 0; color: var(--gmi-navy); font-size: var(--gmi-font-heading, 16px); font-weight: 600; }
+.file-drop-overlay-hint { margin: 2px 0 0; color: var(--gmi-text-muted); font-size: var(--gmi-font-compact, 12px); }
 @keyframes file-drop-overlay-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .file-drop-overlay { animation: none; } }
 
@@ -277,15 +295,18 @@
   --gmi-map-control: 36px;
   /* Icons. A control that keeps its Standard icon size from a call site adds --gmi-icon-step (PhotoIconButton). */
   --gmi-icon-step: 0px;
-  --gmi-icon-dense: calc(14px + var(--gmi-icon-step));
-  --gmi-icon: calc(16px + var(--gmi-icon-step));
-  --gmi-icon-close: calc(20px + var(--gmi-icon-step));
-  /* Wizard and completion frames (D5, D6); consumed from U4/U5. */
-  --gmi-wizard-standard-width: min(1120px, 100vw - 32px);
-  --gmi-wizard-standard-height: min(800px, 100dvh - 32px);
-  --gmi-wizard-wide-width: min(1440px, 100vw - 32px);
-  --gmi-wizard-wide-height: min(900px, 100dvh - 32px);
-  --gmi-wizard-complete-width: min(560px, 100vw - 32px);
+  --gmi-icon-dense: calc(14px + var(--gmi-icon-step, 0px));
+  --gmi-icon: calc(16px + var(--gmi-icon-step, 0px));
+  --gmi-icon-close: calc(20px + var(--gmi-icon-step, 0px));
+  /* Wizard and completion frames (D5, D6). The frames keep a visible margin to the viewport on every side: 16px on
+     laptops (accepted Standard geometry); the Large tier widens it (2026-12-03, V19). */
+  --gmi-wizard-margin-x: 16px;
+  --gmi-wizard-margin-y: 16px;
+  --gmi-wizard-standard-width: min(1120px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
+  --gmi-wizard-standard-height: min(800px, 100dvh - 2 * var(--gmi-wizard-margin-y, 16px));
+  --gmi-wizard-wide-width: min(1440px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
+  --gmi-wizard-wide-height: min(900px, 100dvh - 2 * var(--gmi-wizard-margin-y, 16px));
+  --gmi-wizard-complete-width: min(560px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
   --gmi-wizard-complete-max-height: min(640px, 100dvh - 64px);
   /* Workspace space (D12): the default sidebar width (page.js reads it until the user resizes) and the docked
      Rettinger and FOTO inspectors. */
@@ -311,11 +332,15 @@
     --gmi-control-footer: 44px;
     --gmi-map-control: 40px;
     --gmi-icon-step: 2px;
-    --gmi-wizard-standard-width: min(1280px, 100vw - 32px);
-    --gmi-wizard-standard-height: min(920px, 100dvh - 32px);
-    --gmi-wizard-wide-width: min(1600px, 100vw - 32px);
-    --gmi-wizard-wide-height: min(1040px, 100dvh - 32px);
-    --gmi-wizard-complete-width: min(640px, 100vw - 32px);
+    /* V19: on a 27-inch monitor with browser chrome and 125–150 % scaling (2048×1050, 1707×860) the wide frame no
+       longer fills the window: 4 % of the viewport, at least 24px across and 16px down. */
+    --gmi-wizard-margin-x: max(24px, 4vw);
+    --gmi-wizard-margin-y: max(16px, 4dvh);
+    --gmi-wizard-standard-width: min(1280px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
+    --gmi-wizard-standard-height: min(920px, 100dvh - 2 * var(--gmi-wizard-margin-y, 16px));
+    --gmi-wizard-wide-width: min(1600px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
+    --gmi-wizard-wide-height: min(1040px, 100dvh - 2 * var(--gmi-wizard-margin-y, 16px));
+    --gmi-wizard-complete-width: min(640px, 100vw - 2 * var(--gmi-wizard-margin-x, 16px));
     --gmi-sidebar-default: 440px;
     --gmi-edit-inspector-width: clamp(400px, 30vw, 680px);
     --gmi-photo-inspector-width: clamp(400px, 30vw, 680px);
@@ -326,16 +351,16 @@
    heading and title steps carry the line-height ratio of the Tailwind size they replace (text-xs, -sm, -base, -lg),
    so Standard line boxes are unchanged; caption, body and table inherit, like the arbitrary sizes they replace. */
 @theme inline {
-  --text-gmi-table: var(--gmi-font-table);
-  --text-gmi-caption: var(--gmi-font-caption);
-  --text-gmi-compact: var(--gmi-font-compact);
+  --text-gmi-table: var(--gmi-font-table, 10px);
+  --text-gmi-caption: var(--gmi-font-caption, 11px);
+  --text-gmi-compact: var(--gmi-font-compact, 12px);
   --text-gmi-compact--line-height: calc(1 / 0.75);
-  --text-gmi-body: var(--gmi-font-body);
-  --text-gmi-heading-sm: var(--gmi-font-heading-sm);
+  --text-gmi-body: var(--gmi-font-body, 13px);
+  --text-gmi-heading-sm: var(--gmi-font-heading-sm, 14px);
   --text-gmi-heading-sm--line-height: calc(1.25 / 0.875);
-  --text-gmi-heading: var(--gmi-font-heading);
+  --text-gmi-heading: var(--gmi-font-heading, 16px);
   --text-gmi-heading--line-height: 1.5;
-  --text-gmi-title: var(--gmi-font-title);
+  --text-gmi-title: var(--gmi-font-title, 18px);
   --text-gmi-title--line-height: calc(1.75 / 1.125);
 }
 
@@ -522,7 +547,7 @@
   color: var(--gmi-text);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
   font-family: var(--font-roboto), system-ui, -apple-system, sans-serif;
-  font-size: var(--gmi-font-compact);
+  font-size: var(--gmi-font-compact, 12px);
   line-height: 1.5;
 }
 
@@ -583,7 +608,7 @@
   background: var(--gmi-interactive);
   color: var(--gmi-surface);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--gmi-interactive) 28%, transparent);
-  font-size: var(--gmi-font-body);
+  font-size: var(--gmi-font-body, 13px);
   font-weight: 500;
 }
 
@@ -625,7 +650,7 @@
 .app-info-hero-title {
   margin-top: 1rem;
   max-width: 42rem;
-  font-size: var(--gmi-font-title);
+  font-size: var(--gmi-font-title, 18px);
   font-weight: 500;
   line-height: 1.55;
   color: rgb(203 213 225);
@@ -775,8 +800,8 @@
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 1px 5px rgba(25, 35, 45, 0.16);
   color: #17212b;
-  font-size: var(--gmi-font-caption);
-  line-height: calc(var(--gmi-font-caption) + 3px);
+  font-size: var(--gmi-font-caption, 11px);
+  line-height: calc(var(--gmi-font-caption, 11px) + 3px);
   font-weight: 500;
   pointer-events: none;
 }

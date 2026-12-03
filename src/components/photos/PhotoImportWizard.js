@@ -133,7 +133,7 @@ export default function PhotoImportWizard({ context, onClose, onComplete, opener
         <div className="mr-auto text-gmi-heading-sm" id="photo-import-status" role="status">{error || advance.reason || (preview ? `${plural(preview.outcome.total, 'bilde', 'bilder')} · ${preview.outcome.placed} plassert · ${preview.outcome.unplaced} uten posisjon` : '')}</div>
         <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border px-3 py-2 text-gmi-text-muted" onClick={onClose}>Avbryt</button>
         {state.step !== 'photos' && <button type="button" className="gmi-compact-button gmi-focus-ring border border-gmi-border-strong bg-gmi-surface px-4 py-2" onClick={() => navigateBack(steps[steps.indexOf(state.step) - 1])}>Tilbake</button>}
-        <button type="button" className={`gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4${final ? ' photo-import-final' : ''}`} disabled={!advance.ok || (final && (!preview || (!target && !preview.outcome.total)))} aria-describedby="photo-import-status" onClick={() => {
+        <button type="button" className={`gmi-primary-control gmi-focus-ring min-h-[var(--gmi-control-footer,40px)] px-4${final ? ' photo-import-final' : ''}`} disabled={!advance.ok || (final && (!preview || (!target && !preview.outcome.total)))} aria-describedby="photo-import-status" onClick={() => {
           if (!final) { dispatch({ type: 'step', step: steps[steps.indexOf(state.step) + 1] }); return; }
           const { sourceId: _sourceId, ...gmlCaptureTime } = gmlDecision;
           const result = photoSession.completeImport({ loadedReview: review, placement: state.placement, preview, captureSuggestions: state.captureSuggestions,

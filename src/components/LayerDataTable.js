@@ -1231,7 +1231,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
                     onDragStart={() => handleDragStart(headerId)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => !isIdentity && (!isContextualInspection || !isFixed) && handleDrop(headerId)}
-                    className={`shrink-0 select-none border-b border-gmi-border-strong bg-gmi-surface-soft px-1.5 py-1 text-left text-gmi-table font-medium text-gmi-text-muted ${
+                    className={`shrink-0 select-none border-b border-gmi-border-strong bg-gmi-surface-soft px-1.5 py-1 text-left text-[10px] font-medium text-gmi-text-muted ${
                       isZoom
                         ? 'text-center'
                         : 'cursor-pointer hover:bg-gmi-border'
@@ -1341,7 +1341,7 @@ export default function LayerDataTable({ deliveryLayerId, effective } = {}) {
                         aria-colindex={index + 1 + (selectionEnabled ? 1 : 0)}
                         data-validation-tone={contextualTone}
                         data-column-label={isZoom || typeof cell.column.columnDef.header !== 'string' ? undefined : cell.column.columnDef.header || cellId}
-                        className={`flex shrink-0 items-center px-1.5 text-gmi-table ${
+                        className={`flex shrink-0 items-center px-1.5 text-[10px] ${
                           isZoom ? 'justify-center' : ''
                         } ${isZoom || isFixed ? 'sticky z-10' : ''} ${
                           !cell.column.columnDef.meta?.contextualField

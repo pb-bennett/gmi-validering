@@ -1018,7 +1018,7 @@ export default function Home() {
                   type="button"
                   onClick={openPhotos}
                   aria-haspopup="dialog"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control,32px)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <ImagesIcon size={15} aria-hidden="true" />Bilder
                 </button>
@@ -1029,7 +1029,7 @@ export default function Home() {
                   aria-haspopup="dialog"
                   aria-label={`Om appen, versjon ${CURRENT_APP_VERSION}`}
                   title="Informasjon om appen og versjonshistorikk"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control,32px)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <InfoIcon size={15} weight="regular" aria-hidden="true" />
                   <span className="whitespace-nowrap">Om appen · v{CURRENT_APP_VERSION}</span>
@@ -1038,7 +1038,7 @@ export default function Home() {
                   type="button"
                   onClick={(event) => openAppInfo('contact', event.currentTarget)}
                   aria-haspopup="dialog"
-                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
+                  className="gmi-compact-button gmi-focus-ring inline-flex min-h-[calc(var(--gmi-control,32px)+4px)] items-center gap-1.5 border border-gmi-border-strong bg-gmi-surface px-3 py-1.5 text-gmi-compact font-medium"
                 >
                   <EnvelopeSimpleIcon size={15} weight="regular" aria-hidden="true" />
                   <span className="whitespace-nowrap">Kontakt</span>

@@ -32,7 +32,9 @@ test('layer analysis matches card actions and retains results, keyboard tooltips
     const click = (label) => clickSourceControl(browser, label, 'document');
     const focus = (target) => browser.evaluate(`${target}.focus()`);
     const tooltip = 'document.querySelector(".photo-icon-tooltip")';
-    const profileWarning = `${profilePanel}?.innerText.includes('Advarsel: Delstrekning under krav')`;
+    // V04 (2026-12-03, operator decision): the finding is no longer card text; it is the shared tooltip of the focusable
+    // status badge, which keeps its visible «Advarsel» label.
+    const profileWarning = `Array.from(${profilePanel}?.querySelectorAll('[data-profile-message]') || []).some((e) => e.tabIndex === 0 && e.textContent.trim() === 'Advarsel' && e.dataset.profileMessage.startsWith('Advarsel: Delstrekning under krav'))`;
     const hover = async (target) => {
       const hit = await browser.evaluate(`(() => { const button = ${target};
         button.scrollIntoView({block:'nearest'});

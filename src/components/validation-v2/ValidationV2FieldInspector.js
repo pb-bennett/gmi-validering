@@ -34,7 +34,7 @@ export default function ValidationV2FieldInspector({
           type="button"
           aria-label="Lukk feltinspektør"
           onClick={onClose}
-          className="gmi-compact-button inline-flex h-(--gmi-control) w-(--gmi-control) flex-none items-center justify-center text-gmi-text-muted hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive"
+          className="gmi-compact-button inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] flex-none items-center justify-center text-gmi-text-muted hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive"
         >
           <XIcon aria-hidden="true" size={18} weight="regular" />
         </button>

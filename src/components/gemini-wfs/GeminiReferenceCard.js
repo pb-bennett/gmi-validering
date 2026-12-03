@@ -19,6 +19,9 @@ const STATUS_NOTICES = {
 };
 const SIDE_NOUNS = { lines: 'ledninger', points: 'punkter' };
 
+// Secondary actions of the Gemini card: one compact bordered height, label-dependent width (V26).
+const GEMINI_ACTION = 'gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control-dense,24px)] items-center justify-center gap-1 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-2 font-medium disabled:cursor-not-allowed disabled:opacity-50';
+
 export default function GeminiReferenceCard({ onOpenConnection }) {
   const session = useGeminiSession();
   if (!session.result && session.connectionStatus !== 'connected') return null;
@@ -51,23 +54,21 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
   const sourceVisible = visibility.sourceVisible && (visibility.linesVisible || visibility.pointsVisible);
   return (
     <section className="border-b-2 border-gmi-border py-1 text-gmi-text" aria-label="Eksisterende anlegg · Gemini WFS" data-expanded={expanded}>
-      <div className="flex items-center gap-2 p-2">
+      <div className="layer-card-header">
         <input type="checkbox" aria-label="Vis Gemini WFS-kilden"
           checked={sourceVisible}
           onChange={(event) => geminiPresentation.setSourceVisible(event.currentTarget.checked)}
-          className="h-3.5 w-3.5 shrink-0 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
+          className="layer-card-toggle h-3.5 w-3.5 shrink-0 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
           title={sourceVisible ? 'Skjul lag' : 'Vis lag'} />
-        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong" style={{ backgroundColor: visibility.marking.highlightStyle.color }} />
-        <div className="min-w-0 flex-1">
-          <h3 className="flex min-w-0 items-center gap-1.5 text-gmi-compact font-medium">
-            <LayerTypeBadge type="WFS" />
-            <span className="truncate" title="Eksisterende anlegg · Gemini WFS">Eksisterende anlegg · Gemini WFS</span>
-          </h3>
-          <p className="truncate text-gmi-caption text-gmi-text-subtle">
-            {counts.lines} ledn. · {counts.points} punkt · {session.coverages.length} {session.coverages.length === 1 ? 'område' : 'områder'}
-          </p>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <span aria-hidden="true" className="layer-card-swatch h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong" style={{ backgroundColor: visibility.marking.highlightStyle.color }} />
+        <h3 className="layer-card-title flex items-center gap-1.5 text-gmi-compact font-medium">
+          <LayerTypeBadge type="WFS" />
+          <span className="truncate" title="Eksisterende anlegg · Gemini WFS">Eksisterende anlegg · Gemini WFS</span>
+        </h3>
+        <p className="layer-card-meta text-gmi-caption text-gmi-text-subtle">
+          {counts.lines} ledn. · {counts.points} punkt · {session.coverages.length} {session.coverages.length === 1 ? 'område' : 'områder'}
+        </p>
+        <div className="layer-card-actions">
           <button type="button" onClick={() => geminiPresentation.requestZoom()} disabled={!bounds}
             aria-label="Zoom til Gemini-referanse" title="Zoom til Gemini-referanse"
             className="gmi-focus-ring rounded-lg p-1 text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy disabled:cursor-not-allowed disabled:opacity-40">
@@ -93,7 +94,7 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
       {/* Without a usable connection, providing access is the essential action: never hidden behind the chevron. */}
       {!connected && onOpenConnection && <div className="px-2 pb-2 text-gmi-caption">
         <button type="button" disabled={session.status === 'loading'} onClick={() => onOpenConnection()} aria-label="Oppgi Gemini-tilgang"
-          className="gmi-compact-button gmi-focus-ring flex items-center gap-1 px-2 py-1 disabled:opacity-50">
+          className={GEMINI_ACTION}>
           <ArrowClockwiseIcon size={13} weight="regular" aria-hidden="true" />Oppgi tilgang
         </button>
       </div>}
@@ -117,18 +118,19 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
         </div>
         {result && <GeminiFilterGroups view={filterView} tab={visibility.filterTab} openGroups={visibility.openFilterGroups}
           isDefault={isDefaultGeminiFilters(visibility.filters)} />}
-        <div className="flex flex-wrap items-center gap-2 px-2 pb-2 text-gmi-caption">
+        {/* V26 (2026-12-03): compact secondary buttons, two per row. */}
+        <div className="grid grid-cols-2 gap-1.5 px-2 pb-2 text-gmi-caption">
           {connected && <button type="button" disabled={session.status === 'loading'}
             onClick={() => void geminiSession.refresh()} aria-label="Oppdater Gemini-referanse"
-            className="gmi-compact-button gmi-focus-ring flex items-center gap-1 px-2 py-1 disabled:opacity-50">
+            className={GEMINI_ACTION}>
             <ArrowClockwiseIcon size={13} weight="regular" aria-hidden="true" />Oppdater
           </button>}
           <button type="button" disabled={!connected || session.status === 'loading'} onClick={fetchMap}
-            aria-label="Hent for kartutsnitt" className="gmi-compact-button gmi-focus-ring px-2 py-1 disabled:opacity-50">Hent for kartutsnitt</button>
+            aria-label="Hent for kartutsnitt" className={GEMINI_ACTION}>Hent for kartutsnitt</button>
           {onOpenConnection && <button type="button" onClick={() => onOpenConnection()}
-            aria-label="Endre Gemini-tilgang" className="gmi-compact-button gmi-focus-ring px-2 py-1">Tilgang</button>}
+            aria-label="Endre Gemini-tilgang" className={GEMINI_ACTION}>Tilgang</button>}
           <button type="button" onClick={() => geminiSession.disconnect()} aria-label="Koble fra Gemini WFS" title="Koble fra og fjern Gemini-referansen"
-            className="gmi-compact-button gmi-focus-ring ml-auto flex items-center gap-1 px-2 py-1">
+            className={GEMINI_ACTION}>
             <PlugsIcon size={13} weight="regular" aria-hidden="true" />Koble fra
           </button>
         </div>

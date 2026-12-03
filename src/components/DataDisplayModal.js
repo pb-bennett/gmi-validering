@@ -42,8 +42,8 @@ const renderAttributeHighlights = (attributes) => {
     <dl className="data-inspector-highlights" aria-label="Viktige attributter">
       {fields.map((key) => (
         <div key={key} className="min-w-0">
-          <dt className="text-gmi-compact font-medium text-gmi-text-muted">{key}</dt>
-          <dd className="break-words text-gmi-heading-sm text-gmi-text">{String(attributes[key])}</dd>
+          <dt className="text-xs font-medium text-gmi-text-muted">{key}</dt>
+          <dd className="break-words text-sm text-gmi-text">{String(attributes[key])}</dd>
         </div>
       ))}
     </dl>
@@ -207,7 +207,7 @@ export default function DataDisplayModal() {
   const renderLinePoints = (coords) => {
     if (!Array.isArray(coords) || coords.length === 0) {
       return (
-        <div className="text-gmi-compact text-gmi-text-subtle">Ingen punkter</div>
+        <div className="text-xs text-gmi-text-subtle">Ingen punkter</div>
       );
     }
 
@@ -216,16 +216,16 @@ export default function DataDisplayModal() {
         <table className="min-w-full divide-y divide-gmi-border">
           <thead className="bg-gmi-surface-soft sticky top-0">
             <tr>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 #
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 X
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 Y
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 Z
               </th>
             </tr>
@@ -233,16 +233,16 @@ export default function DataDisplayModal() {
           <tbody className="bg-gmi-surface divide-y divide-gmi-border">
             {coords.map((coord, idx) => (
               <tr key={`line-point-${idx}`}>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text-subtle">
+                <td className="px-3 py-1 text-xs text-gmi-text-subtle">
                   {idx + 1}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(coord.x)}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(coord.y)}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(coord.z)}
                 </td>
               </tr>
@@ -256,7 +256,7 @@ export default function DataDisplayModal() {
   const renderTerrainPoints = (terrainEntry) => {
     if (!terrainEntry) {
       return (
-        <div className="text-gmi-compact text-gmi-text-subtle">
+        <div className="text-xs text-gmi-text-subtle">
           Ingen høydedata funnet ennå.
         </div>
       );
@@ -264,7 +264,7 @@ export default function DataDisplayModal() {
 
     if (terrainEntry.status === 'loading') {
       return (
-        <div className="text-gmi-compact text-gmi-text-subtle">
+        <div className="text-xs text-gmi-text-subtle">
           Henter høydedata...
         </div>
       );
@@ -272,7 +272,7 @@ export default function DataDisplayModal() {
 
     if (terrainEntry.status === 'error') {
       return (
-        <div className="text-gmi-compact text-red-600">
+        <div className="text-xs text-red-600">
           Klarte ikke hente høydedata: {terrainEntry.error}
         </div>
       );
@@ -281,7 +281,7 @@ export default function DataDisplayModal() {
     const terrainPoints = terrainEntry.points || [];
     if (terrainPoints.length === 0) {
       return (
-        <div className="text-gmi-compact text-gmi-text-subtle">
+        <div className="text-xs text-gmi-text-subtle">
           Ingen høydedata tilgjengelig.
         </div>
       );
@@ -292,19 +292,19 @@ export default function DataDisplayModal() {
         <table className="min-w-full divide-y divide-gmi-border">
           <thead className="bg-gmi-surface-soft sticky top-0">
             <tr>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 #
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 Distanse
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 X
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 Y
               </th>
-              <th className="px-3 py-1 text-left text-gmi-caption font-medium text-gmi-text-subtle uppercase tracking-wider">
+              <th className="px-3 py-1 text-left text-[11px] font-medium text-gmi-text-subtle uppercase tracking-wider">
                 Terreng Z
               </th>
             </tr>
@@ -312,19 +312,19 @@ export default function DataDisplayModal() {
           <tbody className="bg-gmi-surface divide-y divide-gmi-border">
             {terrainPoints.map((point, idx) => (
               <tr key={`terrain-point-${idx}`}>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text-subtle">
+                <td className="px-3 py-1 text-xs text-gmi-text-subtle">
                   {idx + 1}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(point.dist, 2)}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(point.x)}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(point.y)}
                 </td>
-                <td className="px-3 py-1 text-gmi-compact text-gmi-text">
+                <td className="px-3 py-1 text-xs text-gmi-text">
                   {formatCoord(point.terrainZ ?? point.z)}
                 </td>
               </tr>
@@ -427,29 +427,29 @@ export default function DataDisplayModal() {
           {targetPoint && (
             <div className="data-inspector-target space-y-4">
               <div className="data-inspector-card data-inspector-identity border border-gmi-border rounded-lg p-4 bg-gmi-surface-soft">
-                <h3 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                <h3 className="text-sm font-semibold text-gmi-text">
                   Punkt #{target.index + 1}
                 </h3>
-                <div className="mt-2 text-gmi-compact text-gmi-text-muted">
+                <div className="mt-2 text-xs text-gmi-text-muted">
                   Koordinater (X, Y, Z):
                 </div>
-                <div className="mt-1 text-gmi-heading-sm text-gmi-text">
+                <div className="mt-1 text-sm text-gmi-text">
                   {renderPointCoordinates(targetPoint.coordinates)}
                 </div>
               </div>
 
               <div className="data-inspector-card data-inspector-diagnostic border border-gmi-border rounded-lg p-4">
-                <h4 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                <h4 className="text-sm font-semibold text-gmi-text">
                   Terrenghøyde
                 </h4>
-                <div className="mt-2 text-gmi-heading-sm text-gmi-text">
+                <div className="mt-2 text-sm text-gmi-text">
                   {fetchingPointTerrain &&
                   !pointTerrainHeights[target.index] ? (
-                    <span className="text-gmi-compact text-gmi-text-subtle">
+                    <span className="text-xs text-gmi-text-subtle">
                       Henter terrenghøyde…
                     </span>
                   ) : pointTerrainHeights[target.index]?.z != null ? (
-                    <div className="text-gmi-compact space-y-1">
+                    <div className="text-xs space-y-1">
                       <div>
                         Terreng Z:{' '}
                         <span className="font-medium">
@@ -491,7 +491,7 @@ export default function DataDisplayModal() {
                       )}
                     </div>
                   ) : (
-                    <span className="text-gmi-compact text-gmi-text-subtle">
+                    <span className="text-xs text-gmi-text-subtle">
                       Ingen terrenghøyde tilgjengelig
                     </span>
                   )}
@@ -499,16 +499,16 @@ export default function DataDisplayModal() {
               </div>
 
               <div className="data-inspector-card data-inspector-attributes border border-gmi-border rounded-lg p-4">
-                <h4 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                <h4 className="text-sm font-semibold text-gmi-text">
                   Attributter
                 </h4>
                 {renderAttributeHighlights(targetPoint.attributes)}
-                <pre className="data-inspector-tall-raw text-gmi-compact mt-2 bg-gmi-surface-soft p-3 rounded border border-gmi-border max-h-72 overflow-auto">
+                <pre className="data-inspector-tall-raw text-xs mt-2 bg-gmi-surface-soft p-3 rounded border border-gmi-border max-h-72 overflow-auto">
                   {JSON.stringify(targetPoint.attributes, null, 2)}
                 </pre>
                 <details className="data-inspector-compact-raw">
-                  <summary className="gmi-focus-ring cursor-pointer text-gmi-compact font-medium text-gmi-navy">Vis rådata</summary>
-                  <pre className="data-inspector-raw mt-1.5 overflow-auto rounded border border-gmi-border bg-gmi-surface-soft p-2 text-gmi-compact">
+                  <summary className="gmi-focus-ring cursor-pointer text-xs font-medium text-gmi-navy">Vis rådata</summary>
+                  <pre className="data-inspector-raw mt-1.5 overflow-auto rounded border border-gmi-border bg-gmi-surface-soft p-2 text-xs">
                     {JSON.stringify(targetPoint.attributes, null, 2)}
                   </pre>
                 </details>
@@ -519,11 +519,11 @@ export default function DataDisplayModal() {
           {targetLine && (
             <div className="data-inspector-target space-y-4">
               <div className="data-inspector-card data-inspector-identity border border-gmi-border rounded-lg p-4 bg-gmi-surface-soft">
-                <h3 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                <h3 className="text-sm font-semibold text-gmi-text">
                   Ledning #{target.index}
                 </h3>
                 {targetAnalysis && (
-                  <div className="text-gmi-compact text-gmi-text-subtle mt-1">
+                  <div className="text-xs text-gmi-text-subtle mt-1">
                     Fall:{' '}
                     {formatCoord(targetAnalysis.details?.incline, 2)}‰
                     {' • '}Lengde:{' '}
@@ -534,14 +534,14 @@ export default function DataDisplayModal() {
 
               <div className="data-inspector-card data-inspector-diagnostic border border-gmi-border rounded-lg p-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                  <h4 className="text-sm font-semibold text-gmi-text">
                     Linjepunkter (XYZ)
                   </h4>
                   <button
                     onClick={() =>
                       setExpandedTargetPoints((prev) => !prev)
                     }
-                    className="gmi-compact-button gmi-focus-ring text-gmi-compact px-2 py-1 border border-gmi-border bg-gmi-surface"
+                    className="gmi-compact-button gmi-focus-ring text-xs px-2 py-1 border border-gmi-border bg-gmi-surface"
                   >
                     {expandedTargetPoints ? 'Skjul' : 'Vis'} (
                     {targetLine.coordinates?.length || 0})
@@ -556,14 +556,14 @@ export default function DataDisplayModal() {
 
               <div className="data-inspector-card data-inspector-diagnostic border border-gmi-border rounded-lg p-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                  <h4 className="text-sm font-semibold text-gmi-text">
                     Høydedata (terrengprofil)
                   </h4>
                   <button
                     onClick={() =>
                       setExpandedTargetTerrain((prev) => !prev)
                     }
-                    className="gmi-compact-button gmi-focus-ring text-gmi-compact px-2 py-1 border border-gmi-border bg-gmi-surface"
+                    className="gmi-compact-button gmi-focus-ring text-xs px-2 py-1 border border-gmi-border bg-gmi-surface"
                   >
                     {expandedTargetTerrain ? 'Skjul' : 'Vis'} (
                     {targetTerrain?.points?.length || 0})
@@ -577,16 +577,16 @@ export default function DataDisplayModal() {
               </div>
 
               <div className="data-inspector-card data-inspector-attributes border border-gmi-border rounded-lg p-4">
-                <h4 className="text-gmi-heading-sm font-semibold text-gmi-text">
+                <h4 className="text-sm font-semibold text-gmi-text">
                   Attributter
                 </h4>
                 {renderAttributeHighlights(targetLine.attributes)}
-                <pre className="data-inspector-tall-raw text-gmi-compact mt-2 bg-gmi-surface-soft p-3 rounded border border-gmi-border max-h-72 overflow-auto">
+                <pre className="data-inspector-tall-raw text-xs mt-2 bg-gmi-surface-soft p-3 rounded border border-gmi-border max-h-72 overflow-auto">
                   {JSON.stringify(targetLine.attributes, null, 2)}
                 </pre>
                 <details className="data-inspector-compact-raw">
-                  <summary className="gmi-focus-ring cursor-pointer text-gmi-compact font-medium text-gmi-navy">Vis rådata</summary>
-                  <pre className="data-inspector-raw mt-1.5 overflow-auto rounded border border-gmi-border bg-gmi-surface-soft p-2 text-gmi-compact">
+                  <summary className="gmi-focus-ring cursor-pointer text-xs font-medium text-gmi-navy">Vis rådata</summary>
+                  <pre className="data-inspector-raw mt-1.5 overflow-auto rounded border border-gmi-border bg-gmi-surface-soft p-2 text-xs">
                     {JSON.stringify(targetLine.attributes, null, 2)}
                   </pre>
                 </details>
@@ -595,7 +595,7 @@ export default function DataDisplayModal() {
           )}
 
           {target && !targetPoint && !targetLine && (
-            <div className="text-gmi-heading-sm text-gmi-text-subtle">
+            <div className="text-sm text-gmi-text-subtle">
               Fant ikke valgt objekt i gjeldende datasett.
             </div>
           )}
@@ -604,10 +604,10 @@ export default function DataDisplayModal() {
             <table className="min-w-full divide-y divide-gmi-border">
               <thead className="bg-gmi-surface-soft sticky top-0">
                 <tr>
-                  <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                     Nøkkel
                   </th>
-                  <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                     Verdi
                   </th>
                 </tr>
@@ -615,10 +615,10 @@ export default function DataDisplayModal() {
               <tbody className="bg-gmi-surface divide-y divide-gmi-border">
                 {Object.entries(header).map(([key, value]) => (
                   <tr key={key}>
-                    <td className="px-6 py-4 whitespace-nowrap text-gmi-heading-sm font-medium text-gmi-navy">
+                    <td className="px-6 py-4 align-top whitespace-nowrap text-sm font-medium text-gmi-navy">
                       {key}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                    <td className="px-6 py-4 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                       {String(value)}
                     </td>
                   </tr>
@@ -632,19 +632,19 @@ export default function DataDisplayModal() {
               <table className="min-w-full divide-y divide-gmi-border">
                 <thead className="bg-gmi-surface-soft sticky top-0">
                   <tr>
-                    <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       ID
                     </th>
-                    <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Koordinater (X, Y, Z)
                     </th>
-                    <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Terreng Z
                     </th>
-                    <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Attributter
                     </th>
-                    <th className="px-6 py-3 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Detaljer
                     </th>
                   </tr>
@@ -652,13 +652,13 @@ export default function DataDisplayModal() {
                 <tbody className="bg-gmi-surface divide-y divide-gmi-border">
                   {points.slice(0, 100).map((point, idx) => (
                     <tr key={idx}>
-                      <td className="px-6 py-4 whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                      <td className="px-6 py-4 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                         {idx + 1}
                       </td>
-                      <td className="px-6 py-4 text-gmi-heading-sm text-gmi-text-subtle">
+                      <td className="px-6 py-4 align-top text-sm text-gmi-text-subtle">
                         {renderPointCoordinates(point.coordinates)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                      <td className="px-6 py-4 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                         {fetchingPointTerrain &&
                         pointTerrainHeights[idx] === undefined
                           ? '…'
@@ -667,18 +667,18 @@ export default function DataDisplayModal() {
                               3,
                             )}
                       </td>
-                      <td className="px-6 py-4 text-gmi-heading-sm text-gmi-text-subtle">
-                        <pre className="data-inspector-tall-raw text-gmi-compact">
+                      <td className="px-6 py-4 align-top text-sm text-gmi-text-subtle">
+                        <pre className="data-inspector-tall-raw text-xs">
                           {JSON.stringify(point.attributes, null, 2)}
                         </pre>
-                        <details className="data-inspector-compact-raw text-gmi-compact">
+                        <details className="data-inspector-compact-raw text-xs">
                           <summary className="gmi-focus-ring cursor-pointer text-gmi-navy">Vis rådata</summary>
                           <pre className="mt-2 whitespace-pre-wrap wrap-break-word">
                             {JSON.stringify(point.attributes, null, 2)}
                           </pre>
                         </details>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                      <td className="px-6 py-4 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                         <button
                           onClick={() =>
                             setDataInspectorTarget({
@@ -686,7 +686,7 @@ export default function DataDisplayModal() {
                               index: idx,
                             })
                           }
-                          className="gmi-compact-button gmi-focus-ring text-gmi-compact px-2 py-1 border border-gmi-border bg-gmi-surface"
+                          className="gmi-compact-button gmi-focus-ring text-xs px-2 py-1 border border-gmi-border bg-gmi-surface"
                         >
                           Vis
                         </button>
@@ -696,7 +696,7 @@ export default function DataDisplayModal() {
                 </tbody>
               </table>
               {points.length > 100 && (
-                <div className="p-4 text-center text-gmi-text-subtle text-gmi-heading-sm">
+                <div className="p-4 text-center text-gmi-text-subtle text-sm">
                   Viser 100 av {points.length} punkter
                 </div>
               )}
@@ -714,16 +714,16 @@ export default function DataDisplayModal() {
                 </colgroup>
                 <thead className="bg-gmi-surface-soft sticky top-0">
                   <tr>
-                    <th className="px-3 py-2 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       ID
                     </th>
-                    <th className="px-3 py-2 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Punkter
                     </th>
-                    <th className="px-3 py-2 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Detaljer
                     </th>
-                    <th className="px-3 py-2 text-left text-gmi-compact font-medium text-gmi-text-subtle uppercase tracking-wider">
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gmi-text-subtle uppercase tracking-wider">
                       Attributter
                     </th>
                   </tr>
@@ -732,13 +732,13 @@ export default function DataDisplayModal() {
                   {lines.slice(0, 100).map((line, idx) => (
                     <Fragment key={idx}>
                       <tr>
-                        <td className="px-3 py-2 align-top whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                        <td className="px-3 py-2 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                           {idx + 1}
                         </td>
-                        <td className="px-3 py-2 align-top whitespace-nowrap text-gmi-heading-sm text-gmi-text-subtle">
+                        <td className="px-3 py-2 align-top whitespace-nowrap text-sm text-gmi-text-subtle">
                           {line.coordinates?.length || 0} punkter
                         </td>
-                        <td className="px-3 py-2 align-top text-gmi-heading-sm text-gmi-text-subtle">
+                        <td className="px-3 py-2 align-top text-sm text-gmi-text-subtle">
                           <div className="flex flex-col items-start gap-1">
                             <button
                               onClick={() =>
@@ -747,7 +747,7 @@ export default function DataDisplayModal() {
                                   [idx]: !prev[idx],
                                 }))
                               }
-                              className="gmi-compact-button gmi-focus-ring text-gmi-compact px-1.5 py-0.5 border border-gmi-border bg-gmi-surface"
+                              className="gmi-compact-button gmi-focus-ring whitespace-nowrap text-xs px-1.5 py-0.5 border border-gmi-border bg-gmi-surface"
                             >
                               {expandedLinePoints[idx]
                                 ? 'Skjul punkter'
@@ -760,7 +760,7 @@ export default function DataDisplayModal() {
                                   [idx]: !prev[idx],
                                 }))
                               }
-                              className="gmi-compact-button gmi-focus-ring text-gmi-compact px-1.5 py-0.5 border border-gmi-border bg-gmi-surface"
+                              className="gmi-compact-button gmi-focus-ring whitespace-nowrap text-xs px-1.5 py-0.5 border border-gmi-border bg-gmi-surface"
                             >
                               {expandedLineTerrain[idx]
                                 ? 'Skjul høydedata'
@@ -773,21 +773,21 @@ export default function DataDisplayModal() {
                                   index: idx,
                                 })
                               }
-                              className="gmi-compact-button gmi-focus-ring text-gmi-compact px-1.5 py-0.5 border border-gmi-border-strong bg-gmi-border text-gmi-navy"
+                              className="gmi-compact-button gmi-focus-ring whitespace-nowrap text-xs px-1.5 py-0.5 border border-gmi-border-strong bg-gmi-border text-gmi-navy"
                             >
                               Fokus
                             </button>
                           </div>
                         </td>
-                        <td className="px-3 py-2 align-top text-gmi-heading-sm text-gmi-text-subtle">
-                          <pre className="data-inspector-tall-raw text-gmi-compact whitespace-pre-wrap wrap-break-word">
+                        <td className="px-3 py-2 align-top text-sm text-gmi-text-subtle">
+                          <pre className="data-inspector-tall-raw text-xs whitespace-pre-wrap wrap-break-word">
                             {JSON.stringify(
                               line.attributes || {},
                               null,
                               2,
                             )}
                           </pre>
-                          <details className="data-inspector-compact-raw text-gmi-compact">
+                          <details className="data-inspector-compact-raw text-xs">
                             <summary className="gmi-focus-ring cursor-pointer text-gmi-navy">Vis rådata</summary>
                             <pre className="mt-2 whitespace-pre-wrap wrap-break-word">
                               {JSON.stringify(line.attributes || {}, null, 2)}
@@ -799,7 +799,7 @@ export default function DataDisplayModal() {
                         <tr>
                           <td
                             colSpan={4}
-                            className="px-6 pb-4 text-gmi-heading-sm text-gmi-text-subtle"
+                            className="px-6 pb-4 text-sm text-gmi-text-subtle"
                           >
                             <div className="mt-2">
                               {renderLinePoints(line.coordinates)}
@@ -811,7 +811,7 @@ export default function DataDisplayModal() {
                         <tr>
                           <td
                             colSpan={4}
-                            className="px-6 pb-4 text-gmi-heading-sm text-gmi-text-subtle"
+                            className="px-6 pb-4 text-sm text-gmi-text-subtle"
                           >
                             <div className="mt-2">
                               {renderTerrainPoints(
@@ -826,7 +826,7 @@ export default function DataDisplayModal() {
                 </tbody>
               </table>
               {lines.length > 100 && (
-                <div className="p-4 text-center text-gmi-text-subtle text-gmi-heading-sm">
+                <div className="p-4 text-center text-gmi-text-subtle text-sm">
                   Viser 100 av {lines.length} linjer
                 </div>
               )}

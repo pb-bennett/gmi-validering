@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import * as phosphorIcons from '@phosphor-icons/react';
+import { withoutSizeTokenFallbacks } from './helpers/sizeTokenFallbacks.mjs';
 
-const readSource = (path) =>
-  readFile(new URL(`../${path}`, import.meta.url), 'utf8');
+// Size tokens carry literal Standard fallbacks (2026-12-03); these contracts compare the source without them.
+const readSource = async (path) =>
+  withoutSizeTokenFallbacks(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'));
 
 const [pageSource, modalSource, contactFormSource, stateSource, catalogSource, globalCssSource, packageJsonSource, sidebarSource, fieldValidationSidebarSource, shellSource, headerSource, wordmarkSource] = await Promise.all([
   readSource('src/app/page.js'),

@@ -129,7 +129,7 @@ function ContextQualifier({ qualifier, status }) {
   if (!qualifier) return null;
   return (
     <span className="relative mt-0.5 flex items-center gap-1 text-gmi-caption font-normal text-gmi-text-muted">
-      <span>{qualifier.label}</span>
+      <span className="whitespace-nowrap">{qualifier.label}</span>
       <button
         type="button"
         aria-label={`Forklaring på hvorfor raden er ${status}`}
@@ -177,7 +177,8 @@ function DiagnosticResultPanel({ summary, diagnostics, isLoading, error, onRetry
           <div className="max-h-72 overflow-auto rounded-lg border border-gmi-border" aria-label="Fordeling av leverte feltverdier">
             <table className="min-w-full divide-y divide-gmi-border text-gmi-compact">
               <thead className="sticky top-0 bg-gmi-surface-soft text-left text-gmi-caption uppercase tracking-wide text-gmi-text-subtle">
-                <tr>
+                {/* V02 (2026-12-03): headings, counts and results stay on one line; values wrap only between words. */}
+                <tr className="whitespace-nowrap">
                   <th className="px-2 py-1.5">Levert verdi</th>
                   {distribution.hasMeaning && <th className="px-2 py-1.5">Betydning</th>}
                   <th className="px-2 py-1.5 text-right">Antall</th><th className="px-2 py-1.5 text-right">Andel</th><th className="px-2 py-1.5">Resultat</th>
@@ -186,7 +187,7 @@ function DiagnosticResultPanel({ summary, diagnostics, isLoading, error, onRetry
               <tbody className="divide-y divide-gmi-border bg-gmi-surface">
                 {distribution.rows.map((row) => (
                   <tr key={row.key} className={row.style.row}>
-                    <td className="max-w-32 break-all px-2 py-1.5 font-medium text-gmi-navy">
+                    <td className="min-w-24 max-w-48 break-words px-2 py-1.5 align-top font-medium text-gmi-navy">
                       {getNobbItemHref(summary.canonicalFieldId, row.deliveredValue) ? <a className="text-gmi-interactive underline hover:text-gmi-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive" href={getNobbItemHref(summary.canonicalFieldId, row.deliveredValue)} target="_blank" rel="noreferrer">{row.deliveredValue}</a> : row.deliveredValue}
                       <ContextQualifier qualifier={row.qualifier} status={statusLabel(row.status)} />
                       {row.interpretedValue !== row.deliveredValue && !row.isMissing && !row.isUnresolved && <details className="mt-0.5 text-gmi-caption font-normal text-gmi-text-subtle"><summary className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive">Tolket verdi</summary><code className="break-all">{row.interpretedValue}</code></details>}
@@ -195,8 +196,8 @@ function DiagnosticResultPanel({ summary, diagnostics, isLoading, error, onRetry
                       {row.meaning || '—'}
                       {row.longMeaning && row.longMeaning !== row.meaning && <details className="mt-0.5 text-gmi-caption text-gmi-text-subtle"><summary className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gmi-interactive">Mer beskrivelse</summary><p className="whitespace-pre-line pt-1">{row.longMeaning}</p></details>}
                     </td>}
-                    <td className="px-2 py-1.5 text-right font-mono text-gmi-text">{row.count}</td><td className="px-2 py-1.5 text-right font-mono text-gmi-text-subtle">{row.share.toFixed(1)}%</td>
-                    <td className={`px-2 py-1.5 ${row.style.text}`}>{statusLabel(row.status) || '—'}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-right align-top font-mono text-gmi-text">{row.count}</td><td className="whitespace-nowrap px-2 py-1.5 text-right align-top font-mono text-gmi-text-subtle">{row.share.toFixed(1)}%</td>
+                    <td className={`whitespace-nowrap px-2 py-1.5 align-top ${row.style.text}`}>{statusLabel(row.status) || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -332,7 +333,7 @@ export function ValidationV2FieldDetailContent({
             if (event.key === 'Home') moveTabTo(event, TABS.RESULT);
             if (event.key === 'End') moveTabTo(event, TABS.RULE);
           }}
-          className={`gmi-compact-button ${compactTopArea ? 'min-h-(--gmi-control)' : 'min-h-[calc(var(--gmi-control)+4px)]'} border-b-2 px-3 text-gmi-compact font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gmi-interactive disabled:cursor-not-allowed disabled:opacity-40 ${activeTab === tab ? 'gmi-selected-control border-gmi-border-strong' : 'border-transparent text-gmi-text-subtle hover:text-gmi-navy'}`}
+          className={`gmi-compact-button ${compactTopArea ? 'min-h-[var(--gmi-control,32px)]' : 'min-h-[calc(var(--gmi-control,32px)+4px)]'} border-b-2 px-3 text-gmi-compact font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gmi-interactive disabled:cursor-not-allowed disabled:opacity-40 ${activeTab === tab ? 'gmi-selected-control border-gmi-border-strong' : 'border-transparent text-gmi-text-subtle hover:text-gmi-navy'}`}
         >{label}</button>
       ))}
     </div>

@@ -46,10 +46,12 @@ const clickText = (browser, label) => browser.evaluate(`Array.from(document.quer
 // The footer of a wizard stays inside the viewport and inside the dialog.
 const footerReachable = (browser, dialog, footer) => browser.evaluate(`(() => { const d = ${dialog}, f = d.querySelector(${JSON.stringify(footer)});
   const a = d.getBoundingClientRect(), b = f.getBoundingClientRect(); return b.bottom <= a.bottom + 0.5 && a.bottom <= innerHeight + 0.5 && b.top >= a.top; })()`);
+// 2026-12-03 (deliberate update, V19): Standard keeps 16px frame margins; Large uses 4 % (at least 24px across, 16px down).
+const margins = (width, height) => tier(width, height) === 'large' ? [Math.max(24, width * 0.04), Math.max(16, height * 0.04)] : [16, 16];
 function expectFrame(box, kind, width, height, label) {
-  const [w, h] = FRAME[tier(width, height)][kind];
-  assert.equal(box.width, Math.min(w, width - 32) + 0, `${label} width at ${width}x${height}`);
-  assert.equal(box.height, Math.min(h, height - 32), `${label} height at ${width}x${height}`);
+  const [w, h] = FRAME[tier(width, height)][kind], [mx, my] = margins(width, height);
+  assert(Math.abs(box.width - Math.min(w, width - 2 * mx)) < 1, `${label} width ${box.width} at ${width}x${height}`);
+  assert(Math.abs(box.height - Math.min(h, height - 2 * my)) < 1, `${label} height ${box.height} at ${width}x${height}`);
 }
 
 test('Batch 2 tiers: module type, workspace space, wizard frames, completion frame, Testmodus; screenshots',
@@ -98,7 +100,7 @@ test('Batch 2 tiers: module type, workspace space, wizard frames, completion fra
       for (const [width, height] of SIZES) {
         await resize(browser, width, height);
         const box = await rect(browser, sourceWizard), limit = FRAME[tier(width, height)].complete;
-        assert.equal(box.width, Math.min(limit, width - 32), `completion width at ${width}x${height}`);
+        assert(Math.abs(box.width - Math.min(limit, width - 2 * margins(width, height)[0])) < 1, `completion width ${box.width} at ${width}x${height}`);
         assert(box.height <= Math.min(640, height - 64), `completion height ${box.height} at ${width}x${height}`);
         assert(box.height < 400, `a short receipt is content-sized (${box.height}px)`);
         assert(Math.abs((box.left + box.right) / 2 - width / 2) <= 1 && Math.abs((box.top + box.bottom) / 2 - height / 2) <= 1, `centred at ${width}x${height}`);
@@ -158,7 +160,8 @@ test('Batch 2 tiers: module type, workspace space, wizard frames, completion fra
         assert.equal(await font(browser, 'document.querySelector(".gmi-edit-workspace")'), want.compact);
         if (await browser.evaluate(`Boolean(${tableRow})`)) {
           assert.equal((await rect(browser, tableRow)).height, 28, `Data Table row stays 28px at ${width}x${height}`);
-          assert.equal(await font(browser, `${tableRow}.querySelector('[role=gridcell][data-column-label]')`), want.table, `Data Table cell text at ${width}x${height}`);
+          // V03 (2026-12-03, operator decision): Data Table cells and headings stay 10px on both tiers.
+          assert.equal(await font(browser, `${tableRow}.querySelector('[role=gridcell][data-column-label]')`), 10, `Data Table cell text at ${width}x${height}`);
         }
         await capture(browser, `rettinger-${width}x${height}`);
       }

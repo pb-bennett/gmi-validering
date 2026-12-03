@@ -12,6 +12,7 @@ import StandardsInfoModal from './StandardsInfoModal';
 import AnalysisErrorBoundary, { AnalysisErrorMessage } from './AnalysisErrorBoundary';
 import { selectAnalysisActiveResults } from '@/lib/analysis/profileAnalysisHover';
 import { positionProfileTooltip } from '@/lib/analysis/profileTooltipPosition.mjs';
+import { usePhotoIconTooltip } from './photos/PhotoIconButton';
 import {
   ArrowClockwiseIcon,
   ArrowCounterClockwiseIcon,
@@ -508,7 +509,7 @@ function InclineAnalysisPanel() {
                         layerId: analysisLayerId || null,
                       })
                     }
-                    className="gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-caption border border-gmi-border-strong bg-gmi-surface text-gmi-interactive"
+                    className="gmi-compact-button gmi-focus-ring shrink-0 whitespace-nowrap px-2 py-1 text-gmi-caption border border-gmi-border-strong bg-gmi-surface text-gmi-interactive"
                   >
                     Inspiser data
                   </button>
@@ -544,23 +545,33 @@ function InclineAnalysisPanel() {
   );
 }
 
-function StatusBadge({ status }) {
-  if (status === 'error')
-    return (
-      <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-red-100 text-red-800 uppercase">
-        Feil
-      </span>
-    );
-  if (status === 'warning')
-    return (
-      <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-yellow-100 text-yellow-800 uppercase">
-        Advarsel
-      </span>
-    );
+// A status or terrain symbol whose explanation is in the shared tooltip (hover, or keyboard focus). Icon-only
+// symbols carry the explanation as their accessible name; a symbol with visible text keeps it as its name and the
+// tooltip becomes its description.
+function ProfileSymbol({ tip, label, className, children }) {
+  const ref = useRef(null);
+  usePhotoIconTooltip(ref, tip, label ?? tip);
+  if (!tip) return <span className={className}>{children}</span>;
   return (
-    <span className="px-2 py-0.5 rounded text-gmi-caption font-bold bg-green-100 text-green-800 uppercase">
-      OK
+    <span ref={ref} tabIndex={0} role={label === undefined ? 'img' : undefined} data-profile-message={tip}
+      aria-label={label === undefined ? tip : undefined} className={`gmi-focus-ring ${className}`}>
+      {children}
     </span>
+  );
+}
+
+const STATUS_BADGES = {
+  error: ['Feil', 'bg-red-100 text-red-800'],
+  warning: ['Advarsel', 'bg-yellow-100 text-yellow-800'],
+  ok: ['OK', 'bg-green-100 text-green-800'],
+};
+
+function StatusBadge({ status, tip = '' }) {
+  const [label, tone] = STATUS_BADGES[status] || STATUS_BADGES.ok;
+  return (
+    <ProfileSymbol tip={tip} label={label} className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${tone}`}>
+      {label}
+    </ProfileSymbol>
   );
 }
 
@@ -1741,16 +1752,21 @@ function AnalysisResultRow({
   return (
     <div
       onClick={onSelect}
-      className={`p-3 border-b border-gmi-border cursor-pointer hover:bg-gmi-surface-soft ${
+      className={`px-2.5 py-1.5 border-b border-gmi-border cursor-pointer hover:bg-gmi-surface-soft ${
         isSelected ? 'bg-gmi-border border-l-4 border-l-gmi-interactive' : ''
       }`}
     >
-      <div className="flex justify-between items-start">
-        <div className="flex flex-col">
-          <span className={`font-bold text-gmi-heading-sm ${typeTextClass}`}>
-            {fcode}
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex min-w-0 flex-col">
+          <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className={`font-bold text-sm ${typeTextClass}`}>
+              {fcode}
+            </span>
+            <span className="text-xs tabular-nums text-gmi-text-subtle">
+              ID: {result.lineIndex}
+            </span>
           </span>
-          <span className="text-gmi-compact text-gmi-text">
+          <span className="text-xs text-gmi-text">
             {result.attributes.Nett_type
               ? `${result.attributes.Nett_type} - `
               : ''}
@@ -1762,12 +1778,12 @@ function AnalysisResultRow({
         </div>
         <div className="flex items-center gap-1">
           {isTerrainPending && (
-            <span
-              className="inline-flex items-center px-1.5 py-0.5 text-gmi-caption bg-gmi-surface-soft text-gmi-text-muted rounded"
-              title={
+            <ProfileSymbol
+              className="inline-flex items-center px-1.5 py-0.5 text-[10px] bg-gmi-surface-soft text-gmi-text-muted rounded"
+              tip={
                 terrainStatus === 'loading'
-                  ? 'Henter terrengdata...'
-                  : 'Venter på terrengdata...'
+                  ? 'Henter terrengdata …'
+                  : 'Venter på terrengdata …'
               }
             >
               <svg
@@ -1790,26 +1806,26 @@ function AnalysisResultRow({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 ></path>
               </svg>
-            </span>
+            </ProfileSymbol>
           )}
 
           {terrainStatus === 'done' && !hasOvercoverWarning && (
-            <span
-              className="inline-flex items-center px-1.5 py-0.5 text-gmi-caption bg-green-50 text-green-700 rounded"
-              title="Terrengdata OK"
+            <ProfileSymbol
+              className="inline-flex items-center px-1.5 py-0.5 text-[10px] bg-green-50 text-green-700 rounded"
+              tip="Terrengdata OK"
             >
               <MountainsIcon
                 size={12}
                 weight="regular"
                 aria-hidden="true"
               />
-            </span>
+            </ProfileSymbol>
           )}
 
           {hasOvercoverWarning && (
-            <span
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-gmi-caption bg-red-50 text-red-700 rounded font-medium"
-              title={`${terrain.overcover.warnings.length} punkt med lav overdekning`}
+            <ProfileSymbol
+              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] bg-red-50 text-red-700 rounded font-medium"
+              tip={`${terrain.overcover.warnings.length} punkt med lav overdekning`}
             >
               <MountainsIcon
                 size={12}
@@ -1817,20 +1833,11 @@ function AnalysisResultRow({
                 aria-hidden="true"
               />
               {terrain.overcover.warnings.length}
-            </span>
+            </ProfileSymbol>
           )}
 
-          <StatusBadge status={result.status} />
+          <StatusBadge status={result.status} tip={result.message && result.message !== 'OK' ? result.message : ''} />
         </div>
-      </div>
-
-      {result.message !== 'OK' && (
-        <div className="text-gmi-compact text-gmi-text-muted mt-1">
-          {result.message}
-        </div>
-      )}
-      <div className="text-gmi-compact text-gmi-text-subtle mt-1">
-        ID: {result.lineIndex}
       </div>
     </div>
   );

@@ -349,7 +349,7 @@ export default function StatsMap({ byKommune = [], timeline = [], expanded = fal
               type="button"
               onClick={togglePlay}
               aria-label={playing ? 'Pause' : 'Spill av'}
-              className="gmi-focus-ring w-(--gmi-control) h-(--gmi-control) flex items-center justify-center rounded-full text-gmi-interactive hover:bg-gmi-surface-soft transition-colors flex-shrink-0"
+              className="gmi-focus-ring w-[var(--gmi-control,32px)] h-[var(--gmi-control,32px)] flex items-center justify-center rounded-full text-gmi-interactive hover:bg-gmi-surface-soft transition-colors flex-shrink-0"
               title={playing ? 'Pause' : 'Spill av'}
             >
               {playing ? (

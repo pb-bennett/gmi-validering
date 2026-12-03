@@ -7,8 +7,12 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { plural } from '../src/lib/norwegianCount.mjs';
 import { photoCount, placementCount } from '../src/lib/photos/photoCompletion.mjs';
+import { SIZE_TOKEN_STANDARD, sizeTokenUses, withoutSizeTokenFallbacks } from './helpers/sizeTokenFallbacks.mjs';
 
-const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+// 2026-12-03 (deliberate update): sources carry literal Standard fallbacks on every size token. The pinned rules below
+// are compared without them; 'size tokens fail closed' checks the fallbacks.
+const readRaw = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const read = (file) => withoutSizeTokenFallbacks(readRaw(file));
 const globals = read('src/app/globals.css');
 const agents = read('AGENTS.md');
 const LARGE = '@media (min-width: 1600px) and (min-height: 860px)';
@@ -30,9 +34,11 @@ const STANDARD = {
   '--gmi-control-dense': '24px', '--gmi-control-compact': '28px', '--gmi-control': '32px', '--gmi-control-footer': '40px', '--gmi-map-control': '36px',
   '--gmi-icon-step': '0px', '--gmi-icon-dense': 'calc(14px + var(--gmi-icon-step))', '--gmi-icon': 'calc(16px + var(--gmi-icon-step))',
   '--gmi-icon-close': 'calc(20px + var(--gmi-icon-step))',
-  '--gmi-wizard-standard-width': 'min(1120px, 100vw - 32px)', '--gmi-wizard-standard-height': 'min(800px, 100dvh - 32px)',
-  '--gmi-wizard-wide-width': 'min(1440px, 100vw - 32px)', '--gmi-wizard-wide-height': 'min(900px, 100dvh - 32px)',
-  '--gmi-wizard-complete-width': 'min(560px, 100vw - 32px)', '--gmi-wizard-complete-max-height': 'min(640px, 100dvh - 64px)',
+  // 2026-12-03 (deliberate update, V19): frame margins are tokens; Standard keeps the accepted 16px.
+  '--gmi-wizard-margin-x': '16px', '--gmi-wizard-margin-y': '16px',
+  '--gmi-wizard-standard-width': 'min(1120px, 100vw - 2 * var(--gmi-wizard-margin-x))', '--gmi-wizard-standard-height': 'min(800px, 100dvh - 2 * var(--gmi-wizard-margin-y))',
+  '--gmi-wizard-wide-width': 'min(1440px, 100vw - 2 * var(--gmi-wizard-margin-x))', '--gmi-wizard-wide-height': 'min(900px, 100dvh - 2 * var(--gmi-wizard-margin-y))',
+  '--gmi-wizard-complete-width': 'min(560px, 100vw - 2 * var(--gmi-wizard-margin-x))', '--gmi-wizard-complete-max-height': 'min(640px, 100dvh - 64px)',
   // Batch 2 (D12): workspace space tokens.
   '--gmi-sidebar-default': '380px', '--gmi-edit-inspector-width': 'clamp(380px, 32vw, 600px)', '--gmi-photo-inspector-width': 'clamp(380px, 30vw, 560px)',
 };
@@ -41,9 +47,11 @@ const LARGE_VALUES = {
   '--gmi-font-heading-sm': '16px', '--gmi-font-heading': '18px', '--gmi-font-title': '20px',
   '--gmi-control-dense': '28px', '--gmi-control-compact': '32px', '--gmi-control': '36px', '--gmi-control-footer': '44px', '--gmi-map-control': '40px',
   '--gmi-icon-step': '2px',
-  '--gmi-wizard-standard-width': 'min(1280px, 100vw - 32px)', '--gmi-wizard-standard-height': 'min(920px, 100dvh - 32px)',
-  '--gmi-wizard-wide-width': 'min(1600px, 100vw - 32px)', '--gmi-wizard-wide-height': 'min(1040px, 100dvh - 32px)',
-  '--gmi-wizard-complete-width': 'min(640px, 100vw - 32px)',
+  // V19: on the Large tier (including 27-inch browser viewports such as 2048×1050) the margin is 4 %, at least 24/16px.
+  '--gmi-wizard-margin-x': 'max(24px, 4vw)', '--gmi-wizard-margin-y': 'max(16px, 4dvh)',
+  '--gmi-wizard-standard-width': 'min(1280px, 100vw - 2 * var(--gmi-wizard-margin-x))', '--gmi-wizard-standard-height': 'min(920px, 100dvh - 2 * var(--gmi-wizard-margin-y))',
+  '--gmi-wizard-wide-width': 'min(1600px, 100vw - 2 * var(--gmi-wizard-margin-x))', '--gmi-wizard-wide-height': 'min(1040px, 100dvh - 2 * var(--gmi-wizard-margin-y))',
+  '--gmi-wizard-complete-width': 'min(640px, 100vw - 2 * var(--gmi-wizard-margin-x))',
   '--gmi-sidebar-default': '440px', '--gmi-edit-inspector-width': 'clamp(400px, 30vw, 680px)', '--gmi-photo-inspector-width': 'clamp(400px, 30vw, 680px)',
 };
 
@@ -94,7 +102,9 @@ test('shared recipes take their size from tokens; Standard equals the former px 
   const workspace = read('src/components/photos/photoWorkspace.css');
   assert.doesNotMatch(workspace, /^\.photo-icon-button \{/m, 'the icon-button base lives once, in globals.css');
   assert.match(read('src/components/gmi-edit/gmiEdit.css'), /\.gmi-bar-button \{[^}]*height: var\(--gmi-control-dense\);[^}]*font-size: var\(--gmi-font-caption\)/);
-  assert.match(read('src/components/photos/PhotoIconButton.js'), /calc\(\$\{size\}px \+ var\(--gmi-icon-step, 0px\)\)/);
+  // 2026-12-03 (V16): a recipe whose glyph scales with its container sets --gmi-icon-glyph; others keep the tiered size.
+  assert.match(readRaw('src/components/photos/PhotoIconButton.js'), /var\(--gmi-icon-glyph, calc\(\$\{size\}px \+ var\(--gmi-icon-step, 0px\)\)\)/);
+  assert.match(rule('.photo-icon-button.gmi-map-toolbar-icon-button'), /--gmi-icon-glyph: calc\(var\(--gmi-map-control\) \/ 2 \+ 2px\)/); // 20px
 });
 
 test('one wizard footer button rule replaces the per-wizard duplicates', () => {
@@ -155,7 +165,8 @@ test('wizard frames: two fixed-height sizes, no per-step override, compact compl
   assert.match(read('src/components/photos/photoHyperlinkReview.css'), /\.photo-link-review \{[^}]*width: var\(--gmi-wizard-wide-width\); height: var\(--gmi-wizard-wide-height\);/);
   assert.doesNotMatch(read('src/components/delivery/deliveryWizard.css'), /data-delivery-step=package\][^{]*\{[^}]*height/, 'Pakke no longer changes the frame');
   assert.doesNotMatch(read('src/components/photos/photoExportWizard.css'), /photo-export-wizard \{[^}]*(max-width|height):/);
-  assert.match(globals, /\.photo-collection-dialog\.photo-collection-dialog\[data-saved\], \.photo-link-review\.photo-link-review\[data-receipt\] \{ width: var\(--gmi-wizard-complete-width\); height: fit-content; max-height: var\(--gmi-wizard-complete-max-height\); \}/);
+  // 2026-12-03 (V18): the receipt also releases the step frame's minimum sizes, so it is content-sized.
+  assert.match(globals, /\.photo-collection-dialog\.photo-collection-dialog\[data-saved\], \.photo-link-review\.photo-link-review\[data-receipt\] \{ width: var\(--gmi-wizard-complete-width\); min-width: 0; height: fit-content; min-height: 0; max-height: var\(--gmi-wizard-complete-max-height\); \}/);
   const review = read('src/components/photos/PhotoHyperlinkReviewDialog.js');
   assert.match(review, /data-receipt=\{receipt \? '' : undefined\}/);
   assert.match(review, /className=\{primary\} onClick=\{onClose\} data-link-receipt-close>Lukk<\/button>/, 'one primary «Lukk» on the receipt');
@@ -165,15 +176,56 @@ test('workspace space follows the tier: sidebar default and inspector widths are
   const page = read('src/app/page.js');
   assert.match(page, /getPropertyValue\('--gmi-sidebar-default'\)/);
   assert.match(page, /if \(sidebarResizedRef\.current\) return;/, 'a user-dragged width is kept');
-  assert.match(read('src/components/gmi-edit/gmiEdit.css'), /\.gmi-edit-inspector \{ width: var\(--gmi-edit-inspector-width\);/);
-  assert.match(read('src/components/photos/photoWorkspace.css'), /\.photo-workspace-inspector \{ width: var\(--gmi-photo-inspector-width\);/);
+  // 2026-12-03 (V13/V14): one fixed track. Width, min and max width and flex basis are the same token, and inline-size
+  // containment keeps content (photo, sections, long names, Masseendring) from widening the docked inspector.
+  for (const [file, selector, track, token] of [
+    ['src/components/gmi-edit/gmiEdit.css', '.gmi-edit-inspector', '--gmi-edit-inspector-track', '--gmi-edit-inspector-width'],
+    ['src/components/photos/photoWorkspace.css', '.photo-workspace-inspector', '--gmi-photo-inspector-track', '--gmi-photo-inspector-width'],
+  ]) {
+    const css = read(file);
+    const rule = css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
+    assert.match(rule, new RegExp(`${track}: var\\(${token}\\);`), file);
+    for (const property of ['width', 'min-width', 'max-width']) assert.match(rule, new RegExp(`(?<![\\w-])${property}: var\\(${track}\\);`), `${file} ${property}`);
+    assert.match(rule, new RegExp(`flex: 0 0 var\\(${track}\\);`), file);
+    assert.match(rule, /contain: inline-size;/, file);
+    assert.match(readRaw(file), new RegExp(`${track}: var\\(${token}, clamp\\(380px, 3[02]vw, [56][06]0px\\)\\);`), `${file}: the Standard clamp is the fallback`);
+  }
+});
+
+test('size tokens fail closed: every use carries its Standard value as a literal fallback', () => {
+  const root = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const files = (dir) => readdirSync(dir).flatMap((name) => {
+    const file = path.join(dir, name);
+    return statSync(file).isDirectory() ? files(file) : /\.(css|m?js)$/.test(name) ? [file] : [];
+  });
+  const names = Object.keys(SIZE_TOKEN_STANDARD);
+  for (const file of files(root)) {
+    const text = readFileSync(file, 'utf8');
+    for (const use of sizeTokenUses(text)) {
+      if (!names.includes(use.name)) continue;
+      assert.notEqual(use.fallback, null, `${file}: var(--gmi-${use.name}) needs its Standard fallback`);
+      assert.equal(use.fallback, SIZE_TOKEN_STANDARD[use.name], `${file}: --gmi-${use.name} falls back to its Standard value`);
+    }
+    assert.doesNotMatch(text, new RegExp(`-\\(--gmi-(${names.join('|')})\\)`), `${file}: Tailwind token shorthand has no fallback; use prop-[var(--gmi-x,V)]`);
+  }
+  // The frames fall back to the Standard frame with the minimum margins.
+  const raw = readRaw('src/app/globals.css');
+  assert.match(raw, /\.photo-collection-dialog \{\s*width: var\(--gmi-wizard-wide-width, min\(1440px, 100vw - 32px\)\);/);
+  assert.match(raw, /height: var\(--gmi-wizard-standard-height, min\(800px, 100dvh - 32px\)\);/);
+  assert.match(readRaw('src/components/photos/photoHyperlinkReview.css'), /width: var\(--gmi-wizard-wide-width, min\(1440px, 100vw - 32px\)\)/);
 });
 
 test('migrated modules use size tokens: no px font sizes or arbitrary text sizes outside the listed exemptions', () => {
   const root = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
   // Exempt: the logo (BrandWordmark), the AppInfo hero display numeral, chart and 3D marks (inline SVG/recharts
   // font sizes), and map marker badges drawn with the font shorthand.
-  const JS_EXEMPT = new Set(['BrandWordmark.js']);
+  // 2026-12-03 (operator decision, V03/V04/V11/V22–V25/V27): compact surfaces keep the exact pre-styling sizes (Git
+  // 19c0dfb) on both tiers; the larger general typography does not apply to them. Data Table cells and headings, the
+  // Profilanalyse result cards, map and 3D legends, the 3D object popup, Høydekontroll, Datautforsker data content and
+  // the shared Tema/Felt and Gemini WFS filters. Titles, navigation and primary actions there still use tokens.
+  const COMPACT_SURFACES = ['LayerDataTable.js', 'InclineAnalysisModal.js', 'MapLegend.js', 'Legend3D.js', 'Tooltip3D.js',
+    'ZValidationModal.js', 'DataDisplayModal.js', 'LayerFilterSections.js', 'GeminiFilterGroups.js'];
+  const JS_EXEMPT = new Set(['BrandWordmark.js', ...COMPACT_SURFACES]);
   for (const file of sources(root)) {
     if (JS_EXEMPT.has(path.basename(file))) continue;
     const text = readFileSync(file, 'utf8');
@@ -184,7 +236,9 @@ test('migrated modules use size tokens: no px font sizes or arbitrary text sizes
     const file = path.join(dir, name);
     return statSync(file).isDirectory() ? cssFiles(file) : name.endsWith('.css') ? [file] : [];
   });
-  const CSS_EXEMPT = /\.photo-import-outcome|\.photo-import-figures dd/;
+  // 2026-12-03 (operator decision, V09/V11): FOTO destination pills and the «Bilder på kartet» legend card keep the
+  // compact pre-styling sizes; the inspector's delivery-choice controls stay on tokens.
+  const CSS_EXEMPT = /\.photo-import-outcome|\.photo-import-figures dd|\.photo-delivery-pill\s*$|\.photo-map-display-|\.photo-map-colour-switch/;
   for (const file of cssFiles(root)) {
     const text = readFileSync(file, 'utf8');
     for (const rule of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {

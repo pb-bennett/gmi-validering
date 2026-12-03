@@ -1,0 +1,2175 @@
+{
+ "results": [
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "collapsed",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 0,
+   "state": "open",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "collapsed",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 1,
+   "state": "open",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "collapsed",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 2,
+   "state": "open",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "collapsed",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "1280x720",
+   "inspector": 384,
+   "overflow": 0,
+   "map": 516,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "1366x768",
+   "inspector": 410,
+   "overflow": 0,
+   "map": 576,
+   "row": 56,
+   "thumb": {
+    "h": 44,
+    "w": 59
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "1920x1080",
+   "inspector": 576,
+   "overflow": 0,
+   "map": 904,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "2560x1440",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "2560x1305",
+   "inspector": 680,
+   "overflow": 0,
+   "map": 1440,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "2048x1050",
+   "inspector": 614,
+   "overflow": 0,
+   "map": 994,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "photo": 3,
+   "state": "open",
+   "size": "1707x860",
+   "inspector": 512,
+   "overflow": 0,
+   "map": 755,
+   "row": 61,
+   "thumb": {
+    "h": 49,
+    "w": 66
+   },
+   "pill": {
+    "font": "10px",
+    "h": 22
+   },
+   "legend": {
+    "sw": 174,
+    "cw": 174,
+    "font": "11px",
+    "modes": [
+     {
+      "t": "Markører",
+      "fits": true
+     },
+     {
+      "t": "Miniatyrer",
+      "fits": true
+     }
+    ]
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8
+   }
+  },
+  {
+   "review": "1280x720",
+   "w": 1248,
+   "h": 688,
+   "l": 16,
+   "t": 16,
+   "cols": [
+    274,
+    648,
+    324
+   ],
+   "footer": [
+    {
+     "h": 40,
+     "one": true
+    },
+    {
+     "h": 40,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "1366x768",
+   "w": 1334,
+   "h": 736,
+   "l": 16,
+   "t": 16,
+   "cols": [
+    293,
+    693,
+    346
+   ],
+   "footer": [
+    {
+     "h": 40,
+     "one": true
+    },
+    {
+     "h": 40,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "1920x1080",
+   "w": 1600,
+   "h": 994,
+   "l": 160,
+   "t": 43,
+   "cols": [
+    352,
+    831,
+    415
+   ],
+   "footer": [
+    {
+     "h": 44,
+     "one": true
+    },
+    {
+     "h": 44,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "2560x1440",
+   "w": 1600,
+   "h": 1040,
+   "l": 480,
+   "t": 200,
+   "cols": [
+    352,
+    831,
+    415
+   ],
+   "footer": [
+    {
+     "h": 44,
+     "one": true
+    },
+    {
+     "h": 44,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "2560x1305",
+   "w": 1600,
+   "h": 1040,
+   "l": 480,
+   "t": 133,
+   "cols": [
+    352,
+    831,
+    415
+   ],
+   "footer": [
+    {
+     "h": 44,
+     "one": true
+    },
+    {
+     "h": 44,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "2048x1050",
+   "w": 1600,
+   "h": 966,
+   "l": 224,
+   "t": 42,
+   "cols": [
+    352,
+    831,
+    415
+   ],
+   "footer": [
+    {
+     "h": 44,
+     "one": true
+    },
+    {
+     "h": 44,
+     "one": true
+    }
+   ]
+  },
+  {
+   "review": "1707x860",
+   "w": 1570,
+   "h": 791,
+   "l": 68,
+   "t": 34,
+   "cols": [
+    345,
+    816,
+    408
+   ],
+   "footer": [
+    {
+     "h": 44,
+     "one": true
+    },
+    {
+     "h": 44,
+     "one": true
+    }
+   ]
+  }
+ ],
+ "failures": []
+}

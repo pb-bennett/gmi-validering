@@ -244,7 +244,7 @@ test('both entry points use the one wizard and contextual redo changes only typo
   }
   const css = await readFile(new URL('../src/components/gmi-edit/gmiEdit.css', import.meta.url), 'utf8');
   const rule = css.match(/:is\(\[data-gmi-context-redo\], \[data-gmi-context-undo\]\)\.gmi-edit-link \{([^}]+)\}/)[1];
-  assert.match(rule, /font-weight: 400/); assert.match(rule, /font-size: var\(--gmi-font-compact\)/); assert.match(rule, /cursor: pointer/);
+  assert.match(rule, /font-weight: 400/); assert.match(rule, /font-size: var\(--gmi-font-compact, 12px\)/); // fail-closed Standard fallback (2026-12-03) assert.match(rule, /cursor: pointer/);
   assert(css.includes(':is([data-gmi-context-redo], [data-gmi-context-undo]).gmi-edit-link:focus-visible'));
 });
 

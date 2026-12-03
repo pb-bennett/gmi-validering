@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { withoutSizeTokenFallbacks } from './helpers/sizeTokenFallbacks.mjs';
 import {
   createMapPanePresentationState,
   didProfileAnalysisOpen,
@@ -14,7 +15,8 @@ import {
   reduceMapPanePresentation,
 } from '../src/lib/workspace/mapPanePresentation.mjs';
 
-const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+// Size tokens carry literal Standard fallbacks (2026-12-03); these contracts compare the source without them.
+const read = async (path) => withoutSizeTokenFallbacks(await readFile(new URL(path, import.meta.url), 'utf8'));
 
 test('toolbar width modes use the measured map pane and preserve the intended control priority', async () => {
   const [provider, toolbar, switcher] = await Promise.all([

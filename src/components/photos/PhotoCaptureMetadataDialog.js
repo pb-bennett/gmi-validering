@@ -9,7 +9,7 @@ import { formatPhotoCaptureTime, photoMetadataSourceLabel, photoSourceLabel } fr
 import PhotoCaptureTimeField from './PhotoCaptureTimeField';
 import './photoTheme.css';
 
-const button = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control)+4px)] border px-3 py-1.5 text-gmi-heading-sm font-medium';
+const button = 'gmi-compact-button gmi-focus-ring min-h-[calc(var(--gmi-control,32px)+4px)] border px-3 py-1.5 text-gmi-heading-sm font-medium';
 const timeText = (value) => { const formatted = formatPhotoCaptureTime(value); return formatted ? [formatted.text, ...formatted.notes].join(' · ') : value?.iso || ''; };
 
 // The initial choice reflects the accepted value: the matching evidence, or "Annen verdi" for a manual value. With nothing

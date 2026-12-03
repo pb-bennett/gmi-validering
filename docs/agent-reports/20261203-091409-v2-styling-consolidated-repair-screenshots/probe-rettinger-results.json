@@ -1,0 +1,1104 @@
+{
+ "results": [
+  {
+   "tag": "main",
+   "size": "1280x720",
+   "layerCard": {
+    "header": 379,
+    "title": 325,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "1366x768",
+   "layerCard": {
+    "header": 379,
+    "title": 325,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "1920x1080",
+   "layerCard": {
+    "header": 439,
+    "title": 385,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "2560x1440",
+   "layerCard": {
+    "header": 439,
+    "title": 385,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "2560x1305",
+   "layerCard": {
+    "header": 439,
+    "title": 385,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "2048x1050",
+   "layerCard": {
+    "header": 439,
+    "title": 385,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "main",
+   "size": "1707x860",
+   "layerCard": {
+    "header": 439,
+    "title": 385,
+    "actionsBelowTitle": true,
+    "metaRowShared": true
+   },
+   "mapIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "layerIcons": {
+    "n": 4,
+    "worst": 0
+   },
+   "legend": null
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "1280x720",
+   "inspector": {
+    "w": 410,
+    "sw": 394,
+    "cw": 394
+   },
+   "map": {
+    "w": 490,
+    "l": 380,
+    "r": 870
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "1366x768",
+   "inspector": {
+    "w": 437,
+    "sw": 421,
+    "cw": 421
+   },
+   "map": {
+    "w": 549,
+    "l": 380,
+    "r": 929
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "1920x1080",
+   "inspector": {
+    "w": 576,
+    "sw": 560,
+    "cw": 560
+   },
+   "map": {
+    "w": 904,
+    "l": 440,
+    "r": 1344
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "2560x1440",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "2560x1305",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "2048x1050",
+   "inspector": {
+    "w": 614,
+    "sw": 598,
+    "cw": 598
+   },
+   "map": {
+    "w": 994,
+    "l": 440,
+    "r": 1434
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-empty",
+   "size": "1707x860",
+   "inspector": {
+    "w": 512,
+    "sw": 496,
+    "cw": 496
+   },
+   "map": {
+    "w": 755,
+    "l": 440,
+    "r": 1195
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "1280x720",
+   "inspector": {
+    "w": 410,
+    "sw": 394,
+    "cw": 394
+   },
+   "map": {
+    "w": 490,
+    "l": 380,
+    "r": 870
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "1366x768",
+   "inspector": {
+    "w": 437,
+    "sw": 421,
+    "cw": 421
+   },
+   "map": {
+    "w": 549,
+    "l": 380,
+    "r": 929
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "1920x1080",
+   "inspector": {
+    "w": 576,
+    "sw": 560,
+    "cw": 560
+   },
+   "map": {
+    "w": 904,
+    "l": 440,
+    "r": 1344
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "2560x1440",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "2560x1305",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "2048x1050",
+   "inspector": {
+    "w": 614,
+    "sw": 598,
+    "cw": 598
+   },
+   "map": {
+    "w": 994,
+    "l": 440,
+    "r": 1434
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-object",
+   "size": "1707x860",
+   "inspector": {
+    "w": 512,
+    "sw": 496,
+    "cw": 496
+   },
+   "map": {
+    "w": 755,
+    "l": 440,
+    "r": 1195
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "1280x720",
+   "inspector": {
+    "w": 410,
+    "sw": 394,
+    "cw": 394
+   },
+   "map": {
+    "w": 490,
+    "l": 380,
+    "r": 870
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "1366x768",
+   "inspector": {
+    "w": 437,
+    "sw": 421,
+    "cw": 421
+   },
+   "map": {
+    "w": 549,
+    "l": 380,
+    "r": 929
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 91.2,
+     "h": 28,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 36,
+    "w": 359
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 32
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "1920x1080",
+   "inspector": {
+    "w": 576,
+    "sw": 560,
+    "cw": 560
+   },
+   "map": {
+    "w": 904,
+    "l": 440,
+    "r": 1344
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "2560x1440",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "2560x1305",
+   "inspector": {
+    "w": 680,
+    "sw": 664,
+    "cw": 664
+   },
+   "map": {
+    "w": 1440,
+    "l": 440,
+    "r": 1880
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "2048x1050",
+   "inspector": {
+    "w": 614,
+    "sw": 598,
+    "cw": 598
+   },
+   "map": {
+    "w": 994,
+    "l": 440,
+    "r": 1434
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  },
+  {
+   "tag": "rettinger-batch",
+   "size": "1707x860",
+   "inspector": {
+    "w": 512,
+    "sw": 496,
+    "cw": 496
+   },
+   "map": {
+    "w": 755,
+    "l": 440,
+    "r": 1195
+   },
+   "history": [
+    {
+     "name": "Angre",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "name": "Gjør om",
+     "w": 102.4,
+     "h": 32,
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "download": {
+    "h": 40,
+    "w": 419
+   },
+   "close": {
+    "rightGap": 10,
+    "topGap": 8,
+    "w": 36
+   },
+   "table": {
+    "th": "10px",
+    "td": "10px",
+    "rowH": 28
+   }
+  }
+ ],
+ "failures": []
+}

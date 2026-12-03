@@ -30,7 +30,7 @@ import '@/components/photos/photoCollectionPanel.css';
 import '@/components/photos/photoExportWizard.css';
 import './deliveryWizard.css';
 
-const primary = 'gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4';
+const primary = 'gmi-primary-control gmi-focus-ring min-h-[var(--gmi-control-footer,40px)] px-4';
 const HEADINGS = { building: 'Kontrollerer leveransen …', packaging: 'Lager leveransen …', blocked: 'Leveransen er blokkert',
   failed: 'Kontrollen kunne ikke fullføres', stale: 'Kontrollen er utdatert', ready: 'Eksportkontroll fullført',
   done: 'Nedlastingen er startet', 'download-failed': 'Nedlastingen kunne ikke startes' };

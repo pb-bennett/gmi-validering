@@ -543,7 +543,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                         setFilterPanelOpen((open) => !open);
                         setOpenMenu(null);
                       }}
-                      className={`gmi-compact-button gmi-focus-ring relative inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center border ${filtersActive ? 'gmi-selected-control' : 'gmi-elevated-surface'}`}
+                      className={`gmi-compact-button gmi-focus-ring relative inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] items-center justify-center border ${filtersActive ? 'gmi-selected-control' : 'gmi-elevated-surface'}`}
                     >
                       <FunnelIcon aria-hidden="true" size={16} weight="regular" />
                       {filtersActive && <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gmi-interactive" />}
@@ -559,7 +559,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                           setOpenMenu((menu) => menu === 'sort' ? null : 'sort');
                           setFilterPanelOpen(false);
                         }}
-                        className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center"
+                        className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] items-center justify-center"
                       >
                         <ArrowsDownUpIcon aria-hidden="true" size={16} weight="regular" />
                       </button>
@@ -577,7 +577,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                               role="menuitemradio"
                               aria-checked={presentationState.sortMode === sortMode}
                               onClick={() => chooseSortMode(sortMode)}
-                              className={`gmi-compact-button gmi-focus-ring block min-h-[calc(var(--gmi-control)+4px)] w-full px-2 text-left text-gmi-compact ${presentationState.sortMode === sortMode ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
+                              className={`gmi-compact-button gmi-focus-ring block min-h-[calc(var(--gmi-control,32px)+4px)] w-full px-2 text-left text-gmi-compact ${presentationState.sortMode === sortMode ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
                             >
                               {label}
                             </button>
@@ -591,7 +591,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                       title="Nullstill filter og sortering"
                       disabled={presentationStateIsDefault}
                       onClick={resetPresentation}
-                      className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-(--gmi-control) w-(--gmi-control) items-center justify-center disabled:cursor-default disabled:opacity-40"
+                      className="gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] w-[var(--gmi-control,32px)] items-center justify-center disabled:cursor-default disabled:opacity-40"
                     >
                       <ArrowCounterClockwiseIcon aria-hidden="true" size={16} weight="regular" />
                     </button>
@@ -606,7 +606,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                           onChange={updateSearch}
                           placeholder="Søk i kontroller"
                           aria-label="Søk i kontroller"
-                          className="gmi-compact-field min-h-[calc(var(--gmi-control)+4px)] w-full px-2 text-gmi-compact placeholder:text-gmi-text-subtle"
+                          className="gmi-compact-field min-h-[calc(var(--gmi-control,32px)+4px)] w-full px-2 text-gmi-compact placeholder:text-gmi-text-subtle"
                         />
                       </label>
                       <div className="mt-1 grid grid-cols-2 gap-1" role="group" aria-label="Statusfilter">
@@ -622,7 +622,7 @@ export default function ValidationV2Workspace({ sidebarWidth, canDockInspector, 
                             type="button"
                             aria-pressed={presentationState.statusFilter === filter}
                             onClick={() => chooseStatusFilter(filter)}
-                            className={`gmi-compact-button gmi-focus-ring min-h-(--gmi-control) min-w-0 px-1.5 text-left text-gmi-caption ${presentationState.statusFilter === filter ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
+                            className={`gmi-compact-button gmi-focus-ring min-h-[var(--gmi-control,32px)] min-w-0 px-1.5 text-left text-gmi-caption ${presentationState.statusFilter === filter ? 'gmi-selected-control font-semibold' : 'text-gmi-text'}`}
                           >
                             {label}
                           </button>

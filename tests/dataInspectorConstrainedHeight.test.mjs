@@ -11,7 +11,8 @@ const shortDesktop = css.slice(css.indexOf('@media (max-height: 1000px) and (min
 
 test('tall desktop retains the existing modal height and raw-data presentation', () => {
   assert.match(modal, /data-inspector-dialog[^"\n]*h-\[82%\]/);
-  assert.match(modal, /data-inspector-tall-raw text-gmi-compact/);
+  // V22 (2026-12-03, operator decision): Datautforsker data content keeps the pre-styling compact size.
+  assert.match(modal, /data-inspector-tall-raw text-xs/);
   assert.match(css, /\.data-inspector-highlights,\s*\.data-inspector-compact-raw\s*\{\s*display: none;/);
   assert.match(modal, /data-inspector-target space-y-4/);
 });
@@ -48,7 +49,7 @@ test('short desktop puts canonical attributes before diagnostics and keeps raw d
   assert.match(shortDesktop, /\.data-inspector-compact-raw \{ display: block; \}/);
   assert.equal((modal.match(/<details className="data-inspector-compact-raw/g) || []).length, 4);
   assert.equal((modal.match(/<details className="data-inspector-compact-raw">\s*<summary[^>]*>Vis rådata<\/summary>\s*<pre className="data-inspector-raw/g) || []).length, 2);
-  assert.equal((modal.match(/<pre className="data-inspector-tall-raw text-gmi-compact mt-2/g) || []).length, 2);
+  assert.equal((modal.match(/<pre className="data-inspector-tall-raw text-xs mt-2/g) || []).length, 2);
   assert.match(modal, /JSON\.stringify\(targetLine\.attributes, null, 2\)/);
   assert.match(modal, /JSON\.stringify\(targetPoint\.attributes, null, 2\)/);
 });

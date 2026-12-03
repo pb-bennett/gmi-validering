@@ -23,7 +23,7 @@ const ToolbarButton = forwardRef(function ToolbarButton({ children, className = 
     <button
       ref={(node) => { ownRef.current = node; if (typeof ref === 'function') ref(node); else if (ref) ref.current = node; }}
       type="button"
-      className={`gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex min-h-(--gmi-map-control) shrink-0 items-center justify-center gap-1.5 bg-gmi-surface/95 px-2.5 py-1.5 text-gmi-compact font-medium backdrop-blur-sm ${className}`}
+      className={`gmi-elevated-surface gmi-compact-button gmi-focus-ring inline-flex min-h-[var(--gmi-map-control,36px)] shrink-0 items-center justify-center gap-1.5 bg-gmi-surface/95 px-2.5 py-1.5 text-gmi-compact font-medium backdrop-blur-sm ${className}`}
       {...props}
     >
       {children}
@@ -52,7 +52,7 @@ function PhotoVisibilityToggle({ photoToggle, editing = false }) {
 export function MapPhotoToggleBar({ photoToggle, editing = false }) {
   return (
     <div className="absolute inset-x-2 top-2 z-[1200] pointer-events-none" role="toolbar" aria-label="Kartverktøy">
-      <div className="relative min-h-(--gmi-map-control)"><PhotoVisibilityToggle photoToggle={photoToggle} editing={editing} /></div>
+      <div className="relative min-h-[var(--gmi-map-control,36px)]"><PhotoVisibilityToggle photoToggle={photoToggle} editing={editing} /></div>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export default function MapPaneToolbar({ onReset, onShare, showShare, photoToggl
       role="toolbar"
       aria-label="Kartverktøy"
     >
-      <div className="relative min-h-(--gmi-map-control)">
+      <div className="relative min-h-[var(--gmi-map-control,36px)]">
         {photoToggle && <PhotoVisibilityToggle photoToggle={photoToggle} />}
         <div className="pointer-events-auto absolute left-1/2 top-0 min-w-0 -translate-x-1/2">
           <TabSwitcher compact={compact} />

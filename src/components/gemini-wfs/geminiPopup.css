@@ -6,7 +6,7 @@
 }
 
 .gmi-gemini-popup-content {
-  font-size: var(--gmi-font-compact);
+  font-size: var(--gmi-font-compact, 12px);
   line-height: 1.4;
   color: var(--gmi-text);
 }
@@ -14,7 +14,7 @@
 .gmi-gemini-popup-content h2 {
   margin: 0;
   padding-right: 16px;
-  font-size: var(--gmi-font-heading-sm);
+  font-size: var(--gmi-font-heading-sm, 14px);
   font-weight: 600;
   color: var(--gmi-navy);
 }

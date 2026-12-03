@@ -44,16 +44,16 @@
 @media (max-width: 1150px) and (min-width: 701px) {
   .photo-edit-command-anchor { top: 160px; left: 8px; right: 8px; }
 }
-.photo-edit-command-bar { pointer-events: auto; display: grid; gap: 8px; width: 760px; max-width: 100%; padding: 10px; border-radius: 10px; box-shadow: 0 10px 28px #0206182e; font-size: var(--gmi-font-compact); }
+.photo-edit-command-bar { pointer-events: auto; display: grid; gap: 8px; width: 760px; max-width: 100%; padding: 10px; border-radius: 10px; box-shadow: 0 10px 28px #0206182e; font-size: var(--gmi-font-compact, 12px); }
 .photo-edit-command-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .photo-edit-status { flex: 1; white-space: nowrap; color: var(--gmi-text-muted); }
 .photo-edit-status strong { font-weight: 600; color: var(--gmi-navy); }
 .photo-edit-history, .photo-edit-commit-actions { display: inline-flex; align-items: center; gap: 4px; }
 .photo-edit-commit-actions { gap: 6px; padding-left: 8px; border-left: 1px solid var(--gmi-border); }
-.photo-edit-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--gmi-control); padding: 0 10px; border: 1px solid var(--gmi-border-strong); font-size: var(--gmi-font-compact); font-weight: 500; white-space: nowrap; }
-.photo-edit-icon.photo-icon-button { width: var(--gmi-control); height: var(--gmi-control); border: 1px solid var(--gmi-border); border-radius: 8px; }
+.photo-edit-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--gmi-control, 32px); padding: 0 10px; border: 1px solid var(--gmi-border-strong); font-size: var(--gmi-font-compact, 12px); font-weight: 500; white-space: nowrap; }
+.photo-edit-icon.photo-icon-button { width: var(--gmi-control, 32px); height: var(--gmi-control, 32px); border: 1px solid var(--gmi-border); border-radius: 8px; }
 /* One height per command row: the labelled history buttons match the row's text buttons. */
-.photo-edit-history .gmi-history-button { height: var(--gmi-control); }
+.photo-edit-history .gmi-history-button { height: var(--gmi-control, 32px); }
 .photo-edit-flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 8px; border-top: 1px solid var(--gmi-border); outline: none; }
 .photo-edit-flow-count { color: var(--gmi-text-muted); white-space: nowrap; }
 .photo-edit-flow-count strong { font-weight: 600; color: var(--gmi-navy); }
@@ -62,11 +62,11 @@
 .photo-edit-flow-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .photo-edit-button-unavailable { opacity: .45; cursor: default; }
 .photo-edit-context-row { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--gmi-border); }
-.photo-edit-hint { margin: 0; min-width: 0; font-size: var(--gmi-font-caption); line-height: 1.45; color: var(--gmi-text-muted); overflow-wrap: anywhere; }
+.photo-edit-hint { margin: 0; min-width: 0; font-size: var(--gmi-font-caption, 11px); line-height: 1.45; color: var(--gmi-text-muted); overflow-wrap: anywhere; }
 .photo-edit-sibling-note { color: var(--gmi-validation-warning-text); }
 .photo-edit-context-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .photo-edit-direction-field { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--gmi-text-muted); }
-.photo-edit-direction-field input { width: 4.25rem; min-height: var(--gmi-control); padding: 0 6px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
+.photo-edit-direction-field input { width: 4.25rem; min-height: var(--gmi-control, 32px); padding: 0 6px; border: 1px solid var(--gmi-border-strong); border-radius: 6px; background: var(--gmi-surface); }
 .photo-edit-moved { margin: 0; width: 100%; color: var(--gmi-interactive); font-weight: 500; }
 @container (max-width: 560px) {
   .photo-edit-long { display: none; }
@@ -75,7 +75,7 @@
 }
 @container (max-width: 410px) {
   .photo-edit-context-actions { gap: 4px; }
-  .photo-edit-context-actions .photo-edit-button { font-size: var(--gmi-font-caption); padding-inline: 6px; gap: 4px; }
+  .photo-edit-context-actions .photo-edit-button { font-size: var(--gmi-font-caption, 11px); padding-inline: 6px; gap: 4px; }
   .photo-edit-direction-field input { width: 3.5rem; }
   .photo-edit-direction-field { margin-left: 0; }
 }
@@ -83,7 +83,7 @@
   .photo-edit-command-bar { gap: 6px; }
   /* The labelled history buttons stay on the status row; their decorative icons give way, the labels never do. */
   .photo-edit-status { flex-basis: calc(100% - 128px); }
-  .photo-edit-history .gmi-history-button { padding-inline: 6px; }
+  .photo-edit-history .gmi-history-button { width: calc(4.6em + 14px); padding-inline: 6px; }
   .photo-edit-history .gmi-history-button svg { display: none; }
   .photo-edit-commit-actions { margin-left: auto; padding-left: 0; border-left: 0; }
 }
@@ -91,6 +91,6 @@
 /* Unsaved-changes boundary. */
 .photo-edit-boundary { margin: auto; width: min(480px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); }
 .photo-edit-boundary::backdrop { background: #15233588; }
-.photo-edit-boundary h2 { font-size: var(--gmi-font-title); font-weight: 600; color: var(--gmi-navy); }
-.photo-edit-boundary p { margin: 10px 0 18px; font-size: var(--gmi-font-body); }
+.photo-edit-boundary h2 { font-size: var(--gmi-font-title, 18px); font-weight: 600; color: var(--gmi-navy); }
+.photo-edit-boundary p { margin: 10px 0 18px; font-size: var(--gmi-font-body, 13px); }
 .photo-edit-boundary-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

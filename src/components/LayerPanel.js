@@ -408,7 +408,7 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
       >
         {/* Layer header */}
         <div
-          className="flex cursor-pointer items-center gap-2 p-2 transition-colors hover:bg-gmi-surface-soft"
+          className="layer-card-header cursor-pointer transition-colors hover:bg-gmi-surface-soft"
           onClick={() => setExpandedLayer(layerId)}
         >
           {/* Visibility toggle */}
@@ -418,36 +418,37 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
             onChange={() => toggleLayerVisibility(layerId)}
             // The header toggles the card; showing or hiding the layer must not.
             onClick={(e) => e.stopPropagation()}
-            className="h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
+            className="layer-card-toggle h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
             aria-label={`Vis lag ${layer.name}`}
           />
 
           <span
             aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong"
+            className="layer-card-swatch h-2 w-2 shrink-0 rounded-full border border-gmi-border-strong"
             style={{ backgroundColor: layerColor }}
             title={`Markeringsfarge: ${layerColor}`}
           />
 
-          {/* Layer name and stats: the keyboard way to the disclosure. Its click reaches the header, which toggles the card. */}
+          {/* Layer name: the keyboard way to the disclosure. Its click, and a click on the stats row below, reaches the header,
+              which toggles the card. V01: the name has the whole first row; stats and actions share the second. */}
           <button type="button" aria-expanded={isExpanded} aria-controls={isExpanded ? contentId : undefined}
-            className="gmi-focus-ring min-w-0 flex-1 rounded text-left">
+            className="layer-card-title gmi-focus-ring rounded text-left">
             <span className="flex min-w-0 items-center gap-1.5">
               <LayerTypeBadge layer={layer} />
               <span className="truncate text-gmi-compact font-medium text-gmi-text" title={layer.name}>{layer.name}</span>
             </span>
-            <span className="block text-gmi-caption text-gmi-text-subtle">
-              {pointCount} punkt, {lineCount} ledn.
-              {!isExpanded && ignoredOutliers > 0 && ` · ${ignoredOutliers} ${ignoredOutliers === 1 ? 'avviker' : 'avvikere'} skjult i kartet`}
-              {gmiEditStatus?.changeSetCount > 0 && (
-                <span className="gmi-edit-layer-pill" data-downloaded={gmiEditStatus.downloaded || undefined} data-gmi-layer-pill>
-                  {gmiEditStatus.changeSetCount} {gmiEditStatus.changeSetCount === 1 ? 'retting' : 'rettinger'}{gmiEditStatus.unsaved ? ' · ikke lastet ned' : gmiEditStatus.downloaded ? ' · lastet ned' : ''}
-                </span>
-              )}
-            </span>
           </button>
+          <span className="layer-card-meta text-gmi-caption text-gmi-text-subtle">
+            {pointCount} punkt, {lineCount} ledn.
+            {!isExpanded && ignoredOutliers > 0 && ` · ${ignoredOutliers} ${ignoredOutliers === 1 ? 'avviker' : 'avvikere'} skjult i kartet`}
+            {gmiEditStatus?.changeSetCount > 0 && (
+              <span className="gmi-edit-layer-pill" data-downloaded={gmiEditStatus.downloaded || undefined} data-gmi-layer-pill>
+                {gmiEditStatus.changeSetCount} {gmiEditStatus.changeSetCount === 1 ? 'retting' : 'rettinger'}{gmiEditStatus.unsaved ? ' · ikke lastet ned' : gmiEditStatus.downloaded ? ' · lastet ned' : ''}
+              </span>
+            )}
+          </span>
 
-          <div className="ml-auto flex items-center gap-1">
+          <div className="layer-card-actions">
             {/* Rettinger: individual corrections of this layer's attribute values (a revised copy; the import is never changed). */}
             {isLoadedGmiSurveyLayer(layer) && (
               <PhotoIconButton icon={PencilSimpleLineIcon} size={14} label="Rettinger: rett feltverdier"

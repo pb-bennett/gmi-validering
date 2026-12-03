@@ -1,8 +1,8 @@
-.photo-gmi-dialog { position: fixed; inset: 0; margin: auto; width: min(820px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); overflow: hidden; font-size: var(--gmi-font-body); }
+.photo-gmi-dialog { position: fixed; inset: 0; margin: auto; width: min(820px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--gmi-border-strong); border-radius: 16px; background: var(--gmi-surface); color: var(--gmi-text); overflow: hidden; font-size: var(--gmi-font-body, 13px); }
 .photo-gmi-dialog[open] { display: flex; flex-direction: column; }
 .photo-gmi-dialog::backdrop { background: #15233588; }
 .photo-gmi-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--gmi-border); }
-.photo-gmi-dialog h2 { font-size: var(--gmi-font-title); font-weight: 600; }
+.photo-gmi-dialog h2 { font-size: var(--gmi-font-title, 18px); font-weight: 600; }
 .photo-gmi-content { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
 .photo-gmi-dialog p { margin: 10px 0; }
 .photo-gmi-dialog button { border: 1px solid var(--gmi-border-strong); padding: 7px 12px; }
@@ -17,7 +17,7 @@
 .photo-gmi-summary summary, .photo-gmi-inspector summary { cursor: pointer; }
 .photo-gmi-filename, .photo-gmi-reference-list li, .photo-gmi-inspector li { overflow-wrap: anywhere; }
 .photo-gmi-reference-list li { padding: 8px 0; border-bottom: 1px solid var(--gmi-border); }
-.photo-gmi-inspector { font-size: var(--gmi-font-compact); margin-top: 12px; border-top: 1px solid var(--gmi-border); padding-top: 8px; }
+.photo-gmi-inspector { font-size: var(--gmi-font-compact, 12px); margin-top: 12px; border-top: 1px solid var(--gmi-border); padding-top: 8px; }
 .photo-gmi-inspector > details > summary { font-weight: 600; }
 .photo-gmi-inspector ul { max-height: 230px; overflow: auto; }
 .photo-gmi-inspector li { padding: 6px 0; }

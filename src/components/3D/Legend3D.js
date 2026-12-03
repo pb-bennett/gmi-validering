@@ -21,7 +21,7 @@ export default function Legend3D() {
 
   return (
     <div className="gmi-elevated-surface absolute bottom-4 left-4 z-50 max-h-80 overflow-y-auto rounded-xl bg-gmi-surface/95 p-4 text-gmi-text backdrop-blur-sm">
-      <h3 className="text-gmi-heading-sm font-semibold mb-2 text-gmi-navy">
+      <h3 className="text-sm font-semibold mb-2 text-gmi-navy">
         Ledninger
       </h3>
       <div className="space-y-1.5 mb-3">
@@ -31,14 +31,14 @@ export default function Legend3D() {
               className="w-6 h-1.5 rounded-full"
               style={{ backgroundColor: item.color }}
             />
-            <span className="text-gmi-compact text-gmi-text-muted">
+            <span className="text-xs text-gmi-text-muted">
               {item.label}
             </span>
           </div>
         ))}
       </div>
 
-      <h3 className="text-gmi-heading-sm font-semibold mb-2 border-t border-gmi-border pt-2 text-gmi-navy">
+      <h3 className="text-sm font-semibold mb-2 border-t border-gmi-border pt-2 text-gmi-navy">
         Punkter
       </h3>
       <div className="space-y-1.5">
@@ -60,7 +60,7 @@ export default function Legend3D() {
                 style={{ backgroundColor: item.color }}
               />
             )}
-            <span className="text-gmi-compact text-gmi-text-muted">
+            <span className="text-xs text-gmi-text-muted">
               {item.label}
             </span>
           </div>

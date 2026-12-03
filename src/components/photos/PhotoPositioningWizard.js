@@ -335,7 +335,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
   const nextFromSources = () => { if (review) goBack(2); else positions(); };
   const status = step >= 3 && !done && plan ? `${selected.length} ${selectionUnit} valgt` : '';
   const receipt = saved ? receiptLines(saved.receipt) : [];
-  const primary = 'gmi-primary-control gmi-focus-ring min-h-(--gmi-control-footer) px-4 photo-positioning-primary';
+  const primary = 'gmi-primary-control gmi-focus-ring min-h-[var(--gmi-control-footer,40px)] px-4 photo-positioning-primary';
 
   return <dialog ref={dialogRef} className="photo-collection-dialog photo-positioning-wizard bg-gmi-surface text-gmi-text shadow-2xl" aria-labelledby="photo-positioning-title"
     onKeyDown={(event) => {

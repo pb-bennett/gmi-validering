@@ -130,7 +130,7 @@ function LayerHighlightControls({ layerId, layer, index, layerCount, actions }) 
           type="color"
           value={style.color}
           onChange={(event) => setColor(layerId, event.currentTarget.value)}
-          className="gmi-focus-ring h-(--gmi-control-compact) w-10 cursor-pointer rounded border border-gmi-border-strong bg-gmi-surface p-0.5"
+          className="gmi-focus-ring h-[var(--gmi-control-compact,28px)] w-10 cursor-pointer rounded border border-gmi-border-strong bg-gmi-surface p-0.5"
           aria-label={`Markeringsfarge for ${layer.name}`}
         />
       </label>
@@ -218,7 +218,7 @@ export default function LayerHighlightPanel() {
         controls="layer-highlight-panel"
         expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="gmi-map-toolbar-icon-button gmi-elevated-surface absolute! left-[10px] top-[calc(88px_+_var(--gmi-map-control))] z-[1200]"
+        className="gmi-map-toolbar-icon-button gmi-elevated-surface absolute! left-[10px] top-[calc(88px_+_var(--gmi-map-control,36px))] z-[1200]"
       />
 
       {open && (

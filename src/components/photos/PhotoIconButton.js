@@ -13,8 +13,9 @@ export function usePhotoIconTooltip(ref, text, label, tone) {
 }
 
 // `size` is the Standard-tier icon size; the Large tier adds --gmi-icon-step (globals.css), so call sites keep one value.
+// A recipe whose glyph scales with its container (map controls) sets --gmi-icon-glyph on the button instead.
 export const tieredIconStyle = (size) => {
-  const length = `calc(${size}px + var(--gmi-icon-step, 0px))`;
+  const length = `var(--gmi-icon-glyph, calc(${size}px + var(--gmi-icon-step, 0px)))`;
   return { width: length, height: length };
 };
 

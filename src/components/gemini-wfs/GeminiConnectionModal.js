@@ -95,7 +95,7 @@ export default function GeminiConnectionModal({ onClose }) {
 
   return <dialog ref={dialogRef} aria-labelledby="gemini-va-heading" aria-describedby="gemini-va-description"
     onCancel={(event) => { event.preventDefault(); close(); }}
-    className="m-auto max-h-[90dvh] w-[min(94vw,440px)] overflow-y-auto rounded-xl border border-gmi-border-strong bg-gmi-surface p-0 text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
+    className="m-auto max-h-[90dvh] w-[min(calc(100vw-2rem),620px)] overflow-y-auto rounded-2xl border border-gmi-border-strong bg-gmi-surface p-0 text-gmi-text shadow-xl backdrop:bg-gmi-ink/60">
     <header className="flex items-center justify-between border-b border-gmi-border p-4">
       <h2 id="gemini-va-heading" className="text-gmi-title font-semibold text-gmi-navy">Gemini WFS</h2>
       <button type="button" onClick={close} aria-label="Lukk Gemini WFS"
@@ -113,7 +113,7 @@ export default function GeminiConnectionModal({ onClose }) {
           type="url" required maxLength={500} disabled={busy} autoComplete="off"
           className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
         <p className="text-gmi-compact text-gmi-text-muted">HTTPS-adresse på en Gemini Suite-vert med stien /portal/api/proxy/map/… .wfs, uten URL-parametere. Navn og URL lagres her; passord lagres ikke av appen.</p>
-        <button type="button" disabled={busy} aria-label="Lagre Gemini WFS-tilkobling" className="gmi-compact-button gmi-focus-ring px-2 py-1 text-gmi-compact"
+        <button type="button" disabled={busy} aria-label="Lagre Gemini WFS-tilkobling" className="gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control,32px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-3 text-gmi-compact font-medium"
           onClick={() => { try { applyConnection(formRef.current); setError(null); } catch (failure) { setError(failure); } }}>Lagre tilkobling</button>
         {storageNotice && <p role="status" className="text-gmi-compact text-gmi-text-muted">{storageNotice}</p>}
       </div>
@@ -133,9 +133,9 @@ export default function GeminiConnectionModal({ onClose }) {
       {errorText && <p id="gemini-va-error" role="alert" className="rounded-lg border border-gmi-border bg-gmi-surface-soft p-2 text-gmi-heading-sm">{errorText}</p>}
       {busy && <p role="status" className="flex items-center gap-2 text-gmi-compact text-gmi-text-muted"><CircleNotchIcon size={16} weight="regular" className="animate-spin" aria-hidden="true" />Henter eksisterende anlegg … Lukk for å avbryte.</p>}
       <footer className="flex flex-wrap items-center justify-end gap-2 pt-2">
-        {connected && <button type="button" onClick={() => { geminiSession.disconnect(); close(); }} className="gmi-compact-button gmi-focus-ring mr-auto px-2 py-2 text-gmi-compact">Koble fra Gemini WFS</button>}
-        <button type="button" onClick={close} className="gmi-compact-button gmi-focus-ring px-3 py-2 text-gmi-heading-sm">{busy ? 'Avbryt henting' : 'Avbryt'}</button>
-        <button type="submit" disabled={busy} className="gmi-primary-control gmi-focus-ring px-3 py-2 text-gmi-heading-sm disabled:cursor-not-allowed disabled:opacity-50">Hent eksisterende anlegg</button>
+        {connected && <button type="button" onClick={() => { geminiSession.disconnect(); close(); }} className="gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-4 text-gmi-heading-sm font-medium mr-auto">Koble fra Gemini WFS</button>}
+        <button type="button" onClick={close} className="gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-4 text-gmi-heading-sm font-medium">{busy ? 'Avbryt henting' : 'Avbryt'}</button>
+        <button type="submit" disabled={busy} className="gmi-primary-control gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap px-4 text-gmi-heading-sm disabled:cursor-not-allowed disabled:opacity-50">Hent eksisterende anlegg</button>
       </footer>
     </form>
   </dialog>;
