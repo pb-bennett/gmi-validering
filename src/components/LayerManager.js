@@ -5,6 +5,8 @@ import useStore from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import LayerPanel from './LayerPanel';
 import PhotoLayerCard from './photos/PhotoLayerCard';
+import LayerTypeBadge from './LayerTypeBadge';
+import { tieredIconStyle } from './photos/PhotoIconButton';
 import GeminiReferenceCard from './gemini-wfs/GeminiReferenceCard';
 import usePhotoSession from './photos/usePhotoSession';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
@@ -136,7 +138,8 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
         {customWmsConfig?.url && (
           <div className="py-1">
             <div className="border-b-2 border-gmi-border">
-              <div className="flex items-center gap-2 p-2 hover:bg-gmi-surface-soft">
+              {/* V01: the shared layer-card header (no highlight colour: the swatch slot only keeps the alignment). */}
+              <div className="layer-card-header hover:bg-gmi-surface-soft">
                 <input
                   type="checkbox"
                   checked={mapOverlayVisibility?.geminiWms !== false}
@@ -146,23 +149,25 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                       mapOverlayVisibility?.geminiWms === false,
                     )
                   }
-                  className="h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
+                  className="layer-card-toggle h-3.5 w-3.5 rounded border-gmi-border-strong accent-gmi-interactive text-gmi-interactive focus:ring-gmi-interactive"
                   aria-label="Vis lag Gemini WMS"
                 />
-                <div className="flex-1 min-w-0">
-                  <div
-                    className="truncate text-gmi-compact font-medium text-gmi-text"
-                  >
+                <span className="layer-card-swatch w-2 shrink-0" aria-hidden="true" />
+                <div className="layer-card-title flex items-center gap-1.5">
+                  <LayerTypeBadge type="WMS" />
+                  <span className="truncate text-gmi-compact font-medium text-gmi-text">
                     Gemini WMS
-                  </div>
-                  <div className="text-gmi-caption text-gmi-text-subtle">
-                    Eksternt WMS-lag
-                  </div>
+                  </span>
                 </div>
+                <p className="layer-card-meta text-gmi-caption text-gmi-text-subtle">
+                  Eksternt WMS-lag
+                </p>
+                <div className="layer-card-actions">
                 <button
                   type="button"
                   onClick={() => setIsWmsExpanded((prev) => !prev)}
-                  className="gmi-focus-ring rounded-lg p-1 text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy"
+                  aria-expanded={isWmsExpanded}
+                  className="photo-icon-button layer-card-icon-button gmi-focus-ring"
                   title={
                     isWmsExpanded
                       ? 'Skjul innstillinger'
@@ -175,12 +180,14 @@ export default function LayerManager({ onAddFile, onAddPhotos, onOpenPhotoLayer,
                   }
                 >
                   <CaretDownIcon
-                    size={12}
+                    size={14}
                     weight="regular"
                     aria-hidden="true"
-                    className={`inline-block transition-transform ${isWmsExpanded ? 'rotate-180' : ''}`}
+                    style={tieredIconStyle(14)}
+                    className={`transition-transform ${isWmsExpanded ? 'rotate-180' : ''}`}
                   />
                 </button>
+                </div>
               </div>
 
               {isWmsExpanded && (

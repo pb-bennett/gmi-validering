@@ -80,17 +80,24 @@
 .photo-icon-button > svg { display: block; flex: none; margin: auto; }
 .photo-icon-button-unavailable { opacity: .45; cursor: default; }
 /* Labelled history controls (D7): visible «Angre» / «Gjør om» secondary buttons; never icon-only. */
-.gmi-history-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: calc(4.6em + var(--gmi-icon-dense, 14px) + 22px); height: var(--gmi-control-compact, 28px); padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-compact, 12px); font-weight: 500; line-height: 1; white-space: nowrap; }
-/* The pair is one control group: identical width and height whatever the label (V15, 2026-12-03). */
+.gmi-history-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: round(up, calc(4.6em + var(--gmi-icon-dense, 14px) + 22px), 4px); height: var(--gmi-control-compact, 28px); padding: 0 8px; border: 1px solid var(--gmi-border-strong); border-radius: 8px; background: var(--gmi-surface); color: var(--gmi-text); font-size: var(--gmi-font-compact, 12px); font-weight: 500; line-height: 1; white-space: nowrap; }
+/* The pair is one control group: identical width and height whatever the label (V15, 2026-12-03). The width is rounded
+   up to whole 4px steps (92px Standard, 104px Large): a fractional width (91.2px) let the browser snap the two borders
+   to different device pixels, so the pair looked unequal; multiples of 4 CSS px stay whole at 100/125/150 % scaling. */
 .gmi-history-button svg { display: block; flex: none; width: var(--gmi-icon-dense, 14px); height: var(--gmi-icon-dense, 14px); }
-/* V01 (2026-12-03): one layer-card header for GMI/SOSI, FOTO and Gemini WFS cards. The layer name has the whole first
-   row; the metadata line and the actions share the second, so actions never squeeze the name. */
-.layer-card-header { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'toggle swatch title title' '. . meta actions'; align-items: center; column-gap: 8px; row-gap: 2px; padding: 8px; }
-.layer-card-header > .layer-card-toggle { grid-area: toggle; }
-.layer-card-header > .layer-card-swatch { grid-area: swatch; }
-.layer-card-header > .layer-card-title { grid-area: title; min-width: 0; }
-.layer-card-header > .layer-card-meta { grid-area: meta; min-width: 0; overflow-wrap: anywhere; }
-.layer-card-header > .layer-card-actions { grid-area: actions; display: flex; align-items: center; justify-self: end; gap: 4px; }
+/* V01 (2026-12-03, revised after the 7a7a6e6 review): one layer-card header for GMI/SOSI/KOF, FOTO, Gemini WFS and
+   Gemini WMS cards. Row 1: visibility checkbox, highlight swatch, type badge and name (the name takes the rest of the
+   row). Row 2: counts/metadata from the badge edge, actions at the far right with the disclosure chevron last.
+   Explicit grid lines, no named-area strings, so the placement does not depend on how the minifier rewrites them. */
+.layer-card-header { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 6px; padding: 10px 10px 8px 12px; }
+.layer-card-header > .layer-card-toggle { grid-row: 1; grid-column: 1; margin: 0; }
+.layer-card-header > .layer-card-swatch { grid-row: 1; grid-column: 2; }
+.layer-card-header > .layer-card-title { grid-row: 1; grid-column: 3 / 5; min-width: 0; }
+.layer-card-header > .layer-card-meta { grid-row: 2; grid-column: 3 / 4; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.layer-card-header > .layer-card-actions { grid-row: 2; grid-column: 4; display: flex; align-items: center; justify-content: flex-end; justify-self: end; gap: 4px; }
+/* The disclosure chevron shares the action footprint (22px Standard) so it lines up with the icons beside it. */
+.layer-card-chevron { display: inline-grid; place-items: center; flex: none; width: calc(var(--gmi-control-dense, 24px) - 2px); height: calc(var(--gmi-control-dense, 24px) - 2px); color: var(--gmi-text-muted); }
+.layer-card-chevron > svg { display: block; }
 /* Compact icon-only action inside layer-card headers; same footprint as the existing p-1 icon buttons (22px Standard). */
 /* One muted grey for both layer-card action rows (header and Analyse); hover is navy. */
 .photo-icon-button.layer-card-icon-button { width: calc(var(--gmi-control-dense, 24px) - 2px); height: calc(var(--gmi-control-dense, 24px) - 2px); border-radius: 0.5rem; color: var(--gmi-text-muted); }

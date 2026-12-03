@@ -1,0 +1,2571 @@
+{
+ "results": [
+  {
+   "tag": "foto-history",
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 72,
+     "h": 32,
+     "left": 529,
+     "disabled": true,
+     "dev100": 72,
+     "dev125": 90,
+     "dev150": 108,
+     "svgDy": -61,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 72,
+     "h": 32,
+     "left": 605,
+     "disabled": true,
+     "dev100": 72,
+     "dev125": 90,
+     "dev150": 108,
+     "svgDy": -61,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 32,
+     "left": 695.203125,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 32,
+     "left": 791.203125,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 36,
+     "left": 907.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 36,
+     "left": 1015.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 36,
+     "left": 1205.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 36,
+     "left": 1313.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 36,
+     "left": 1205.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 36,
+     "left": 1313.28125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 36,
+     "left": 982.078125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 36,
+     "left": 1090.078125,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "foto-history",
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 36,
+     "left": 764.1875,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 36,
+     "left": 872.1875,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "1280x720",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "1366x768",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 379,
+      "h": 64,
+      "pad": "10px 10px 8px 12px",
+      "sw": 379,
+      "cw": 379
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 369,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 22,
+       "h": 22,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "1920x1080",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "2560x1440",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "2560x1305",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "2048x1050",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "cards",
+   "size": "1707x860",
+   "cards": [
+    {
+     "name": "Bilder",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Kontrollmåling kummer og stikkledninger ",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Prosjekt 2026-11 Fornyelse VA hovedvei s",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": true,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": false,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "SPAN",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Eksisterende anlegg · Gemini WFS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": false,
+       "color": "rgb(69, 85, 108)"
+      },
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    },
+    {
+     "name": "Gemini WMS",
+     "header": {
+      "w": 439,
+      "h": 69,
+      "pad": "10px 10px 8px 12px",
+      "sw": 439,
+      "cw": 439
+     },
+     "toggleLeft": 12,
+     "toggleTop": 12,
+     "row1": true,
+     "nameFull": 429,
+     "nameTruncated": false,
+     "row2": true,
+     "metaLeft": 50,
+     "metaRightGap": 8,
+     "actionsRightGap": 10,
+     "bottomGap": 8,
+     "lastIsChevron": true,
+     "icons": [
+      {
+       "tag": "BUTTON",
+       "w": 26,
+       "h": 26,
+       "dx": 0,
+       "dy": 0,
+       "chevron": true,
+       "color": "rgb(69, 85, 108)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "1280x720",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 171,
+     "h": 22,
+     "top": 733,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 171,
+     "h": 22,
+     "top": 733,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 171,
+     "h": 22,
+     "top": 761,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 171,
+     "h": 22,
+     "top": 761,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 22
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "1366x768",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 171,
+     "h": 22,
+     "top": 733,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 171,
+     "h": 22,
+     "top": 733,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 171,
+     "h": 22,
+     "top": 761,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 171,
+     "h": 22,
+     "top": 761,
+     "font": "11px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 22
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "1920x1080",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 26
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "2560x1440",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 26
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "2560x1305",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 26
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "2048x1050",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 208.5,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 208.5,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 26
+  },
+  {
+   "tag": "wfs-actions",
+   "size": "1707x860",
+   "acts": [
+    {
+     "label": "Oppdater",
+     "w": 201,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    },
+    {
+     "label": "Hent for kartutsnitt",
+     "w": 201,
+     "h": 26,
+     "top": 747,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Tilgang",
+     "w": 201,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": null
+    },
+    {
+     "label": "Koble fra",
+     "w": 201,
+     "h": 26,
+     "top": 779,
+     "font": "12px",
+     "pad": "6px",
+     "border": "1px",
+     "oneLine": true,
+     "svgDy": 0
+    }
+   ],
+   "ref": 26
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "left": 10,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "left": 106,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "left": 10,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "left": 106,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "left": 10,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "left": 118,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "left": 10,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "left": 118,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "left": 10,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "left": 118,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "left": 10,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "left": 118,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history",
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "left": 10,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "left": 118,
+     "disabled": true,
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history-dpr1.25",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "left": 10,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "left": 106,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  },
+  {
+   "tag": "rettinger-history-dpr1.5",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "left": 10,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "left": 106,
+     "disabled": true,
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138,
+     "svgDy": 0,
+     "oneLine": true
+    }
+   ]
+  }
+ ],
+ "failures": [
+  "FOTO 1280x720: appearance [{\"text\":\"Angre\",\"w\":72,\"h\":32,\"left\":529,\"disabled\":true,\"dev100\":72,\"dev125\":90,\"dev150\":108,\"svgDy\":-61,\"oneLine\":true},{\"text\":\"Gjør om\",\"w\":72,\"h\":32,\"left\":605,\"disabled\":true,\"dev100\":72,\"dev125\":90,\"dev150\":108,\"svgDy\":-61,\"oneLine\":true}]"
+ ]
+}

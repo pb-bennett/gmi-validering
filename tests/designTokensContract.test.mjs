@@ -98,6 +98,18 @@ test('shared recipes take their size from tokens; Standard equals the former px 
   assert.match(rule('.photo-icon-button.layer-card-icon-button'), /width: calc\(var\(--gmi-control-dense\) - 2px\)/); // 22px
   assert.match(rule('.photo-icon-tooltip'), /font-size: var\(--gmi-font-compact\); line-height: calc\(var\(--gmi-font-compact\) \+ 4px\)/); // 12/16px
   assert.match(rule('.gmi-history-button'), /height: var\(--gmi-control-compact\);[^}]*font-size: var\(--gmi-font-compact\)/);
+  // 2026-12-03 (V15 follow-up): the pair's shared width is a whole multiple of 4 CSS px, so both borders snap alike
+  // at 100/125/150 % scaling; the narrow FOTO variant follows the same rule.
+  assert.match(rule('.gmi-history-button'), /width: round\(up, calc\(4\.6em \+ var\(--gmi-icon-dense\) \+ 22px\), 4px\)/);
+  assert.match(read('src/components/photos/photoEdit.css'), /\.photo-edit-history \.gmi-history-button \{ width: round\(up, calc\(4\.6em \+ 14px\), 4px\)/);
+  // 2026-12-03 (V01 follow-up): layer-card headers place their parts on explicit grid lines; no named-area strings.
+  assert.doesNotMatch(rule('.layer-card-header'), /grid-template-areas/);
+  assert.match(rule('.layer-card-header > .layer-card-title'), /grid-row: 1; grid-column: 3 \/ 5/);
+  assert.match(rule('.layer-card-header > .layer-card-meta'), /grid-row: 2; grid-column: 3 \/ 4/);
+  assert.match(rule('.layer-card-header > .layer-card-actions'), /grid-row: 2; grid-column: 4;[^}]*justify-content: flex-end/);
+  assert.match(rule('.layer-card-chevron'), /width: calc\(var\(--gmi-control-dense\) - 2px\); height: calc\(var\(--gmi-control-dense\) - 2px\)/); // 22px
+  // V26 follow-up: the Gemini card's text actions share the icon actions' compact height.
+  assert.match(read('src/components/gemini-wfs/GeminiReferenceCard.js'), /const GEMINI_ACTION = '[^']*h-\[calc\(var\(--gmi-control-dense\)-2px\)\][^']*px-1\.5/);
   assert.match(globals, /\.gmi-street-view \{[^}]*left: calc\(14px \+ var\(--gmi-map-control\)\)/); // 50px
   const workspace = read('src/components/photos/photoWorkspace.css');
   assert.doesNotMatch(workspace, /^\.photo-icon-button \{/m, 'the icon-button base lives once, in globals.css');

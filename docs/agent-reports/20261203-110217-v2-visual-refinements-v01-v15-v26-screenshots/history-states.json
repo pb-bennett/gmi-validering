@@ -1,0 +1,1139 @@
+{
+ "results": [
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.25,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-enabled-redo-disabled",
+   "dpr": 1.5,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.25,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "1280x720",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "1366x768",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "1920x1080",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "2560x1440",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "2560x1305",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 104,
+     "h": 32,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    },
+    {
+     "text": "Gjør om",
+     "w": 104,
+     "h": 32,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 104,
+     "dev125": 130,
+     "dev150": 156
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "2048x1050",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  },
+  {
+   "state": "undo-disabled-redo-enabled",
+   "dpr": 1.5,
+   "size": "1707x860",
+   "hb": [
+    {
+     "text": "Angre",
+     "w": 92,
+     "h": 28,
+     "disabled": true,
+     "opacity": "0.5",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    },
+    {
+     "text": "Gjør om",
+     "w": 92,
+     "h": 28,
+     "disabled": false,
+     "opacity": "1",
+     "dev100": 92,
+     "dev125": 115,
+     "dev150": 138
+    }
+   ]
+  }
+ ],
+ "failures": []
+}

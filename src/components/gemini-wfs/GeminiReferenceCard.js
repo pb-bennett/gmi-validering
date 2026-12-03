@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowClockwiseIcon, CaretDownIcon, CornersOutIcon, EyeIcon, EyeSlashIcon, PlugsIcon } from '@phosphor-icons/react';
 import LayerTypeBadge from '../LayerTypeBadge';
+import { tieredIconStyle } from '../photos/PhotoIconButton';
 import GeminiFilterGroups from './GeminiFilterGroups';
 import useGeminiSession from './useGeminiSession';
 import useGeminiPresentation from './useGeminiPresentation';
@@ -19,8 +20,11 @@ const STATUS_NOTICES = {
 };
 const SIDE_NOUNS = { lines: 'ledninger', points: 'punkter' };
 
-// Secondary actions of the Gemini card: one compact bordered height, label-dependent width (V26).
-const GEMINI_ACTION = 'gmi-compact-button gmi-focus-ring inline-flex h-[var(--gmi-control-dense,24px)] items-center justify-center gap-1 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-2 font-medium disabled:cursor-not-allowed disabled:opacity-50';
+// Secondary actions of the Gemini card: bordered, one row height equal to the card's icon actions
+// (--gmi-control-dense − 2px: 22px Standard, 26px Large) with matching 6px padding (V26, revised 2026-12-03).
+const GEMINI_ACTION = 'gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control-dense,24px)-2px)] items-center justify-center gap-1 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-1.5 font-medium leading-none disabled:cursor-not-allowed disabled:opacity-50';
+// Header icon actions share the layer-card footprint and centring (V01); they keep their native names and titles.
+const HEADER_ACTION = 'photo-icon-button layer-card-icon-button gmi-focus-ring disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function GeminiReferenceCard({ onOpenConnection }) {
   const session = useGeminiSession();
@@ -71,13 +75,13 @@ function GeminiReferenceContent({ session, onOpenConnection }) {
         <div className="layer-card-actions">
           <button type="button" onClick={() => geminiPresentation.requestZoom()} disabled={!bounds}
             aria-label="Zoom til Gemini-referanse" title="Zoom til Gemini-referanse"
-            className="gmi-focus-ring rounded-lg p-1 text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy disabled:cursor-not-allowed disabled:opacity-40">
-            <CornersOutIcon size={14} weight="regular" aria-hidden="true" />
+            className={HEADER_ACTION}>
+            <CornersOutIcon size={14} weight="regular" aria-hidden="true" style={tieredIconStyle(14)} />
           </button>
           <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls={detailsId}
             aria-label={expanded ? 'Skjul detaljer for Gemini WFS' : 'Vis detaljer for Gemini WFS'} title={expanded ? 'Skjul detaljer' : 'Vis detaljer'}
-            className="gmi-focus-ring rounded-lg p-1 text-gmi-text-subtle hover:bg-gmi-surface-soft hover:text-gmi-navy">
-            <CaretDownIcon size={12} weight="regular" aria-hidden="true" className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+            className={HEADER_ACTION}>
+            <CaretDownIcon size={14} weight="regular" aria-hidden="true" style={tieredIconStyle(14)} className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>

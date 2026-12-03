@@ -9,7 +9,7 @@ import { isLoadedGmiSurveyLayer, loadedGmiSources } from '@/lib/photos/loadedGmi
 import { analyzeTopplok } from '@/lib/analysis/topplok';
 import AnalysisErrorBoundary, { AnalysisErrorMessage } from './AnalysisErrorBoundary';
 import { getLayerHighlightStyle } from '@/lib/map/layerHighlight.mjs';
-import PhotoIconButton from './photos/PhotoIconButton';
+import PhotoIconButton, { tieredIconStyle } from './photos/PhotoIconButton';
 import { gmiEditSessions } from '@/lib/gmiEditSessions.mjs';
 import { describeGmiEditStatus } from '@/lib/gmiEditView.mjs';
 import GmiConfirmDialog, { UnsavedGmiLayers } from './gmi-edit/GmiConfirmDialog';
@@ -478,13 +478,16 @@ export default function LayerPanel({ layerId, codeLookups, onAddGmiPhotos }) {
                 setShowRemoveConfirm(true);
               }} />
 
-            {/* Expand indicator */}
-            <CaretDownIcon
-              size={12}
-              weight="regular"
-              aria-hidden="true"
-              className={`transform text-gmi-text-subtle transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
-            />
+            {/* Expand indicator: the action footprint at the far right; the name button carries aria-expanded. */}
+            <span className="layer-card-chevron" aria-hidden="true">
+              <CaretDownIcon
+                size={14}
+                weight="regular"
+                aria-hidden="true"
+                style={tieredIconStyle(14)}
+                className={`transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+              />
+            </span>
           </div>
         </div>
 
