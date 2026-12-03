@@ -17,8 +17,13 @@ export async function assertPhotoDialogLayout(browser, label) {
   })()`);
   const { viewport, dialog, body, gallery, inspector } = geometry;
   const narrow = viewport.width <= 700;
-  const expectedWidth = narrow ? viewport.width - 16 : Math.min(viewport.width * 0.94, 1500);
-  const expectedHeight = narrow ? viewport.height - 16 : viewport.height * 0.94;
+  // The accepted wide wizard frame (Batch 2, D5): --gmi-wizard-wide-* with --gmi-wizard-margin-x/-y, Standard and
+  // Large tier (designTokensContract owns the token values). Below 701 px the frame keeps its 0.5rem viewport inset.
+  const large = viewport.width >= 1600 && viewport.height >= 860;
+  const marginX = large ? Math.max(24, viewport.width * 0.04) : 16;
+  const marginY = large ? Math.max(16, viewport.height * 0.04) : 16;
+  const expectedWidth = narrow ? viewport.width - 16 : Math.min(large ? 1600 : 1440, viewport.width - 2 * marginX);
+  const expectedHeight = narrow ? viewport.height - 16 : Math.min(large ? 1040 : 900, viewport.height - 2 * marginY);
   const context = `${label}: ${JSON.stringify(geometry)}`;
   // Bounds-only assertions miss a shrink-to-fit dialog at (0,0).
   assert(Math.abs(dialog.width - expectedWidth) <= 2, context);

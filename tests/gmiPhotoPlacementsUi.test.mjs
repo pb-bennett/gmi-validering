@@ -93,6 +93,9 @@ test('GMI point placements: two checkpoints, shared image/resource, exact object
         await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
         assert(await browser.evaluate(`(() => {const content=${sourceWizard}.querySelector('.photo-positioning-content');return content.scrollWidth<=content.clientWidth+1;})()`));
       }
+      // Return to the harness's 1366×768 window: the workspace checks below run at a supported size, not at the
+      // below-minimum 1024×620 used only for the overflow check above.
+      await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       // Leave the two estimates unplaced here so the later point-specific checks stay isolated.
       for (const row of rows.filter((item) => item.options.includes('GMI – ledningsmidtpunkt (anslått)'))) {
         await browser.evaluate(`(() => {const select=${sourceWizard}.querySelector('li[data-photo-id="${row.id}"] select');select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);

@@ -284,7 +284,8 @@ suite('F-03: Profilanalyse «Innstillinger» keeps the analysed layer, and selec
     await requirement(value);
     const rows = await ui.rows();
     assert.equal(rows.length, 3, `the list still shows Alfa after ${value}`);
-    assert(rows.some((row) => /Mangler Z/.test(row)));
+    // V04: the finding is the row's focusable status badge description (shared tooltip), not card text.
+    assert(await ui.browser.evaluate(`Array.from(document.querySelectorAll('${PANEL} .overflow-y-auto > div [data-profile-message]')).some((e) => e.tabIndex === 0 && /Mangler Z/.test(e.dataset.profileMessage))`), `the missing-Z finding is still on Alfa after ${value}`);
   }
   await ui.shots('f03-settings');
   await ui.pickRow(2);
