@@ -272,6 +272,11 @@ test('product UI has one source workflow and inspector has no direct source acce
   assert.match(wizard, /photoSession\.stageSourceWorkflowRemoval\(/);
   assert.equal([...wizard.matchAll(/photoSession\.commitSourceWorkflow\(/g)].length, 1, 'one commit');
   assert.match(wizard, /'Ta med kilde og koblinger' : 'Ta med kilden'/);
+  // U8 (S02): staging a GMI or a GML source both advance to Plassering (no notice-only Koblinger stop) and the footer
+  // status announces the staged source there; a failure stays on Koblinger through positions()' own error path.
+  assert.match(wizard, /positions\(kindOfSource === 'gmi' \? review\.source\.id : null, notice\)/);
+  assert.doesNotMatch(wizard, /if \(kindOfSource === 'gmi'\) positions\(/);
+  assert.match(wizard, /step === 3 && announcement \?/);
   assert.match(wizard, /saving \? 'Lagrer …' : 'Lagre endringer'/);
   assert.match(wizard, /disabled=\{!selected\.length && !ops\.length\}/, 'Plassering is optional once a change is staged');
   assert.match(wizard, /done \? <button type="button" className=\{primary\} onClick=\{close\} data-positioning-close>Lukk<\/button>/);

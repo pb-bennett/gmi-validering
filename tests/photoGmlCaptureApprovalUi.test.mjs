@@ -95,9 +95,10 @@ test('positioning wizard: GML capture-time choices in Koblinger are unchecked, s
       }
       assert.equal(await browser.evaluate(`${review}.querySelector('input[type=radio]:checked').parentElement.textContent`), 'Behold gjeldende');
       await includePhotoSource(browser);
-      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-staged]').innerText`), '«times.gml» er tatt med i endringene.');
+      // U8 (S02): «Ta med kilden» advances to Plassering and announces the staged source there.
+      await browser.waitFor(`${sourceWizard}.dataset.step === '3'`);
+      assert.match(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-status]').innerText`), /^«times\.gml» er tatt med i endringene\. /);
       assert.equal((await inspect(browser, 'b.png')).time, null, 'including the source wrote nothing');
-      await click('Neste'); await browser.waitFor(`${sourceWizard}.dataset.step === '3'`);
       await click('Behold alle gjeldende'); await click('Neste'); await browser.waitFor(`${sourceWizard}.dataset.step === '4'`);
       assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[data-kontroll="capture"] li').innerText`), '1 bilde får opptakstid fra times.gml (fullstendig).');
       assert.equal((await inspect(browser, 'b.png')).time, null, 'Kontroll wrote nothing');

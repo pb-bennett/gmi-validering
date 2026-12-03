@@ -222,15 +222,24 @@ test('live FOTO session, source bytes, correction history, accepted alternatives
     const model = detectPhotoLinkReview({ source, photos: session.getLayerPhotos(layer.id), delivery: session.getLayerDelivery(layer.id), liveSource: true });
     const row = model.rows[0], group = row.groups[0], kum = model.targets.find((target) => target.sourceIndex === 2);
     const act = (state, action) => reducePhotoLinkReviewChoices(state, { objectKey: row.objectKey, groupKey: group.key, ...action }, model);
-    let choices = act(act(emptyPhotoLinkReviewChoices(), { type: 'select', selected: true }), { type: 'target', targetKey: kum.objectKey });
+    // U9 (S04, deliberate contract update): a group with a saved Ikke starts at «Behold uendret»; a move is chosen explicitly
+    // and still meets the same blocking rules.
+    const selected = act(emptyPhotoLinkReviewChoices(), { type: 'select', selected: true });
+    assert.equal(selected.decisions[group.decisionKey].outcome, 'keep');
+    assert.deepEqual(group.savedDelivery, { outcome: 'exclude', automatic: false });
+    let choices = act(act(selected, { type: 'outcome', outcome: 'move' }), { type: 'target', targetKey: kum.objectKey });
     const [move] = photoLinkReviewDecisions(model, choices);
     assert.deepEqual(move.blocking.map((entry) => entry.code).sort(), ['accepted-position', 'delivery-conflict', 'target-placement-same-photo', 'target-reuse']);
     assert.equal(move.resolved, false);
     const [excluded] = photoLinkReviewDecisions(model, act(choices, { type: 'outcome', outcome: 'exclude' }));
     assert.equal(excluded.deliveryEntry.status, 'exclude', 'Ikke reuses the existing occurrence delivery decision');
     assert.equal(excluded.resolved, true);
+    // U9 (S04, deliberate contract update): the saved explicit Ikke chosen again is not a change and cannot be saved.
+    assert.deepEqual([excluded.unchanged, excluded.alreadySaved], [true, true]);
     const progress = photoLinkReviewProgress(model, [excluded]);
-    assert.deepEqual([progress.selected, progress.resolved, progress.unresolved, progress.saveReady], [1, 1, 0, true]);
+    assert.deepEqual([progress.selected, progress.resolved, progress.unresolved, progress.saveReady, progress.saveBlocker], [1, 1, 0, false, 'no-changes']);
+    const [gml] = photoLinkReviewDecisions(model, act(choices, { type: 'outcome', outcome: 'gml' }));
+    assert.deepEqual([gml.unchanged, gml.resolved, photoLinkReviewProgress(model, [gml]).saveReady], [false, true, true], 'a different choice is a change');
     choices = reducePhotoLinkReviewChoices(choices, { type: 'clear' }, model);
     assert.deepEqual(choices, emptyPhotoLinkReviewChoices());
   }
@@ -416,7 +425,9 @@ test('missing assets, unsupported grammar, conflicting delivery decisions and FO
   const delivery = { byPhotoId: { c: linkedEntry('transfer') } };
   for (const liveSource of [true, false]) {
     const model = detectPhotoLinkReview({ ...input, photos: [c], delivery, liveSource }), slu = model.targets[3];
-    const steps = model.rows.flatMap((row) => [[row, row.groups[0], { type: 'select', selected: true }], [row, row.groups[0], { type: 'target', targetKey: slu.objectKey }]]);
+    // U9 (S04): the saved GML group starts at «Behold uendret», so every move is chosen explicitly.
+    const steps = model.rows.flatMap((row) => [[row, row.groups[0], { type: 'select', selected: true }], [row, row.groups[0], { type: 'outcome', outcome: 'move' }],
+      [row, row.groups[0], { type: 'target', targetKey: slu.objectKey }]]);
     const decisions = photoLinkReviewDecisions(model, decide(model, steps));
     const codes = decisions.map((entry) => entry.blocking.map((issue) => issue.code));
     assert(codes[0].includes('asset-missing')); assert(codes[1].includes('link-shape')); assert(codes[2].includes('delivery-conflict'));
@@ -425,6 +436,7 @@ test('missing assets, unsupported grammar, conflicting delivery decisions and FO
     // GML reuses the existing occurrence delivery eligibility instead of a parallel decision.
     const gml = photoLinkReviewDecisions(model, decide(model, [...steps, [model.rows[2], model.rows[2].groups[0], { type: 'outcome', outcome: 'gml' }]]))[2];
     assert.equal(gml.resolved, true); assert.equal(gml.deliveryEntry.status, 'transfer');
+    assert.equal(gml.unchanged, true, 'the saved explicit GML chosen again is no change');
     const unavailable = { byPhotoId: { c: { ...linkedEntry(), canTransfer: false, association: { state: 'source-not-live' } } } };
     const blocked = detectPhotoLinkReview({ ...input, photos: [c], delivery: unavailable, liveSource });
     const excluded = photoLinkReviewDecisions(blocked, decide(blocked, [[blocked.rows[2], blocked.rows[2].groups[0], { type: 'select', selected: true }],

@@ -193,6 +193,8 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
   const [kind, setKind] = useState(null);
   const [plan, setPlan] = useState(null), [choices, setChoices] = useState({});
   const [error, setError] = useState(''), [stagedNotice, setStagedNotice] = useState('');
+  // U8 (S02): the staging result, announced in the footer status on the Plassering step that staging advanced to.
+  const [announcement, setAnnouncement] = useState('');
   const [removeSourceId, setRemoveSourceId] = useState(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const [saving, setSaving] = useState(false), [saved, setSaved] = useState(null);
@@ -279,23 +281,26 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
     photoSession.cancelLayerSourceReview(layer.id);
     setStep(1); setError('');
   };
-  // «Ta med kilden»: the review joins the draft. Nothing is saved.
+  // «Ta med kilden»: the review joins the draft. Nothing is saved. U8 (S02): every decision on Koblinger (links,
+  // capture times) is made before this action, so a staged GMI or GML source both advance to Plassering and the result
+  // is announced there. A staging or position-review failure stays on Koblinger with its message.
   const includeSource = () => {
     const { key: _key, ...decision } = captureDecision;
     const kindOfSource = review.source.kind;
     const result = photoSession.stageSourceWorkflowSource(ticketRef.current, review,
       kindOfSource === 'gml' ? { captureTime: { ...decision, plan: capturePlan } } : undefined);
     if (!result.ok) { setError(result.message || errorText(result.error)); return; }
+    const notice = `«${review.source.filename}» er tatt med i endringene.`;
     setCaptureChoice({ key: null, ...EMPTY_GML_CAPTURE_DECISION });
-    setError(''); setStagedNotice(`«${review.source.filename}» er tatt med i endringene.`);
-    if (kindOfSource === 'gmi') positions(review.source.id);
+    setError(''); setStagedNotice(notice);
+    positions(kindOfSource === 'gmi' ? review.source.id : null, notice);
   };
   const undoOp = (opId) => {
     const result = photoSession.unstageSourceWorkflowOp(ticketRef.current, opId);
     if (!result.ok) setError(errorText(result.error));
     else setError('');
   };
-  const positions = (newGmiSourceId = null) => {
+  const positions = (newGmiSourceId = null, staged = '') => {
     const next = photoSession.reviewSourceWorkflowPositions(ticketRef.current);
     if (!next) {
       const current = photoSession.reviewLayerSourceDraft(layer.id);
@@ -303,7 +308,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
       return;
     }
     setChoices(photoSourcePositionChoices(next, plan, choices, focusedPhotoId, { newGmiSourceId, editedIds: editedIds.current }));
-    setPlan(next); setStep(3); setError(''); setRemoveSourceId(null);
+    setPlan(next); setStep(3); setError(''); setRemoveSourceId(null); setAnnouncement(staged);
   };
   const save = () => {
     if (!canSave) return;
@@ -327,13 +332,13 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
   const optionLabel = (candidate) => candidate.method === GMI_LINE_MIDPOINT ? estimatedPipePositionLabel
     : candidate.kind === 'exif' ? 'EXIF GPS' : candidate.kind === 'gmi' ? 'GMI – objektposisjon' :
     `GML: ${candidate.sourceFilename || layer.spatialSources.find((source) => source.id === candidate.sourceId)?.filename} (${(draftReview?.sources || layer.spatialSources).findIndex((source) => source.id === candidate.sourceId) + 1})`;
-  const goBack = (target) => { setStep(target); setError(''); };
+  const goBack = (target) => { setStep(target); setError(''); setAnnouncement(''); };
   const requestClose = () => {
     if (saving) return;
     if (!done && (ops.length || editedIds.current.size)) setConfirmClose(true); else close();
   };
   const nextFromSources = () => { if (review) goBack(2); else positions(); };
-  const status = step >= 3 && !done && plan ? `${selected.length} ${selectionUnit} valgt` : '';
+  const status = step >= 3 && !done && plan ? `${step === 3 && announcement ? `${announcement} ` : ''}${selected.length} ${selectionUnit} valgt` : '';
   const receipt = saved ? receiptLines(saved.receipt) : [];
   const primary = 'gmi-primary-control gmi-focus-ring min-h-[var(--gmi-control-footer,40px)] px-4 photo-positioning-primary';
 
@@ -501,7 +506,7 @@ export default function PhotoPositioningWizard({ layer, linkLayer, photos, revie
         </div>
       </div>
       <footer className="photo-import-footer border-t border-gmi-border" data-positioning-footer>
-        <div className="mr-auto text-gmi-heading-sm" role="status">{status}</div>
+        <div className="mr-auto min-w-0 flex-1 text-gmi-heading-sm" role="status" data-positioning-status>{status}</div>
         {done ? <button type="button" className={primary} onClick={close} data-positioning-close>Lukk</button> : <>
           <button type="button" className={`${control} border border-gmi-border-strong px-3 py-2 text-gmi-text-muted`} onClick={requestClose} disabled={saving} data-positioning-cancel>Avbryt</button>
           {step > 1 && <button type="button" className={`${control} border border-gmi-border-strong bg-gmi-surface px-4 py-2`} disabled={saving} onClick={() => goBack(steps[steps.findIndex(({ key }) => key === step) - 1].key)} data-positioning-back>Tilbake</button>}

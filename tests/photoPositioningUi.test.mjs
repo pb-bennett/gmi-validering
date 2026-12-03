@@ -86,9 +86,15 @@ test('unified source workflow: GMI/GML checkpoints, mixed positions, manual curr
       assert.equal(await browser.evaluate(`${gmlTimeChoice}.checked`), false);
       await browser.evaluate(`${gmlTimeChoice}.click()`);
       await includePhotoSource(browser);
-      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-staged]').innerText`), '«positions.gml» er tatt med i endringene.');
+      // U8 (S02): nothing is left to decide on Koblinger, so a staged GML advances to Plassering like GMI and the
+      // footer status announces it; Koblinger keeps the staged notice for Back navigation.
+      assert.equal(await browser.evaluate(`${sourceWizard}.dataset.step`), '3');
+      assert.match(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-status]').innerText`), /^«positions\.gml» er tatt med i endringene\. \d+ (bilde|bilder|plassering|plasseringer) valgt$/);
       assert(await browser.evaluate(`${sourceWizard}===window.__unifiedDialog`));
       assert.equal(await browser.evaluate(markerCount), 1, 'including GML writes nothing');
+      await click(browser, 'Tilbake');
+      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-staged]').innerText`), '«positions.gml» er tatt med i endringene.');
+      assert.equal(await browser.evaluate(`${sourceWizard}.querySelector('[data-positioning-status]').innerText`), '', 'the announcement is not repeated after navigation');
       // Kilder lists both staged sources with «Ny» and «Angre».
       await click(browser, 'Tilbake');
       assert.deepEqual(await browser.evaluate(`Array.from(${sourceWizard}.querySelectorAll('[data-staged-op="new"]')).map(e => e.closest('section').querySelector('.photo-source-filename').firstChild.textContent)`), ['objects.gmi', 'positions.gml']);

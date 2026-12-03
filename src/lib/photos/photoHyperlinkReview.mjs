@@ -177,13 +177,15 @@ export function detectPhotoLinkReview({ source, dataset = photoLinkReviewDataset
       const assetId = reference.resolution?.photoId;
       const key = assetId || reference.id;
       const occurrences = byOccurrence.get(object.objectKey) || [];
+      // The FOTO occurrence of exactly this object and asset: the unit of the existing GMI/GML/Ikke delivery decision.
+      const occurrencePhoto = assetId ? occurrences.find((photo) => (photo.assetId || photo.id) === assetId) || null : null;
       if (!groups.has(key)) groups.set(key, { key, decisionKey: photoLinkDecisionKey(object.objectKey, key), assetId: assetId || null, references: [],
         photos: assetId ? photosByAsset.get(assetId) || []
           : reference.resolution?.status === 'ambiguous' ? reference.resolution.photoIds.flatMap((id) => photosByAsset.get(id) || []) : [],
-        // The FOTO occurrence of exactly this object and asset: the unit of the existing GMI/GML/Ikke delivery decision.
-        occurrencePhoto: assetId ? occurrences.find((photo) => (photo.assetId || photo.id) === assetId) || null : null,
+        occurrencePhoto,
         sharedObjectKeys: assetId ? [...(byAsset.get(assetId) || [])] : [],
-        saved: assetId ? saved.find((entry) => entry.fromObjectKey === object.objectKey && entry.assetId === assetId) || null : null });
+        saved: assetId ? saved.find((entry) => entry.fromObjectKey === object.objectKey && entry.assetId === assetId) || null : null,
+        savedDelivery: occurrencePhoto ? photoLinkSavedDelivery(delivery?.byPhotoId?.[occurrencePhoto.id]) : null });
       groups.get(key).references.push(reference);
     }
     const relatedPhotos = [...new Map([...groups.values()].filter((group) => group.assetId).flatMap((group) => group.photos).map((photo) => [photo.id, photo])).values()];
@@ -193,6 +195,16 @@ export function detectPhotoLinkReview({ source, dataset = photoLinkReviewDataset
   if (focus && focusRefs.some((ref) => ref.layerId !== layerId || ref.datasetRevision !== datasetRevision || !rows.some((row) => row.objectRef.key === ref.key))) throw new Error(PHOTO_LINK_REVIEW_STALE);
   return { source, layerId, datasetRevision, rows, targets, targetsByKey: new Map(targets.map((target) => [target.objectKey, target])),
     delivery, restricted: Boolean(focus), liveSource: liveSource === true, savedTransfers: Object.freeze([...saved]) };
+}
+
+/**
+ * U9 (S04), read-only: the GML or Ikke delivery choice already saved in FOTO for one occurrence, as a review outcome, or
+ * null. `automatic` marks a GML transfer written by the automatic position default that the user has not confirmed.
+ * GMI is the default destination, so it is not a saved review decision; a moved hyperlink is marked by `saved` instead.
+ */
+export function photoLinkSavedDelivery(entry) {
+  const outcome = entry?.linked ? { transfer: 'gml', exclude: 'exclude' }[entry.status] : null;
+  return outcome ? Object.freeze({ outcome, automatic: entry.automatic === true && !entry.userChosen }) : null;
 }
 
 /** Exact decision identity: one source object and one reference group (a confident asset, or a single unresolved reference). */
@@ -261,7 +273,8 @@ export function reducePhotoLinkReviewChoices(state, action, model) {
     : Object.fromEntries(Object.entries(state.decisions).filter(([entry]) => entry !== key)) });
   // A group already moved by the active Rettinger transfer is not a new decision; undo in Rettinger changes it.
   if (action.type === 'select' && action.selected === true && group.saved && !current) return state;
-  if (action.type === 'select') return action.selected === true ? current ? state : write({ outcome: 'move', targetKey: null })
+  // U9 (S04): a group with a saved FOTO delivery choice starts at «Behold uendret», which keeps that choice; others start a move.
+  if (action.type === 'select') return action.selected === true ? current ? state : write({ outcome: group.savedDelivery ? 'keep' : 'move', targetKey: null })
     : current ? write(null) : state;
   if (!current) return state;
   if (action.type === 'outcome' && Object.values(PHOTO_LINK_OUTCOMES).includes(action.outcome)) {
@@ -330,19 +343,24 @@ export function photoLinkReviewDecisions(model, choices) {
       deliveryEntry = delivery.entry;
       blocking.push(...delivery.issues);
     }
+    // U9 (S04): the outcome already saved in FOTO is no change. An automatic GML confirmed here becomes the user's choice
+    // (finding 08), so it still saves.
+    const same = decision.outcome === group.savedDelivery?.outcome;
+    const unchanged = same && !group.savedDelivery.automatic;
     decisions.push({ key: group.decisionKey, row, group, outcome: decision.outcome, target: candidate?.target || null, candidate,
       distanceMetres: candidate?.distanceMetres ?? null, referenceIds: group.references.map((reference) => reference.id),
-      deliveryEntry, blocking, warnings });
+      deliveryEntry, blocking, warnings, unchanged, confirmsAutomatic: same && !unchanged,
+      alreadySaved: Boolean(group.savedDelivery) && (unchanged || decision.outcome === 'keep') });
   }
   const moves = decisions.filter((entry) => entry.outcome === 'move' && entry.target);
-  const deliveryAssets = new Set(decisions.filter((entry) => entry.deliveryEntry).map((entry) => entry.group.assetId));
+  const deliveryAssets = new Set(decisions.filter((entry) => entry.deliveryEntry && !entry.unchanged).map((entry) => entry.group.assetId));
   for (const entry of decisions) {
     if (entry.outcome === 'move' && entry.group.assetId && deliveryAssets.has(entry.group.assetId))
       entry.blocking.push(issue('move-delivery-conflict', 'Samme bilde kan ikke både flyttes og få et nytt leveringsvalg. Endre én av beslutningene.'));
     if (entry.outcome === 'move' && entry.target && entry.group.assetId && moves.some((other) => other !== entry
       && other.target.objectKey === entry.target.objectKey && other.group.assetId === entry.group.assetId))
       entry.blocking.push(issue('duplicate-recipient-photo', 'Samme bilde foreslås flyttet til samme mottaker fra flere referanser. Sammenslåing er ikke avklart.'));
-    if (entry.outcome === 'move' && entry.target && decisions.some((other) => other.row.objectKey === entry.target.objectKey && other.outcome !== 'keep'))
+    if (entry.outcome === 'move' && entry.target && decisions.some((other) => other.row.objectKey === entry.target.objectKey && other.outcome !== 'keep' && !other.unchanged))
       entry.warnings.push(issue('recipient-also-changes', 'Mottakeren har selv bildelenker med foreslått endring. Samlet resultat for lenkefeltet avklares ved lagring.', false));
     if (entry.group.assetId && decisions.some((other) => other !== entry && other.group.assetId === entry.group.assetId
       && (other.outcome !== entry.outcome || other.target?.objectKey !== entry.target?.objectKey)))
@@ -352,16 +370,20 @@ export function photoLinkReviewDecisions(model, choices) {
     referenceIds: Object.freeze(entry.referenceIds), resolved: entry.blocking.length === 0 })));
 }
 
-/** Every selected decision must be resolved and at least one must change the delivery or move a link. */
+/**
+ * Every selected decision must be resolved and at least one must change the delivery or move a link. A delivery outcome
+ * equal to the explicit choice already saved in FOTO (`unchanged`) is not a change.
+ */
 export function photoLinkReviewProgress(model, decisions) {
   const selected = decisions.length, resolved = decisions.filter((entry) => entry.resolved).length;
   const selectedReferenceIds = new Set(decisions.flatMap((entry) => entry.referenceIds));
   const moves = decisions.filter((entry) => entry.outcome === 'move').length;
-  const deliveryOutcomes = decisions.filter((entry) => entry.outcome === 'gml' || entry.outcome === 'exclude').length;
+  const deliveryOutcomes = decisions.filter((entry) => (entry.outcome === 'gml' || entry.outcome === 'exclude') && !entry.unchanged).length;
   const allResolved = selected > 0 && resolved === selected;
   const saveBlocker = !PHOTO_LINK_REVIEW_WRITABLE ? 'read-only' : !selected ? 'none-selected' : !allResolved ? 'unresolved'
     : !moves && !deliveryOutcomes ? 'no-changes' : null;
   return Object.freeze({ selected, resolved, unresolved: selected - resolved, moves, deliveryOutcomes,
+    unchanged: decisions.filter((entry) => entry.unchanged).length,
     keeps: decisions.filter((entry) => entry.outcome === 'keep').length,
     unchangedReferences: model.rows.flatMap((row) => row.references).filter((reference) => !selectedReferenceIds.has(reference.id)).length,
     allResolved, saveReady: saveBlocker === null, saveBlocker });

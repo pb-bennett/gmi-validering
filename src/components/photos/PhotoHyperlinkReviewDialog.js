@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { XIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, XIcon } from '@phosphor-icons/react';
 import useStore from '@/lib/store';
 import { loadedGmiSources } from '@/lib/photos/loadedGmiSource.mjs';
 import { photoSession } from '@/lib/photos/photoSession.mjs';
@@ -112,30 +112,51 @@ function savedRows(model) {
     .map((group) => ({ row, group, target: model.targetsByKey.get(group.saved.toObjectKey) || null })));
 }
 
-function SavedTransfers({ model, status }) {
+// U9 (S04): a saved FOTO delivery choice, in the review's own outcome words.
+const savedDeliveryText = (saved) => `Lagret i FOTO: ${PHOTO_LINK_OUTCOME_LABELS[saved.outcome]}${saved.automatic ? ' (automatisk valg)' : ''}`;
+// Saved state is marked by text and icon, never by the surface colour alone.
+const SavedIcon = () => <CheckCircleIcon className="photo-link-saved-icon" size={14} weight="regular" aria-hidden="true" />;
+const SavedMark = ({ children = 'Lagret' }) => <span className="photo-link-saved-tag"><SavedIcon />{children}</span>;
+
+/**
+ * U9 (S04): «Allerede lagret» keeps what is saved apart from new changes: moves in the active Rettinger entry, and the
+ * selected images whose saved FOTO delivery choice stays as it is (unchanged or «Behold uendret»). Neither is saved again.
+ */
+function SavedDecisions({ model, status, kept, onEdit, disabled }) {
   const rows = savedRows(model);
-  if (!rows.length) return null;
+  if (!rows.length && !kept.length) return null;
   return <section className="photo-link-saved" aria-labelledby="photo-link-saved-heading">
-    <h4 id="photo-link-saved-heading">Allerede lagret i Rettinger ({rows.length})</h4>
-    {status !== 'current' && <p className="gmi-validation-accent" data-validation-tone="error">Den lagrede flyttingen stemmer ikke lenger med FOTO. Angre eller forkast den i Rettinger.</p>}
-    <ul>{rows.map(({ row, group, target }) => <li key={group.decisionKey}><strong>{groupName(group)}</strong>: {objectName(row)} → {target ? objectName(target) : 'ukjent mottaker'} · ligger i Foreslått, kan angres i Rettinger</li>)}</ul>
+    <h4 id="photo-link-saved-heading"><SavedMark>Allerede lagret</SavedMark></h4>
+    {rows.length > 0 && <>
+      <h5 id="photo-link-saved-transfers">Flyttet i Rettinger ({rows.length})</h5>
+      {status !== 'current' && <p className="gmi-validation-accent" data-validation-tone="error">Den lagrede flyttingen stemmer ikke lenger med FOTO. Angre eller forkast den i Rettinger.</p>}
+      <ul aria-labelledby="photo-link-saved-transfers">{rows.map(({ row, group, target }) => <li key={group.decisionKey}><strong>{groupName(group)}</strong>: {objectName(row)} → {target ? objectName(target) : 'ukjent mottaker'} · ligger i Foreslått, kan angres i Rettinger</li>)}</ul>
+    </>}
+    {kept.length > 0 && <>
+      <h5 id="photo-link-saved-delivery">Leveringsvalg i FOTO ({kept.length})</h5>
+      <ul aria-labelledby="photo-link-saved-delivery">{kept.map((entry) => <li key={entry.key} data-decision-key={entry.key} data-saved-delivery={entry.group.savedDelivery.outcome}>
+        <strong>{groupName(entry.group)}</strong>: {objectName(entry.row)} · {savedDeliveryText(entry.group.savedDelivery)} · beholdes{' '}
+        <button type="button" className={button} aria-label={`Endre ${groupName(entry.group)} på ${entry.row.pointName}`} disabled={disabled} onClick={() => onEdit(entry)}>Endre</button>
+      </li>)}</ul>
+    </>}
   </section>;
 }
 
 function ControlStep({ model, decisions, progress, headingRef, onEdit, savedStatus, saveState, statusId }) {
+  const changes = decisions.filter((entry) => !entry.alreadySaved), kept = decisions.filter((entry) => entry.alreadySaved);
   return <section className="photo-link-control" aria-labelledby="photo-link-control-heading">
     <h3 id="photo-link-control-heading" ref={headingRef} tabIndex={-1}>Kontroll</h3>
     <p>{progress.allResolved ? 'Alle valgte beslutninger er avklart.' : `${progress.unresolved} av ${progress.selected} beslutninger må avklares.`}{progress.unchangedReferences > 0 && ` ${progress.unchangedReferences} bildereferanser er ikke valgt og forblir uendret.`}</p>
-    <SavedTransfers model={model} status={savedStatus} />
-    {decisions.length > 0 && <>
-      <h4 id="photo-link-decisions-heading">Nye beslutninger ({decisions.length})</h4>
+    <SavedDecisions model={model} status={savedStatus} kept={kept} onEdit={onEdit} disabled={saveState.state === 'saving'} />
+    {changes.length > 0 && <>
+      <h4 id="photo-link-decisions-heading">Nye beslutninger ({changes.length})</h4>
       {/* Batch 1B.4B: one review card per decision; the fact grid lines up across cards for comparison. */}
-      <ol className="photo-link-decisions" aria-labelledby="photo-link-decisions-heading">{decisions.map((entry, index) => {
+      <ol className="photo-link-decisions" aria-labelledby="photo-link-decisions-heading">{changes.map((entry, index) => {
         const move = entry.outcome === 'move', headingId = `photo-link-decision-${index}`;
         return <li key={entry.key} className="photo-link-decision" data-decision-key={entry.key} data-resolved={entry.resolved} data-outcome={entry.outcome}>
           <div className="photo-link-decision-head">
             <h5 id={headingId}>{groupName(entry.group)}</h5>
-            <span className="photo-link-decision-outcome" data-fact="outcome">{PHOTO_LINK_OUTCOME_LABELS[entry.outcome]}</span>
+            <span className="photo-link-decision-outcome" data-fact="outcome">{entry.confirmsAutomatic ? `Bekreft automatisk valg: ${PHOTO_LINK_OUTCOME_LABELS[entry.outcome]}` : PHOTO_LINK_OUTCOME_LABELS[entry.outcome]}</span>
             <span className="photo-link-state" data-fact="status" data-resolved={entry.resolved}>{entry.resolved ? 'Avklart' : 'Uavklart'}</span>
             <button type="button" className={button} aria-label={`Endre ${groupName(entry.group)} på ${entry.row.pointName}`} disabled={saveState.state === 'saving'} onClick={() => onEdit(entry)}>Endre</button>
           </div>
@@ -170,7 +191,7 @@ function SaveReceipt({ receipt, headingRef }) {
       <ul>{receipt.items.map((item) => <li key={item.transferKey}><strong>{item.filename}</strong>: {item.from} → {item.to}{item.references > 1 ? ` (${item.references} referanser)` : ''}</li>)}</ul>
       <p>Du kan angre flyttingen i Rettinger med «Angre siste retting».</p>
     </>}
-    {delivery && <ul>{receipt.delivery.map((item) => <li key={item.key}><strong>{item.filename}</strong> · {item.object} · {PHOTO_LINK_OUTCOME_LABELS[item.outcome]}</li>)}</ul>}
+    {delivery && <ul>{receipt.delivery.map((item) => <li key={item.key}><strong>{item.filename}</strong> · {item.object} · {item.confirmed ? `Automatisk valg bekreftet: ${PHOTO_LINK_OUTCOME_LABELS[item.outcome]}` : PHOTO_LINK_OUTCOME_LABELS[item.outcome]}</li>)}</ul>}
     <p>{delivery ? 'Leveringsvalgene kan endres i FOTO.' : 'Endringen ligger i Foreslått i Rettinger.'} Originalfilen er uendret.</p>
   </section>;
 }
@@ -264,6 +285,7 @@ function ReviewBody({ model, onClose, save, onSaved }) {
               plan.delivery.length && `${plan.delivery.length} leveringsvalg lagres i FOTO.`,
               plan.transfers.length && `${plan.transfers.length} flytting${plan.transfers.length === 1 ? '' : 'er'} lagres som én retting i Rettinger.`,
               progress.keeps && `${progress.keeps} beholdes uendret.`,
+              progress.unchanged && `${progress.unchanged} leveringsvalg er allerede lagret i FOTO.`,
             ].filter(Boolean).join(' ') };
   const canSave = plan.ready && basis?.ok === true && !saving;
   const id = useId();
@@ -279,9 +301,10 @@ function ReviewBody({ model, onClose, save, onSaved }) {
         <nav aria-label="LOK/TOP med bildelenker" className="photo-link-list">
           {rows.map((entry) => {
             const chosen = entry.groups.filter((group) => decisionByKey.has(group.decisionKey)).length;
+            const saved = entry.groups.some((group) => group.saved || group.savedDelivery);
             return <button key={entry.objectKey} type="button" className={`${button}${row === entry ? ' gmi-selected-control' : ''}`} aria-current={row === entry ? 'true' : undefined}
-              onClick={() => openRow(entry)}>
-              <strong>{objectName(entry)}</strong><span>{entry.identifierText && `${entry.identifierText} · `}point:{entry.sourceIndex} · {entry.references.length} referanser{chosen ? ` · ${chosen} valgt` : ''}</span>
+              onClick={() => openRow(entry)} data-saved={saved || undefined}>
+              <strong>{objectName(entry)}</strong><span>{entry.identifierText && `${entry.identifierText} · `}point:{entry.sourceIndex} · {entry.references.length} referanser{chosen ? ` · ${chosen} valgt` : ''}{saved && <> · <SavedMark /></>}</span>
             </button>;
           })}
           {!rows.length && <p>Ingen tilfeller i dette utvalget. Vis hele laget eller endre søket.</p>}
@@ -297,11 +320,13 @@ function ReviewBody({ model, onClose, save, onSaved }) {
               {row.groups.map((group) => {
                 const decision = decisionByKey.get(group.decisionKey), active = activeGroup === group;
                 const savedTarget = group.saved ? model.targetsByKey.get(group.saved.toObjectKey) : null;
-                return <article key={group.key} className="photo-link-group" data-decision-key={group.decisionKey} data-active={active || undefined} data-saved={group.saved ? 'true' : undefined}>
+                return <article key={group.key} className="photo-link-group" data-decision-key={group.decisionKey} data-active={active || undefined} data-saved={group.saved ? 'true' : undefined}
+                  data-saved-delivery={group.savedDelivery?.outcome}>
                   <label className="photo-link-group-select"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={Boolean(decision)} disabled={Boolean(group.saved) && !decision}
                     onChange={(event) => { choose(group, { type: 'select', selected: event.target.checked }); setActiveDecisionKey(event.target.checked ? group.decisionKey : null); }} />
                     <span><strong>{groupName(group)}</strong> · {plural(group.references.length, 'referanse', 'referanser')}</span></label>
-                  {group.saved && <p className="photo-link-saved-note">Lagret i Rettinger: flyttet til {savedTarget ? objectName(savedTarget) : 'en annen mottaker'} i Foreslått. Originalen viser fortsatt koblingen til dette objektet. Angre i Rettinger for å endre.</p>}
+                  {group.saved && <p className="photo-link-saved-note"><SavedIcon />Lagret i Rettinger: flyttet til {savedTarget ? objectName(savedTarget) : 'en annen mottaker'} i Foreslått. Originalen viser fortsatt koblingen til dette objektet. Angre i Rettinger for å endre.</p>}
+                  {group.savedDelivery && <p className="photo-link-saved-note" data-saved-delivery-note><SavedIcon />{savedDeliveryText(group.savedDelivery)}. «Behold uendret» beholder leveringsvalget.</p>}
                   <p>{resolutionText(group.references[0].resolution)}</p>
                   {group.photos.map((entry, index) => <div key={entry.id} className="photo-link-photo-row"><button type="button" className={`${button}${photo?.id === entry.id ? ' gmi-selected-control' : ''}`} aria-pressed={photo?.id === entry.id} onClick={() => setPhotoId(entry.id)}>{group.assetId ? 'Vis' : `Mulig fil ${index + 1}:`} {entry.sourceRelativePath || entry.originalFilename}</button>
                     <span>{entry.occurrence?.object ? gmiObjectLabel(entry.occurrence.object) : 'Uten GMI-plassering'} · {photoDeliveryStatusText(model.delivery?.byPhotoId?.[entry.id]) || 'Leveringsvalg mangler'}</span></div>)}
@@ -311,6 +336,8 @@ function ReviewBody({ model, onClose, save, onSaved }) {
                       name={`${id}-outcome-${group.decisionKey}`} checked={decision.outcome === outcome}
                       onChange={() => { choose(group, { type: 'outcome', outcome }); setActiveDecisionKey(group.decisionKey); }} /> {label}</label>)}
                   </fieldset>}
+                  {decision?.unchanged && <p className="photo-link-saved-note" data-decision-note="unchanged">Samme valg som er lagret. Ingen endring lagres.</p>}
+                  {decision?.confirmsAutomatic && <p className="photo-link-saved-note" data-decision-note="confirm-automatic">Bekreft automatisk valg: lagres som ditt valg i FOTO.</p>}
                   {decision?.outcome === 'move' && <div className="photo-link-recipient-line">
                     <span>Mottaker: <strong>{decision.target ? objectName(decision.target) : 'Ikke valgt'}</strong>{decision.target && ` · ${distance(decision.distanceMetres)}`}</span>
                     <button type="button" className={`${button}${active ? ' gmi-selected-control' : ''}`} aria-pressed={active}

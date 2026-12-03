@@ -86,7 +86,14 @@
 .photo-link-review .photo-link-saved ul, .photo-link-review .photo-link-receipt ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
 .photo-link-review .photo-link-saved h4 { margin-top: 0; }
 .photo-link-review .photo-link-saved-note { color: var(--gmi-text-muted); }
-.photo-link-review .photo-link-group[data-saved] { background: var(--gmi-surface-soft); }
+.photo-link-review .photo-link-group:is([data-saved], [data-saved-delivery]) { background: var(--gmi-surface-soft); }
+/* U9 (S04): saved decisions carry a text and icon mark («Lagret»), never only the soft surface. */
+.photo-link-review .photo-link-saved-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0 6px 0 0; font-weight: 500; color: var(--gmi-text); vertical-align: middle; }
+.photo-link-review .photo-link-list .photo-link-saved-tag { display: inline-flex; margin-top: 0; }
+.photo-link-review .photo-link-saved-icon { display: inline-block; flex: none; width: var(--gmi-icon-dense, 14px); height: var(--gmi-icon-dense, 14px); margin-right: 4px; vertical-align: -2px; }
+.photo-link-review .photo-link-saved-tag .photo-link-saved-icon { margin-right: 0; }
+.photo-link-review .photo-link-saved h5 { margin: 8px 0 2px; font-size: var(--gmi-font-compact, 12px); font-weight: 700; color: var(--gmi-text); }
+.photo-link-review .photo-link-saved li > button { margin-left: 4px; }
 .photo-link-review .photo-link-save-status { margin-top: 10px; }
 .photo-link-review .photo-link-receipt p { margin-block: 6px; }
 .photo-link-review .photo-link-map-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-block: 6px; }

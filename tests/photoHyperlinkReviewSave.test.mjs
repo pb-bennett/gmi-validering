@@ -16,7 +16,7 @@ import { photoLayerMapFit } from '../src/lib/photos/photoMapFeatures.mjs';
 import { PHOTO_HYPERLINK_TRANSFER_ACTIVE } from '../src/lib/photos/photoHyperlinkTransferLock.mjs';
 import { buildGmiFieldExport, computeGmiSourceFingerprint, getGmiSourceBytes } from '../src/lib/gmi-edit/index.mjs';
 import { buildDeliveryGmiProposal, buildDeliveryPlan, captureDeliverySnapshot, getDeliveryGmiBytes } from '../src/lib/delivery/index.mjs';
-import { applyPhotoDeliveryChoice, photoDeliveryOptions } from '../src/lib/photos/photoDeliveryChoice.mjs';
+import { applyPhotoDeliveryChoice, photoDeliveryOptions, photoOriginGmiPosition } from '../src/lib/photos/photoDeliveryChoice.mjs';
 
 const REFERENCE_DATE = '2026-11-21';
 const guarded = async (fixture) => { const f = await fixture(); bindPhotoHyperlinkTransferGuard(f.session, f.registry); return f; };
@@ -445,4 +445,83 @@ test('Rettinger refresh signals in FOTO hooks are not memoised away by the React
     assert(/void (statuses|gmiStatuses);/.test(text), `${file} keeps its refresh signal`);
     assert(text.includes("'use no memo'"), `${file} opts out of the React Compiler`);
   }
+});
+
+// U9 (S04): reopening the review over decisions already saved in FOTO. A saved GML or Ikke is shown as saved and starts
+// at «Behold uendret»; choosing the same explicit outcome again is no change (not counted, saved or listed); a different
+// outcome is an ordinary change; an automatic GML may still be confirmed deliberately as the user's own choice (finding 08).
+const deliveryOf = (f, model, filename) => f.session.getLayerDelivery(f.layerId).byPhotoId[groupOf(rowOf(model, 293), filename).occurrencePhoto.id];
+
+test('U9 (S04): reopening over saved GML and Ikke: «Behold uendret» by default, identical choices are unchanged, a different choice saves', async () => {
+  const f = await guarded(PLACED);
+  assert(save(f, kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml'], [293, 'SYNT_LOK_C.png', 'exclude']])).ok);
+  const { model } = review(f), lok = rowOf(model, 293);
+  assert.deepEqual(['SYNT_LOK_A.png', 'SYNT_LOK_B.png', 'SYNT_LOK_C.png'].map((name) => groupOf(lok, name).savedDelivery),
+    [{ outcome: 'gml', automatic: false }, null, { outcome: 'exclude', automatic: false }], 'saved FOTO choices are read, GMI is not a saved decision');
+  const selected = (name) => reducePhotoLinkReviewChoices(emptyPhotoLinkReviewChoices(), { type: 'select', objectKey: lok.objectKey,
+    groupKey: groupOf(lok, name).key, selected: true }, model).decisions[groupOf(lok, name).decisionKey].outcome;
+  assert.deepEqual(['SYNT_LOK_A.png', 'SYNT_LOK_B.png', 'SYNT_LOK_C.png'].map(selected), ['keep', 'move', 'keep']);
+
+  // Reopen and save without changes: identical outcomes and «Behold uendret» reach neither owner.
+  const before = f.fotoState(), history = f.history(), stateKey = f.session.getPhotoDeliverySnapshot(f.layerId).stateKey;
+  let publications = 0;
+  const stop = f.session.subscribe(() => publications++);
+  for (const steps of [[[293, 'SYNT_LOK_A.png', 'gml'], [293, 'SYNT_LOK_C.png', 'exclude']], [[293, 'SYNT_LOK_A.png', 'keep'], [293, 'SYNT_LOK_C.png', 'keep']]]) {
+    const k = kontroll(f, steps);
+    assert.deepEqual(k.decisions.map((entry) => [entry.unchanged, entry.alreadySaved, entry.confirmsAutomatic]), steps[0][2] === 'keep'
+      ? [[false, true, false], [false, true, false]] : [[true, true, false], [true, true, false]]);
+    assert.deepEqual([k.progress.deliveryOutcomes, k.progress.saveReady, k.progress.saveBlocker], [0, false, 'no-changes']);
+    const plan = photoLinkReviewSavePlan(k.model, k.decisions, k.progress);
+    assert.deepEqual([plan.ready, plan.delivery.length, plan.deliveryChoices.length], [false, 0, 0]);
+    const result = save(f, k);
+    assert.deepEqual([result.ok, result.code, result.message], [false, 'no-changes', PHOTO_LINK_SAVE_BLOCKER_TEXT['no-changes']]);
+  }
+  stop();
+  assert.equal(publications, 0); assert.equal(f.fotoState(), before); assert.strictEqual(f.history(), history);
+  assert.equal(f.session.getPhotoDeliverySnapshot(f.layerId).stateKey, stateKey, '«Behold uendret» never reverts a saved choice');
+
+  // Mixed: an identical GML stays out of the save; Ikke → GML and a new Ikke are saved once, in FOTO only.
+  const mixed = kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml'], [293, 'SYNT_LOK_C.png', 'gml'], [293, 'SYNT_LOK_B.png', 'exclude']]);
+  assert.deepEqual([mixed.progress.deliveryOutcomes, mixed.progress.unchanged, mixed.progress.saveReady], [2, 1, true]);
+  const plan = photoLinkReviewSavePlan(mixed.model, mixed.decisions, mixed.progress);
+  assert.deepEqual(plan.deliveryChoices.map(({ photoId, intent }) => [photoId, intent]),
+    [[deliveryOf(f, mixed.model, 'SYNT_LOK_B.png').photoId, 'exclude'], [deliveryOf(f, mixed.model, 'SYNT_LOK_C.png').photoId, 'transfer']], 'in source group order');
+  let saves = 0;
+  const count = f.session.subscribe(() => saves++);
+  const result = save(f, mixed);
+  count();
+  assert(result.ok, JSON.stringify(result));
+  assert.equal(saves, 1); assert.strictEqual(f.history(), history, 'delivery choices create no Rettinger history');
+  assert.deepEqual(result.receipt.delivery.map(({ filename, outcome, confirmed }) => [filename.replace(/^.*\\/, ''), outcome, confirmed]),
+    [['SYNT_LOK_B.png', 'exclude', false], ['SYNT_LOK_C.png', 'gml', false]], 'the receipt lists only real changes');
+  const after = review(f).model;
+  assert.deepEqual(['SYNT_LOK_A.png', 'SYNT_LOK_B.png', 'SYNT_LOK_C.png'].map((name) => deliveryOf(f, after, name).status), ['transfer', 'exclude', 'transfer']);
+  assert.deepEqual(originalBytes(f), Buffer.from(f.bytes));
+});
+
+test('U9 (S04): an automatic GML is shown as automatic, kept by «Behold uendret», and saved once when confirmed deliberately', async () => {
+  const f = await guarded(PLACED);
+  const photo = groupOf(rowOf(review(f).model, 293), 'SYNT_LOK_A.png').occurrencePhoto;
+  const origin = photoOriginGmiPosition(photo);
+  assert(f.session.applyPhotoEdits(f.session.beginPhotoEdits(f.layerId), [{ photoId: photo.id, position: { ...origin, longitude: origin.longitude + 0.001 } }]).ok);
+  const automatic = f.session.getLayerDelivery(f.layerId).byPhotoId[photo.id];
+  assert.deepEqual([automatic.status, automatic.automatic, automatic.userChosen], ['transfer', true, false], 'written by the position default');
+  assert.deepEqual(groupOf(rowOf(review(f).model, 293), 'SYNT_LOK_A.png').savedDelivery, { outcome: 'gml', automatic: true });
+
+  const history = f.history();
+  const kept = kontroll(f, [[293, 'SYNT_LOK_A.png', 'keep']]);
+  assert.deepEqual([kept.decisions[0].alreadySaved, kept.progress.saveBlocker], [true, 'no-changes'], '«Behold uendret» keeps the automatic choice as it is');
+  const k = kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml']]);
+  assert.deepEqual([k.decisions[0].unchanged, k.decisions[0].confirmsAutomatic, k.decisions[0].alreadySaved, k.progress.deliveryOutcomes, k.progress.saveReady],
+    [false, true, false, 1, true]);
+  const result = save(f, k);
+  assert(result.ok, JSON.stringify(result));
+  assert.deepEqual(result.receipt.delivery.map(({ outcome, confirmed }) => [outcome, confirmed]), [['gml', true]]);
+  assert.strictEqual(f.history(), history);
+  const confirmed = f.session.getLayerDelivery(f.layerId).byPhotoId[photo.id];
+  assert.deepEqual([confirmed.status, confirmed.userChosen], ['transfer', true], 'now the user\'s own choice');
+  // Reopened, the confirmed choice is an explicit saved GML: choosing it again is no change.
+  const again = kontroll(f, [[293, 'SYNT_LOK_A.png', 'gml']]);
+  assert.deepEqual(groupOf(rowOf(again.model, 293), 'SYNT_LOK_A.png').savedDelivery, { outcome: 'gml', automatic: false });
+  assert.deepEqual([again.decisions[0].unchanged, again.progress.saveBlocker], [true, 'no-changes']);
 });

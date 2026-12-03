@@ -155,8 +155,8 @@ browserTest('rendered Kontroll: each review reason explains itself, and the comp
   assert.notEqual(text, completionGmlText([{ name: 'far.jpg', direction: '10' }, { name: 'near.jpg', direction: '20' }]));
   await writeFile(gml, text);
   await stagePhotoSource(browser, gml, 'gml');
+  // U8 (S02): «Ta med kilden» advances straight to Plassering; no «Neste» on an empty Koblinger step.
   await includePhotoSource(browser, 'gml');
-  await clickSourceControl(browser, 'Neste');
   await browser.waitFor(`${sourceWizard}.querySelector('section[aria-label="Kontroller posisjoner"]')`);
   const rowAction = (name) => browser.evaluate(`Array.from(${sourceWizard}.querySelectorAll('li[data-photo-id]')).find((row) => row.querySelector('.photo-positioning-filename strong').innerText === ${JSON.stringify(name)}).dataset.action`);
   assert.equal(await rowAction('far.jpg'), 'place', 'GML is still preselected');

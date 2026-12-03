@@ -55,6 +55,7 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
       await browser.evaluate(`(() => { const input=${target(text)}; input.focus(); input.click(); })()`);
       await browser.waitFor(`${target(text)}?.checked`);
     };
+    const chooseOutcome = (label) => browser.evaluate(`Array.from(${dialog}.querySelectorAll('.photo-link-group[data-active] .photo-link-outcomes label')).find(e=>e.textContent.trim()===${JSON.stringify(label)}).click()`);
     const selectGroup = async (index = 0) => {
       await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-group-select input')[${index}].click()`);
       await browser.waitFor(`${dialog}.querySelectorAll('.photo-link-group-select input')[${index}]?.checked && ${dialog}.querySelector('.photo-link-group[data-active]')`);
@@ -143,6 +144,11 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
         await browser.evaluate(`(() => { const input=Array.from(${dialog}.querySelectorAll('.photo-link-search-field')).find(e=>e.textContent.includes('Søk punktobjekt')).querySelector('input');
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,''); input.dispatchEvent(new Event('input',{bubbles:true})); })()`);
         await selectGroup(0);
+        // U9 (S04, deliberate contract update): the photograph's Ikke is saved in FOTO, so ticking it starts at «Behold
+        // uendret» and the review says it is saved; a move is chosen explicitly and keeps its blocking evidence below.
+        assert.equal(await browser.evaluate(`${dialog}.querySelector('.photo-link-group[data-active] .photo-link-outcomes input:checked').parentElement.textContent.trim()`), 'Behold uendret');
+        assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-group[data-active] [data-saved-delivery-note]').innerText`), /^Lagret i FOTO: Ikke med i leveransen\./);
+        await chooseOutcome('Flytt til punktobjekt');
         await chooseTarget('Recipient A');
         assert(await browser.evaluate(`${dialog}.querySelector('[aria-label="Foreslått mottaker"]').innerText.includes('a.png, 2 referanser')`));
         assert(await browser.evaluate(`${dialog}.querySelector('.photo-link-recipient-line').innerText.includes('KUM · Punkt 66')`));
@@ -158,7 +164,7 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
           assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-group-select input:checked').length`), 1);
           assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-recipient-line')?.innerText ?? ''`), /KUM · Punkt 66/);
         }
-        assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('button').length>0 && Array.from(${dialog}.querySelectorAll('button')).some(e=>/Lagre|Utfør|Legg til retting/.test(e.textContent))`), false);
+        assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('button').length>0 && Array.from(${dialog}.querySelectorAll('button')).some(e=>/\\bLagre\\b|Utfør|Legg til retting/.test(e.textContent))`), false, 'no save action while pairing (U9: the «Lagret» mark is not one)');
         assert(await browser.evaluate(`${dialog}.querySelector('.photo-collection-original img')?.src.startsWith('blob:')`));
         for (const [width, height] of [[1280, 720], [1366, 768]]) await screenshotLayout(width, height, 'foto-selected');
         await browser.evaluate(`${dialog}.querySelector('[aria-label="Foreslått mottaker"]').scrollIntoView({block:'start'})`);
@@ -213,7 +219,8 @@ test('Batch 1A/1A.2 production: complete Validator handoff, all-point pairing, K
         await browser.waitFor('document.querySelector(".photo-workspace-shell")');
         await openTools();
         assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-group input:checked').length`), 0);
-        await selectGroup(0); await chooseTarget('Recipient A');
+        // U9 (S04): the saved Ikke starts at «Behold uendret»; the move is chosen explicitly.
+        await selectGroup(0); await chooseOutcome('Flytt til punktobjekt'); await chooseTarget('Recipient A');
         // An external workspace transition also ends the review; no proposal survives the visit.
         await click(browser, 'Lukk FOTO');
         await browser.waitFor(`!${dialog} && !document.querySelector('.photo-workspace-shell')`);

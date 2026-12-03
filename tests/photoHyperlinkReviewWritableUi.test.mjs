@@ -196,6 +196,24 @@ test('Batch 1B.4A production: pairing, Kontroll, one atomic save, receipt, Valid
         await reopenFoto();
         await browser.evaluate(`${foto}.querySelector('.photo-workspace-row').click()`);
         await browser.waitFor(`document.querySelector('.photo-workspace-inspector [data-destination=gml]')?.getAttribute('aria-checked') === 'true'`);
+        // U9 (S04): reopening over the saved GML shows it as saved (text and icon); ticking starts at «Behold uendret»; the
+        // same GML again is no change (no new decision, not saveable); leaving the review writes nothing.
+        await openReview(); await openLok();
+        const savedGroup = `${dialog}.querySelector('.photo-link-group[data-saved-delivery=gml]')`;
+        assert.match(await browser.evaluate(`${savedGroup}.querySelector('[data-saved-delivery-note]').innerText`), /^Lagret i FOTO: Lever som GML\./);
+        assert(await browser.evaluate(`Array.from(${dialog}.querySelectorAll('.photo-link-list button[data-saved]')).some(e=>e.innerText.includes('Punkt 293') && e.querySelector('.photo-link-saved-tag svg') && e.innerText.includes('Lagret'))`));
+        await browser.evaluate(`${savedGroup}.querySelector('.photo-link-group-select input').click()`);
+        await browser.waitFor(`${savedGroup}.querySelector('.photo-link-outcomes input:checked')`);
+        assert.equal(await browser.evaluate(`${savedGroup}.querySelector('.photo-link-outcomes input:checked').parentElement.textContent.trim()`), 'Behold uendret');
+        await browser.evaluate(`Array.from(${savedGroup}.querySelectorAll('.photo-link-outcomes label')).find(e=>e.textContent.trim()==='Lever som GML').click()`);
+        await browser.waitFor(`${savedGroup}.querySelector('[data-decision-note=unchanged]')`);
+        await click(browser, 'Kontroll', dialog);
+        await browser.waitFor(`${dialog}.querySelector('.photo-link-save-status')?.dataset.saveState === 'blocked'`);
+        assert.equal(await browser.evaluate(`${dialog}.querySelectorAll('.photo-link-decision').length`), 0, 'no new decision');
+        assert.match(await browser.evaluate(`${dialog}.querySelector('.photo-link-saved').innerText`), /Leveringsvalg i FOTO \(1\)[\s\S]*Lagret i FOTO: Lever som GML · beholdes/);
+        assert.equal(await browser.evaluate(`${footerButton('Lagre endringer')}.disabled`), true);
+        await click(browser, 'Avslutt gjennomgang', dialog); await browser.waitFor(`!${dialog}`);
+        await browser.waitFor(`document.querySelector('.photo-workspace-inspector [data-destination=gml]')?.getAttribute('aria-checked') === 'true'`);
         await setChoice('gmi');
         await setChoice('gmi', sibling);
       });

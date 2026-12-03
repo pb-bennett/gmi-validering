@@ -64,7 +64,8 @@ export function photoLinkReviewSavePlan(model, decisions, progress, { transferSt
   let blocker = progress.saveBlocker;
   if (!blocker && !['none', 'current'].includes(transferStatus)) blocker = 'transfer-not-current';
   const moves = decisions.filter((entry) => entry.outcome === 'move');
-  const delivery = decisions.filter((entry) => entry.outcome === 'gml' || entry.outcome === 'exclude');
+  // U9 (S04): an outcome equal to the explicit choice already saved in FOTO is not written again.
+  const delivery = decisions.filter((entry) => (entry.outcome === 'gml' || entry.outcome === 'exclude') && !entry.unchanged);
   const transfers = blocker ? [] : moves.map((entry) => photoHyperlinkTransferDecision(entry, model.source));
   const deliveryChoices = blocker ? [] : delivery.map((entry) => {
     const photo = entry.group.occurrencePhoto;
@@ -111,6 +112,6 @@ export function savePhotoLinkReview({ registry, handle, photoSession, photoLayer
     transferSetId: result.transferSetId, photographs: new Set(saved.map((entry) => entry.assetId)).size,
     references: saved.reduce((sum, entry) => sum + entry.referenceIds.length, 0),
     earlier: result.transfers.length - saved.length, items: Object.freeze(items),
-    delivery: Object.freeze(plan.delivery.map((entry) => Object.freeze({ key: entry.key, outcome: entry.outcome,
+    delivery: Object.freeze(plan.delivery.map((entry) => Object.freeze({ key: entry.key, outcome: entry.outcome, confirmed: entry.confirmsAutomatic === true,
       filename: entry.group.references[0]?.filename || entry.group.assetId, object: `${objectName(entry.row)}${anleggsId(entry.row)}` }))) }) });
 }
