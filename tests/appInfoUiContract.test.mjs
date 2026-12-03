@@ -223,9 +223,9 @@ test('Om follows the human-friendly six-section structure', () => {
     'Nysgjerrig eller bekymret?',
   ].map((heading) => aboutSource.indexOf(`>${heading}</h3>`));
   assert.ok(headingOrder.every((index, position) => index > (headingOrder[position - 1] ?? -1)));
-  assert.match(aboutSource, /utforske og validere VA-innmålingsfiler/);
+  assert.match(aboutSource, /utforske og kontrollere VA-innmålingsfiler, rette feltverdier i GMI-data og klargjøre reviderte leveranser/);
   assert.match(aboutSource, /entreprenører til kommuner i sluttfasen av infrastrukturprosjekter/);
-  assert.match(aboutSource, /Validator kontrollerer utvalgte GMI-krav med kildegrunnlag/);
+  assert.match(aboutSource, /Validator kontrollerer utvalgte GMI-krav med kildegrunnlag, men dekker ikke alle mulige krav/);
   assert.match(aboutSource, /dekker ikke alle mulige krav/);
   assert.match(aboutSource, /Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI\. Bildedokumentasjon kan også leveres som GML\./);
   assert.match(aboutSource, /SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet/);
@@ -237,10 +237,10 @@ test('Om follows the human-friendly six-section structure', () => {
     'Filtrere, fremheve og gå gjennom objektene i en tilpassbar datatabell',
     'Kontrollere og visualisere fall og estimert overdekning for ledninger i profil',
     'Kontrollere GMI-filer i Validator, med FEIL og SJEKK og veiledning om krav og verdier',
-    'Rette feltverdier i GMI-filer i Rettinger',
+    'Rette feltverdier i GMI-data i Rettinger',
     'Plassere, kontrollere og klargjøre bilder i FOTO',
     'Laste ned revidert GMI, GML med bilder eller en samlet leveranse',
-    'Hente eksisterende VA-data fra Gemini WFS som referanse',
+    'Hente VA-data fra Gemini WFS og vise kartlag fra Gemini WMS som referanse',
   ]) {
     assert.match(aboutSource, new RegExp(feature));
   }
@@ -250,6 +250,9 @@ test('Om follows the human-friendly six-section structure', () => {
   assert.match(aboutSource, /Automatiske kontroller kan finne mangler/);
   assert.match(aboutSource, /Gemini VA, Gemini Terrain eller andre komplette fag- og GIS-systemer/);
   assert.match(aboutSource, /ikke utviklet av, for eller i samarbeid med Invera/);
+  // D6 (2026-12-03): recipient compatibility is stated, never certified.
+  assert.ok(aboutSource.includes('Eksporterte filer lages i formatene appen støtter, men det er mottakersystemet som avgjør om leveransen kan importeres. GMI Validator er ikke sertifisert for import i bestemte mottakersystemer. Leveransen bør derfor kontrolleres hos mottaker.'));
+  assert.doesNotMatch(modalSource, /Gemini-kompatibel|sertifisert for Gemini|godkjent av Invera/);
   assert.match(aboutSource, /Jeg har jobbet med kommunalteknikk i over seks år/);
   assert.match(aboutSource, /Gemini VA og Portal\+/);
   assert.match(aboutSource, /hvor nyttig en god 3D-visning kan være/);
@@ -262,6 +265,10 @@ test('Om follows the human-friendly six-section structure', () => {
   assert.match(aboutSource, /FOTO leser også bildefiler, EXIF-opplysninger og GML for bildedokumentasjon lokalt/);
   assert.match(aboutSource, /Leveransefiler lages i nettleseren og lastes ned derfra/);
   assert.match(aboutSource, /Appen laster ikke opp disse filene/);
+  // D7 (2026-12-03): metadata in attached photos, no persistence between sessions, remembered contact details.
+  assert.match(aboutSource, /Når originalbilder legges ved i en leveranse, følger metadata som finnes i bildefilene med, for eksempel posisjon og opptakstid\./);
+  assert.ok(aboutSource.includes('Innmålinger, rettinger og bildearbeid lagres ikke mellom økter. Last derfor ned det du vil beholde før du laster inn siden på nytt eller lukker fanen.'));
+  assert.match(aboutSource, /Navn og e-post kan huskes i nettleseren til neste henvendelse/);
   assert.match(aboutSource, /sender appen koordinatpunkter til Kartverket via Geonorge/);
   assert.match(aboutSource, /Når du åpner Google Street View, får Google bredde- og lengdegraden til punktet du valgte eller kartets midtpunkt/);
   assert.match(aboutSource, /Gemini WFS, går tjenesteadressen, brukernavnet, passordet og det forespurte området via GMI Validators server til Gemini/);
@@ -343,18 +350,20 @@ test('Nytt presents the approved 2.0 introduction in one article', () => {
     'Mer dokumentasjon kommer',
   ]);
   for (const paragraph of [
-    'Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy.',
-    'I GMI knyttes bilder til objekter med lenker, mens GML beskriver hvert bilde med egen posisjon, retning og opptakstid.',
-    'Forhåndsvis endringene før de legges til, og bruk angre og gjør om underveis.',
-    'Bildelenker på kumlokk (LOK/TOP) kan også gjennomgås og flyttes til andre punktobjekter i FOTO.',
-    'Endringene kontrolleres før nedlasting, og innholdet i GMI-filen som ikke er endret, beholdes uendret.',
-    'Under Karttjenester finner du også WMS, og fra kartet kan du åpne Google Street View.',
-    'Etter lanseringen av versjon 2.0 vil vi derfor prioritere en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.',
+    'Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy. Originalfilene endres ikke.',
+    'I GMI er et bilde en lenke på et objekt og følger objektets plassering. I GML er hvert bilde et eget objekt med egen posisjon, og det kan også ha retning og opptakstid. For hvert bilde velger du om det skal leveres i GMI, i GML eller ikke være med.',
+    'Rett feltverdier i GMI-data, for ett objekt om gangen eller for mange samtidig. Forhåndsvis endringene før du legger dem til, og bruk Angre og Gjør om underveis.',
+    'kontroller deretter den foreslåtte versjonen med rettinger og bildevalg. Bildelenker på kumlokk (LOK/TOP) kan gjennomgås i FOTO: Flytt lenken til et annet punktobjekt, lever bildet som GML eller hold det utenfor leveransen.',
+    'Før nedlasting kontrolleres det at revidert GMI bare inneholder de tilsiktede endringene, og at resten av innholdet fra den opprinnelige GMI-filen er uendret.',
+    'Under Karttjenester kan du hente eksisterende VA-data fra Gemini WFS som referanse i kartet, i tillegg til kartlag fra Gemini WMS. Fra kartet kan du også åpne Google Street View.',
+    'Etter lanseringen av versjon 2.0 vil jeg derfor lage en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.',
     'Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.',
   ]) {
     assert.ok(newsSource.includes(paragraph), paragraph);
   }
   assert.doesNotMatch(newsSource, /Validator V2|validator-v2\.png|<(?:Image|img)\b|<ReleaseMeta\b/);
+  // D1/D2 and A (2026-12-03): one voice, no promise of priority, no in-place file editing, no format-wide verification claim.
+  assert.doesNotMatch(newsSource, /\bvi\b|prioritere|direkte i GMI-filen|rettede versjonen|Endringene kontrolleres før nedlasting/);
   assert.doesNotMatch(newsSource, /NEWS_HIGHLIGHTS|NewsHighlightMockup|Illustrasjon|lg:grid-cols|mockup/);
   assert.doesNotMatch(modalSource, /function NewsHighlightMockup|NEWS_HIGHLIGHTS/);
   assert.doesNotMatch(newsSource, /releaseEntry\.news\.map|ReleaseDetails/);
@@ -390,7 +399,8 @@ test('future roadmap stays separate from released versions and has no date', () 
     'Brukerdokumentasjon',
     'Bedre tilbakemeldinger',
   ]);
-  assert.match(roadmapSource, />Prioritert<\/span>[\s\S]*?>Brukerdokumentasjon<\/h4>/);
+  assert.match(roadmapSource, />Planlagt<\/span>[\s\S]*?>Brukerdokumentasjon<\/h4>/);
+  assert.doesNotMatch(roadmapSource, /Prioritert|bruksstatistikk/i);
   assert.match(roadmapSource, /En mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler/);
   assert.doesNotMatch(roadmapSource, /Full støtte for bilder|Redigering av feltverdier/);
   assert.match(roadmapSource, /Bedre tilbakemeldinger/);

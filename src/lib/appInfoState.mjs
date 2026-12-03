@@ -58,6 +58,17 @@ const hasLegacyStorage = (storage) => {
   return value !== null && value !== undefined;
 };
 
+// The store persists under LEGACY_STORAGE_KEY and writes it while its module loads, before any
+// component can decide. store.js therefore reads this once, before it creates the store, and the
+// decision uses that snapshot. Without a readable browser storage the visitor counts as new.
+export const readLegacyStoragePresence = () => {
+  try {
+    return typeof window !== 'undefined' && hasLegacyStorage(window.localStorage);
+  } catch {
+    return false;
+  }
+};
+
 const getLatestAnnouncementVersion = (release) =>
   release && isValidSemVer(release.version) ? release.version : null;
 
@@ -70,6 +81,7 @@ const claimedState = (introSeen, lastSeenAnnouncement) => ({
 export const decideAutomaticAppInfo = ({
   storage,
   latestAnnouncedRelease,
+  legacyStoragePresent,
 } = {}) => {
   const latestVersion = getLatestAnnouncementVersion(
     latestAnnouncedRelease,
@@ -77,7 +89,10 @@ export const decideAutomaticAppInfo = ({
   const storedState = readAppInfoState(storage);
 
   if (!storedState) {
-    const returningUser = hasLegacyStorage(storage);
+    // A boolean snapshot taken before the store wrote the key wins over the key's current presence.
+    const returningUser = typeof legacyStoragePresent === 'boolean'
+      ? legacyStoragePresent
+      : hasLegacyStorage(storage);
     const nextState = claimedState(true, latestVersion);
     writeAppInfoState(storage, nextState);
     return {

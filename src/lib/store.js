@@ -17,6 +17,7 @@ import { bindPhotoGmiCorrectionView } from './photos/photoGmiCorrectionView.mjs'
 import { gmiSelectionBinding, sameGmiSelectionBinding, gmiSelectionHostIsActive, GMI_RETTINGER_SELECTION_HOST, reduceGmiEditSelection } from './gmiEditSelection.mjs';
 import { GMI_EDIT_TABLE_VIEW_BY, gmiTableViewAfterStage } from './gmiEditView.mjs';
 import { bindGeminiSurveyStore, geminiSession } from './gemini-wfs/geminiSession.mjs';
+import { readLegacyStoragePresence } from './appInfoState.mjs';
 import {
   DEFAULT_HIGHLIGHT_OPACITY,
   DEFAULT_HIGHLIGHT_SPREAD,
@@ -75,6 +76,10 @@ const markStoreHydrated = (state) => {
  * - All user-facing messages/strings must be Norwegian (bokmål)
  * - State is ephemeral by default (no persistence except settings)
  */
+
+// Whether this browser had saved settings before this page load. Read before create(): hydration
+// and module start-up write the persisted key, so a later read cannot tell a first visit apart.
+export const persistedStorageAtLoad = readLegacyStoragePresence();
 
 const useStore = create(
   devtools(

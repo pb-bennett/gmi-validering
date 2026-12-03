@@ -263,7 +263,10 @@ test('format cards: every profile has one, and the first is the only recommendat
   for (const card of cards) for (const key of ['title', 'destination']) assert.equal(typeof card[key], 'string');
   assert(cards.every((card) => !('compatibility' in card)), 'Batch 1B.4B: no import-test status on format cards');
   assert.deepEqual(cards.map((card) => card.badge), ['Anbefalt', null, null]);
-  assert.deepEqual(cards.map((card) => card.title), ['Gemini-kompatibel Skråfoto 2019', 'Skråfoto 2019 (standard)', 'Norsk Vann AsBuilt 5.2']);
+  // D4 (2026-12-03, deliberate update): the Gemini card names the format and its intended recipient, not a verified compatibility.
+  assert.deepEqual(cards.map((card) => card.title), ['Skråfoto 2019 – tilpasset Gemini VA', 'Skråfoto 2019 (standard)', 'Norsk Vann AsBuilt 5.2']);
+  assert.equal(PHOTO_EXPORT_PROFILE_METADATA['gemini-legacy2019'].destination, 'Format tilpasset import i Gemini VA. Import bør kontrolleres i mottakersystemet.');
+  for (const card of cards) assert.doesNotMatch(`${card.title} ${card.destination}`, /kompatibel|GeoFoto|sertifisert|godkjent/i);
 });
 
 // Batch 1B.4B (deliberate update): the evidence table stays as internal record only; no card shows import-test status.

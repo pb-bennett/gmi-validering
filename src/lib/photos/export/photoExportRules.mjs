@@ -6,7 +6,7 @@ const freeze = (table) => Object.freeze(Object.fromEntries(Object.entries(table)
 // Presentation only. Serializers read PHOTO_EXPORT_PROFILES and never this table. `compatibility` reports a past import
 // in a tested setup, follows PHOTO_EXPORT_IMPORT_EVIDENCE below, and says nothing about the next package.
 export const PHOTO_EXPORT_PROFILE_METADATA = freeze({
-  'gemini-legacy2019': { tier: 'primary', title: 'Gemini-kompatibel Skråfoto 2019', badge: 'Anbefalt', destination: 'Til import i Gemini VA og GeoFoto.' },
+  'gemini-legacy2019': { tier: 'primary', title: 'Skråfoto 2019 – tilpasset Gemini VA', badge: 'Anbefalt', destination: 'Format tilpasset import i Gemini VA. Import bør kontrolleres i mottakersystemet.' },
   legacy2019: { tier: 'advanced', title: 'Skråfoto 2019 (standard)', badge: null, destination: 'Etter standardskjemaet, til andre mottakere. Krever opptakstid og retning.' },
   asbuilt52: { tier: 'advanced', title: 'Norsk Vann AsBuilt 5.2', badge: null, destination: 'AsBuilt-leveranse. Krever opptakstid og leveranseopplysninger.' },
 });

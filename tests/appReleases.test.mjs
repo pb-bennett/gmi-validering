@@ -112,6 +112,12 @@ test('the 2.0 history entry is prepared without publishing or announcing it', ()
   assert.match(draft.summary, /Validator er knyttet tettere til begge/);
   assert.equal(draft.changes.length, 8);
   assert.match(draft.changes[4], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
+  // A (2026-12-03): verification is stated for revised GMI only; corrections apply to GMI data, not files in place.
+  assert.match(draft.changes[4], /Revidert GMI kontrolleres før nedlasting/);
+  assert.doesNotMatch(draft.changes[4], /Eksporten kontrolleres/);
+  assert.match(draft.changes[3], /foreslåtte versjonen med rettinger og bildevalg/);
+  assert.match(draft.changes[3], /flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen/);
+  assert.doesNotMatch(`${draft.summary} ${draft.changes.join(' ')}`, /GMI-filer|Gemini-kompatibel|sertifisert/);
   assert.ok(APP_RELEASES.every((release) => release.version !== draft.version));
   assert.equal(LATEST_ANNOUNCED_RELEASE, CURRENT_APP_RELEASE);
 });

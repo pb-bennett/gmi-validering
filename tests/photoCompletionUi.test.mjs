@@ -125,6 +125,12 @@ layerTest('the tool opens on its own from Verktøy, shows every task, and return
   // B6: a task hub states its save semantics once.
   assert.deepEqual(await browser.evaluate(`Array.from(${hub}.querySelectorAll('[data-completion-save-semantics]')).map((e) => e.innerText)`), ['Endringer lagres i fotolaget med en gang.']);
   assert.equal(await browser.evaluate(`${hub}.querySelector('.photo-completion-target select').value`), 'gemini-legacy2019');
+  // 2.0 format wording: the target names the format as the export picker does, and the closed select is wide enough to show it.
+  const target = await browser.evaluate(`(() => { const select = ${hub}.querySelector('.photo-completion-target select'), style = getComputedStyle(select);
+    const context = document.createElement('canvas').getContext('2d'); context.font = style.font;
+    return { label: select.selectedOptions[0].text, text: context.measureText(select.selectedOptions[0].text).width, content: select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) }; })()`);
+  assert.equal(target.label, 'Skråfoto 2019 – tilpasset Gemini VA');
+  assert(target.text + 20 <= target.content, `the selected format fits beside the select arrow: ${JSON.stringify(target)}`);
   assert.deepEqual(await browser.evaluate(`Array.from(${hub}.querySelectorAll('[data-task]')).map((item) => item.dataset.task)`), ['captureTime', 'direction', 'placement', 'photographer']);
   assert.equal(await browser.evaluate(exportDialog), null, 'independent of the export dialog');
   assert.equal(await browser.evaluate(`${taskButton('captureTime')}.getAttribute('aria-current')`), 'true', 'what is genuinely missing comes first');

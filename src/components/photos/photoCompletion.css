@@ -5,7 +5,7 @@
 .photo-completion-dialog .photo-collection-header { flex-wrap: nowrap; }
 .photo-completion-dialog .photo-collection-header > div { flex: 1; min-width: 0; }
 .photo-completion-target { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; white-space: nowrap; }
-.photo-completion-target select { max-width: 240px; min-height: calc(var(--gmi-control, 32px) + 4px); padding: 4px 8px; border: 1px solid var(--gmi-border-strong); border-radius: 4px; background: var(--gmi-surface); }
+.photo-completion-target select { max-width: 22em;min-height: calc(var(--gmi-control, 32px) + 4px); padding: 4px 8px; border: 1px solid var(--gmi-border-strong); border-radius: 4px; background: var(--gmi-surface); }
 .photo-completion-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); }
 .photo-completion-nav { min-height: 0; overflow: auto; padding: 12px; border-right: 1px solid var(--gmi-border); background: var(--gmi-surface-soft); }
 .photo-completion-nav ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

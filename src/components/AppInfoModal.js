@@ -136,10 +136,10 @@ function AboutContent() {
         <h3 id="app-info-what-heading" className="text-gmi-title font-bold tracking-[-0.01em] text-gmi-navy">Hva er dette?</h3>
         <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
-            Dette er et verktøy for å utforske og validere VA-innmålingsfiler. Slike filer leveres typisk av entreprenører til kommuner i sluttfasen av infrastrukturprosjekter.
+            Dette er et verktøy for å utforske og kontrollere VA-innmålingsfiler, rette feltverdier i GMI-data og klargjøre reviderte leveranser. Slike filer leveres typisk av entreprenører til kommuner i sluttfasen av infrastrukturprosjekter.
           </p>
           <p>
-            Hovedfokuset er GMI. Validator kontrollerer utvalgte GMI-krav med kildegrunnlag. Verktøyet dekker ikke alle mulige krav. Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI. Bildedokumentasjon kan også leveres som GML. SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet.
+            Hovedfokuset er GMI. Validator kontrollerer utvalgte GMI-krav med kildegrunnlag, men dekker ikke alle mulige krav. Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI. Bildedokumentasjon kan også leveres som GML. SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet.
           </p>
           <div>
             <p>Blant annet kan man:</p>
@@ -149,10 +149,10 @@ function AboutContent() {
               <li>Filtrere, fremheve og gå gjennom objektene i en tilpassbar datatabell</li>
               <li>Kontrollere og visualisere fall og estimert overdekning for ledninger i profil</li>
               <li>Kontrollere GMI-filer i Validator, med FEIL og SJEKK og veiledning om krav og verdier</li>
-              <li>Rette feltverdier i GMI-filer i Rettinger</li>
+              <li>Rette feltverdier i GMI-data i Rettinger</li>
               <li>Plassere, kontrollere og klargjøre bilder i FOTO</li>
               <li>Laste ned revidert GMI, GML med bilder eller en samlet leveranse</li>
-              <li>Hente eksisterende VA-data fra Gemini WFS som referanse</li>
+              <li>Hente VA-data fra Gemini WFS og vise kartlag fra Gemini WMS som referanse</li>
             </ul>
           </div>
         </div>
@@ -181,6 +181,9 @@ function AboutContent() {
         <div className="mt-4 max-w-[54rem] space-y-4 text-gmi-heading leading-[1.6] text-gmi-text">
           <p>
             GMI Validator er ikke ment å være en fasit på om en leveranse skal godkjennes eller avvises. Automatiske kontroller kan finne mangler, uventede verdier og andre forhold som bør undersøkes nærmere, men resultatene må fortsatt vurderes sammen med fagkunnskap, prosjektkrav og øvrig dokumentasjon.
+          </p>
+          <p>
+            Eksporterte filer lages i formatene appen støtter, men det er mottakersystemet som avgjør om leveransen kan importeres. GMI Validator er ikke sertifisert for import i bestemte mottakersystemer. Leveransen bør derfor kontrolleres hos mottaker.
           </p>
           <p>
             Verktøyet er heller ikke ment som en erstatning for Gemini VA, Gemini Terrain eller andre komplette fag- og GIS-systemer. Det er laget for en langt smalere oppgave: å gjøre det enklere å undersøke og kontrollere innmålingsleveranser.
@@ -225,7 +228,10 @@ function AboutContent() {
             Det er sunt å ta sikkerhet og personvern på alvor, særlig i dagens digitale hverdag. Det er derfor helt naturlig å være nysgjerrig på, eller litt skeptisk til, hva som skjer når man åpner en innmålingsfil i et nettbasert verktøy.
           </p>
           <p>
-            GMI-, SOSI- og KOF-filer leses og behandles i nettleseren. FOTO leser også bildefiler, EXIF-opplysninger og GML for bildedokumentasjon lokalt. Leveransefiler lages i nettleseren og lastes ned derfra. Appen laster ikke opp disse filene.
+            GMI-, SOSI- og KOF-filer leses og behandles i nettleseren. FOTO leser også bildefiler, EXIF-opplysninger og GML for bildedokumentasjon lokalt. Leveransefiler lages i nettleseren og lastes ned derfra. Appen laster ikke opp disse filene. Når originalbilder legges ved i en leveranse, følger metadata som finnes i bildefilene med, for eksempel posisjon og opptakstid.
+          </p>
+          <p>
+            Innmålinger, rettinger og bildearbeid lagres ikke mellom økter. Last derfor ned det du vil beholde før du laster inn siden på nytt eller lukker fanen.
           </p>
           <p>
             Karttjenestene mottar opplysninger om området du ser på. For terrengprofiler og beregning av overdekning sender appen koordinatpunkter til Kartverket via Geonorge for å hente høydedata. Når du åpner Google Street View, får Google bredde- og lengdegraden til punktet du valgte eller kartets midtpunkt i adressen til den nye fanen.
@@ -243,7 +249,7 @@ function AboutContent() {
             GMI Validator bruker også Vercel Web Analytics for overordnet besøks- og bruksstatistikk. Appen sender ikke egne rå fildata eller filattributter til denne tjenesten.
           </p>
           <p>
-            Når du velger å sende tilbakemelding gjennom Kontakt, sendes skjemainnholdet via Resend til konfigurert mottaker når e-postlevering er satt opp. Navn og e-post tas bare med hvis du oppgir dem, og appversjonen legges til av serveren. Ingen innmålingsfil, koordinater, valideringsresultater eller annen fil- og applikasjonstilstand legges ved. Lagring hos e-postleverandør og mottaker avhenger av deres innstillinger.
+            Når du velger å sende tilbakemelding gjennom Kontakt, sendes skjemainnholdet via Resend til konfigurert mottaker når e-postlevering er satt opp. Navn og e-post tas bare med hvis du oppgir dem, og appversjonen legges til av serveren. Navn og e-post kan huskes i nettleseren til neste henvendelse. Ingen innmålingsfil, koordinater, valideringsresultater eller annen fil- og applikasjonstilstand legges ved. Lagring hos e-postleverandør og mottaker avhenger av deres innstillinger.
           </p>
           <p>
             Kildekoden til GMI Validator er offentlig tilgjengelig. Hvis du ønsker det, kan du selv se hvordan filer behandles, hvilke eksterne tjenester som brukes, hvordan kontrollene fungerer og hvordan verktøyet er bygget.
@@ -268,7 +274,7 @@ function FutureContent() {
         <div className="space-y-4">
           <div className="rounded-xl border border-gmi-border bg-gmi-surface-soft px-4 py-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-gmi-body font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Prioritert</span>
+              <span className="text-gmi-body font-semibold uppercase tracking-[0.12em] text-gmi-interactive">Planlagt</span>
             </div>
             <h4 className="mt-3 text-gmi-heading font-bold text-gmi-navy">Brukerdokumentasjon</h4>
             <p className="mt-1.5 text-gmi-heading leading-[1.6] text-gmi-text-muted">
@@ -328,7 +334,7 @@ function NewsContent() {
       <article className="mx-2 mt-2 rounded-xl border border-gmi-border bg-gmi-surface px-4 py-4 shadow-sm sm:px-6">
         <div className="max-w-[54rem] space-y-4">
           <p className="text-gmi-heading leading-[1.7] text-gmi-text-muted">
-            Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy.
+            Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy. Originalfilene endres ikke.
           </p>
 
           <section aria-labelledby="app-info-news-foto" className="border-t border-gmi-border pt-3">
@@ -337,35 +343,35 @@ function NewsContent() {
               Den nye FOTO-modulen lar deg importere, plassere og kontrollere bilder i kartet. Bildene kan plasseres ved hjelp av GMI, GML, GPS-informasjon fra bildene eller manuelt.
             </p>
             <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              I GMI knyttes bilder til objekter med lenker, mens GML beskriver hvert bilde med egen posisjon, retning og opptakstid. Du velger selv hvordan bildene skal inngå i leveransen.
+              I GMI er et bilde en lenke på et objekt og følger objektets plassering. I GML er hvert bilde et eget objekt med egen posisjon, og det kan også ha retning og opptakstid. For hvert bilde velger du om det skal leveres i GMI, i GML eller ikke være med.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-rettinger" className="border-t border-gmi-border pt-3">
             <h4 id="app-info-news-rettinger" className="text-gmi-heading font-bold text-gmi-navy">Rettinger – rett feltverdier</h4>
             <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              Rett feltverdier direkte i GMI-filen, for enkeltobjekter eller flere samtidig. Forhåndsvis endringene før de legges til, og bruk angre og gjør om underveis.
+              Rett feltverdier i GMI-data, for ett objekt om gangen eller for mange samtidig. Forhåndsvis endringene før du legger dem til, og bruk Angre og Gjør om underveis.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-validator" className="border-t border-gmi-border pt-3">
             <h4 id="app-info-news-validator" className="text-gmi-heading font-bold text-gmi-navy">Validator, Rettinger og FOTO henger sammen</h4>
             <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              Gå fra funn i Validator til de aktuelle objektene i Rettinger, og kontroller den rettede versjonen på nytt. Bildelenker på kumlokk (LOK/TOP) kan også gjennomgås og flyttes til andre punktobjekter i FOTO.
+              Gå fra et funn i Validator til de aktuelle objektene i Rettinger, og kontroller deretter den foreslåtte versjonen med rettinger og bildevalg. Bildelenker på kumlokk (LOK/TOP) kan gjennomgås i FOTO: Flytt lenken til et annet punktobjekt, lever bildet som GML eller hold det utenfor leveransen.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-leveranse" className="border-t border-gmi-border pt-3">
             <h4 id="app-info-news-leveranse" className="text-gmi-heading font-bold text-gmi-navy">Leveranse med GMI, GML og bilder</h4>
             <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              Last ned revidert GMI, GML med bilder eller en samlet leveranse. Endringene kontrolleres før nedlasting, og innholdet i GMI-filen som ikke er endret, beholdes uendret.
+              Eksporter revidert GMI, GML med bilder eller begge deler samlet. Før nedlasting kontrolleres det at revidert GMI bare inneholder de tilsiktede endringene, og at resten av innholdet fra den opprinnelige GMI-filen er uendret.
             </p>
           </section>
 
           <section aria-labelledby="app-info-news-gemini" className="border-t border-gmi-border pt-3">
             <h4 id="app-info-news-gemini" className="text-gmi-heading font-bold text-gmi-navy">Eksisterende VA-data fra Gemini</h4>
             <p className="mt-2 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              Hent eksisterende VA-data fra Gemini WFS som referanse i kartet. Under Karttjenester finner du også WMS, og fra kartet kan du åpne Google Street View.
+              Under Karttjenester kan du hente eksisterende VA-data fra Gemini WFS som referanse i kartet, i tillegg til kartlag fra Gemini WMS. Fra kartet kan du også åpne Google Street View.
             </p>
           </section>
 
@@ -375,7 +381,7 @@ function NewsContent() {
               GMI Validator har fått mange nye funksjoner og er blitt et mer omfattende verktøy. Det gjør god veiledning enda viktigere.
             </p>
             <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
-              Etter lanseringen av versjon 2.0 vil vi derfor prioritere en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.
+              Etter lanseringen av versjon 2.0 vil jeg derfor lage en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.
             </p>
             <p className="mt-3 text-gmi-heading leading-[1.7] text-gmi-text-muted">
               Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.

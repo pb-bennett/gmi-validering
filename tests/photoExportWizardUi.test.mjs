@@ -128,10 +128,10 @@ layerTest('normal path: Gemini is chosen, the screens agree, and the same packag
   assert.equal(await browser.evaluate(`${exportDialog}.querySelectorAll('[data-export-warning], [data-export-format], [data-export-counts], .delivery-diagnostics').length`), 0, 'Pakke does not repeat Kontroll');
   await showReview(browser);
   const text = await reviewText(browser);
-  for (const expected of ['Gemini-kompatibel Skråfoto 2019', 'Kun bilder valgt for GML', '2 bilder · 2 plasseringer i GML-filen']) assert(text.includes(expected), expected);
+  for (const expected of ['Skråfoto 2019 – tilpasset Gemini VA', 'Kun bilder valgt for GML', '2 bilder · 2 plasseringer i GML-filen']) assert(text.includes(expected), expected);
   assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-excluded]')`), null);
   // Batch 1B.4B (deliberate update): no import-test status on the format or as an export level.
-  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-format]').textContent`), 'Gemini-kompatibel Skråfoto 2019');
+  assert.equal(await browser.evaluate(`${exportDialog}.querySelector('[data-export-format]').textContent`), 'Skråfoto 2019 – tilpasset Gemini VA');
   assert.equal(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-level="import"]'))`), false);
   assert(await browser.evaluate(`Boolean(${exportDialog}.querySelector('[data-export-warning="capture-time-schema"]'))`), 'the warning is on Kontroll');
   const direction = `${exportDialog}.querySelector('[data-diagnostic-code="direction-assumption"]')`;

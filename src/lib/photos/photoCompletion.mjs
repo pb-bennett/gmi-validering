@@ -9,9 +9,9 @@ import { formatPhotoCaptureTime, photoDirectionEvidenceText, photoDirectionSourc
 // so nothing here decides what blocks an export or what counts as accepted. GML evidence remains available
 // for explicit adoption through the existing per-photo dialog.
 
-export const PHOTO_COMPLETION_TARGETS = Object.freeze([
-  ['gemini-legacy2019', 'Gemini VA'], ['legacy2019', 'Skråfoto 2019 (standard)'], ['asbuilt52', 'Norsk Vann AsBuilt 5.2'],
-].map(([value, label]) => Object.freeze({ value, label, tier: PHOTO_EXPORT_PROFILE_METADATA[value].tier })));
+// Labels are the export picker titles (AGENTS.md «Wording»), read from the same metadata.
+export const PHOTO_COMPLETION_TARGETS = Object.freeze(['gemini-legacy2019', 'legacy2019', 'asbuilt52']
+  .map((value) => Object.freeze({ value, label: PHOTO_EXPORT_PROFILE_METADATA[value].title, tier: PHOTO_EXPORT_PROFILE_METADATA[value].tier })));
 
 const REQUIREMENT_LABELS = Object.freeze({ required: 'Påkrevd', recommended: 'Anbefalt', optional: 'Valgfritt', omitted: 'Tas ikke med i denne leveransen' });
 

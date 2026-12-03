@@ -8,6 +8,7 @@ import { syntheticContext } from './helpers/photoExportFixtures.mjs';
 import { normalizeGeminiIdentifiers } from './helpers/photoExportGolden.mjs';
 import { buildPhotoExportPlan, capturePhotoExportSnapshot } from '../src/lib/photos/export/photoExportPlan.mjs';
 import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
+import { PHOTO_EXPORT_PROFILE_METADATA } from '../src/lib/photos/export/photoExportRules.mjs';
 import { captureTimeFields, captureTimeHelp, composeCaptureTime, hasPlaceholderSeconds } from '../src/lib/photos/photoCaptureTimeInput.mjs';
 import { PHOTO_COMPLETION_TARGETS, selectionScope, canAdoptPhotographer, canSetOnMap, completionCounts, completionSummary, photoCaptureTimeSchemaWarning, photoExportLevels, completionRecommendations, initialCompletionTask, isHeldBack, liveSelection, manualFillRows,
   photoCompletionStatus, photoCount, photographerSuggestions, placementCount, scopedRows, selectedPhotoCount, selectedPlacementCount, singularCopy } from '../src/lib/photos/photoCompletion.mjs';
@@ -21,7 +22,9 @@ const ids = (rows) => rows.map((item) => item.photoId);
 
 test('targets: Gemini first, the two others advanced, and all three profiles kept', () => {
   assert.deepEqual(PHOTO_COMPLETION_TARGETS.map(({ value, tier }) => [value, tier]), [['gemini-legacy2019', 'primary'], ['legacy2019', 'advanced'], ['asbuilt52', 'advanced']]);
-  assert.equal(PHOTO_COMPLETION_TARGETS[0].label, 'Gemini VA');
+  // Deliberate update (2.0 format wording): the labels match the export picker titles.
+  assert.deepEqual(PHOTO_COMPLETION_TARGETS.map(({ label }) => label), ['Skråfoto 2019 – tilpasset Gemini VA', 'Skråfoto 2019 (standard)', 'Norsk Vann AsBuilt 5.2']);
+  assert.deepEqual(PHOTO_COMPLETION_TARGETS.map(({ label }) => label), PHOTO_COMPLETION_TARGETS.map(({ value }) => PHOTO_EXPORT_PROFILE_METADATA[value].title));
 });
 
 test('tasks follow the profile: required, recommended, optional and omitted stay distinct', async () => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { LATEST_ANNOUNCED_RELEASE } from '../src/data/appReleases.mjs';
 
 import {
@@ -9,6 +10,7 @@ import {
   decideAutomaticAppInfo,
   parseAppInfoState,
   readAppInfoState,
+  readLegacyStoragePresence,
   writeAppInfoState,
 } from '../src/lib/appInfoState.mjs';
 
@@ -197,4 +199,83 @@ test('storage access and persistence failures never escape the decision helper',
       latestAnnouncedRelease: latestRelease,
     }),
   );
+});
+
+// D3 (2026-12-03): the store writes LEGACY_STORAGE_KEY while its module loads, before the page decides.
+// The decision must use the snapshot taken before that write.
+test('a first visit opens Om even when the store has already written its key', () => {
+  const storage = makeStorage({ [LEGACY_STORAGE_KEY]: '{"state":{},"version":3}' });
+  const decision = decideAutomaticAppInfo({
+    storage,
+    latestAnnouncedRelease: latestRelease,
+    legacyStoragePresent: false,
+  });
+
+  assert.deepEqual(
+    { open: decision.open, tab: decision.tab, release: decision.release },
+    { open: true, tab: 'about', release: null },
+  );
+  assert.deepEqual(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)), {
+    schema: 1,
+    introSeen: true,
+    lastSeenAnnouncement: latestRelease.version,
+  });
+  assert.equal(storage.value(LEGACY_STORAGE_KEY), '{"state":{},"version":3}');
+});
+
+test('a returning visitor without AppInfo state opens Nytt from the snapshot', () => {
+  const storage = makeStorage();
+  const decision = decideAutomaticAppInfo({
+    storage,
+    latestAnnouncedRelease: latestRelease,
+    legacyStoragePresent: true,
+  });
+
+  assert.deepEqual(
+    { open: decision.open, tab: decision.tab, release: decision.release?.version },
+    { open: true, tab: 'news', release: latestRelease.version },
+  );
+});
+
+test('the snapshot does not override stored AppInfo state', () => {
+  for (const legacyStoragePresent of [true, false]) {
+    const acknowledged = makeStorage({ [APP_INFO_STORAGE_KEY]: stateJson(true, latestRelease.version) });
+    assert.equal(decideAutomaticAppInfo({ storage: acknowledged, latestAnnouncedRelease: latestRelease, legacyStoragePresent }).open, false);
+    assert.equal(acknowledged.writes, 0);
+
+    const older = makeStorage({ [APP_INFO_STORAGE_KEY]: stateJson(true, '1.1.0') });
+    assert.equal(decideAutomaticAppInfo({ storage: older, latestAnnouncedRelease: latestRelease, legacyStoragePresent }).tab, 'news');
+
+    const introPending = makeStorage({ [APP_INFO_STORAGE_KEY]: stateJson(false, null) });
+    assert.equal(decideAutomaticAppInfo({ storage: introPending, latestAnnouncedRelease: latestRelease, legacyStoragePresent }).tab, 'about');
+  }
+});
+
+test('the legacy snapshot reads browser storage safely', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  try {
+    assert.equal(readLegacyStoragePresence(), false);
+    globalThis.window = { localStorage: makeStorage({ [LEGACY_STORAGE_KEY]: '{}' }) };
+    assert.equal(readLegacyStoragePresence(), true);
+    globalThis.window = { localStorage: makeStorage() };
+    assert.equal(readLegacyStoragePresence(), false);
+    globalThis.window = Object.defineProperty({}, 'localStorage', { get() { throw new Error('denied'); } });
+    assert.equal(readLegacyStoragePresence(), false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original);
+    else delete globalThis.window;
+  }
+});
+
+test('the store snapshots its persisted key before creating the store, and the page passes it on', async () => {
+  const [store, page] = await Promise.all([
+    readFile(new URL('../src/lib/store.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/app/page.js', import.meta.url), 'utf8'),
+  ]);
+  const snapshot = store.indexOf('export const persistedStorageAtLoad = readLegacyStoragePresence();');
+  assert.ok(snapshot > 0);
+  assert.ok(snapshot < store.indexOf('const useStore = create('));
+  assert.match(store, new RegExp(`name: '${LEGACY_STORAGE_KEY}'`));
+  assert.match(page, /import useStore, \{ persistedStorageAtLoad \} from '@\/lib\/store';/);
+  assert.match(page, /legacyStoragePresent: persistedStorageAtLoad,/);
 });

@@ -70,7 +70,7 @@ import BrandWordmark from '@/components/BrandWordmark';
 import { VALIDATION_V2_DOCKED_FIELD_DETAIL_WIDTH_REM } from '@/components/validation-v2/fieldDetailLayout';
 import { getTerrainStats } from '@/lib/analysis/terrain';
 import TestModeControl from '@/components/TestModeControl';
-import useStore from '@/lib/store';
+import useStore, { persistedStorageAtLoad } from '@/lib/store';
 import { photoCount } from '@/lib/photos/photoCompletion.mjs';
 
 const DEV_RUNTIME_SNAPSHOTS_KEY = 'gmi:dev:runtime:snapshots';
@@ -702,7 +702,8 @@ export default function Home() {
   const appInfoTriggerRef = useRef(null);
   const appInfoAutoCheckedRef = useRef(false);
 
-  // Decide and claim the first info popup before the heartbeat can create the legacy key.
+  // Decide and claim the first info popup. Whether this is a returning visitor comes from the store's
+  // snapshot taken before it wrote its persisted key (persistedStorageAtLoad), not from the key now.
   useEffect(() => {
     if (appInfoAutoCheckedRef.current) return;
     appInfoAutoCheckedRef.current = true;
@@ -717,6 +718,7 @@ export default function Home() {
     const decision = decideAutomaticAppInfo({
       storage,
       latestAnnouncedRelease: LATEST_ANNOUNCED_RELEASE,
+      legacyStoragePresent: persistedStorageAtLoad,
     });
     if (!decision.open) return;
 
