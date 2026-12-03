@@ -13,10 +13,11 @@ How it works
 Notes
 
 - We send a single coordinate per upload and do not store coordinates in the DB.
-- If lookup fails, the server falls back to Vercel geo headers (country/region/city).
+- Successful lookups are cached in server memory, keyed by rounded coordinates.
+- If both lookups fail, the upload is counted under an unknown area. Vercel geo headers are not used.
 
 Troubleshooting
 
-- Ensure EPSG is detected in the uploaded file header (25832/25833 are supported).
+- Ensure EPSG is detected in the uploaded file header (25832, 25833 and 4326 are supported).
 - If EPSG is missing or unsupported, kommune lookup is skipped.
-- For deployed troubleshooting, use the application logs and the tracking tests. To investigate locally, run the app in development mode and inspect the server response and configured Vercel geo headers.
+- For deployed troubleshooting, use the application logs and the tracking tests. To investigate locally, run the app in development mode and inspect the server response.

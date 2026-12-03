@@ -15,11 +15,12 @@ En nyttig rapport inneholder gjerne:
 
 Vær særlig oppmerksom på:
 
-- parsing av ubetrodde innmålingsfiler
+- parsing av ubetrodde innmålings-, GML- og bildefiler
 - databehandling i nettleseren/klienten
 - API-ruter
 - mulig eksponering av autentisering eller hemmeligheter
-- eksterne tjenester og proxyoppførsel
+- eksterne tjenester og proxyoppførsel, inkludert videresending av påloggingsopplysninger til Gemini WFS og WMS
+- eksporterte leveransefiler som avviker fra den opprinnelige GMI-filen utenfor de tilsiktede endringene
 
 Prosjektet lover ingen belønning eller behandlingstid (SLA), men tar relevante sikkerhetsrapporter imot og vurderer dem så snart det er praktisk mulig.
 
