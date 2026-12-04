@@ -130,7 +130,7 @@ export default function GeminiConnectionModal({ onClose }) {
             className="gmi-compact-field w-full px-3 py-2 text-gmi-heading-sm" />
         </div>
       </fieldset>
-      {errorText && <p id="gemini-va-error" role="alert" className="rounded-lg border border-gmi-border bg-gmi-surface-soft p-2 text-gmi-heading-sm">{errorText}</p>}
+      {errorText && <p id="gemini-va-error" role="alert" data-validation-tone="error" className="gmi-validation-panel rounded-lg border p-2 text-gmi-heading-sm">{errorText}</p>}
       {busy && <p role="status" className="flex items-center gap-2 text-gmi-compact text-gmi-text-muted"><CircleNotchIcon size={16} weight="regular" className="animate-spin" aria-hidden="true" />Henter eksisterende anlegg … Lukk for å avbryte.</p>}
       <footer className="flex flex-wrap items-center justify-end gap-2 pt-2">
         {connected && <button type="button" onClick={() => { geminiSession.disconnect(); close(); }} className="gmi-compact-button gmi-focus-ring inline-flex h-[calc(var(--gmi-control,32px)+4px)] items-center justify-center gap-2 whitespace-nowrap border border-gmi-border-strong bg-gmi-surface px-4 text-gmi-heading-sm font-medium mr-auto">Koble fra Gemini WFS</button>}

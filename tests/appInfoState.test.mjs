@@ -57,7 +57,7 @@ test('brand-new users open Om and claim the introduction and announcement', () =
   assert.deepEqual(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)), {
     schema: 1,
     introSeen: true,
-    lastSeenAnnouncement: '1.2.0',
+    lastSeenAnnouncement: '2.0.0',
   });
   assert.equal(
     decideAutomaticAppInfo({
@@ -86,9 +86,9 @@ test('pre-feature users open Nytt once using only legacy-key existence', () => {
   );
 });
 
-test('v1.2.0 acknowledgement does not repeat for an unannounced patch', () => {
+test('v2.0.0 acknowledgement does not repeat', () => {
   const storage = makeStorage({
-    [APP_INFO_STORAGE_KEY]: stateJson(true, '1.2.0'),
+    [APP_INFO_STORAGE_KEY]: stateJson(true, '2.0.0'),
   });
   const before = storage.value(APP_INFO_STORAGE_KEY);
   const decision = decideAutomaticAppInfo({
@@ -102,14 +102,14 @@ test('v1.2.0 acknowledgement does not repeat for an unannounced patch', () => {
   writeAppInfoState(storage, {
     schema: 1,
     introSeen: true,
-    lastSeenAnnouncement: '1.2.0',
+    lastSeenAnnouncement: '2.0.0',
   });
   assert.equal(storage.value(APP_INFO_STORAGE_KEY), before);
 });
 
-test('returning v1.1.0 users open 1.2.0 Nytt once', () => {
+test('returning v1.2.0 users open 2.0.0 Nytt once', () => {
   const storage = makeStorage({
-    [APP_INFO_STORAGE_KEY]: stateJson(true, '1.1.0'),
+    [APP_INFO_STORAGE_KEY]: stateJson(true, '1.2.0'),
   });
   const decision = decideAutomaticAppInfo({
     storage,
@@ -126,7 +126,7 @@ test('returning v1.1.0 users open 1.2.0 Nytt once', () => {
     false,
   );
 
-  assert.equal(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)).lastSeenAnnouncement, '1.2.0');
+  assert.equal(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)).lastSeenAnnouncement, '2.0.0');
 });
 
 test('introSeen false is claimed as Om and current announcement is acknowledged', () => {
@@ -142,7 +142,7 @@ test('introSeen false is claimed as Om and current announcement is acknowledged'
   assert.deepEqual(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)), {
     schema: 1,
     introSeen: true,
-    lastSeenAnnouncement: '1.2.0',
+    lastSeenAnnouncement: '2.0.0',
   });
 });
 
@@ -165,7 +165,7 @@ test('malformed state is treated as absent and replaced safely', () => {
     assert.deepEqual(JSON.parse(storage.value(APP_INFO_STORAGE_KEY)), {
       schema: 1,
       introSeen: true,
-    lastSeenAnnouncement: '1.2.0',
+    lastSeenAnnouncement: '2.0.0',
     });
   }
 });

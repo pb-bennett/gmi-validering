@@ -85,7 +85,7 @@ Godkjente meldinger leveres server-side til Resend. API-nøkkelen og mottaker-/a
 
 WMS-overlegg hentes gjennom `/api/wms-proxy`, en begrenset proxy for tillatte WMS-forespørsler. Proxyen validerer mål, WMS-parametere, respons-type og størrelsesgrenser før videreformidling. Kart- og WMS-kall inneholder kartområde eller visningsparametere som trengs for å tegne laget; de er ikke filopplastinger.
 
-Gemini WFS hentes gjennom `/api/gemini-wfs`. Ruten bygger WFS-forespørsler for VA-linjer og VA-punkter, videresender brukerens påloggingsopplysninger som Basic-autentisering over HTTPS og lagrer dem ikke. Hosted verifisering mot Gemini WFS er ikke fullført for versjon 2.0. Se `docs/privacy.md` for dataflyten.
+Gemini WFS hentes gjennom `/api/gemini-wfs`. Ruten bygger WFS-forespørsler for VA-linjer og VA-punkter, videresender brukerens påloggingsopplysninger som Basic-autentisering over HTTPS og lagrer dem ikke. Se [personverndokumentasjonen](privacy.md) for dataflyten.
 
 ## Sikkerhetsprinsipper
 
@@ -100,4 +100,4 @@ Gemini WFS hentes gjennom `/api/gemini-wfs`. Ruten bygger WFS-forespørsler for 
 
 `main` er produksjonsgrenen, og produksjonsutrulling skjer på Vercel. Feature-grener skal testes med relevante tester og produksjonsbygg før de merges.
 
-Før publisering av en ny appversjon: kontroller at releasekatalog, npm-versjon og offentlig tekst stemmer; sett faktisk publiseringsdato først når utrullingen skjer; sammenlign Vercel-miljøet med forventet Supabase/fallback-, CARTO- og Resend-konfigurasjon; og kjør en hosted smoke test av hovedflytene.
+Før publisering av en ny appversjon må du kontrollere at releasekatalog, npm-versjon og offentlig tekst stemmer. Kontroller at datoen i versjonshistorikken stemmer med produksjonsutrullingen, sammenlign Vercel-miljøet med forventet Supabase/fallback-, CARTO- og Resend-konfigurasjon, og kjør en hosted smoke test av hovedflytene.

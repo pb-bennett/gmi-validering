@@ -6,7 +6,7 @@ import path from 'node:path';
 import { chromePath, openTestChrome } from './helpers/chromeHarness.mjs';
 import { exportDialog } from './helpers/photoExportWizard.mjs';
 import { createWorkspaceFixtures, openWorkspace } from './helpers/photoWorkspaceFixtures.mjs';
-import { KEYS, arrowOf, clickText, commandBar, discardEdits, dragSelectedMarker, editArrow, editKnob, editTarget, elementCentre, enterEditMode, mouseDrag, openTool,
+import { KEYS, arrowOf, clickMap, clickText, commandBar, discardEdits, dragSelectedMarker, editArrow, editKnob, editTarget, elementCentre, enterEditMode, mouseDrag, openTool,
   pressKey, rotateSelected, saveEdits, selectPhotoRow } from './helpers/photoWorkspace.mjs';
 import { PHOTO_POSITION_SOURCES } from '../src/lib/photos/photoMarkerPresentation.mjs';
 import { setPhotoColourMode } from './helpers/photoSourceWorkflow.mjs';
@@ -379,10 +379,11 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
         assert.match(await browser.evaluate(`${row(ids.unplaced)}.innerText`), /Manuell/);
       });
 
-      await t.test('repeated occurrences stay independent; Plasser i kartsenter is a non-drag alternative', async () => {
+      await t.test('placing an occurrence with a map click leaves its sibling unplaced', async () => {
         await selectPhotoRow(browser, ids.shared1);
         assert.match(await browser.evaluate(`${commandBar}.innerText`), /Dette bildet har 2 plasseringer\. Du endrer bare denne\./);
-        await clickText(browser, 'Plasser i kartsenter', commandBar);
+        assert.doesNotMatch(await browser.evaluate(`${commandBar}.innerText`), /i kartsenter/);
+        await clickMap(browser, { offsetX: -60, offsetY: 60 });
         await browser.waitFor(`${editCount()} === 4`);
         assert.match(await browser.evaluate(`${row(ids.shared1)}.innerText`), /Manuell/);
         assert.match(await browser.evaluate(`${row(ids.shared2)}.innerText`), /Uplassert/, 'the sibling occurrence is untouched');
@@ -559,7 +560,9 @@ test('FOTO workspace: tools, tooltips, filters, inspector, metadata dialog, tran
         await enterEditMode(browser);
         for (const id of [ids.shared1, ids.shared2]) {
           await selectPhotoRow(browser, id);
-          await clickText(browser, 'Plasser i kartsenter', commandBar);
+          await browser.waitFor('document.querySelector(".leaflet-container.photo-edit-placing")');
+          await browser.evaluate('document.querySelector(".leaflet-container").focus()');
+          await pressKey(browser, 'Enter', KEYS.Enter);
         }
         await browser.waitFor(`${editCount()} === 2`);
         await saveEdits(browser);

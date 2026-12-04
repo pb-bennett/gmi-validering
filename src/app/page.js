@@ -202,7 +202,6 @@ export default function Home() {
   const photoEditTicketRef = useRef(null);
   const photoEditStateRef = useRef(photoEdit);
   useEffect(() => { photoEditStateRef.current = photoEdit; });
-  const photoMapCenterRef = useRef(null);
   const [photoMapDisplay, setPhotoMapDisplay] = usePhotoMapDisplayPreference();
   const [photoNotice, setPhotoNotice] = useState(null);
   const [photoDialog, setPhotoDialog] = useState(null);
@@ -1143,7 +1142,7 @@ export default function Home() {
                     onSelectPhoto={(photoId) => selectWorkspacePhoto(photoId)} photoPanRequest={photoPanRequest}
                     photoFitRequest={photoFitRequest?.layerId === workspaceLayer?.id ? photoFitRequest : null} onPhotoFitHandled={onPhotoFitHandled}
                     photoEdit={photoEditing ? { photo: editablePhoto, connectors: photoEditConnectors, onStage: stagePhotoEdit,
-                      onAnnounce: setPhotoAnnouncement, centerRef: photoMapCenterRef, stackIds: photoEditStackIds,
+                      onAnnounce: setPhotoAnnouncement, stackIds: photoEditStackIds,
                       clickMove: photoClickMove, onClickMoveEnd: () => setPhotoClickMoveId(null) } : null}
                     photoDisplay={{ mode: photoMapDisplay, onChange: setPhotoMapDisplay, zoom: zoomLevel, suppressed: workspacePhotosHidden }}
                     analysisSuspended={mainMapAnalysisSuspended}
@@ -1152,7 +1151,7 @@ export default function Home() {
                     <PhotoEditCommandBar photo={editablePhoto} lockedText={activeTransferLocked ? PHOTO_HYPERLINK_TRANSFER_LOCK_TEXT : null} siblingCount={activeSiblings.length} changedCount={changedIds.size}
                       canUndo={canUndoPhotoEdit(photoEdit)} canRedo={canRedoPhotoEdit(photoEdit)} onUndo={() => travelPhotoEdit('undo')} onRedo={() => travelPhotoEdit('redo')}
                       onSave={() => savePhotoEdits(returnToPhotoCompletion)} onDiscard={() => setPhotoBoundary({ variant: 'discard', then: returnToPhotoCompletion })} onExit={leavePhotoEditMode}
-                      onStage={stagePhotoEdit} onMapCenter={() => photoMapCenterRef.current?.()} announcement={photoAnnouncement}
+                      onStage={stagePhotoEdit} announcement={photoAnnouncement}
                       clickMove={photoClickMove} onClickMove={(active) => setPhotoClickMoveId(active ? activeWorkspacePhoto?.id || null : null)}
                       stackCount={photoEditStackIds.length} flow={photoFlowBar} />
                   </div>}

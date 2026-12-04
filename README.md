@@ -71,7 +71,7 @@ GMI Validator er et hjelpemiddel. Resultatene er ikke et offisielt vedtak om at 
 
 ## Status
 
-GMI Validator **v1.2.0** er gjeldende produksjonsversjon på [gmi-validator.no](https://gmi-validator.no). Versjon 2.0, med FOTO, Rettinger, Gemini WFS og leveranser med GMI og GML, er under ferdigstilling og er ennå ikke publisert.
+GMI Validator **v2.0.0** er gjeldende produksjonsversjon på [gmi-validator.no](https://gmi-validator.no).
 
 Prosjektet er lite, selvstendig og ikke-kommersielt.
 

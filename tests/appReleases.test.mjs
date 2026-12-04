@@ -6,7 +6,6 @@ import {
   APP_RELEASES,
   CURRENT_APP_RELEASE,
   CURRENT_APP_VERSION,
-  DRAFT_APP_RELEASE_2_0,
   LATEST_ANNOUNCED_RELEASE,
 } from '../src/data/appReleases.mjs';
 
@@ -41,7 +40,7 @@ const loadPackageMetadata = async () => {
 test('release catalog is valid, complete, and newest first', () => {
   assert.deepEqual(
     APP_RELEASES.map((release) => release.version),
-    ['1.2.0', '1.1.0', '1.0.2', '1.0.1', '1.0.0'],
+    ['2.0.0', '1.2.0', '1.1.0', '1.0.2', '1.0.1', '1.0.0'],
   );
   assert.equal(new Set(APP_RELEASES.map((release) => release.version)).size, APP_RELEASES.length);
 
@@ -64,35 +63,35 @@ test('release catalog is valid, complete, and newest first', () => {
   assert.equal(CURRENT_APP_RELEASE, APP_RELEASES[0]);
   assert.equal(CURRENT_APP_VERSION, APP_RELEASES[0].version);
   assert.equal(LATEST_ANNOUNCED_RELEASE, APP_RELEASES.find((release) => release.announce));
-  assert.equal(CURRENT_APP_VERSION, '1.2.0');
+  assert.equal(CURRENT_APP_VERSION, '2.0.0');
   assert.equal(CURRENT_APP_RELEASE.announce, true);
-  assert.equal(APP_RELEASES.length, 5);
-  assert.equal(APP_RELEASES[0].type, 'minor');
-  assert.equal(APP_RELEASES[0].releasedOn, '2026-10-09');
-  assert.equal(APP_RELEASES[0].title, 'Visuelt løft, Validator V2 og bedre SOSI-støtte');
-  assert.equal(APP_RELEASES[0].announce, true);
-  assert.equal(APP_RELEASES[0].summary, 'GMI Validator har fått et omfattende visuelt løft, en helt ny Validator V2 for kontroll av GMI-filer og betydelig bedre støtte for SOSI-data. I tillegg er det gjort en rekke mindre forbedringer og feilrettinger gjennom hele løsningen.');
-  assert.equal(APP_RELEASES[0].changes.length, 4);
-  assert.match(APP_RELEASES[0].changes[0], /helhetlig grensesnitt i hele appen/);
-  assert.match(APP_RELEASES[0].changes[1], /Validator V2 for kontroll av GMI-filer/);
-  assert.match(APP_RELEASES[0].changes[2], /SOSI-støtte.*Gemini VA.*referansegrunnlag.*lagmarkering/);
-  assert.match(APP_RELEASES[0].changes[3], /Mindre forbedringer og feilrettinger/);
-  assert.match(APP_RELEASES[0].changes.join(' '), /FEIL og SJEKK/);
-  assert.doesNotMatch([APP_RELEASES[0].summary, ...APP_RELEASES[0].changes, ...APP_RELEASES[0].news].join(' '), /bilder|bildefiler|GML|feltverdier|produksjon/i);
-  assert.equal(APP_RELEASES[1].title, 'Informasjon, nyheter og versjonshistorikk');
+  assert.equal(APP_RELEASES.length, 6);
+  assert.equal(APP_RELEASES[1].type, 'minor');
+  assert.equal(APP_RELEASES[1].releasedOn, '2026-10-09');
+  assert.equal(APP_RELEASES[1].title, 'Visuelt løft, Validator V2 og bedre SOSI-støtte');
   assert.equal(APP_RELEASES[1].announce, true);
-  assert.equal(APP_RELEASES[2].type, 'patch');
-  assert.equal(APP_RELEASES[2].releasedOn, '2026-08-24');
-  assert.equal(APP_RELEASES[2].title, 'Profilanalyse, stabilitetsretting');
-  assert.equal(APP_RELEASES[2].announce, false);
+  assert.equal(APP_RELEASES[1].summary, 'GMI Validator har fått et omfattende visuelt løft, en helt ny Validator V2 for kontroll av GMI-filer og betydelig bedre støtte for SOSI-data. I tillegg er det gjort en rekke mindre forbedringer og feilrettinger gjennom hele løsningen.');
+  assert.equal(APP_RELEASES[1].changes.length, 4);
+  assert.match(APP_RELEASES[1].changes[0], /helhetlig grensesnitt i hele appen/);
+  assert.match(APP_RELEASES[1].changes[1], /Validator V2 for kontroll av GMI-filer/);
+  assert.match(APP_RELEASES[1].changes[2], /SOSI-støtte.*Gemini VA.*referansegrunnlag.*lagmarkering/);
+  assert.match(APP_RELEASES[1].changes[3], /Mindre forbedringer og feilrettinger/);
+  assert.match(APP_RELEASES[1].changes.join(' '), /FEIL og SJEKK/);
+  assert.doesNotMatch([APP_RELEASES[1].summary, ...APP_RELEASES[1].changes, ...APP_RELEASES[1].news].join(' '), /bilder|bildefiler|GML|feltverdier|produksjon/i);
+  assert.equal(APP_RELEASES[2].title, 'Informasjon, nyheter og versjonshistorikk');
+  assert.equal(APP_RELEASES[2].announce, true);
   assert.equal(APP_RELEASES[3].type, 'patch');
-  assert.equal(APP_RELEASES[3].releasedOn, '2026-08-19');
-  assert.equal(APP_RELEASES[3].title, 'SOSI, stabilitetsretting');
+  assert.equal(APP_RELEASES[3].releasedOn, '2026-08-24');
+  assert.equal(APP_RELEASES[3].title, 'Profilanalyse, stabilitetsretting');
   assert.equal(APP_RELEASES[3].announce, false);
-  assert.equal(APP_RELEASES[4].title, 'Ny statistikkvisning');
-  assert.match(APP_RELEASES[4].highlights[0].description, /filopplastinger/);
+  assert.equal(APP_RELEASES[4].type, 'patch');
+  assert.equal(APP_RELEASES[4].releasedOn, '2026-08-19');
+  assert.equal(APP_RELEASES[4].title, 'SOSI, stabilitetsretting');
   assert.equal(APP_RELEASES[4].announce, false);
-  assert.equal(LATEST_ANNOUNCED_RELEASE.version, '1.2.0');
+  assert.equal(APP_RELEASES[5].title, 'Ny statistikkvisning');
+  assert.match(APP_RELEASES[5].highlights[0].description, /filopplastinger/);
+  assert.equal(APP_RELEASES[5].announce, false);
+  assert.equal(LATEST_ANNOUNCED_RELEASE.version, '2.0.0');
 });
 
 test('catalog and package metadata agree on the application version', async () => {
@@ -102,22 +101,23 @@ test('catalog and package metadata agree on the application version', async () =
   assert.equal(packageLock.packages[''].version, CURRENT_APP_VERSION);
 });
 
-test('the 2.0 history entry is prepared without publishing or announcing it', () => {
-  const draft = DRAFT_APP_RELEASE_2_0;
-  assert.equal(draft.version, '2.0.0');
-  assert.equal(draft.type, 'major');
-  assert.equal(draft.releasedOn, null);
-  assert.equal(draft.announce, false);
-  assert.equal(draft.title, 'FOTO, Rettinger og leveranser med GMI og GML');
-  assert.match(draft.summary, /Validator er knyttet tettere til begge/);
-  assert.equal(draft.changes.length, 8);
-  assert.match(draft.changes[4], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
+test('the complete 2.0 history entry is current and announced', () => {
+  const release = CURRENT_APP_RELEASE;
+  assert.equal(release.version, '2.0.0');
+  assert.equal(release.type, 'major');
+  assert.equal(release.releasedOn, '2026-12-07');
+  assert.equal(release.announce, true);
+  assert.deepEqual(release.highlights, []);
+  assert.equal(release.title, 'FOTO, Rettinger og leveranser med GMI og GML');
+  assert.match(release.summary, /Validator er knyttet tettere til begge/);
+  assert.equal(release.changes.length, 8);
+  assert.match(release.changes[4], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
   // A (2026-12-03): verification is stated for revised GMI only; corrections apply to GMI data, not files in place.
-  assert.match(draft.changes[4], /Revidert GMI kontrolleres før nedlasting/);
-  assert.doesNotMatch(draft.changes[4], /Eksporten kontrolleres/);
-  assert.match(draft.changes[3], /foreslåtte versjonen med rettinger og bildevalg/);
-  assert.match(draft.changes[3], /flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen/);
-  assert.doesNotMatch(`${draft.summary} ${draft.changes.join(' ')}`, /GMI-filer|Gemini-kompatibel|sertifisert/);
-  assert.ok(APP_RELEASES.every((release) => release.version !== draft.version));
+  assert.match(release.changes[4], /Revidert GMI kontrolleres før nedlasting/);
+  assert.doesNotMatch(release.changes[4], /Eksporten kontrolleres/);
+  assert.match(release.changes[3], /foreslåtte versjonen med rettinger og bildevalg/);
+  assert.match(release.changes[3], /flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen/);
+  assert.doesNotMatch(`${release.summary} ${release.changes.join(' ')}`, /GMI-filer|Gemini-kompatibel|sertifisert/);
+  assert.match(release.changes[5], /Gemini WFS/);
   assert.equal(LATEST_ANNOUNCED_RELEASE, CURRENT_APP_RELEASE);
 });

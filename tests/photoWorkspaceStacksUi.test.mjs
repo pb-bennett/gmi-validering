@@ -9,7 +9,7 @@ import { solidPng } from './helpers/photoImageFixtures.mjs';
 import { gpsPng } from './helpers/photoGpsFixtures.mjs';
 import { applyPhotoSourcePositions, closePhotoSources, savePhotoSource, setPhotoFiles, stagePhotoSource } from './helpers/photoSourceWorkflow.mjs';
 import { chooseImportPlacement, createLayerWithPlacement, importDialog, waitForThumbnails } from './helpers/photoImportWizard.mjs';
-import { KEYS, clickText, commandBar, discardEdits, editTarget, elementCentre, enterEditMode, mouseDrag, pressKey, saveEdits, selectPhotoRow, waitForStableEditTarget, waitForStableMap } from './helpers/photoWorkspace.mjs';
+import { KEYS, clickMap, clickText, commandBar, discardEdits, dragSelectedMarker, editTarget, elementCentre, enterEditMode, mouseDrag, pressKey, saveEdits, selectPhotoRow, waitForStableEditTarget, waitForStableMap } from './helpers/photoWorkspace.mjs';
 
 // Pass 1B acceptance: six photos referenced by one GMI object share exactly one position, plus one photo
 // used by two other objects. Synthetic, non-customer fixtures with real portrait/landscape dimensions.
@@ -170,14 +170,15 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         await selectPhotoRow(browser, ids['stack-4.png']);
         await enterEditMode(browser);
         try {
-          await clickText(browser, 'Flytt til kartsenter', commandBar);
+          assert.doesNotMatch(await browser.evaluate(`${commandBar}.innerText`), /til kartsenter/);
+          await dragSelectedMarker(browser, -30, -30);
           await browser.waitFor(`${editCount()} === 1`);
-          // 1280×720 is the minimum supported viewport: the three supported sizes carry the full layout contract, including
+          // 1280×720 is the minimum supported viewport: the supported sizes carry the full layout contract, including
           // the 220 px height limit. 1024×620 is below the minimum and is a resilience check only: the bar stays usable
           // (inside the map, no horizontal overflow, three groups, every control reachable, at most half the map height)
           // but may wrap to more rows, because the accepted equal-width «Angre»/«Gjør om» pair (V15) does not fit beside
           // the status on its 248 px bar (U10 O4, operator decision 2026-12-03). The selected photo stays clear at every size.
-          for (const [width, height, supported] of [[1920,1080,true], [1366,768,true], [1280,720,true], [1024,620,false]]) {
+          for (const [width, height] of [[1920, 1080], [2560, 1440], [2560, 1305], [2048, 1050], [1707, 860], [1366, 768], [1280, 720], [1024, 620]]) {
             await setViewport(width, height);
             // Re-select requests the existing overlay-aware pan using the resized command bar.
             await selectPhotoRow(browser, ids['stack-2.png']);
@@ -189,11 +190,11 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
                 overflow:bar.scrollWidth > bar.clientWidth, groups:bar.querySelectorAll('[role=group]').length,
                 reachable:controls.every(e => { const r=e.getBoundingClientRect(); return r.left>=b.left && r.right<=b.right && r.top>=b.top && r.bottom<=b.bottom && e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)); }) }; })()`);
             assert(layout.inside && !layout.overflow && layout.reachable && layout.groups === 3, `${width}: ${JSON.stringify(layout)}`);
-            if (supported) assert(layout.height <= 220, `${width}: supported layout height ${JSON.stringify(layout)}`);
+            if (width >= 1280) assert(layout.height <= 220, `${width}: supported layout height ${JSON.stringify(layout)}`);
             else assert(layout.height <= layout.mapHeight / 2, `${width}: below-minimum resilience ${JSON.stringify(layout)}`);
             const selected = await elementCentre(browser, editTarget);
             assert.equal(await hitAt(selected), ids['stack-4.png'], 'selected photo stays clear of overlays');
-            await screenshot(`pass1c-command-${width}`);
+            await screenshot(`pass1c-command-${width}x${height}`);
           }
           await clickText(browser, 'Angre', commandBar); await browser.waitFor(`${editCount()} === 0`);
           await clickText(browser, 'Gjør om', commandBar); await browser.waitFor(`${editCount()} === 1`);
@@ -522,13 +523,13 @@ test('Pass 1B: stacked photos in Edit mode, photo-first inspector, full-screen n
         await stagePhotoSource(browser, fixtures.gml, 'gml'); await savePhotoSource(browser, 'gml'); await closePhotoSources(browser);
         await applyPhotoSourcePositions(browser, 'gml');
         await verify('gml');
-        // Pan empty map before using the existing centre action, so every member gets the same new manual position.
-        const mapCentre = await elementCentre(browser, 'document.querySelector(".leaflet-container")');
-        await mouseDrag(browser, { x:mapCentre.x-80, y:mapCentre.y+80 }, { x:mapCentre.x-40, y:mapCentre.y+110 });
+        // Click the same map point for each member, preserving the six-photo stack.
         await enterEditMode(browser);
         for (const name of STACK) {
           await selectPhotoRow(browser, ids[name]); await waitForStableEditTarget(browser);
-          await clickText(browser, 'Flytt til kartsenter', commandBar);
+          await clickText(browser, 'Flytt med klikk', commandBar);
+          await browser.waitFor('document.querySelector(".leaflet-container.photo-edit-click-move")');
+          await clickMap(browser, { offsetX: -60, offsetY: 60 });
         }
         assert.equal(await browser.evaluate(editCount()), 6);
         await saveEdits(browser);

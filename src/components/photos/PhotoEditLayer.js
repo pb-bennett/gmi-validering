@@ -326,7 +326,7 @@ function EditableMarker({ photo, mode, stackIds = [], colourMode = 'delivery', d
 }
 
 export default function PhotoEditLayer({ photo, displayMode, connectors = [], stackIds = [], onSelectPhoto, clickMove = false, onClickMoveEnd,
-  onStage, onAnnounce, centerRef, colourMode = 'delivery', delivery = null }) {
+  onStage, onAnnounce, colourMode = 'delivery', delivery = null }) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
@@ -337,9 +337,8 @@ export default function PhotoEditLayer({ photo, displayMode, connectors = [], st
     const container = map.getContainer();
     container.classList.add('photo-edit-mode');
     map.closePopup();
-    if (centerRef) centerRef.current = () => positionFrom(map.getCenter());
-    return () => { container.classList.remove('photo-edit-mode'); if (centerRef) centerRef.current = null; };
-  }, [map, centerRef]);
+    return () => container.classList.remove('photo-edit-mode');
+  }, [map]);
   const saved = photo?.saved ? photo.saved.current?.position : photo?.spatial?.current?.position;
   const current = placed ? photo.spatial.current.position : null;
   return <Pane name={PHOTO_PLACEMENT_PANE} style={{ zIndex: PHOTO_PLACEMENT_Z_INDEX }}>

@@ -1,3 +1,4 @@
+import { CURRENT_APP_VERSION } from '../src/data/appReleases.mjs';
 import { createLayerWithoutPlacement, waitForThumbnails, retainGmlInWorkspace } from './helpers/photoImportWizard.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -247,7 +248,7 @@ test('unified source workflow: GMI/GML checkpoints, mixed positions, manual curr
       assert.equal(await browser.evaluate(markerCount), 3);
       assert(await browser.evaluate(currentIs('Manuell')));
       const activePhoto = await browser.evaluate('document.querySelector(".photo-workspace-active").dataset.photoId');
-      await browser.evaluate(`document.querySelector('button[aria-label="Om appen, versjon 1.2.0"]').click()`);
+      await browser.evaluate(`document.querySelector('button[aria-label="Om appen, versjon ${CURRENT_APP_VERSION}"]').click()`);
       await browser.waitFor('document.querySelector(".app-info-dialog")');
       await click(browser, 'Nytt', 'document.querySelector(".app-info-dialog")');
       await browser.waitFor('document.querySelector("#app-info-tab-news[aria-selected=true]") && document.querySelector("#app-info-news-heading").textContent.trim() === "GMI Validator 2.0"');

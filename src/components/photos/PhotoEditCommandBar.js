@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CrosshairIcon, CursorClickIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, CursorClickIcon } from '@phosphor-icons/react';
 import PhotoIconButton, { TooltipButton } from './PhotoIconButton';
 import GmiHistoryButton from '@/components/GmiHistoryButton';
 import { photoPositionDistance } from '@/lib/photos/photoPositioning.mjs';
@@ -69,7 +69,7 @@ function PhotoEditFlowRow({ progress, onSelect, onReturn }) {
 }
 
 export default function PhotoEditCommandBar({ photo, siblingCount = 1, changedCount, canUndo, canRedo, onUndo, onRedo, onSave, onDiscard, onExit,
-  onStage, onMapCenter, announcement = '', clickMove = false, onClickMove, stackCount = 1, flow = null, lockedText = null }) {
+  onStage, announcement = '', clickMove = false, onClickMove, stackCount = 1, flow = null, lockedText = null }) {
   const commandBarRef = useRef(null);
   useEffect(() => { if (!flow) commandBarRef.current?.focus({ preventScroll: true }); }, [flow]);
   const placed = Boolean(photo) && isPhotoPosition(photo.spatial?.current?.position);
@@ -103,10 +103,6 @@ export default function PhotoEditCommandBar({ photo, siblingCount = 1, changedCo
         {/* Non-drag alternative for crowded places: the next map click moves this photo, through other markers. */}
         {placed && <button type="button" aria-pressed={clickMove} className={`${textButton} border-gmi-border-strong bg-gmi-surface${clickMove ? ' gmi-selected-control' : ''}`}
           onClick={() => onClickMove?.(!clickMove)}><CursorClickIcon size={14} weight="regular" aria-hidden="true" />Flytt med klikk</button>}
-        <button type="button" className={`${textButton} border-gmi-border-strong bg-gmi-surface`} onClick={() => {
-          const centre = onMapCenter?.();
-          if (centre) onStage(photo.id, 'position', centre);
-        }}><CrosshairIcon size={14} weight="regular" aria-hidden="true" />{placed ? 'Flytt til kartsenter' : 'Plasser i kartsenter'}</button>
         <DirectionField key={photo.id} photo={photo} onStage={onStage} />
       </div>}
       <p className="photo-edit-hint">{hint}{siblingCount > 1 && <> <span className="photo-edit-sibling-note">Dette bildet har {siblingCount} plasseringer. Du endrer bare denne.</span></>}

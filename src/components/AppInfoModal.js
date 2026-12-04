@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
@@ -252,7 +252,9 @@ function AboutContent() {
             Når du velger å sende tilbakemelding gjennom Kontakt, sendes skjemainnholdet via Resend til konfigurert mottaker når e-postlevering er satt opp. Navn og e-post tas bare med hvis du oppgir dem, og appversjonen legges til av serveren. Navn og e-post kan huskes i nettleseren til neste henvendelse. Ingen innmålingsfil, koordinater, valideringsresultater eller annen fil- og applikasjonstilstand legges ved. Lagring hos e-postleverandør og mottaker avhenger av deres innstillinger.
           </p>
           <p>
-            Kildekoden til GMI Validator er offentlig tilgjengelig. Hvis du ønsker det, kan du selv se hvordan filer behandles, hvilke eksterne tjenester som brukes, hvordan kontrollene fungerer og hvordan verktøyet er bygget.
+            Kildekoden til GMI Validator er offentlig tilgjengelig. Hvis du ønsker det, kan du selv se hvordan filer behandles, og lese en mer detaljert beskrivelse av dataflyten i{' '}
+            <a href={`${PUBLIC_REPO_URL}/blob/main/docs/privacy.md`} target="_blank" rel="noopener noreferrer"
+              className="gmi-focus-ring text-gmi-interactive underline">personverndokumentasjonen</a>.
           </p>
           <p>
             Jeg ønsker at GMI Validator skal være så åpent og transparent som mulig. Finner du noe du reagerer på, har spørsmål om hvordan noe fungerer, eller mener noe burde gjøres annerledes, vil jeg gjerne høre om det.
@@ -478,6 +480,8 @@ export default function AppInfoModal({
   const [activeTab, setActiveTab] = useState(isTabId(initialTab) ? initialTab : 'about');
   const [expandedVersion, setExpandedVersion] = useState(CURRENT_APP_VERSION);
   const dialogRef = useRef(null);
+  const scrollRef = useRef(null);
+  const scrollPositions = useRef({});
   const tabRefs = useRef([]);
   const wasOpenRef = useRef(false);
   const restoreFocusRef = useRef(null);
@@ -517,6 +521,14 @@ export default function AppInfoModal({
     };
   }, [isOpen]);
 
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      scrollPositions.current = {};
+    } else if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollPositions.current[activeTab] ?? 0;
+    }
+  }, [activeTab, isOpen]);
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const frame = window.requestAnimationFrame(() => {
@@ -525,6 +537,12 @@ export default function AppInfoModal({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeTab, isOpen]);
+
+  const selectTab = (tab) => {
+    if (tab === activeTab) return;
+    scrollPositions.current[activeTab] = scrollRef.current.scrollTop;
+    setActiveTab(tab);
+  };
 
   const handleTabKeyDown = (event, index) => {
     let nextIndex = null;
@@ -535,7 +553,7 @@ export default function AppInfoModal({
     if (nextIndex === null) return;
 
     event.preventDefault();
-    setActiveTab(TABS[nextIndex].id);
+    selectTab(TABS[nextIndex].id);
   };
 
   const handleDialogKeyDown = (event) => {
@@ -623,7 +641,7 @@ export default function AppInfoModal({
                 aria-selected={activeTab === tab.id}
                 aria-controls={`app-info-panel-${tab.id}`}
                 tabIndex={activeTab === tab.id ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => selectTab(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={`min-h-11 shrink-0 rounded-lg px-3 text-gmi-heading-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gmi-interactive sm:px-4 ${
                   activeTab === tab.id
@@ -637,7 +655,7 @@ export default function AppInfoModal({
           </div>
         </div>
 
-        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7">
+        <main ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7">
           <div
             id={`app-info-panel-${activeTab}`}
             role="tabpanel"

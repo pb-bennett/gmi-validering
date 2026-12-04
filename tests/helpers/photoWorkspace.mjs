@@ -28,6 +28,15 @@ export async function selectPhotoRow(browser, photoId) {
 
 export const elementCentre = (browser, expression) => browser.evaluate(`(() => { const box=(${expression}).getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
 
+export async function clickMap(browser, { offsetX = 0, offsetY = 0 } = {}) {
+  await waitForStableMap(browser);
+  const centre = await elementCentre(browser, 'document.querySelector(".leaflet-container")');
+  const x = centre.x + offsetX;
+  const y = centre.y + offsetY;
+  await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+  await browser.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+}
+
 export async function mouseDrag(browser, from, to, { steps = 8, release = true } = {}) {
   await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: from.x, y: from.y, button: 'none', buttons: 0 });
   await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: from.x, y: from.y, button: 'left', buttons: 1, clickCount: 1 });

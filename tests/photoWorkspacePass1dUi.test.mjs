@@ -8,7 +8,7 @@ import { gmiText } from './helpers/gmiPhotoFixtures.mjs';
 import { solidPng } from './helpers/photoImageFixtures.mjs';
 import { setPhotoFiles } from './helpers/photoSourceWorkflow.mjs';
 import { chooseImportPlacement, createLayerWithPlacement, importDialog, waitForThumbnails } from './helpers/photoImportWizard.mjs';
-import { clickText, commandBar, discardEdits, elementCentre, enterEditMode, selectPhotoRow } from './helpers/photoWorkspace.mjs';
+import { clickText, commandBar, discardEdits, dragSelectedMarker, elementCentre, enterEditMode, selectPhotoRow } from './helpers/photoWorkspace.mjs';
 
 // Pass 1D: thumbnail source dots, photo-first hover preview and popup, display-sized previews, primary button states
 // and the file drag affordance. With PHOTO_GML_FIXTURE these use real corpus JPEGs. The corpus is portrait only,
@@ -227,7 +227,7 @@ test('Pass 1D: source dots, dark previews, display-sized images, Save button sta
       await t.test('Save button: teal and legible on hover, press and focus; secondary buttons show a teal hover', async () => {
         await browser.evaluate(`document.querySelector('.photo-workspace-list li[data-photo-id="${ids['solo-a']}"] .photo-workspace-row').click()`);
         await enterEditMode(browser);
-        await clickText(browser, 'Flytt til kartsenter');
+        await dragSelectedMarker(browser, -30, -30);
         await browser.waitFor(`${commandBar}.querySelector('[aria-label="Lagre endringer"]')`);
         const save = `${commandBar}.querySelector('[aria-label="Lagre endringer"]')`;
         const discard = `${commandBar}.querySelector('[aria-label="Forkast endringer"]')`;

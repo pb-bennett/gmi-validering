@@ -8,28 +8,26 @@ const release = (entry) =>
     changes: Object.freeze(entry.changes),
   });
 
-// Keep the draft out of APP_RELEASES until the publication date and announcement are set.
-export const DRAFT_APP_RELEASE_2_0 = release({
-  version: '2.0.0',
-  releasedOn: null,
-  type: 'major',
-  title: 'FOTO, Rettinger og leveranser med GMI og GML',
-  summary:
-    'GMI Validator 2.0 utvider verktøyet fra kontroll til retting og levering. Nytt er FOTO for bilder knyttet til GMI og GML, Rettinger for feltverdier i GMI-data og en felles eksport av GMI, GML og bilder. Validator er knyttet tettere til begge, og eksisterende VA-data kan hentes fra Gemini WFS.',
-  changes: [
-    'Ny FOTO-modul for bilder i kartet, med plassering fra bildereferanser i GMI, bildeposisjoner i GML, posisjon lagret i bildet eller manuelt, og kontroll av retning og opptakstid.',
-    'Leveransevalg for hvert bilde: som lenke i GMI, som bildeobjekt i GML eller ikke med i leveransen.',
-    'Ny Rettinger-modul for feltverdier i GMI-data, enkeltvis eller for mange objekter samtidig, med forhåndsvisning, angre og gjør om, og historikk.',
-    'Validator kan kontrollere den foreslåtte versjonen med rettinger og bildevalg, og åpne berørte objekter i Rettinger. Bildelenker på kumlokk (LOK/TOP) kan gjennomgås i FOTO og flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen.',
-    'Ny eksport med fire valg: Kun GMI, Kun GML med bilder, Delt levering og Samlet levering. GML kan lages i tre formater, og Kun GML med bilder kan avgrenses til et utvalg av bildene. Revidert GMI kontrolleres før nedlasting, og resten av innholdet fra den opprinnelige GMI-filen beholdes uendret. Leveranserapport kan lastes ned separat.',
-    'Gemini WFS for å hente VA-data fra Gemini som referanselag, samlet med WMS under Karttjenester. Google Street View kan åpnes fra kartet.',
-    'Større og mer lesbar tekst på store skjermer, tydelige Angre- og Gjør om-knapper, varsel før ulagret arbeid går tapt, bedre tastaturtilgang og en mer enhetlig utforming av hele appen.',
-    'Feilrettinger i analyseverktøyene og datatabellen, særlig når flere lag er lastet inn samtidig.',
-  ],
-  announce: false,
-});
-
 export const APP_RELEASES = Object.freeze([
+  release({
+    version: '2.0.0',
+    releasedOn: '2026-12-07',
+    type: 'major',
+    title: 'FOTO, Rettinger og leveranser med GMI og GML',
+    summary:
+      'GMI Validator 2.0 utvider verktøyet fra kontroll til retting og levering. Nytt er FOTO for bilder knyttet til GMI og GML, Rettinger for feltverdier i GMI-data og en felles eksport av GMI, GML og bilder. Validator er knyttet tettere til begge, og eksisterende VA-data kan hentes fra Gemini WFS.',
+    changes: [
+      'Ny FOTO-modul for bilder i kartet, med plassering fra bildereferanser i GMI, bildeposisjoner i GML, posisjon lagret i bildet eller manuelt, og kontroll av retning og opptakstid.',
+      'Leveransevalg for hvert bilde: som lenke i GMI, som bildeobjekt i GML eller ikke med i leveransen.',
+      'Ny Rettinger-modul for feltverdier i GMI-data, enkeltvis eller for mange objekter samtidig, med forhåndsvisning, angre og gjør om, og historikk.',
+      'Validator kan kontrollere den foreslåtte versjonen med rettinger og bildevalg, og åpne berørte objekter i Rettinger. Bildelenker på kumlokk (LOK/TOP) kan gjennomgås i FOTO og flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen.',
+      'Ny eksport med fire valg: Kun GMI, Kun GML med bilder, Delt levering og Samlet levering. GML kan lages i tre formater, og Kun GML med bilder kan avgrenses til et utvalg av bildene. Revidert GMI kontrolleres før nedlasting, og resten av innholdet fra den opprinnelige GMI-filen beholdes uendret. Leveranserapport kan lastes ned separat.',
+      'Gemini WFS for å hente VA-data fra Gemini som referanselag, samlet med WMS under Karttjenester. Google Street View kan åpnes fra kartet.',
+      'Større og mer lesbar tekst på store skjermer, tydelige Angre- og Gjør om-knapper, varsel før ulagret arbeid går tapt, bedre tastaturtilgang og en mer enhetlig utforming av hele appen.',
+      'Feilrettinger i analyseverktøyene og datatabellen, særlig når flere lag er lastet inn samtidig.',
+    ],
+    announce: true,
+  }),
   release({
     version: '1.2.0',
     releasedOn: '2026-10-09',

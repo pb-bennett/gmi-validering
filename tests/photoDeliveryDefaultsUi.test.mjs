@@ -13,7 +13,8 @@ import { exportFixture } from './helpers/photoExportFixtures.mjs';
 import { serializePhotoExport } from '../src/lib/photos/export/photoExportXml.mjs';
 import { chooseImportPlacement, createLayerWithPlacement, createLayerWithoutPlacement, importDialog, waitForThumbnails } from './helpers/photoImportWizard.mjs';
 import { applyPhotoSourcePositions, clickSourceControl as click, savePhotoSource, setPhotoFiles, stagePhotoSource } from './helpers/photoSourceWorkflow.mjs';
-import { commandBar, discardEdits, dragSelectedMarker, enterEditMode, rotateSelected, saveEdits } from './helpers/photoWorkspace.mjs';
+import { clickMap, commandBar, discardEdits, dragSelectedMarker, enterEditMode, rotateSelected, saveEdits } from './helpers/photoWorkspace.mjs';
+import { reloadAcceptedSession } from './helpers/sessionReset.mjs';
 
 const app = process.env.PHOTO_UI_URL;
 const names = Array.from({ length: 14 }, (_, index) => `foto-${String(index + 1).padStart(2, '0')}.png`);
@@ -44,8 +45,9 @@ test('standalone positioning routes save the automatic GML delivery default', { 
       await browser.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
       await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear();' });
       const pill = `${rowOf(name)}?.querySelector('.photo-delivery-pill')?.innerText`;
-      const importPhoto = async () => {
-        await browser.send('Page.navigate', { url: app + '?testmodus=1' });
+      const importPhoto = async (first) => {
+        if (first) await browser.send('Page.navigate', { url: app + '?testmodus=1' });
+        else await reloadAcceptedSession(browser);
         await browser.waitFor('document.querySelector(`button[aria-label="Lukk Om appen"]`)');
         await click(browser, 'Lukk Om appen', 'document');
         await click(browser, 'Bilder', 'document');
@@ -54,7 +56,7 @@ test('standalone positioning routes save the automatic GML delivery default', { 
       };
       for (const route of ['EXIF import', 'GML import', 'manual placement', 'positioning wizard']) {
         await t.test(route, async () => {
-          await importPhoto();
+          await importPhoto(route === 'EXIF import');
           if (route === 'EXIF import') await createLayerWithPlacement(browser, 'exif');
           else if (route === 'GML import') {
             await chooseImportPlacement(browser, 'gml');
@@ -67,11 +69,11 @@ test('standalone positioning routes save the automatic GML delivery default', { 
             if (route === 'manual placement') {
               await browser.evaluate(`${rowOf(name)}.querySelector('button.photo-workspace-row').click()`);
               await enterEditMode(browser);
-              await click(browser, 'Plasser i kartsenter', commandBar);
+              await clickMap(browser);
               await discardEdits(browser);
               assert.equal(await browser.evaluate(pill), 'Ikke');
               await enterEditMode(browser);
-              await click(browser, 'Plasser i kartsenter', commandBar);
+              await clickMap(browser);
               await saveEdits(browser);
             } else {
               await stagePhotoSource(browser, gml, 'gml');

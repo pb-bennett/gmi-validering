@@ -120,7 +120,7 @@ async function session(run, extraInit = '') {
     // Everything in a modal is inside the viewport, or can be scrolled into it.
     assertReachable: async (dialog, label) => {
       const clipped = await browser.evaluate(`(() => {
-        const d = ${dialog}, panel = d.firstElementChild.matches('h2') ? d : d.firstElementChild, box = panel.getBoundingClientRect();
+        const d = ${dialog}, panel = d.firstElementChild.matches('h2, header') ? d : d.firstElementChild, box = panel.getBoundingClientRect();
         const bad = [];
         if (box.top < 0 || box.left < 0 || box.bottom > innerHeight || box.right > innerWidth) bad.push('panel ' + JSON.stringify(box));
         for (const e of d.querySelectorAll('button, a[href], input, select')) {
@@ -625,6 +625,29 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
   assert.equal(await ui.evaluate(`${wfsDialog}.matches(':modal') && ${services}.hidden`), true);
   assert.equal(await ui.evaluate('document.activeElement.id'), 'gemini-va-username');
   assert.equal(await ui.evaluate('document.querySelector("#gemini-wfs-url").value'), source.url);
+  await ui.evaluate(`(() => {
+    const fetch = window.fetch;
+    window.fetch = (url, options) => String(url) === '/api/gemini-wfs'
+      ? Promise.resolve(new Response('{}', { status: 401 }))
+      : fetch(url, options);
+    document.querySelector('#gemini-va-username').value = 'test-user';
+    document.querySelector('#gemini-va-password').value = 'test-password';
+    document.querySelector('#gemini-va-connection-form').requestSubmit();
+  })()`);
+  const errorPanel = (dialog) => `${dialog}.querySelector('[role="alert"][data-validation-tone="error"].gmi-validation-panel')`;
+  const errorColours = (dialog) => ui.evaluate(`(() => {
+    const alert = getComputedStyle(${errorPanel(dialog)});
+    return [alert.backgroundColor, alert.color, alert.borderTopColor];
+  })()`);
+  await ui.waitFor(`${errorPanel(wfsDialog)}?.textContent.includes('Gemini WFS-tjenesten avviste autentiseringen')`);
+  const wfsErrorColours = await errorColours(wfsDialog);
+  assert.notEqual(wfsErrorColours[0], await ui.evaluate(`getComputedStyle(${wfsDialog}).backgroundColor`));
+  assert.equal(await ui.evaluate(`${wfsDialog}.querySelector('form').getAttribute('aria-describedby')`), 'gemini-va-error');
+  for (const size of sizes) {
+    await ui.resize(size);
+    await ui.assertReachable(wfsDialog, `WFS authentication error ${size}`);
+  }
+  await ui.shot('wfs-authentication-error');
   await ui.escape();
   await ui.waitFor(`!${wfsDialog}`);
   assert.equal(await ui.focused(servicesTrigger), true);
@@ -636,6 +659,7 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
   await ui.evaluate(`(() => {
     const fetch = window.fetch;
     window.__wmsRequests = [];
+    window.__wmsUnavailable = true;
     window.fetch = (url, options) => {
       if (!String(url).startsWith('/api/wms-proxy?')) return fetch(url, options);
       const target = new URL(new URL(url, location.origin).searchParams.get('url'));
@@ -643,7 +667,10 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
       window.__wmsRequests.push({ operation, authenticated: new Headers(options?.headers).has('x-wms-auth'),
         version: target.searchParams.get('version'), layers: target.searchParams.get('layers'),
         bbox: target.searchParams.get('bbox') });
-      if (operation === 'getcapabilities') return Promise.resolve(new Response('<WMS_Capabilities><Capability><Layer><Layer><Name>synthetic-layer</Name></Layer></Layer></Capability></WMS_Capabilities>', { headers: { 'content-type': 'text/xml' } }));
+      if (operation === 'getcapabilities') {
+        if (window.__wmsUnavailable) return Promise.resolve(new Response(null, { status: 401 }));
+        return Promise.resolve(new Response('<WMS_Capabilities><Capability><Layer><Layer><Name>synthetic-layer</Name></Layer></Layer></Capability></WMS_Capabilities>', { headers: { 'content-type': 'text/xml' } }));
+      }
       if (window.__wmsRequests.filter(request => request.operation === 'getmap').length === 1) {
         return Promise.reject(new Error('synthetic-diagnostic-detail'));
       }
@@ -687,6 +714,11 @@ suite('Karttjenester preserves saved WFS setup and configured WMS management', a
   assert.equal(await ui.evaluate(`localStorage.getItem(${JSON.stringify(storageKey)})`), null);
 
   await setInputs({ url: safeAddress, layers: '' });
+  await ui.click(button('Legg til', wmsDialog));
+  await ui.waitFor(`${errorPanel(wmsDialog)}?.textContent.includes('Kunne ikke hente WMS-lag')`);
+  assert.deepEqual(await errorColours(wmsDialog), wfsErrorColours);
+  await ui.shot('wms-connection-error');
+  await ui.evaluate('window.__wmsUnavailable = false; window.__wmsRequests.length = 0;');
   await ui.click(button('Legg til', wmsDialog));
   await ui.waitFor(`!${wmsDialog}`);
   assert.equal(await ui.focused(servicesTrigger), true);

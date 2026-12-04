@@ -145,7 +145,7 @@ test('modal source has a stable accessible dialog and tab shell', () => {
   assert.equal((modalSource.match(/className=\{APP_INFO_TAB_CONTENT_CLASS\}/g) || []).length, 3);
   assert.match(modalSource, /className=\{CONTACT_TAB_CONTENT_CLASS\}/);
   assert.match(modalSource, /className="app-info-hero-title"/);
-  assert.match(modalSource, /<main className="min-h-0 flex-1 overflow-y-auto/);
+  assert.match(modalSource, /<main ref=\{scrollRef\} className="min-h-0 flex-1 overflow-y-auto/);
   assert.match(modalSource, /overflow-y-auto overscroll-contain app-info-scroll/);
   assert.match(globalCssSource, /\.app-info-scroll\s*\{[\s\S]*scrollbar-gutter:\s*stable;/);
   assert.match(modalSource, /<header className="flex shrink-0/);
@@ -180,7 +180,7 @@ test('AppInfo reclaims desktop height only in constrained viewports', () => {
   assert.match(compactCss, /\.app-info-tab-bar\s*\{\s*padding-block: 0\.25rem;/);
   assert.match(compactCss, /\.app-info-scroll\s*\{\s*padding-top: 0\.75rem;\s*padding-bottom: 1\.25rem;/);
   assert.match(compactCss, /\.app-info-hero\s*\{\s*padding-block: 0\.75rem;/);
-  assert.match(modalSource, /<main className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7"/);
+  assert.match(modalSource, /<main ref=\{scrollRef\} className="min-h-0 flex-1 overflow-y-auto overscroll-contain app-info-scroll px-5 py-6 sm:px-7 sm:py-7"/);
   assert.match(modalSource, /min-h-11 shrink-0 rounded-lg px-3 text-gmi-heading-sm font-semibold/);
   assert.doesNotMatch(compactCss, /font-size:|line-height:|max-width:|overflow: hidden/);
 });
