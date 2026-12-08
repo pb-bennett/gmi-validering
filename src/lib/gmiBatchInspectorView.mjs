@@ -27,6 +27,18 @@ export function gmiInspectorFields(view, scope) {
   }), ...absent.map((column) => ({ ...column, sourceKey: null, disabled: true, explanation: FIELD_REASONS[column.reason] }))];
 }
 
+/**
+ * M05: the selected, previewed objects that «Tillat manuelt utvalg» may include against the
+ * Validator's applicability assessment. The same predicate as the table's «Inkluder manuelt»,
+ * so one bulk decision covers exactly the objects a per-row decision could, and never an object
+ * outside the user's selection or a technically refused one.
+ */
+export function gmiBatchManualCandidates(preview, selection) {
+  const selected = new Set(selection?.keys || []);
+  return (preview?.rows || []).filter((row) => selected.has(row.key) && row.canInclude
+    && ['not-applicable', 'unresolved'].includes(row.reason)).map((row) => row.key);
+}
+
 export function gmiFieldInspectorRows(preview, batch, selection, advanced, stale) {
   const result = {}, selected = new Set(selection?.keys || []);
   const rows = new Map(batch?.rows?.map((row) => [row.key, row]));

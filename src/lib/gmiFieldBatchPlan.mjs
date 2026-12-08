@@ -43,19 +43,39 @@ function findingsBetween(before, after) {
     deferred: before.deferred || after.deferred };
 }
 
-function classify(row, operation, lexeme, match = null) {
+/**
+ * M05: the applicability gate exists so that a batch never *writes* a value where the
+ * Validator does not expect one without an explicit manual decision. For ordinary
+ * (non-hydraulic) columns it does not apply when
+ * - the operation is «Tøm verdi»: removing a value moves the object towards the
+ *   Validator's expectation (a value where none is expected is itself a SJEKK), or
+ * - the Validator's own verdict on the proposed value for the governing rule is PASS
+ *   (for example an optional-but-supported field, validated normally).
+ * Any consequence of the change is still shown, dry-run checked and gated as before.
+ * Hydraulic columns keep M2 eligibility and its manual-override semantics unchanged.
+ */
+function applicabilityExemption(row, operation, hydraulic) {
+  if (hydraulic) return null;
+  if (operation === 'clear') return 'clear';
+  return row.proposedOutcome?.state === 'PASS' ? 'validator-pass' : null;
+}
+
+function classify(row, operation, lexeme, match = null, { hydraulic = false } = {}) {
   const unchanged = row.physical ? row.physical.every(cell => cell.current === lexeme) : row.current === lexeme;
   const alreadyEmpty = operation === 'clear' && missing(row.current);
   const matches = operation === 'replace' ? row.current === match
     : operation === 'clear' ? !alreadyEmpty : operation === 'set' || (missing(row.current) && missing(row.original));
-  const applicabilityReason = ['not-applicable', 'unresolved'].includes(row.reason) ? row.reason : row.applicability === 'NOT_APPLICABLE' ? 'not-applicable'
+  const assessed = ['not-applicable', 'unresolved'].includes(row.reason) ? row.reason : row.applicability === 'NOT_APPLICABLE' ? 'not-applicable'
     : row.applicability === 'UNRESOLVED' ? 'unresolved' : null;
+  const applicabilityExempt = assessed ? applicabilityExemption(row, operation, hydraulic) : null;
+  const applicabilityReason = applicabilityExempt ? null : assessed;
   const ambiguous = (row.disagreement || (operation === 'fill-missing' && row.physical
     && new Set(row.physical.map(cell => cell.original)).size > 1)) && operation !== 'set';
   const reason = ambiguous ? 'linked-tema-disagreement' : alreadyEmpty ? 'already-empty' : operation === 'replace' && !matches ? 'operation-mismatch'
     : unchanged ? 'unchanged' : !matches ? 'operation-mismatch'
     : applicabilityReason || (row.changedBy.length ? 'conflict' : null);
   return { ...row, reason, operationMatches: matches, canInclude: !ambiguous && !alreadyEmpty && !unchanged && matches,
+    ...(applicabilityExempt && (!reason || reason === 'conflict') ? { applicabilityExempt } : {}),
     defaultIncluded: !reason,
     status: reason || (missing(row.current) ? 'fill' : 'overwrite') };
 }
@@ -162,7 +182,7 @@ export async function prepareGmiFieldBatch(view, options = {}, { yieldWork = yie
         defaultIncluded: !entry.reason && !entry.changedBy.length && entry.current !== lexeme,
         canInclude: Boolean(entry.key) && (!entry.reason || canManuallySelectGmiBatchRow(entry, mode)),
         operationMatches: operation === 'set' || (missing(entry.current) && missing(entry.original)) };
-      rows.push(['replace', 'clear'].includes(operation) && entry.key ? classify(row, operation, lexeme, match) : row);
+      rows.push(['replace', 'clear'].includes(operation) && entry.key ? classify(row, operation, lexeme, match, { hydraulic: true }) : row);
     }
   } else {
     const effective = gmiSessionEffectiveCells(view.session);

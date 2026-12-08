@@ -10,7 +10,7 @@ import { checkGmiFieldDraft } from '@/lib/gmiEditFields.mjs';
 import { prepareGmiFieldBatch, buildGmiFieldBatch, getGmiFieldBatchApproval, gmiFieldBatchValues } from '@/lib/gmiFieldBatchPlan.mjs';
 import GmiFieldValueInput from './GmiFieldValueInput';
 import useGmiBatchValidation from './useGmiBatchValidation';
-import { gmiSelectionTargets, gmiInspectorFields, gmiFieldInspectorRows, gmiInspectorMixedFields, gmiBatchDatasetTransitions, gmiBatchSkipSummary, gmiCurrentFindingSplit, gmiBatchRiskReasons } from '@/lib/gmiBatchInspectorView.mjs';
+import { gmiSelectionTargets, gmiInspectorFields, gmiFieldInspectorRows, gmiInspectorMixedFields, gmiBatchDatasetTransitions, gmiBatchSkipSummary, gmiCurrentFindingSplit, gmiBatchRiskReasons, gmiBatchManualCandidates } from '@/lib/gmiBatchInspectorView.mjs';
 import { gmiEditMessage, gmiLexemeProblem, describeGmiObject, gmiObjectCountLabel } from '@/lib/gmiEditView.mjs';
 import GmiConfirmDialog from './GmiConfirmDialog';
 import GmiSeverityIcon from './GmiSeverityIcon';
@@ -127,6 +127,9 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
   const toggleManual = useCallback((key) => { setRisk(null); setManual((current) => {
     const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next;
   }); }, []);
+  // M05: one decision for every selected object outside the recommendation; per-object toggles still refine it.
+  const manualCandidates = useMemo(() => review && !stale ? gmiBatchManualCandidates(review.preview, selection) : [], [review, stale, selection]);
+  const manualRemaining = manualCandidates.filter((key) => !manual.has(key)).length;
   const stagedChangeSet = staged ? view.changeSets.find((changeSet) => changeSet.id === staged) || null : null;
   // An undo/discard of the just-staged correction returns to the configuration.
   useEffect(() => { if (staged && !stagedChangeSet) setStaged(null); }, [staged, stagedChangeSet]);
@@ -386,7 +389,14 @@ export default function GmiBatchInspector({ view, onDirtyChange, registerReset, 
 
       {plan?.counts && !stale && <div className="gmi-batch-options">
         <label className="gmi-edit-check gmi-batch-advanced"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={advanced} onChange={(event) => { setRisk(null); setReplace(false); setAdvanced(event.target.checked); setManual(new Set()); }} />Tillat manuelt utvalg utenfor Validatorens anbefaling</label>
-        {advanced && <p className="gmi-manual-note"><HandPointingIcon size={14} weight="regular" aria-hidden="true" /><span>Bruk «Inkluder manuelt» per objekt i tabellen. Manuelle tillegg kan gi FEIL og krever egen godkjenning.</span></p>}
+        {advanced && <p className="gmi-manual-note"><HandPointingIcon size={14} weight="regular" aria-hidden="true" /><span>Inkluder alle samlet eller per objekt i tabellen. Manuelle tillegg kan gi FEIL og krever egen godkjenning.</span></p>}
+        {advanced && manualCandidates.length > 0 && <div className="gmi-batch-manual-actions" data-gmi-batch-manual-actions>
+          {manualRemaining > 0 && <button type="button" className={control} disabled={busy} data-gmi-batch-manual-all
+            onClick={() => { setRisk(null); setManual(new Set(manualCandidates)); }}>
+            <HandPointingIcon size={13} weight="regular" aria-hidden="true" />Inkluder {gmiObjectCountLabel(manualRemaining, selection.scope)} manuelt</button>}
+          {manual.size > 0 && <button type="button" className={control} disabled={busy} data-gmi-batch-manual-none
+            onClick={() => { setRisk(null); setManual(new Set()); }}>Fjern manuelle tillegg</button>}
+        </div>}
         {conflicts > 0 && <label className="gmi-edit-check"><input type="checkbox" className="accent-gmi-interactive gmi-focus-ring" checked={replace} onChange={(event) => { setRisk(null); setReplace(event.target.checked); }} />Erstatt tidligere rettinger for {plural(conflicts, 'valgt objekt', 'valgte objekter')}</label>}
       </div>}
       {/* The full-control status gates approval and is never collapsed. */}
