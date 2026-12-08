@@ -9,6 +9,7 @@ import {
   ValueComparisonPolicy,
 } from '../contracts.js';
 import { getCanonicalField } from './registry.js';
+import { DUCTILE_IRON_PRESSURE_CLASS_VALUES } from './hydraulicTemaClassification.js';
 
 const HEIGHT_REFERENCE_VALUES = [
   'BUNN_INNVENDIG',
@@ -82,6 +83,14 @@ export const MATERIAL_VALUES = [
 export const SDR_VALUES = ['6.0','7.4','7.5','9.0','11.0','13.6','17.0','17.6','21.0','26.0','33.0','34.0','41.0'];
 export const RING_STIFFNESS_VALUES = ['SN2','SN4','SN5','SN6','SN8','SN10','SN16'];
 export const PRESSURE_CLASS_VALUES = ['PN1','PN2','PN2.5','PN3.2','PN4','PN5','PN6','PN6.3','PN8','PN10','PN12','PN12.5','PN16','PN20','PN25'];
+// M06: Vedlegg A lists PN only; the C-classes for ductile iron come from a supplementary source.
+export const PRESSURE_CLASS_RULE_VALUES = Object.freeze([...PRESSURE_CLASS_VALUES, ...DUCTILE_IRON_PRESSURE_CLASS_VALUES]);
+export const PRESSURE_CLASS_SUPPLEMENTARY_SOURCE = Object.freeze({
+  document: 'VA/Miljø-blad nr. 16 – Kravspesifikasjon for duktile støpejernsrør',
+  reference: 'NS-EN 545',
+  url: 'https://www.va-blad.no/kravspesifikasjon-for-duktile-stopejernsror/',
+  values: DUCTILE_IRON_PRESSURE_CLASS_VALUES,
+});
 export const POINT_TEMA_VALUES = [
   'ANB', 'BAS', 'BERGROM', 'BFD', 'BRN', 'DAM', 'DIV', 'DRO', 'FET', 'FNT',
   'FORAKONSTR', 'GRN', 'GRØKONSTR', 'GUT', 'GVT', 'HFO', 'HYD', 'I2B', 'I2C',
@@ -856,7 +865,7 @@ const BASE_VALIDATION_RULES = [
   },
   { ruleId: 'innmaling.line.sdr.valid', canonicalFieldId: 'sdr', geometryScopes: [GeometryScope.LINE], evaluatorKind: RuleEvaluatorKind.REQUIRED_ALLOWED_VALUE, category: RuleCategory.REQUIRED_ALLOWED_VALUE, title: 'SDR følger hydraulisk kontekst', description: 'SDR vurderes mot Tema og Material.', severity: RuleSeverity.ERROR, provenance: RuleProvenance.STANDARD, source: { document: 'Innmålingsinstruks Vedlegg A', pages: '5, 21' }, allowedValues: SDR_VALUES, valueComparison: ValueComparisonPolicy.EXACT },
   { ruleId: 'innmaling.line.ring-stiffness.valid', canonicalFieldId: 'ringStiffness', geometryScopes: [GeometryScope.LINE], evaluatorKind: RuleEvaluatorKind.REQUIRED_ALLOWED_VALUE, category: RuleCategory.REQUIRED_ALLOWED_VALUE, title: 'Ringstivhet følger hydraulisk kontekst', description: 'Ringstivhet vurderes mot Tema og Material.', severity: RuleSeverity.ERROR, provenance: RuleProvenance.STANDARD, source: { document: 'Innmålingsinstruks Vedlegg A', pages: '5, 21' }, allowedValues: RING_STIFFNESS_VALUES, valueComparison: ValueComparisonPolicy.EXACT },
-  { ruleId: 'innmaling.line.pressure-class.valid', canonicalFieldId: 'pressureClass', geometryScopes: [GeometryScope.LINE], evaluatorKind: RuleEvaluatorKind.REQUIRED_ALLOWED_VALUE, category: RuleCategory.REQUIRED_ALLOWED_VALUE, title: 'Trykklasse følger hydraulisk kontekst', description: 'Trykklasse vurderes mot Tema.', severity: RuleSeverity.ERROR, provenance: RuleProvenance.STANDARD, source: { document: 'Innmålingsinstruks Vedlegg A', pages: '5, 21' }, allowedValues: PRESSURE_CLASS_VALUES, valueComparison: ValueComparisonPolicy.EXACT },
+  { ruleId: 'innmaling.line.pressure-class.valid', canonicalFieldId: 'pressureClass', geometryScopes: [GeometryScope.LINE], evaluatorKind: RuleEvaluatorKind.REQUIRED_ALLOWED_VALUE, category: RuleCategory.REQUIRED_ALLOWED_VALUE, title: 'Trykklasse følger hydraulisk kontekst', description: 'Trykklasse vurderes mot Tema og Material.', severity: RuleSeverity.ERROR, provenance: RuleProvenance.STANDARD, source: { document: 'Innmålingsinstruks Vedlegg A', pages: '5, 21' }, supplementarySource: PRESSURE_CLASS_SUPPLEMENTARY_SOURCE, allowedValues: PRESSURE_CLASS_RULE_VALUES, valueComparison: ValueComparisonPolicy.EXACT },
 ];
 
 // Batch 1 deliberately activates only independent common controls.  The omitted

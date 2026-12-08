@@ -15,7 +15,10 @@
 //
 // Categories:
 //   eligible        APPLICABLE, editable cell, and missing (fill-missing) or
-//                   any value (overwrite, explicit)
+//                   any value (overwrite, explicit); with `clear: true` (M06)
+//                   also a populated NOT_APPLICABLE cell, marked
+//                   applicabilityExempt: 'clear' (removing a value the Validator
+//                   does not recommend). EXPECTED and UNRESOLVED stay skipped.
 //   skipped reasons not-applicable | unresolved | populated |
 //                   object-not-editable | out-of-scope
 //
@@ -59,15 +62,19 @@ const reject = (code, detail = {}) => Object.freeze({ ok: false, code, ...detail
  * @param {{canonicalFieldId: 'sdr'|'pressureClass'|'ringStiffness',
  *          mode?: 'fill-missing'|'overwrite',
  *          targets?: Array<{scope, sourceIndex}>,
+ *          clear?: boolean,
  *          cache?: object}} options
+ *   `clear` declares that the batch writes an empty value (overwrite mode only);
+ *   createGmiBatchCorrection refuses any other lexeme for such a result.
  *   `targets` restricts evaluation to explicit objects (e.g. a Validator
  *   finding's object refs); by default every object in the rule's scope.
  */
-export function evaluateGmiBatchEligibility(session, { canonicalFieldId, mode = GMI_CHANGE_SET_MODES.FILL_MISSING, targets, cache } = {}) {
+export function evaluateGmiBatchEligibility(session, { canonicalFieldId, mode = GMI_CHANGE_SET_MODES.FILL_MISSING, targets, clear = false, cache } = {}) {
   if (canonicalFieldId === 'attachmentLink') return reject('field-owned-by-photo-delivery');
   const ruleId = GMI_BATCH_ELIGIBILITY_RULES[canonicalFieldId];
   if (!ruleId) return reject('unsupported-field', { canonicalFieldId });
   if (!Object.values(GMI_CHANGE_SET_MODES).includes(mode)) return reject('invalid-mode');
+  if (typeof clear !== 'boolean' || (clear && mode !== GMI_CHANGE_SET_MODES.OVERWRITE)) return reject('invalid-clear');
   if (targets !== undefined && !Array.isArray(targets)) return reject('invalid-targets');
   if (!session.document.editable) return reject('document-not-editable', { status: session.document.status });
 
@@ -121,6 +128,9 @@ export function evaluateGmiBatchEligibility(session, { canonicalFieldId, mode = 
     if (entry) counts.previouslyChanged++;
     const facts = { original, current, missing, changedBy: entry ? [...entry.touchedBy] : [], applicability: state,
       evidence: Object.freeze({ state: outcome.state, reasonCode: outcome.reasonCode, diagnosticFacts: outcome.diagnosticFacts }) };
+    // M06: removing a populated value the Validator does not recommend moves the
+    // object towards the Validator's expectation; it needs no manual override.
+    if (state === 'NOT_APPLICABLE' && clear && !missing) { eligible.push({ ...base, ...facts, overwrite: true, applicabilityExempt: 'clear' }); continue; }
     if (state === 'NOT_APPLICABLE') { skip({ ...base, ...facts }, GMI_SKIP_REASONS.NOT_APPLICABLE, { applicability: state }); continue; }
     // EXPECTED (special hydraulic class), UNRESOLVED and anything else need a
     // human decision: never batch-filled.
@@ -140,6 +150,7 @@ export function evaluateGmiBatchEligibility(session, { canonicalFieldId, mode = 
     ruleId,
     field,
     mode,
+    clear,
     basis: Object.freeze({ stateKey: session.stateKey, effectiveKey: proposed.effectiveKey }),
     eligible: freezeAll(eligible),
     skipped: freezeAll(skipped),

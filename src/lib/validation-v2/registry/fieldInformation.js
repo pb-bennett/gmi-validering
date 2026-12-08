@@ -2,8 +2,14 @@ import fieldInformationData from '../../../data/validation-v2/field-information.
 import { getCanonicalField } from './registry.js';
 import { getPointFieldApplicability, PointFieldApplicabilityState } from './pointFieldApplicability.js';
 import { getAuthoritativeValueTable } from '../../../data/validation-v2/authoritative-value-tables.js';
+import { getSupplementaryValueTable } from '../../../data/validation-v2/supplementary-value-tables.js';
 
-export { getAuthoritativeValueTable };
+export { getAuthoritativeValueTable, getSupplementaryValueTable };
+
+/** Code rows for labels: the Vedlegg A table first, then any supplementary source table (M06). */
+export function getValueTableRows(fieldId, geometryScope) {
+  return [...(getAuthoritativeValueTable(fieldId, geometryScope)?.rows || []), ...(getSupplementaryValueTable(fieldId)?.rows || [])];
+}
 import {
   ACCESS_VALUES,
   OWNER_VALUES,
@@ -400,7 +406,7 @@ const POLICY_METADATA = Object.freeze({
   pipeShape: ['Rørform er påkrevd. A og X gir Sjekk; andre godkjente koder gir OK.', []],
   sdr: ['SDR vurderes mot hydraulisk Tema og gyldig Material. Ugyldig levert verdi gir alltid Feil.', ['Trykkledning i godkjent SDR-materialfamilie krever SDR. Spesial-Tema gir Sjekk både med og uten verdi.']],
   ringStiffness: ['Ringstivhet vurderes mot hydraulisk Tema og gyldig Material. Ugyldig levert verdi gir alltid Feil.', ['Gravity-ledning i godkjent polymerfamilie krever Ringstivhet. Spesial-Tema gir Sjekk både med og uten verdi.']],
-  pressureClass: ['Trykklasse vurderes bare mot hydraulisk Tema og avhenger ikke av Material.', ['Trykk-Tema med gyldig PN-verdi gir OK og uten verdi Sjekk. Spesial-Tema gir Sjekk både med og uten verdi.']],
+  pressureClass: ['Trykklasse vurderes mot hydraulisk Tema og Material. Ugyldig levert verdi gir alltid Feil.', ['Trykk-Tema uten verdi gir Sjekk. Spesial-Tema gir Sjekk både med og uten verdi.', 'Material SJK (duktilt støpejern) forventer C-klasse; PN-verdi gir Sjekk. Andre materialer forventer PN-verdi; C-klasse gir Sjekk. PN og C regnes ikke om.', 'Innmålingsinstruks Vedlegg A lister bare PN-verdier. C-klassene for duktile støpejernsrør kommer fra VA/Miljø-blad nr. 16 (NS-EN 545).']],
   visibility: ['Synbarhet er utgått i v3.2, men vises fortsatt når det er levert. Feltet valideres ikke og gir OK.', []],
   facilityId: ['AnleggsID er valgfritt. En levert verdi fremheves med informativ Sjekk og mistenkes ikke derfor å være feil.', []],
   attachmentLink: ['S_HYPERLINK vurderes ut fra løst Tema, uten URL-syntakskontroll.', ['Vedlegg forventes for Byggemetode-aktuelle Tema. Gemini VA støtter ikke vedlegg på kumlokk (LOK/TOP); en levert lenke gir Feil og skal fjernes.']],
@@ -421,6 +427,11 @@ const RULE_EVALUATION_GUIDANCE = Object.freeze({
     fail: 'En levert lenke på LOK eller TOP gir Feil og skal fjernes.',
     check: 'Manglende bildehenvisning på et aktuelt objekt gir Sjekk.',
     pass: 'Bildehenvisningen følger objektets Tema.',
+  },
+  pressureClass: {
+    fail: 'En verdi som verken er en PN-verdi fra instruksen eller en C-klasse for duktile støpejernsrør gir Feil.',
+    check: 'Manglende verdi på trykkledning, C-klasse uten Material SJK, PN-verdi med Material SJK og verdi utenfor trykk-Tema gir Sjekk.',
+    pass: 'Trykkledning med C-klasse for SJK eller PN-verdi for andre materialer gir OK.',
   },
   type: {
     fail: 'Ugyldig eller inkompatibel Type gir Feil.',
@@ -455,7 +466,8 @@ function buildAllowedValuePresentation(field, rule) {
     const validatorChecks = field.canonicalFieldId === 'constructionMethod'
       ? { UK: 'Sjekk' }
       : {};
-    const tableCodes = authoritativeTable.rows.map((row) => row.code);
+    const supplementaryTable = getSupplementaryValueTable(field.canonicalFieldId);
+    const tableCodes = [...authoritativeTable.rows, ...(supplementaryTable?.rows || [])].map((row) => row.code);
     const validatorCodes = uniqueValues(rule.allowedValues || field.allowedValues || []);
     const validatorCodesMatch = tableCodes.length === validatorCodes.length
       && (field.canonicalFieldId === 'type'
@@ -471,12 +483,12 @@ function buildAllowedValuePresentation(field, rule) {
       rows: authoritativeTable.rows.map((row) => ({ ...row, validator: validatorChecks[row.code] || null })),
       source: authoritativeTable.source,
       validatorCodesMatch,
-      groups: authoritativeTable.groups?.map((group) => ({
+      groups: authoritativeTable.groups || supplementaryTable ? [...(authoritativeTable.groups || []), ...(supplementaryTable ? [supplementaryTable] : [])].map((group) => ({
         heading: group.heading,
         columns: group.columns,
         rows: group.rows.map((row) => ({ ...row, validator: validatorChecks[row.code] || null })),
         source: group.source,
-      })) || null,
+      })) : null,
     };
   }
   const values = uniqueValues(rule.allowedValues || field.allowedValues || []);
@@ -545,11 +557,15 @@ export function composeFieldRulePresentation({ field, rule }) {
     evaluationGuidance: buildEvaluationPresentation(field, rule),
     applicabilityGuidance: buildApplicabilityPresentation(field, rule),
     allowedValues: buildAllowedValuePresentation(field, rule),
-    source: field.sources?.length ? field.sources.map((source) => ({
+    source: field.sources?.length ? [...field.sources.map((source) => ({
       title: source.documentId === 'appendix-a' ? 'Innmålingsinstruks Vedlegg A' : (source.title || source.documentId),
       pages: source.pages,
       version: source.version,
-    })) : null,
+    })), ...(rule.supplementarySource ? [{
+      title: `${rule.supplementarySource.document} (supplerende kilde, ${rule.supplementarySource.reference})`,
+      pages: null,
+      version: null,
+    }] : [])] : null,
     technicalDetails,
     compatibility: field.canonicalFieldId === 'type' ? null : (field.compatibility || null),
   };

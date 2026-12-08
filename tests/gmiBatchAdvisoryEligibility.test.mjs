@@ -151,10 +151,21 @@ test('writing a value keeps the applicability gate unless the Validator passes t
   assert.equal(table['point:6'].outcome, 'change');
   stageAndVerify(view, approved);
 
-  // A supported field with a value the Validator questions stays gated (conservative): INR Bredde 10 → SJEKK.
+  // M06: a supported field with a value the Validator questions is not "inapplicable". INR Bredde 10 → SJEKK
+  // is shown as that SJEKK consequence (as for an applicable KUM), not as a manual applicability override.
   const small = await preview(view, selected(view, 'point', [6]), 'Bredde', 'set', '10');
+  assert.equal(small.rows[0].applicability, 'NOT_APPLICABLE', 'coverage is unchanged');
+  assert.equal(small.rows[0].fieldSupport, 'OPTIONAL_SUPPORTED');
   assert.equal(small.rows[0].proposedOutcome.state, 'CHECK');
-  assert.equal(small.rows[0].reason, 'not-applicable');
+  assert.equal(small.rows[0].reason, null);
+  assert.equal(small.rows[0].applicabilityExempt, 'optional-supported');
+  assert.equal(small.rows[0].defaultIncluded, true);
+  assert(small.rows[0].findings.some((finding) => finding.ruleId === WIDTH_RULE && finding.state === 'CHECK' && finding.batchIntroduced),
+    'the questioned value stays visible as a new SJEKK');
+  // A truly inapplicable field keeps the gate: STR × Bredde.
+  const str = await preview(view, selected(view, 'point', [5]), 'Bredde', 'set', '10');
+  assert.equal(str.rows[0].fieldSupport, null);
+  assert.equal(str.rows[0].reason, 'not-applicable');
   // Fill-missing follows the same rule.
   const fill = await preview(view, selected(view, 'point', [6, 7]), 'Bredde', 'fill-missing', '650');
   assert.deepEqual(fill.rows.map((row) => [row.reason, row.defaultIncluded]), [[null, true], ['unresolved', false]]);

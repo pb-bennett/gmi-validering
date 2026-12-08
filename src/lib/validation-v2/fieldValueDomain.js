@@ -1,7 +1,7 @@
 // Input hints and offered lexemes only. Validator policies own format verdicts.
 import { getValidationRules } from './registry/rules.js';
 import { getCanonicalField } from './registry/registry.js';
-import { getFieldInformation, getAuthoritativeValueTable } from './registry/fieldInformation.js';
+import { getFieldInformation, getValueTableRows } from './registry/fieldInformation.js';
 
 const domains = new Map();
 
@@ -16,9 +16,9 @@ export function getGmiFieldValueDomain({ canonicalFieldId, geometryScope }) {
     && candidate.evaluatorKind !== 'FIELD_RELATIONSHIP');
   const information = getFieldInformation(canonicalFieldId);
   const hints = { ...information, ...information?.byGeometry?.[geometryScope] };
-  const table = getAuthoritativeValueTable(canonicalFieldId, geometryScope);
+  const tableRows = getValueTableRows(canonicalFieldId, geometryScope);
   const options = Object.freeze((rule?.allowedValues || []).map((value) => {
-    const row = table?.rows.find((entry) => entry.code === value);
+    const row = tableRows.find((entry) => entry.code === value);
     return Object.freeze({ value, label: row?.meaning || value, longLabel: row?.longMeaning || row?.tema || null });
   }));
   const format = hints.documentedFormat || null;

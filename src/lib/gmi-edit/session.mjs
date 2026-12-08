@@ -190,6 +190,8 @@ export function createGmiBatchCorrection(session, { field, lexeme, targets, elig
     if (column !== eligibility.field) return reject('eligibility-field-mismatch');
     const mode = options.mode ?? GMI_CHANGE_SET_MODES.FILL_MISSING;
     if (mode !== eligibility.mode) return reject('eligibility-mode-mismatch', { eligibilityMode: eligibility.mode, mode });
+    // M06: an eligibility computed for clearing authorises only an empty value.
+    if (eligibility.clear && (typeof lexeme !== 'string' || lexeme.trim() !== '')) return reject('eligibility-clear-mismatch');
     // Only genuine, technically resolved M2 exclusions may be overridden. The
     // ordinary builder still enforces original-value, conflict and M1 safety.
     const manual = [], seen = new Set();
@@ -206,7 +208,8 @@ export function createGmiBatchCorrection(session, { field, lexeme, targets, elig
     requests = [...eligibility.eligible, ...manual].map((entry) => ({ scope: entry.scope, sourceIndex: entry.sourceIndex, objectId: entry.objectId, guid: entry.guid, field: column, lexeme }));
     preSkipped = eligibility.skipped.filter((entry) => !seen.has(entry.key)).map((entry) => ({ key: entry.key, scope: entry.scope, sourceIndex: entry.sourceIndex, field: column, position: entry.position, reason: entry.reason, ...(entry.applicability ? { applicability: entry.applicability } : {}) }));
     eligibilitySummary = { ruleId: eligibility.ruleId, canonicalFieldId: eligibility.canonicalFieldId, counts: eligibility.counts,
-      normallyEligible: eligibility.eligible.map((entry) => ({ key: entry.key, scope: entry.scope, sourceIndex: entry.sourceIndex })),
+      normallyEligible: eligibility.eligible.map((entry) => ({ key: entry.key, scope: entry.scope, sourceIndex: entry.sourceIndex,
+        ...(entry.applicabilityExempt ? { applicabilityExempt: entry.applicabilityExempt, applicability: entry.applicability } : {}) })),
       manualOverrides: manual.map((entry) => ({ key: entry.key, scope: entry.scope, sourceIndex: entry.sourceIndex,
         objectId: entry.objectId, reason: entry.reason, applicability: entry.applicability, evidence: entry.evidence,
         original: entry.original, current: entry.current })),

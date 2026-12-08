@@ -37,6 +37,8 @@ function isDirectApplicableOutcome(outcome) {
 // owns the reason; this layer only gives it a stable presentation category.
 export const DIAGNOSTIC_REASON_MAPPING = Object.freeze({
   [RuleReasonCode.SDR_RING_STIFFNESS_CONFLICT]: T.RELATIONSHIP_INCONSISTENT,
+  [RuleReasonCode.PRESSURE_CLASS_PN_FOR_DUCTILE_IRON]: T.VALID_VALUE_REVIEW,
+  [RuleReasonCode.PRESSURE_CLASS_C_WITHOUT_DUCTILE_IRON]: T.VALID_VALUE_REVIEW,
   [RuleReasonCode.DATASET_CONTEXT_REQUIRED]: T.DEPENDENCY_UNRESOLVED,
   [RuleReasonCode.PLACEHOLDER_VALUE]: T.VALID_VALUE_REVIEW,
   [RuleReasonCode.UNUSUAL_VALID_VALUE]: T.VALID_VALUE_REVIEW,
@@ -219,7 +221,9 @@ function createGroup({ finding, type, field, geometryScope, denominator }) {
           ? 'S_HYPERLINK_LOK_TOP'
           : finding.reasonCode === RuleReasonCode.NON_NEW_REQUIRED_VALUE_MISSING
             ? 'NON_NEW_REQUIRED_VALUE_MISSING'
-            : null,
+            : [RuleReasonCode.PRESSURE_CLASS_PN_FOR_DUCTILE_IRON, RuleReasonCode.PRESSURE_CLASS_C_WITHOUT_DUCTILE_IRON].includes(finding.reasonCode)
+              ? finding.reasonCode
+              : null,
   };
 }
 
@@ -478,6 +482,8 @@ export function renderValidationV2Diagnostic(diagnostic) {
     case 'POSITIONING_CAUSE_SHARED_NYTT_YEAR': return `${objectCountText(count)} har Stedfestingsårsak som må kontrolleres mot et delt NYTT-år i leveringen.`;
     case 'S_HYPERLINK_LOK_TOP': return `${objectCountText(count)} kumlokk med Tema LOK eller TOP har bilder. Gemini VA støtter ikke bilder på disse objektene.`;
     case 'NON_NEW_REQUIRED_VALUE_MISSING': return nonNewMissingText(count, name);
+    case 'PRESSURE_CLASS_PN_FOR_DUCTILE_IRON': return `${objectCountText(count)} med Material \`SJK\` har Trykklasse som PN-verdi${suffix}. Duktile støpejernsrør angis normalt med C-klasse etter NS-EN 545 (VA/Miljø-blad nr. 16). Kontroller trykklassen.`;
+    case 'PRESSURE_CLASS_C_WITHOUT_DUCTILE_IRON': return `${objectCountText(count)} har Trykklasse som C-klasse uten Material \`SJK\`${suffix}. C-klasser gjelder duktile støpejernsrør etter NS-EN 545 (VA/Miljø-blad nr. 16). Kontroller Material og Trykklasse.`;
     default: break;
   }
   switch (diagnostic.type) {

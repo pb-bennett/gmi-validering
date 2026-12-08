@@ -5,7 +5,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { getGmiFieldValueDomain } from '../src/lib/validation-v2/fieldValueDomain.js';
 import { getValidationRules } from '../src/lib/validation-v2/registry/rules.js';
-import { getAuthoritativeValueTable } from '../src/lib/validation-v2/registry/fieldInformation.js';
+import { getValueTableRows } from '../src/lib/validation-v2/registry/fieldInformation.js';
 import { checkGmiFieldDraft, describeGmiEditColumns, gmiFieldValueOptionLabel, rankGmiFieldValueOptions } from '../src/lib/gmiEditFields.mjs';
 import { gmiEditFieldPolicy, planGmiObjectForm } from '../src/lib/gmiEditView.mjs';
 import { createGmiSourceDocument, getGmiSourceBytes, isGmiFieldEditReservedColumn, listGmiObjectCells } from '../src/lib/gmi-edit/index.mjs';
@@ -35,9 +35,10 @@ test('every enumerated domain offers exactly the governing rule lexemes, labelle
       assert.deepEqual(result.options.map(({ value }) => value), rule.allowedValues);
       assert.equal(result.upperCase, rule.allowedValues.every((value) => value === value.toUpperCase())
         && rule.allowedValues.some((value) => /\p{L}/u.test(value)), `${rule.ruleId}: uppercase is derived, not a per-field list`);
-      const table = getAuthoritativeValueTable(rule.canonicalFieldId, scope);
+      // Vedlegg A rows first, then supplementary source rows (M06: Trykklasse C-classes).
+      const rows = getValueTableRows(rule.canonicalFieldId, scope);
       for (const option of result.options) {
-        const row = table?.rows.find((entry) => entry.code === option.value);
+        const row = rows.find((entry) => entry.code === option.value);
         assert.equal(option.label, row?.meaning || option.value);
         assert.equal(option.longLabel, row?.longMeaning || row?.tema || null);
         assert(Object.isFrozen(option));

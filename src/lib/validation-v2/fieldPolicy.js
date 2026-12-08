@@ -1,7 +1,7 @@
 import { EvaluationState, ObjectValueState, RuleReasonCode, TemaIdentityState } from './contracts.js';
 import { parseCalendarDate } from './calendarDate.js';
 import { getPointFieldApplicability, PointFieldApplicabilityState } from './registry/pointFieldApplicability.js';
-import { isRingStiffnessMaterial, isSdrMaterial } from './registry/hydraulicTemaClassification.js';
+import { isRingStiffnessMaterial, isSdrMaterial, pressureClassMaterialMismatch } from './registry/hydraulicTemaClassification.js';
 
 const PLACEHOLDERS = new Set(['-', '?', 'ukjent', 'unknown', 'n/a', 'na', 'ikke kjent', 'ikke oppgitt']);
 
@@ -108,6 +108,15 @@ function parseDate(value) {
 function anniversary(reference, years) {
   const targetYear = reference.getUTCFullYear() - years; const month = reference.getUTCMonth(); const day = reference.getUTCDate();
   const last = new Date(Date.UTC(targetYear, month + 1, 0)).getUTCDate(); return new Date(Date.UTC(targetYear, month, Math.min(day, last)));
+}
+
+// M06: on an applicable (pressure) pipe a recognised class is checked against Material.
+// A mismatch is SJEKK, never FEIL: older installations and exceptions are legitimate.
+function pressureClassMaterialFit(pressureClass, context) {
+  const mismatch = pressureClassMaterialMismatch(pressureClass, lexeme(context.material), context.materialValid);
+  if (!mismatch) return { state: EvaluationState.PASS, reasonCode: null };
+  return { state: EvaluationState.CHECK, reasonCode: mismatch === 'PN_FOR_DUCTILE_IRON'
+    ? RuleReasonCode.PRESSURE_CLASS_PN_FOR_DUCTILE_IRON : RuleReasonCode.PRESSURE_CLASS_C_WITHOUT_DUCTILE_IRON };
 }
 
 export function evaluateFieldPolicy(value, policy, rule, context = {}) {
@@ -233,7 +242,7 @@ export function evaluateFieldPolicy(value, policy, rule, context = {}) {
     if (!context.hydraulicClass) return { state: EvaluationState.NOT_EVALUATED, reasonCode: RuleReasonCode.DEPENDENT_TEMA_UNRESOLVED, details: { suppression: 'HYDRAULIC_TEMA_UNRESOLVED' } };
     if ((policy === 'sdr' || policy === 'ringStiffness') && !context.materialValid) return { state: EvaluationState.NOT_EVALUATED, reasonCode: RuleReasonCode.RELATIONSHIP_PREREQUISITE_FAILED, details: { suppression: 'MATERIAL_UNRESOLVED' } };
     if (policy === 'pressureClass') return context.hydraulicClass === 'PRESSURE'
-      ? (supplied ? { state: EvaluationState.PASS, reasonCode: null } : { state: EvaluationState.CHECK, reasonCode: RuleReasonCode.REQUIRED_VALUE_MISSING })
+      ? (supplied ? pressureClassMaterialFit(rawHydraulic, context) : { state: EvaluationState.CHECK, reasonCode: RuleReasonCode.REQUIRED_VALUE_MISSING })
       : context.hydraulicClass === 'GRAVITY' ? (supplied ? { state: EvaluationState.CHECK, reasonCode: RuleReasonCode.UNUSUAL_VALID_VALUE } : { state: EvaluationState.PASS, reasonCode: null })
         : { state: EvaluationState.CHECK, reasonCode: supplied ? RuleReasonCode.UNUSUAL_VALID_VALUE : RuleReasonCode.REQUIRED_VALUE_MISSING };
     const plastic = policy === 'sdr'

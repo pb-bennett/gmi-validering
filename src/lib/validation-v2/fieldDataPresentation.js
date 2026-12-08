@@ -1,4 +1,4 @@
-import { getAuthoritativeValueTable, getFieldInformation } from './registry/fieldInformation.js';
+import { getFieldInformation, getValueTableRows } from './registry/fieldInformation.js';
 
 const STATUS_STYLE = Object.freeze({
   Feil: Object.freeze({ row: 'border-l-2 border-l-[color:var(--gmi-validation-error-border)] bg-[color:var(--gmi-validation-error-bg)]', text: 'font-semibold text-[color:var(--gmi-validation-error-text)]' }),
@@ -49,8 +49,8 @@ function contextualQualifier(group, status, fieldName) {
 /** Build the normal-user value table from the existing field-data summary and controlled source tables. */
 export function buildValidationV2FieldDataPresentation(summary) {
   if (!summary || !Array.isArray(summary.rows)) return null;
-  const table = getAuthoritativeValueTable(summary.canonicalFieldId, summary.geometryScope);
-  const meanings = new Map((table?.rows || []).map((row) => [String(row.code), row]));
+  const tableRows = getValueTableRows(summary.canonicalFieldId, summary.geometryScope);
+  const meanings = new Map(tableRows.map((row) => [String(row.code), row]));
   const fieldName = getFieldInformation(summary.canonicalFieldId)?.displayName || summary.canonicalFieldId;
   const rows = summary.rows.flatMap((row) => {
     const groups = statusCounts(row);
@@ -82,7 +82,7 @@ export function buildValidationV2FieldDataPresentation(summary) {
     });
     });
   });
-  const showMeaning = Boolean(table?.rows.some((row) => sourceMeaning(row) !== null)
+  const showMeaning = Boolean(tableRows.some((row) => sourceMeaning(row) !== null)
     || rows.some((row) => row.isMissing || row.isInvalid));
   return Object.freeze({
     columns: Object.freeze(showMeaning

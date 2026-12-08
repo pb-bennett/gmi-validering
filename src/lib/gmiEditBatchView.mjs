@@ -77,7 +77,8 @@ export function buildGmiBatchSelection(session, preview, selected, replace = fal
   if (manualTargets.length && (!allowOverride || manualTargets.some((row) => !canManuallySelectGmiBatchRow(row, preview.mode)))) return { ok: false, code: 'manual-target-not-allowed' };
   const targets = [...preview.rows.filter((row) => selected.has(row.key)), ...manualTargets];
   if (targets.length !== selected.size) return { ok: false, code: 'invalid-targets' };
-  const eligibility = evaluateGmiBatchEligibility(session, { canonicalFieldId: preview.eligibility.canonicalFieldId, mode: preview.mode, targets });
+  const eligibility = evaluateGmiBatchEligibility(session, { canonicalFieldId: preview.eligibility.canonicalFieldId, mode: preview.mode, targets,
+    ...(preview.eligibility.clear ? { clear: true } : {}) });
   if (!eligibility.ok) return eligibility;
   const manual = { manualTargets, allowApplicabilityOverride: allowOverride };
   const result = createGmiBatchCorrection(session, { eligibility, ...manual, lexeme: preview.lexeme, mode: preview.mode,

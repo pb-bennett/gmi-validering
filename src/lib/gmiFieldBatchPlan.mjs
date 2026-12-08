@@ -51,13 +51,20 @@ function findingsBetween(before, after) {
  *   Validator's expectation (a value where none is expected is itself a SJEKK), or
  * - the Validator's own verdict on the proposed value for the governing rule is PASS
  *   (for example an optional-but-supported field, validated normally).
+ * M06 adds:
+ * - an optional-but-supported field (the Validator's `fieldSupport` fact, for example
+ *   INR × Bredde) is not "inapplicable": a written value is validated normally, so a
+ *   questioned value is reported as its SJEKK/FEIL consequence, not as an override;
+ * - hydraulic «Tøm verdi» is exempt only where M2 eligibility itself made the row
+ *   eligible for clearing (`applicabilityExempt: 'clear'`, NOT_APPLICABLE rows only).
  * Any consequence of the change is still shown, dry-run checked and gated as before.
- * Hydraulic columns keep M2 eligibility and its manual-override semantics unchanged.
+ * Hydraulic writes keep M2 eligibility and its manual-override semantics unchanged.
  */
 function applicabilityExemption(row, operation, hydraulic) {
-  if (hydraulic) return null;
+  if (hydraulic) return operation === 'clear' && row.applicabilityExempt === 'clear' ? 'clear' : null;
   if (operation === 'clear') return 'clear';
-  return row.proposedOutcome?.state === 'PASS' ? 'validator-pass' : null;
+  if (row.proposedOutcome?.state === 'PASS') return 'validator-pass';
+  return row.applicability === 'NOT_APPLICABLE' && row.fieldSupport === 'OPTIONAL_SUPPORTED' ? 'optional-supported' : null;
 }
 
 function classify(row, operation, lexeme, match = null, { hydraulic = false } = {}) {
@@ -164,7 +171,8 @@ export async function prepareGmiFieldBatch(view, options = {}, { yieldWork = yie
       { restrictEnumeration: false, normalizeCase: false });
     if (!draft.ok) return reject(draft.problem.code);
     lexeme = draft.lexeme;
-    hydraulicReview = await prepareGmiBatchReview(view, { canonicalFieldId: column.canonicalFieldId, mode, lexeme, targets }, { yieldWork, isLive: isCurrent });
+    hydraulicReview = await prepareGmiBatchReview(view, { canonicalFieldId: column.canonicalFieldId, mode, lexeme, targets,
+      ...(operation === 'clear' ? { clear: true } : {}) }, { yieldWork, isLive: isCurrent });
     if (!hydraulicReview.ok) return hydraulicReview;
     if (hydraulicReview.eligibility.field !== sourceKey) return reject('field-binding-unresolved');
   } else {
@@ -211,6 +219,7 @@ export async function prepareGmiFieldBatch(view, options = {}, { yieldWork = yie
             disagreement: new Set(physical.map(cell => cell.current)).size > 1 } : {}),
           changedBy: [...new Set(physical.flatMap(cell => cell.changedBy))], missing: physical.every(cell => missing(cell.current)),
           applicability: column.governingRuleId ? before.governingOutcome?.diagnosticFacts?.coverageApplicability || 'UNRESOLVED' : null,
+          fieldSupport: column.governingRuleId ? before.governingOutcome?.diagnosticFacts?.fieldSupport || null : null,
           governingOutcome: before.governingOutcome, proposedOutcome: after.governingOutcome,
           validatorKind: column.validatorKind, ...findingsBetween(before, after) }, operation, lexeme, match));
       }

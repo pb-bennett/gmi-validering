@@ -709,6 +709,8 @@ Rule:
 - Non-pressure Tema + missing → **Pass**.
 - Suction Tema such as `AFS`, `I2S`, `SPS` → **Sjekk** because applicability is uncertain.
 
+**Superseded in part by M06 (2026-12-08):** the approved values gain the ductile-iron C-classes `C20, C25, C30, C40, C50, C64, C100` (VA/Miljø-blad nr. 16, NS-EN 545), and a valid value on a pressure Tema is checked against Material: `SJK` expects a C-class (PN → **Sjekk**), every other material expects PN (C-class → **Sjekk**). Applicability and missing-value rules above are unchanged. See `docs/agent-reports/20261208-114410-m06-material-dependent-trykklasse-completion.md`.
+
 ---
 
 # E. Settled Batch 4 hydraulic policy
@@ -719,7 +721,7 @@ SDR values are `6.0, 7.4, 7.5, 9.0, 11.0, 13.6, 17.0, 17.6, 21.0, 26.0, 33.0, 34
 
 Ringstivhet values are `SN2, SN4, SN5, SN6, SN8, SN10, SN16`. Its family is `ABS, GRP, GSE, GUP, PE, PE32, PE50, PE80, PE100, PE100-RC-PP0, PEH, PEH_PEM, PEL, PEM, PERC, PLAST, PP, PVC, PVC-O, PVC-U`. Gravity+family requires it (valid Pass); Gravity+non-family and Pressure have missing Pass / valid Sjekk; Special is Sjekk whether missing or valid; invalid is Feil.
 
-Trykklasse values are `PN1, PN2, PN2.5, PN3.2, PN4, PN5, PN6, PN6.3, PN8, PN10, PN12, PN12.5, PN16, PN20, PN25`. Pressure has valid Pass and missing Sjekk; Gravity has missing Pass and valid Sjekk; Special is Sjekk whether missing or valid; invalid is Feil. It does not depend on Material.
+Trykklasse values are `PN1, PN2, PN2.5, PN3.2, PN4, PN5, PN6, PN6.3, PN8, PN10, PN12, PN12.5, PN16, PN20, PN25`. Pressure has valid Pass and missing Sjekk; Gravity has missing Pass and valid Sjekk; Special is Sjekk whether missing or valid; invalid is Feil. It does not depend on Material. (Superseded in part by M06, see §41: C-classes for `SJK`, material/class mismatch → Sjekk.)
 
 If Tema is unresolved, hydraulic contextual outcomes are suppressed, though invalid supplied hydraulic values remain Feil. If Material is unresolved or invalid, SDR/Ringstivhet applicability is suppressed, again retaining independently invalid supplied values as Feil.
 

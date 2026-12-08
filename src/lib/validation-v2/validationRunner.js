@@ -319,6 +319,18 @@ function hydraulicDiagnosticApplicability(rule, policyContext, evaluation) {
     : result('NOT_APPLICABLE', !classMatches ? 'HYDRAULIC_CLASS_NOT_RECOMMENDED' : 'MATERIAL_FAMILY_NOT_RECOMMENDED');
 }
 
+// M06: coverage reports an optional-but-supported point cell (for example INR × Bredde) as
+// NOT_APPLICABLE because a value is never expected there, yet a supplied value is validated
+// normally. This separate fact lets consumers tell "supported, value questioned" apart from
+// "field does not apply" without changing coverage, statistics or denominators.
+function getPointFieldSupport(rule, policyContext, evaluation) {
+  if (evaluation?.state === EvaluationState.NOT_EVALUATED) return null;
+  if (!['manholeShape', 'constructionMethod', 'cone', 'width', 'wallThickness', 'bottomDistance'].includes(rule.policy)) return null;
+  const applicabilityFieldId = rule.policy === 'bottomDistance' ? rule.canonicalFieldId : rule.policy;
+  return getPointFieldApplicability(sourceValue(policyContext?.tema), applicabilityFieldId).state === PointFieldApplicabilityState.OPTIONAL_SUPPORTED
+    ? 'OPTIONAL_SUPPORTED' : null;
+}
+
 function getDiagnosticApplicability(rule, policyContext, evaluation) {
   if (evaluation?.state === EvaluationState.NOT_EVALUATED) return 'UNRESOLVED';
   const tema = sourceValue(policyContext?.tema);
@@ -400,6 +412,7 @@ function createDiagnosticFacts(rule, policyContext, evaluation, evidence) {
     coverageApplicability: getDiagnosticApplicability(rule, policyContext, evaluation),
     applicabilityReason: ['sdr', 'ringStiffness', 'pressureClass'].includes(rule.policy)
       ? hydraulicDiagnosticApplicability(rule, policyContext, evaluation).reason : null,
+    ...(getPointFieldSupport(rule, policyContext, evaluation) ? { fieldSupport: 'OPTIONAL_SUPPORTED' } : {}),
     presence: evidencePresence(evidence),
     expectation: {
       allowedValueCount: Array.isArray(rule.allowedValues) ? rule.allowedValues.length : null,

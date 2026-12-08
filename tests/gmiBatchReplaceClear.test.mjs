@@ -133,8 +133,12 @@ test('new operations retain genuine hydraulic eligibility and exact numeric spel
     const legacy = await prepareGmiBatchReview(view, { canonicalFieldId: { SDR: 'sdr', Trykklasse: 'pressureClass', Ringstivhet: 'ringStiffness' }[field],
       mode: 'overwrite', lexeme: '', targets: selection.keys.map((key, sourceIndex) => ({ scope: 'line', sourceIndex })) }, immediate);
     assert(legacy.ok);
+    // M06: clearing is evaluated by M2 with its own `clear` declaration (NOT_APPLICABLE populated cells become eligible).
+    const clearing = await prepareGmiBatchReview(view, { canonicalFieldId: legacy.eligibility.canonicalFieldId,
+      mode: 'overwrite', lexeme: '', clear: true, targets: selection.keys.map((key, sourceIndex) => ({ scope: 'line', sourceIndex })) }, immediate);
+    assert(clearing.ok);
     const plan = await preview(view, selection, field, 'clear');
-    const allowed = new Set(legacy.rows.filter(row => row.current.trim() !== '').map(row => row.key));
+    const allowed = new Set(clearing.rows.filter(row => row.current.trim() !== '').map(row => row.key));
     const batch = buildGmiFieldBatch(view.session, plan);
     if (batch.ok) {
       assert(batch.changeSet.eligibility);
@@ -174,16 +178,30 @@ test('selection/session changes and rebuilt decisions invalidate exact dry-run a
   assert.equal(buildGmiFieldBatch(view.session, plan).code, 'stale-session');
 });
 
-test('hydraulic non-applicable/unresolved populated targets never become automatic clear/replace targets', async () => {
+// M06 revised the clear half of this contract: removing a populated value on a NOT_APPLICABLE
+// pipe (SP × PVC × SDR) is eligible without manual inclusion. Unresolved/special context and
+// every write (replace) still need the manual decision.
+test('hydraulic unresolved populated targets never become automatic clear/replace targets; not-applicable ones may be cleared', async () => {
   const view = await setup(gmiEditBatchFixture({ rows: [
     ['VLVAR', 'PE', '11', '', ''], ['SP', 'PVC', '11', '', ''], ['VL', 'PE', '11', '', ''], ['', 'PE', '11', '', ''],
   ] }));
   const selection = selected(view, 'line', [0, 1, 2, 3]);
-  const legacy = await prepareGmiBatchReview(view, { canonicalFieldId: 'sdr', mode: 'overwrite', lexeme: '',
-    targets: [0, 1, 2, 3].map(sourceIndex => ({ scope: 'line', sourceIndex })) }, immediate);
-  assert(legacy.ok);
   for (const operation of ['clear', 'replace']) {
+    const legacy = await prepareGmiBatchReview(view, { canonicalFieldId: 'sdr', mode: 'overwrite', lexeme: operation === 'clear' ? '' : '11.0',
+      ...(operation === 'clear' ? { clear: true } : {}), targets: [0, 1, 2, 3].map(sourceIndex => ({ scope: 'line', sourceIndex })) }, immediate);
+    assert(legacy.ok);
     const plan = await preview(view, selection, 'SDR', operation, operation === 'clear' ? '' : '11,0', '11');
+    const sp = plan.rows.find(row => row.sourceIndex === 1);
+    assert.equal(sp.applicability, 'NOT_APPLICABLE');
+    if (operation === 'clear') {
+      assert.equal(sp.reason, null);
+      assert.equal(sp.applicabilityExempt, 'clear');
+      assert.equal(sp.defaultIncluded, true);
+      assert.deepEqual(legacy.skippedRows.map(row => [row.sourceIndex, row.reason]), [[0, 'unresolved'], [3, 'unresolved']]);
+    } else {
+      assert.equal(sp.reason, 'not-applicable');
+      assert.equal(sp.defaultIncluded, false);
+    }
     for (const skipped of legacy.skippedRows) {
       const row = plan.rows.find(entry => entry.sourceIndex === skipped.sourceIndex);
       assert.equal(row.reason, skipped.reason);
