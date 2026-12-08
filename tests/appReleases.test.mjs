@@ -108,16 +108,17 @@ test('the complete 2.0 history entry is current and announced', () => {
   assert.equal(release.releasedOn, '2026-12-07');
   assert.equal(release.announce, true);
   assert.deepEqual(release.highlights, []);
-  assert.equal(release.title, 'FOTO, Rettinger og leveranser med GMI og GML');
-  assert.match(release.summary, /Validator er knyttet tettere til begge/);
-  assert.equal(release.changes.length, 8);
-  assert.match(release.changes[4], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
+  // M04 (2026-12-08): approved final 2.0.0 history text; the release date is set separately before production.
+  assert.equal(release.title, 'FOTO, Rettinger og nye leveransemuligheter');
+  assert.equal(release.summary, 'GMI Validator 2.0 utvider verktøyet fra visualisering og kontroll til også å omfatte retting av GMI-data, bearbeiding av bildedokumentasjon og klargjøring av leveranser.');
+  assert.equal(release.changes.length, 10);
+  assert.match(release.changes[3], /Omfattende forbedringer av valideringsreglene/);
+  assert.match(release.changes[5], /Kun GMI, Kun GML med bilder, Delt levering og Samlet levering/);
   // A (2026-12-03): verification is stated for revised GMI only; corrections apply to GMI data, not files in place.
-  assert.match(release.changes[4], /Revidert GMI kontrolleres før nedlasting/);
-  assert.doesNotMatch(release.changes[4], /Eksporten kontrolleres/);
-  assert.match(release.changes[3], /foreslåtte versjonen med rettinger og bildevalg/);
-  assert.match(release.changes[3], /flyttes til et annet punktobjekt, leveres som GML eller holdes utenfor leveransen/);
+  assert.match(release.changes[5], /kontroll av revidert GMI før nedlasting/);
+  assert.doesNotMatch(release.changes[5], /Eksporten kontrolleres/);
+  assert.match(release.changes[4], /kontrollere både opprinnelige og foreslåtte GMI-data/);
   assert.doesNotMatch(`${release.summary} ${release.changes.join(' ')}`, /GMI-filer|Gemini-kompatibel|sertifisert/);
-  assert.match(release.changes[5], /Gemini WFS/);
+  assert.match(release.changes[6], /Gemini WFS/);
   assert.equal(LATEST_ANNOUNCED_RELEASE, CURRENT_APP_RELEASE);
 });

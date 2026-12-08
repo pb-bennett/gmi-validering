@@ -74,7 +74,7 @@ test('AppInfo presents the release before publication and restores scroll per ta
     assert.deepEqual(await browser.evaluate(`[...${scroll}.querySelectorAll('ol > li > article > button')].map((button) => button.innerText.match(/v[\\d.]+/)[0])`),
       APP_RELEASES.map((release) => `v${release.version}`));
     assert.match(await browser.evaluate(`${scroll}.innerText`), /7\. desember 2026/);
-    assert.equal(await browser.evaluate('document.querySelectorAll("#release-2-0-0-changes ul li").length'), 8);
+    assert.equal(await browser.evaluate('document.querySelectorAll("#release-2-0-0-changes ul li").length'), APP_RELEASES[0].changes.length);
     await screenshot('2.0-history-1280x720');
 
     for (const [width, height] of viewports) {

@@ -223,12 +223,14 @@ test('Om follows the human-friendly six-section structure', () => {
     'Nysgjerrig eller bekymret?',
   ].map((heading) => aboutSource.indexOf(`>${heading}</h3>`));
   assert.ok(headingOrder.every((index, position) => index > (headingOrder[position - 1] ?? -1)));
-  assert.match(aboutSource, /utforske og kontrollere VA-innmålingsfiler, rette feltverdier i GMI-data og klargjøre reviderte leveranser/);
+  // M04 (2026-12-08): approved final AppInfo text.
+  assert.match(aboutSource, /GMI Validator er et verktøy for å utforske og kontrollere VA-innmålinger med tilhørende bildedokumentasjon/);
+  assert.match(aboutSource, /rette feltverdier, bearbeide bildedokumentasjon og klargjøre reviderte leveranser/);
   assert.match(aboutSource, /entreprenører til kommuner i sluttfasen av infrastrukturprosjekter/);
-  assert.match(aboutSource, /Validator kontrollerer utvalgte GMI-krav med kildegrunnlag, men dekker ikke alle mulige krav/);
-  assert.match(aboutSource, /dekker ikke alle mulige krav/);
-  assert.match(aboutSource, /Retting av feltverdier og eksport av revidert innmålingsdata gjelder GMI\. Bildedokumentasjon kan også leveres som GML\./);
-  assert.match(aboutSource, /SOSI og KOF har mer begrenset støtte og kan brukes som referansegrunnlag i kartet/);
+  assert.match(aboutSource, /Validator kontrollerer dataene mot utvalgte krav i innmålingsinstruksen, mens Rettinger gir mulighet til å rette feltverdier før en revidert GMI-fil eksporteres/);
+  assert.match(aboutSource, /De automatiske kontrollene dekker ikke alle krav/);
+  assert.match(aboutSource, /Bildedokumentasjon kan klargjøres for levering med bildelenker i GMI eller som egne bildeobjekter i GML\./);
+  assert.match(aboutSource, /SOSI og KOF har mer begrenset støtte, men kan blant annet brukes som referansegrunnlag i kartet/);
   assert.doesNotMatch(aboutSource, /Validator V2/);
   assert.match(aboutSource, /<ul className="mt-2 list-disc space-y-2 pl-5 leading-\[1\.6\]">/);
   for (const feature of [
@@ -236,18 +238,18 @@ test('Om follows the human-friendly six-section structure', () => {
     'Visualisere innmålingsdata i både 2D og 3D',
     'Filtrere, fremheve og gå gjennom objektene i en tilpassbar datatabell',
     'Kontrollere og visualisere fall og estimert overdekning for ledninger i profil',
-    'Kontrollere GMI-filer i Validator, med FEIL og SJEKK og veiledning om krav og verdier',
+    'Kontrollere GMI-filer i Validator og få veiledning om krav og verdier',
     'Rette feltverdier i GMI-data i Rettinger',
     'Plassere, kontrollere og klargjøre bilder i FOTO',
     'Laste ned revidert GMI, GML med bilder eller en samlet leveranse',
-    'Hente VA-data fra Gemini WFS og vise kartlag fra Gemini WMS som referanse',
+    'Hente VA-data fra Gemini WFS og vise kartlag fra Gemini WMS som referanse, dersom du har tilgang til tjenestene',
   ]) {
     assert.match(aboutSource, new RegExp(feature));
   }
   assert.match(aboutSource, /Det finnes allerede gode og omfattende verktøy i bransjen/);
   assert.match(aboutSource, /Mye av dette gjentas for hver nye leveranse/);
-  assert.match(aboutSource, /redusere det repetitive kontrollarbeidet/);
-  assert.match(aboutSource, /Automatiske kontroller kan finne mangler/);
+  assert.match(aboutSource, /redusere gjentakende kontrollarbeid/);
+  assert.match(aboutSource, /men kan finne mangler, uventede verdier/);
   assert.match(aboutSource, /Gemini VA, Gemini Terrain eller andre komplette fag- og GIS-systemer/);
   assert.match(aboutSource, /ikke utviklet av, for eller i samarbeid med Invera/);
   // D6 (2026-12-03): recipient compatibility is stated, never certified.
@@ -334,7 +336,7 @@ test('Nytt presents the approved 2.0 introduction in one article', () => {
   assert.match(hero, /Ny storversjon · GMI Validator/);
   assert.match(hero, /<h3 id="app-info-news-heading"[^>]*>\s*<span className="sr-only">GMI Validator <\/span>2\.0\s*<\/h3>/);
   assert.match(hero, />Mye nytt!<\/p>/);
-  assert.match(hero, /FOTO, Rettinger og nye muligheter for levering med GMI og GML\./);
+  assert.match(hero, /FOTO, Rettinger, forbedret validering og nye leveransemuligheter med GMI og GML\./);
   assert.doesNotMatch(hero, /CURRENT_APP_VERSION|<AppInfoHero\b/);
   assert.match(article, /^<article className="mx-2 mt-2[^"]*">\s*<div className="[^"]*space-y-4">\s*<p\b/);
   assert.doesNotMatch(article, /<h3\b/);
@@ -342,22 +344,24 @@ test('Nytt presents the approved 2.0 introduction in one article', () => {
   const headings = [...article.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)]
     .map(([, heading]) => heading);
   assert.deepEqual(headings, [
-    'FOTO – bilder med GMI og GML',
-    'Rettinger – rett feltverdier',
-    'Validator, Rettinger og FOTO henger sammen',
-    'Leveranse med GMI, GML og bilder',
-    'Eksisterende VA-data fra Gemini',
+    'FOTO – håndtering av bildedokumentasjon',
+    'Rettinger – redigering av GMI-data',
+    'Forbedret validering',
+    'Validator, Rettinger og FOTO',
+    'Nye leveransemuligheter',
+    'Eksisterende VA-data fra Gemini via WFS',
     'Mer dokumentasjon kommer',
   ]);
   for (const paragraph of [
-    'Versjon 2.0 er den største oppdateringen av GMI Validator så langt. I tillegg til å vise og kontrollere innmålingsdata kan du nå rette feltverdier, håndtere bilder og klargjøre leveranser i samme verktøy. Originalfilene endres ikke.',
-    'I GMI er et bilde en lenke på et objekt og følger objektets plassering. I GML er hvert bilde et eget objekt med egen posisjon, og det kan også ha retning og opptakstid. For hvert bilde velger du om det skal leveres i GMI, i GML eller ikke være med.',
-    'Rett feltverdier i GMI-data, for ett objekt om gangen eller for mange samtidig. Forhåndsvis endringene før du legger dem til, og bruk Angre og Gjør om underveis.',
-    'kontroller deretter den foreslåtte versjonen med rettinger og bildevalg. Bildelenker på kumlokk (LOK/TOP) kan gjennomgås i FOTO: Flytt lenken til et annet punktobjekt, lever bildet som GML eller hold det utenfor leveransen.',
-    'Før nedlasting kontrolleres det at revidert GMI bare inneholder de tilsiktede endringene, og at resten av innholdet fra den opprinnelige GMI-filen er uendret.',
-    'Under Karttjenester kan du hente eksisterende VA-data fra Gemini WFS som referanse i kartet, i tillegg til kartlag fra Gemini WMS. Fra kartet kan du også åpne Google Street View.',
-    'Etter lanseringen av versjon 2.0 vil jeg derfor lage en mer fullstendig brukerdokumentasjon, med forklaringer og praktiske eksempler på hvordan funksjonene brukes.',
-    'Innspill og feilmeldinger tas fortsatt gjerne imot via Kontakt.',
+    'Versjon 2.0 er den største oppdateringen av GMI Validator så langt. Der verktøyet tidligere først og fremst var laget for å visualisere og kontrollere innmålingsdata, kan du nå også rette feltverdier, bearbeide bildedokumentasjon og klargjøre komplette leveranser. Alt dette uten å endre originalfilene.',
+    'I GMI knyttes bilder til innmålte objekter gjennom bildelenker i GMI-filen. Med GML kan bildene i stedet leveres som selvstendige objekter med egen posisjon og eventuelt retning og opptakstid. I FOTO kan du kombinere disse leveranseformene og velge hvordan hvert enkelt bilde skal leveres.',
+    'Med den nye Rettinger-modulen kan du rette feltverdier i GMI-dataene, enten for enkeltobjekter eller for et større utvalg av objekter samtidig. Du får oversikt over foreslåtte endringer og kan kontrollere disse før du klargjør en revidert leveranse.',
+    'En rekke av valideringsreglene er gjennomgått og forbedret. Kontrollene tar i større grad hensyn til objekttype og sammenhengen mellom ulike feltverdier, slik at funnene blir mer relevante og det blir enklere å vurdere hva som faktisk bør rettes.',
+    'Validator kan kontrollere både de opprinnelige dataene og de foreslåtte GMI-dataene med rettinger og endringer i bildelenkene.',
+    'Ved eksport av reviderte GMI-filer kontrolleres det at kun de tilsiktede endringene er gjennomført, og at øvrig innhold fra originalfilen er bevart.',
+    'Støtte for både Gemini WFS og WMS er samlet under Karttjenester. Det er også blitt mulig å åpne Google Street View direkte fra kartet.',
+    'Etter lanseringen av versjon 2.0 vil jeg derfor utarbeide en mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler på hvordan de ulike funksjonene kan brukes.',
+    'Innspill, forslag og feilmeldinger tas som alltid gjerne imot via Kontakt.',
   ]) {
     assert.ok(newsSource.includes(paragraph), paragraph);
   }
@@ -397,15 +401,18 @@ test('future roadmap stays separate from released versions and has no date', () 
     .map(([, heading]) => heading);
   assert.deepEqual(headings, [
     'Brukerdokumentasjon',
-    'Bedre tilbakemeldinger',
+    'Oppgradering av 3D-visningen',
+    'Forbedret kartpresentasjon i 2D',
   ]);
   assert.match(roadmapSource, />Planlagt<\/span>[\s\S]*?>Brukerdokumentasjon<\/h4>/);
   assert.doesNotMatch(roadmapSource, /Prioritert|bruksstatistikk/i);
   assert.match(roadmapSource, /En mer fullstendig brukerveiledning, med forklaringer og praktiske eksempler/);
   assert.doesNotMatch(roadmapSource, /Full støtte for bilder|Redigering av feltverdier/);
-  assert.match(roadmapSource, /Bedre tilbakemeldinger/);
-  assert.match(roadmapSource, /Mulig støtte for å legge ved skjermbilder i Kontakt-skjemaet/);
-  assert.match(futureSource, />Mulig<\/span>/);
+  // M04 (2026-12-08): «Bedre tilbakemeldinger» removed; every roadmap card is Planlagt.
+  assert.doesNotMatch(futureSource, /Bedre tilbakemeldinger|skjermbilder|>Mulig<\/span>/);
+  assert.equal((roadmapSource.match(/>Planlagt<\/span>/g) || []).length, 3);
+  assert.match(roadmapSource, /grundig gjennomgang og oppgradering av 3D-visningen/);
+  assert.match(roadmapSource, /visning av strømningsretning på selvfallsledninger/);
   assert.match(roadmapSource, /Planene kan endres etter hvert som funksjonene utvikles og testes/);
   assert.doesNotMatch(roadmapSource, /\d+\.\d+\.\d+|Validator V2|Validator 2\.0|beta|Senere:|Videre forbedringer av tabellvisning/);
   assert.doesNotMatch(roadmapSource, /202\d|releasedOn|januar|august/);
@@ -440,7 +447,7 @@ test('contact form keeps the C1 payload boundary and accessible form contract', 
 
   assert.match(contactSource, /<ContactForm \/>/);
   assert.match(contactSource, /<AppInfoHero title="Kontakt" \/>/);
-  assert.match(contactSource, /Har du funnet en feil/);
+  assert.match(contactSource, /Har du funnet en feil, eller har du en kommentar, et forslag eller en idé til noe som kan gjøres bedre\? Jeg vil gjerne høre fra deg\./);
   assert.match(contactSource, /flex max-w-\[54rem\] items-start gap-2\.5 rounded-lg border border-gmi-cyan-soft bg-gmi-cyan-soft\/40 px-3 py-2\.5/);
   assert.doesNotMatch(contactSource, /<InfoIcon size=\{17\} weight="regular" aria-hidden="true"/);
   assert.match(contactSource, /<span className="mr-1\.5 inline-flex rounded-md bg-gmi-cyan-soft px-1\.5 py-0\.5 text-gmi-body font-semibold leading-5 text-gmi-interactive">Merk<\/span>/);
