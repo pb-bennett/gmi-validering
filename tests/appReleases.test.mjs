@@ -105,10 +105,10 @@ test('the complete 2.0 history entry is current and announced', () => {
   const release = CURRENT_APP_RELEASE;
   assert.equal(release.version, '2.0.0');
   assert.equal(release.type, 'major');
-  assert.equal(release.releasedOn, '2026-12-07');
+  assert.equal(release.releasedOn, '2026-12-14');
   assert.equal(release.announce, true);
   assert.deepEqual(release.highlights, []);
-  // M04 (2026-12-08): approved final 2.0.0 history text; the release date is set separately before production.
+  // M04 (2026-12-08): approved final 2.0.0 history text.
   assert.equal(release.title, 'FOTO, Rettinger og nye leveransemuligheter');
   assert.equal(release.summary, 'GMI Validator 2.0 utvider verktøyet fra visualisering og kontroll til også å omfatte retting av GMI-data, bearbeiding av bildedokumentasjon og klargjøring av leveranser.');
   assert.equal(release.changes.length, 10);

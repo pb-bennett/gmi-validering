@@ -11,7 +11,7 @@ const release = (entry) =>
 export const APP_RELEASES = Object.freeze([
   release({
     version: '2.0.0',
-    releasedOn: '2026-12-07',
+    releasedOn: '2026-12-14',
     type: 'major',
     title: 'FOTO, Rettinger og nye leveransemuligheter',
     summary:
